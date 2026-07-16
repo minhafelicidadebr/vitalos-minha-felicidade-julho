@@ -10,6 +10,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import { ShieldCheck } from "lucide-react";
 import { AppShell } from "@/app/shell/AppShell";
 import { EvidencePassport } from "@/app/evidence/EvidencePassport";
 import { FlorenciaSafeConversationEntryPoint } from "@/features/florencia/components/FlorenciaSafeConversationEntryPoint";
@@ -225,12 +226,27 @@ function VozSeguraTrail({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
         >
-          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            Trilha piloto · {VOZ_SEGURA_TRAIL.nascente}
-          </p>
-          <h1 className="mt-1 font-serif text-3xl text-foreground sm:text-4xl">
-            {VOZ_SEGURA_TRAIL.title}
-          </h1>
+          <div className="flex items-start gap-4">
+            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center" aria-hidden>
+              <div className="absolute inset-0 scale-125 rounded-full bg-gradient-to-br from-primary/25 via-accent/20 to-transparent blur-xl" />
+              <motion.div
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.45, delay: 0.05 }}
+                className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-card/80 shadow-sm backdrop-blur-sm"
+              >
+                <ShieldCheck className="h-7 w-7 text-primary" />
+              </motion.div>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                Trilha piloto · {VOZ_SEGURA_TRAIL.nascente}
+              </p>
+              <h1 className="mt-1 font-serif text-3xl text-foreground sm:text-4xl">
+                {VOZ_SEGURA_TRAIL.title}
+              </h1>
+            </div>
+          </div>
           <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
             {VOZ_SEGURA_TRAIL.subtitle}. Da ciência verificada à prática registrada — em uma
             jornada: aprender, praticar, aplicar, registrar, evoluir.
