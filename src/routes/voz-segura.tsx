@@ -602,11 +602,10 @@ function VozSeguraTrail({
                       key={option}
                       type="button"
                       onClick={() => decideCycle(option)}
-                      disabled={decision !== null}
                       aria-pressed={decision === option}
-                      className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-medium capitalize transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${
+                      className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-medium capitalize transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${
                         decision === option
-                          ? "border-primary bg-primary text-primary-foreground disabled:opacity-100"
+                          ? "border-primary bg-primary text-primary-foreground"
                           : "border-border/70 bg-background text-foreground hover:bg-muted/40"
                       }`}
                     >
