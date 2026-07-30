@@ -12,6 +12,10 @@ import { AI_GUARDRAILS } from "@/engine/ai/ai-types";
 import { getSectorData } from "@/mocks/sector-data";
 import { FORECAST_LEVERS, pillarsFromIvo } from "@/mocks/forecast-mock";
 import { AI_MODES, AI_RESPONSES } from "@/mocks/floresceria-mock";
+import {
+  ServiceDisclaimers,
+  ServiceStatusBadge,
+} from "@/features/services/ServicePromotionBoundary";
 
 const MOMENTUM_LABEL: Record<Momentum, string> = {
   acelerando: "acelerando",
@@ -132,6 +136,13 @@ function FlorescerIAPage() {
           <h1 className="mt-1 font-serif text-3xl text-foreground">
             Copilota da vitalidade, com limites auditáveis
           </h1>
+          {/* Governança (VQ1.9B): status + disclaimers vindos do Service
+              Registry. Declaram modo determinístico, apoio à decisão humana e
+              a exigência de revisão por profissional habilitado. */}
+          <div className="mt-3">
+            <ServiceStatusBadge serviceId="svc.florencia.voice" />
+            <ServiceDisclaimers serviceId="svc.florencia.voice" />
+          </div>
         </motion.div>
 
         {/* Role switcher (persona demo) */}

@@ -30,6 +30,7 @@ import { useCelebrations } from "@/engine/recognition/celebration-store";
 import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
 import { supabase } from "@/integrations/supabase/client";
 import { getRealWeeklyLoop } from "@/lib/api/weekly-loop-real.functions";
+import { DemoModeNotice } from "@/features/services/ServicePromotionBoundary";
 import type { WeeklyLoopResult } from "@/engine/season/weekly-loop-engine";
 import {
   LOOP_FIXED_COUNTS,
@@ -145,6 +146,11 @@ function LoopVivoPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-4xl space-y-7 px-4 py-8 sm:px-6">
+        {/* Rota híbrida (VQ1.9B): esta tela combina dados reais do backend
+            (getRealWeeklyLoop) com mocks de apoio. O aviso vem do Service
+            Registry, para que o usuário não confunda demonstração com
+            operação real. */}
+        <DemoModeNotice serviceId="svc.learning.academy" />
         <motion.header
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}

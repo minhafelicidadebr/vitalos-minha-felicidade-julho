@@ -166,10 +166,66 @@ provavelmente ausentes em produção.
 **P1** — 10 dos 12 eventos de valor sem instrumentação; 16 rotas híbridas sem
 marcação visual de demonstração; sem métricas de adoção.
 
-## 11. Próximos passos sugeridos
+## 11. Integração com a experiência (VQ1.9B)
 
-1. Integrar o policy engine às superfícies comerciais restantes.
-2. Instrumentar os eventos de valor que já têm backend (`action_plan_created`,
-   `action_completed`).
-3. Marcar visualmente as 16 rotas híbridas.
-4. Ledger de IA — **somente** junto com a primeira integração real de LLM.
+Componentes governados em `src/features/services/ServicePromotionBoundary.tsx`:
+`ServiceStatusBadge`, `ServiceDisclaimers`, `GovernedServiceCtas`,
+`DemoModeNotice`, `ServicePromotionBoundary`.
+
+**Regra arquitetural:** os componentes **não decidem nada**. Toda decisão vem de
+`resolveServicePromotionPolicy`. Se a UI reimplementasse a regra, haveria duas
+fontes de verdade divergindo com o tempo.
+
+**Fail-closed real:** `safeResolvePolicy` captura falha do loader e devolve uma
+decisão que nega tudo. Não existe fallback do tipo "se falhar, mostra os CTAs
+anteriores".
+
+### Superfícies integradas (3)
+
+| Rota | Serviço | O que passou a ser governado |
+|---|---|---|
+| `/copilota` | `svc.copilot.sector` | Nota de determinismo, antes **hardcoded**, agora vem do registry + badge de status |
+| `/floresceria` | `svc.florencia.voice` | Badge de status + disclaimers (determinismo, apoio à decisão, revisão profissional) |
+| `/loop-vivo` | `svc.learning.academy` | Aviso explícito de rota híbrida (backend real + mocks) |
+
+### Superfícies avaliadas e NÃO integradas (2)
+
+- **`/programa`** (catálogo institucional) — avaliada, não integrada nesta fatia.
+- **`/ativar/$token`** (ativação de organização) — **deliberadamente não tocada.**
+  É o fluxo do P0 corrigido no repositório mas **aberto em produção**. Editar a
+  UI desse fluxo agora, com produção bloqueada e sem prova dinâmica
+  pós-integração, é a mudança de maior risco possível — e o CTA já está
+  inacessível por governança. O bloqueio de ativação é provado por **teste do
+  policy engine e dos componentes**, não alterando o fluxo real.
+
+### As outras ~80 rotas continuam não integradas
+
+Esta onda integrou 3 superfícies representativas. **Não houve migração visual
+ampla**, e a maioria das rotas segue sem consumir o registry.
+
+## 12. Gate — vermelho, por flakes pré-existentes
+
+`bun run gate`: **2.877 pass / 2 fail** (253 arquivos).
+
+| Teste | Falha no gate | Isolado | Importa arquivo desta onda? |
+|---|---|---|---|
+| `engine-domain-boundary` | timeout 11.886ms | **1 pass em 2,18s** | Não |
+| `participation-store` (1 caso) | ordem | **5 pass em 2,18s** | Não |
+
+Ambos documentados em `docs/handoff/PASSAGEM_BASTAO_ONDA4B_PARA_4C_2026-07-15.md`
+§3. Nenhum toca `src/domain/services`, `src/domain/value-events` ou
+`src/features/services` — o teste de fronteira varre `src/engine`, onde esta
+onda não escreveu nada.
+
+**Nenhum timeout foi aumentado, nenhum rerun repetido foi usado para forçar
+verde, e esses testes não foram alterados.** Com gate vermelho, o veredito
+permanece **BLOCKED**, mesmo sendo a causa um flake conhecido.
+
+## 13. Próximos passos sugeridos
+
+1. **Plano separado para os flakes** — não ampliar esta branch para manutenção
+   geral de testes.
+2. Integrar o policy engine ao catálogo institucional (`/programa`).
+3. Marcar visualmente as demais rotas híbridas.
+4. Instrumentar os eventos de valor que já têm backend.
+5. Ledger de IA — **somente** junto com a primeira integração real de LLM.

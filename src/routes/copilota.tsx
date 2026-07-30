@@ -43,6 +43,10 @@ import {
 import { getSectorData } from "@/mocks/sector-data";
 import { MOMENTUM_COPY } from "@/mocks/trend-mock";
 import { driverLabel, scopeKnowledgeToDriver } from "@/mocks/driver-mentor-knowledge";
+import {
+  ServiceDisclaimers,
+  ServiceStatusBadge,
+} from "@/features/services/ServicePromotionBoundary";
 
 export const Route = createFileRoute("/copilota")({
   head: () => ({ meta: [{ title: "Copiloto setorial — VitalOS™" }] }),
@@ -403,11 +407,17 @@ function CopilotaChat() {
         </button>
       </form>
 
-      <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-snug text-muted-foreground">
+      {/* Governança (VQ1.9B): status e disclaimers vêm do Service Registry, via
+          policy engine — não são texto fixo aqui. Assim a classificação
+          "determinístico" não pode divergir do registry com o tempo, e o
+          claim de IA generativa fica estruturalmente impossível nesta tela. */}
+      <div className="mt-3 flex items-start gap-1.5 text-[11px] leading-snug text-muted-foreground">
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-        Respostas mockadas e determinísticas, ancoradas nos dados e no método do app — a Fase 2
-        conecta o modelo real usando este mesmo aterramento como contexto.
-      </p>
+        <div className="flex-1">
+          <ServiceStatusBadge serviceId="svc.copilot.sector" />
+          <ServiceDisclaimers serviceId="svc.copilot.sector" />
+        </div>
+      </div>
     </div>
   );
 }
