@@ -201,8 +201,47 @@ export interface EfficacyVerdictView {
   reviewerRole: string;
   governance: { decision: string; state: string; source: "registro_canonico" | "teste_sintetico" };
   createdAt: string;
+  /** Posição na cadeia do protocolo (1, 2, 3…). A vigência é decidida por ela, nunca por timestamp. */
+  sequence: number;
+  /** Parecer substituído por este (null no primeiro). */
+  supersedesId: string | null;
+  /** true só no último parecer da cadeia do protocolo vigente. */
+  current: boolean;
 }
-/** Cálculo da última observação com valor resolvido (só `medida_da_organizacao`). */
+
+/** Motivos pelos quais uma referência a leitura publicada NÃO vira valor. Coarse de propósito: não revelam contagens. */
+export type PublishedUnavailableReason =
+  | "cycle_without_wave"
+  | "cycle_ambiguous"
+  | "wave_not_found"
+  | "cohort_not_found"
+  | "not_published"
+  | "suppressed"
+  | "collecting"
+  | "no_data"
+  | "reading_unavailable"
+  | "instrument_version_mismatch"
+  | "calculation_version_mismatch"
+  | "factor_not_in_reading"
+  | "source_wave_mismatch"
+  | "backend_error";
+/** Resolução NA LEITURA (nunca persistida): só existe valor quando há publicação elegível. */
+export type PublishedResolutionView =
+  | { state: "resolved"; value: number; publishedAt: string; cycleKey: string }
+  | { state: "unavailable"; reason: PublishedUnavailableReason; message: string };
+/** Contexto de um protocolo sobre LEITURA PUBLICADA: o indicador é o fator-fonte da ação, no recorte-fonte. */
+export interface PublishedItemView {
+  factorId: string;
+  factorName: string;
+  cohortKey: string;
+  scale: { min: number; max: number };
+  baseline: PublishedResolutionView;
+  /** Ciclos de ondas FIB-T da organização posteriores ao do baseline (candidatos a observação). */
+  observationCycles: Array<{ cycleKey: string; waves: number }>;
+  /** Resolução de cada observação registrada (por id). */
+  observations: Record<string, PublishedResolutionView>;
+}
+/** Cálculo da última observação com valor resolvido (medida da organização ou leitura publicada resolvida na leitura). */
 export interface EfficacyAssessmentView {
   observationId: string;
   observedChange: ObservedChange;
@@ -221,7 +260,12 @@ export interface EfficacyItemView {
   /** Revisões registradas anteriores à vigente (somente contagem; a história fica no banco). */
   previousRevisions: number;
   observations: EfficacyObservationView[];
+  /** Parecer VIGENTE (último da cadeia do protocolo vigente). */
   verdict: EfficacyVerdictView | null;
+  /** Cadeia completa do protocolo vigente, em ordem de sequence (o último é o vigente). */
+  verdictHistory: EfficacyVerdictView[];
+  /** Só para origem `leitura_publicada` com protocolo registrado. */
+  published: PublishedItemView | null;
   state: EfficacyState;
   stateLabel: string;
   windowStatus: WindowStatus | null;
@@ -240,7 +284,8 @@ export type LoadEfficacyOutcome =
   | { ok: true; items: EfficacyItemView[]; governance: EfficacyGovernanceView }
   | LedgerFailure;
 export type EfficacyWriteOutcome =
-  | { ok: true; accepted: true; id: string | null }
+  /** `replayed`: o mesmo pedido já tinha sido aplicado (reenvio idempotente); nada foi duplicado. */
+  | { ok: true; accepted: true; id: string | null; replayed?: boolean }
   | { ok: true; accepted: false; reason: string; message: string; errors: string[] }
   | LedgerFailure;
 
@@ -252,14 +297,14 @@ export interface GovernanceAuthorityView {
 }
 export type LoadGovernanceOutcome =
   | {
-      ok: true;
-      registryVersion: string;
-      authorityPolicy: string;
-      entries: GovernanceEntry[];
-      counts: Record<GovernanceState, number>;
-      authority: GovernanceAuthorityView;
-      efficacyGate: EfficacyGovernanceView;
-    }
+    ok: true;
+    registryVersion: string;
+    authorityPolicy: string;
+    entries: GovernanceEntry[];
+    counts: Record<GovernanceState, number>;
+    authority: GovernanceAuthorityView;
+    efficacyGate: EfficacyGovernanceView;
+  }
   | LedgerFailure;
 export type PrepareGovernanceDecisionOutcome =
   | { ok: true; accepted: true; entry: GovernanceEntry; audit: { entryId: string; from: GovernanceState; to: GovernanceState; by: string; at: string; test: boolean }; note: string }

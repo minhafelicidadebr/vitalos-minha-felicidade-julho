@@ -94,6 +94,8 @@ function item(over: Partial<EfficacyItemView> = {}): EfficacyItemView {
     previousRevisions: 0,
     observations: [],
     verdict: null,
+    verdictHistory: [],
+    published: null,
     state: "sem_protocolo",
     stateLabel: "sem protocolo",
     windowStatus: null,
@@ -228,14 +230,113 @@ describe("EfficacyPanel · protocolo registrado, observação e parecer", () => 
     await waitFor(() => expect(cb.verdict).toHaveBeenCalledTimes(1));
     const [, input] = (cb.verdict as ReturnType<typeof mock>).mock.calls[0] as unknown as [string, Record<string, unknown>];
     expect(input).toMatchObject({ verdict: "meta_atingida", evidenceGrade: "descritiva", attribution: { status: "nao_avaliada" }, qualitativeTargetReached: null });
-    expect(Object.keys(input).sort()).toEqual(["attribution", "evidenceGrade", "limitations", "qualitativeTargetReached", "reason", "verdict"]);
+    expect(Object.keys(input).sort()).toEqual(["attribution", "evidenceGrade", "expectedVerdictId", "limitations", "qualitativeTargetReached", "reason", "requestId", "verdict"]);
+    expect(input.expectedVerdictId).toBeNull();
+    expect(String(input.requestId)).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  test("observação sobre leitura publicada de outro ciclo mostra que a resolução ainda não existe", () => {
-    const published = item({ registered: protocol({ indicatorOrigin: "leitura_publicada", baselineValue: null, baselineRef: { cohortKey: "operacoes", cycleKey: "2026-T2", instrumentVersion: "1.0.0", calculationVersion: "fibt-manifest/1.0.0", publicationState: "published" } as never }), state: "aguardando_observacao", stateLabel: "aguardando observação" });
-    renderPanel(published, callbacks());
-    expect(screen.getByText(/resolução protegida do valor não foi implementada/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Registrar observação" })).toBeNull();
+  const refOf = (cycleKey: string) => ({ cohortKey: "operacoes", cycleKey, instrumentVersion: "1.0.0", calculationVersion: "fibt-manifest/1.0.0", publicationState: "published" as const });
+  const publishedItem = (over: Partial<EfficacyItemView> = {}, pub: Partial<NonNullable<EfficacyItemView["published"]>> = {}) =>
+    item({
+      registered: protocol({ indicatorOrigin: "leitura_publicada", unit: "escala 0–4", baselineValue: null, baselineRef: refOf("2026-T4") }),
+      state: "aguardando_observacao",
+      stateLabel: "aguardando observação",
+      published: {
+        factorId: "bem_estar",
+        factorName: "Bem-Estar",
+        cohortKey: "operacoes",
+        scale: { min: 0, max: 4 },
+        baseline: { state: "resolved", value: 2, publishedAt: "2026-10-12T12:00:00Z", cycleKey: "2026-T4" },
+        observationCycles: [{ cycleKey: "2027-T1", waves: 1 }],
+        observations: {},
+        ...pub,
+      },
+      ...over,
+    });
+
+  test("leitura publicada: a pessoa escolhe só o CICLO (sem campo de valor); o servidor resolve a publicação", async () => {
+    const cb = callbacks();
+    renderPanel(publishedItem(), cb);
+    expect(screen.queryByLabelText(/Valor observado/)).toBeNull();
+    expect(screen.getByText(/valor na publicação 2/)).toBeTruthy();
+    expect(screen.getByText(/resolvido na leitura; não é armazenado/)).toBeTruthy();
+    const select = screen.getByLabelText("Ciclo da leitura publicada a observar") as HTMLSelectElement;
+    expect([...select.options].map((o) => o.value)).toEqual(["", "2027-T1"]);
+    fireEvent.change(select, { target: { value: "2027-T1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Registrar observação da leitura publicada" }));
+    await waitFor(() => expect(cb.observe).toHaveBeenCalledTimes(1));
+    expect((cb.observe as ReturnType<typeof mock>).mock.calls[0]).toEqual([action.id, { cycleKey: "2027-T1", note: undefined }]);
+  });
+
+  test("leitura publicada sem outro ciclo elegível, com baseline indisponível ou ciclo já observado: explica e não oferece número", () => {
+    const { unmount } = renderPanel(publishedItem({}, { observationCycles: [], baseline: { state: "unavailable", reason: "suppressed", message: "A leitura desse setor está protegida." } }), callbacks());
+    expect(screen.getByText(/Não há leitura FIB-T de outro ciclo, posterior à linha de base/)).toBeTruthy();
+    expect(screen.getByText(/indisponível: A leitura desse setor está protegida\./)).toBeTruthy();
+    expect(screen.queryByLabelText("Ciclo da leitura publicada a observar")).toBeNull();
+    unmount();
+    const observed = publishedItem(
+      { observations: [{ id: "o9", protocolId: "proto-1", observedOn: "2026-11-18", value: null, ref: refOf("2027-T1"), note: "", recordedAt: "2026-11-18T12:00:00Z" }] },
+      { observations: { o9: { state: "resolved", value: 3.2, publishedAt: "2026-11-18T15:00:00Z", cycleKey: "2027-T1" } } },
+    );
+    renderPanel(observed, callbacks());
+    expect(screen.getByText(/leitura publicada de 2027-T1 \(operacoes\):/)).toBeTruthy();
+    expect(screen.getByText(/valor na publicação 3,2/)).toBeTruthy();
+    expect(screen.queryByLabelText("Ciclo da leitura publicada a observar")).toBeNull(); // o único ciclo já foi observado
+  });
+
+  const verdictRow = (over: Partial<NonNullable<EfficacyItemView["verdict"]>> = {}): NonNullable<EfficacyItemView["verdict"]> => ({
+    id: "v1",
+    protocolId: "proto-1",
+    observationId: "o1",
+    verdict: "meta_atingida",
+    claimScope: "resultado",
+    evidenceGrade: "pre_pos",
+    observedChange: "melhorou",
+    targetReached: true,
+    attribution: { status: "nao_avaliada", design: null },
+    reason: "Critérios fictícios.",
+    limitations: [],
+    reviewerRole: "Revisão independente de RH",
+    governance: { decision: "D9", state: "aprovado_para_piloto", source: "teste_sintetico" },
+    createdAt: "2026-09-21T12:00:00Z",
+    sequence: 1,
+    supersedesId: null,
+    current: true,
+    ...over,
+  });
+
+  test("substituir o parecer vigente: exige motivo, informa o vigente lido e nunca reaproveita a chave de outra tentativa", async () => {
+    const cb = callbacks();
+    const v1 = verdictRow();
+    renderPanel(item({ registered: protocol(), state: "meta_atingida", stateLabel: "meta atingida", verdict: v1, verdictHistory: [v1] }), cb, gateTest);
+    expect(screen.getByText(/Substitui o parecer nº 1 \(Meta atingida\)/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Parecer"), { target: { value: "inconclusiva" } });
+    fireEvent.click(screen.getByText("Substituir parecer"));
+    expect((await screen.findAllByRole("alert", { hidden: true })).some((a) => a.textContent?.includes("registre o motivo"))).toBe(true);
+    expect(cb.verdict).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Motivo da substituição (obrigatório)"), { target: { value: "Dado de origem corrigido depois da emissão." } });
+    fireEvent.click(screen.getByText("Substituir parecer"));
+    await waitFor(() => expect(cb.verdict).toHaveBeenCalledTimes(1));
+    const [, first] = (cb.verdict as ReturnType<typeof mock>).mock.calls[0] as unknown as [string, Record<string, unknown>];
+    expect(first).toMatchObject({ verdict: "inconclusiva", expectedVerdictId: "v1" });
+    // Depois do sucesso a próxima tentativa recebe outra chave (reenvio idempotente é por tentativa).
+    fireEvent.change(screen.getByLabelText("Motivo da substituição (obrigatório)"), { target: { value: "Segunda substituição, outro motivo." } });
+    fireEvent.click(screen.getByText("Substituir parecer"));
+    await waitFor(() => expect(cb.verdict).toHaveBeenCalledTimes(2));
+    const [, second] = (cb.verdict as ReturnType<typeof mock>).mock.calls[1] as unknown as [string, Record<string, unknown>];
+    expect(second.requestId).not.toBe(first.requestId);
+  });
+
+  test("histórico: o vigente é o último da cadeia e os anteriores aparecem como substituídos", () => {
+    const v1 = verdictRow({ id: "v1", current: false });
+    const v2 = verdictRow({ id: "v2", verdict: "inconclusiva", sequence: 2, supersedesId: "v1", current: true, reason: "Substituição com motivo registrado." });
+    renderPanel(item({ registered: protocol(), state: "inconclusiva", stateLabel: "avaliação inconclusiva", verdict: v2, verdictHistory: [v1, v2] }), callbacks(), gateTest);
+    const group = screen.getByRole("group", { name: "Parecer de eficácia" });
+    expect(within(group).getByText(/Parecer vigente: nº 2 \(substitui o anterior\)/)).toBeTruthy();
+    expect(within(group).getByText(/Histórico de pareceres \(2\)/)).toBeTruthy();
+    expect(within(group).getByText(/nº 1: Meta atingida — substituído/)).toBeTruthy();
+    expect(within(group).getByText(/nº 2: Avaliação inconclusiva — vigente/)).toBeTruthy();
   });
 
   test("parecer registrado é exibido com escopo, atribuição 'não avaliada' e marca de teste; novos registros ficam recolhidos", () => {
@@ -259,6 +360,9 @@ describe("EfficacyPanel · protocolo registrado, observação e parecer", () => 
         reviewerRole: "Revisão independente de RH",
         governance: { decision: "D9", state: "aprovado_para_piloto", source: "teste_sintetico" },
         createdAt: "2026-09-21T12:00:00Z",
+        sequence: 1,
+        supersedesId: null,
+        current: true,
       },
     });
     renderPanel(withVerdict, callbacks(), gateTest);

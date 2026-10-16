@@ -136,6 +136,16 @@ describe("comparabilidade e avaliação da observação", () => {
     expect(a.observedChange).toBe("nao_comparavel");
     expect(a.targetReached).toBeNull();
   });
+
+  test("leitura publicada: sem a linha de base resolvida pela publicação elegível a meta também não é dada (fail-closed)", () => {
+    const noBaseline = assessObservation({ protocol: base, observation: obs(), baselineValue: null, observedValue: 3.5 });
+    expect(noBaseline.targetReached).toBeNull();
+    expect(noBaseline.observedChange).toBe("nao_comparavel");
+    expect(noBaseline.reasons).toContain("baseline_sem_valor_resolvido");
+    // Medida da organização não depende de resolução: o valor do protocolo já é a linha de base.
+    const own = { ...base, indicator: { ...base.indicator, origin: "medida_da_organizacao" as const } };
+    expect(assessObservation({ protocol: own, observation: obs({ ref: null, value: 3.5 }), baselineValue: null, observedValue: 3.5 }).targetReached).toBe(true);
+  });
 });
 
 describe("estados da avaliação", () => {

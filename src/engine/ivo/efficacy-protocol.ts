@@ -252,7 +252,10 @@ export function assessObservation(input: AssessmentInput): Assessment {
 
   let targetReached: boolean | null = null;
   const target = protocol.target;
-  if (target?.kind === "numerico" && inWindow && comparability.comparable && finite(observedValue)) {
+  // Em leitura publicada a comparabilidade só está verificada quando a linha de base também foi
+  // resolvida pela publicação elegível: sem ela, nem a meta é dada como atingida/não atingida.
+  const baselineVerified = protocol.indicator.origin !== "leitura_publicada" || finite(baselineValue);
+  if (target?.kind === "numerico" && inWindow && comparability.comparable && baselineVerified && finite(observedValue)) {
     const decrease = protocol.indicator.direction === "diminuir";
     targetReached = decrease ? observedValue <= target.value : observedValue >= target.value;
   }

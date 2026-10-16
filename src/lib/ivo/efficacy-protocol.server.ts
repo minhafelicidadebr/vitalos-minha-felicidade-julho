@@ -17,6 +17,14 @@
 //     existe: pareceres conclusivos e observações sobre `leitura_publicada` ficam
 //     indisponíveis com motivo explícito (PI do roadmap).
 import { authorizeLedger, ledgerOf, type FibtActionLoopDeps } from "./fibt-action-loop.server";
+import {
+  PUBLISHED_UNAVAILABLE_MESSAGE,
+  createPublishedReadingResolver,
+  isCycleAfter,
+  listObservationCycles,
+  type PublishedReadingDeps,
+  type PublishedReadingOutcome,
+} from "./published-reading.server";
 import { isConclusiveAllowed, resolveEfficacyGovernanceGate, type GovernanceGate } from "./ivo-governance-gate.server";
 import { efficacyIssueLabel } from "./efficacy-labels";
 import { todayInSaoPaulo } from "./local-date";
@@ -24,6 +32,7 @@ import {
   EFFICACY_PROTOCOL_CONTRACT,
   EFFICACY_STATE_LABEL,
   assessObservation,
+  checkComparability,
   deriveEfficacyState,
   isIsoDate,
   validateEfficacyProtocol,
@@ -48,7 +57,10 @@ import type {
   EfficacyVerdictView,
   EfficacyWriteOutcome,
   LoadEfficacyOutcome,
+  PublishedItemView,
+  PublishedResolutionView,
 } from "./ivo-views";
+import { FIBT_SCALE_MAX, FIBT_SCALE_MIN } from "@/domain/instruments/fibt/fibt-instrument-types";
 
 // ─── Linhas e store ─────────────────────────────────────────────────────────
 export interface EfficacyProtocolRow extends EfficacyProtocolFields {
@@ -78,6 +90,12 @@ export interface EfficacyVerdictRow {
   id: string;
   orgId: string;
   protocolId: string;
+  /** Posição na cadeia do protocolo (1, 2, 3…): define o parecer vigente. */
+  sequence: number;
+  /** Parecer substituído por este (null no primeiro). */
+  supersedesId: string | null;
+  /** Chave de idempotência da tentativa. */
+  requestId: string;
   observationId: string | null;
   verdict: "meta_atingida" | "meta_nao_atingida" | "inconclusiva";
   claimScope: "execucao" | "resultado";
@@ -112,12 +130,20 @@ export interface EfficacyStore {
   updateProtocol(orgId: string, id: string, patch: Partial<EfficacyProtocolFields> | { status: "registered" }): Promise<StoreWrite>;
   insertObservation(row: Omit<EfficacyObservationRow, "id" | "createdAt">): Promise<StoreWrite>;
   insertVerdict(row: Omit<EfficacyVerdictRow, "id" | "createdAt">): Promise<StoreWrite>;
-  /** Referência da leitura publicada que originou a ação (nunca valor). */
-  deriveSourceRef(orgId: string, itemId: string): Promise<PublicationRef | null>;
+  /** Leitura publicada que originou a ação: REFERÊNCIA + onda e fator-fonte (nunca valor). */
+  sourceOf(orgId: string, itemId: string): Promise<ActionSource | null>;
+}
+/** Origem FIB-T da ação, derivada do banco (nunca do cliente). */
+export interface ActionSource {
+  ref: PublicationRef;
+  waveId: string;
+  factorId: string;
 }
 export interface EfficacyDeps extends FibtActionLoopDeps {
   efficacy?: EfficacyStore;
   governance?: () => GovernanceGate;
+  /** Resolução de leituras publicadas (PI-14): consulta Q2 e ondas da organização. */
+  published?: PublishedReadingDeps;
 }
 
 export const EMPTY_FIELDS: EfficacyProtocolFields = {
@@ -154,8 +180,17 @@ const REASON_MESSAGE: Record<string, string> = {
   nothing_to_revise: "Só é possível revisar um protocolo já registrado.",
   protocol_incomplete: "O protocolo está incompleto. Ele permanece em rascunho.",
   source_reference_unavailable: "Não foi possível derivar a referência da leitura publicada que originou a ação.",
-  published_reading_resolution_pending:
-    "Observação e parecer conclusivo sobre leitura publicada de outro ciclo ainda não estão disponíveis: a resolução protegida do valor não foi implementada. Nada foi gravado.",
+  published_reading_unavailable: "Não há leitura publicada elegível para esta referência. Nada foi gravado.",
+  invalid_cycle: "Informe o ciclo no formato AAAA-Tn (por exemplo, 2027-T1).",
+  cycle_required: "Escolha o ciclo da leitura publicada a observar.",
+  cycle_not_applicable: "Este protocolo usa medida da organização: informe data e valor, não um ciclo.",
+  same_cycle_as_baseline: "A leitura observada precisa ser de um ciclo diferente do da linha de base.",
+  cycle_not_after_baseline: "A leitura observada precisa ser de um ciclo posterior ao da linha de base.",
+  observation_not_comparable: "A leitura desse ciclo não é comparável com a linha de base segundo a regra do protocolo. Nada foi gravado.",
+  observation_already_recorded: "Já existe observação da leitura publicada desse ciclo neste protocolo.",
+  verdict_conflict: "Outro parecer foi emitido para este protocolo enquanto você preparava o seu. Recarregue, leia o parecer vigente e decida de novo.",
+  request_id_reused: "Este identificador de envio já foi usado em outro parecer.",
+  replacement_needs_reason: "Para substituir um parecer, registre o motivo (pelo menos 10 caracteres).",
   governance_pending:
     "A decisão D9 (parâmetros do protocolo de eficácia) ainda não foi aprovada. Nesta fase só o parecer 'inconclusiva' é aceito; o protocolo pode ser preparado e registrado.",
   invalid_date: "Data inválida ou no futuro.",
@@ -179,8 +214,25 @@ export function mapEfficacyDbError(error: { code?: string; message?: string } | 
   if (message.includes("efficacy_observation_outside_window")) return "observation_outside_window";
   if (message.includes("efficacy_verdict_reviewer_must_be_independent")) return "reviewer_not_independent";
   if (message.includes("efficacy_protocols_registered_complete")) return "protocol_incomplete";
+  if (message.includes("efficacy_observation_reference_not_comparable")) return "observation_not_comparable";
+  if (message.includes("efficacy_observation_cycle_not_after_baseline")) return "cycle_not_after_baseline";
+  if (message.includes("efficacy_observations_one_reading_per_cycle")) return "observation_already_recorded";
+  // Cadeia de pareceres: qualquer disputa pela mesma posição (sequence/request_id/sucessor) é conflito de vigência.
+  if (
+    message.includes("efficacy_verdicts_protocol_sequence_key") ||
+    message.includes("efficacy_verdicts_protocol_request_key") ||
+    message.includes("efficacy_verdict_sequence_conflict") ||
+    message.includes("efficacy_verdict_chain_invalid")
+  ) {
+    return "verdict_conflict";
+  }
   if (error?.code === "23505") return "draft_already_open";
   return "db_error";
+}
+
+/** Rejeição com mensagem própria (ex.: motivo de indisponibilidade da leitura publicada). */
+function rejectedWith(reason: string, message: string, errors: readonly string[] = []): EfficacyWriteOutcome {
+  return { ok: true, accepted: false, reason, message, errors: [...errors] };
 }
 
 // ─── Conversões puras ───────────────────────────────────────────────────────
@@ -209,12 +261,12 @@ export function draftToEngine(row: EfficacyProtocolFields & { revision: number }
     baseline:
       row.baselineObservedOn || row.baselinePopulation || row.baselineSource || row.baselineValue !== null || row.baselineRef
         ? {
-            observedOn: row.baselineObservedOn ?? "",
-            population: row.baselinePopulation ?? "",
-            source: row.baselineSource ?? "",
-            value: row.baselineValue,
-            ref: row.baselineRef,
-          }
+          observedOn: row.baselineObservedOn ?? "",
+          population: row.baselinePopulation ?? "",
+          source: row.baselineSource ?? "",
+          value: row.baselineValue,
+          ref: row.baselineRef,
+        }
         : null,
     target:
       row.targetKind === "numerico" && row.targetValue !== null
@@ -273,9 +325,12 @@ const observationView = (o: EfficacyObservationRow): EfficacyObservationView => 
   note: o.note,
   recordedAt: o.createdAt,
 });
-const verdictView = (v: EfficacyVerdictRow): EfficacyVerdictView => ({
+const verdictView = (v: EfficacyVerdictRow, current: boolean): EfficacyVerdictView => ({
   id: v.id,
   protocolId: v.protocolId,
+  sequence: v.sequence,
+  supersedesId: v.supersedesId,
+  current,
   observationId: v.observationId,
   verdict: v.verdict,
   claimScope: v.claimScope,
@@ -291,31 +346,59 @@ const verdictView = (v: EfficacyVerdictRow): EfficacyVerdictView => ({
 });
 
 const byRecency = <T extends { createdAt: string }>(a: T, b: T) => a.createdAt.localeCompare(b.createdAt);
+/** Observação mais recente: data do fato, depois registro, depois id (desempate determinístico; nunca "chegou por último"). */
 const latestObservation = (list: EfficacyObservationRow[]): EfficacyObservationRow | null =>
-  [...list].sort((a, b) => a.observedOn.localeCompare(b.observedOn) || byRecency(a, b)).at(-1) ?? null;
+  [...list].sort((a, b) => a.observedOn.localeCompare(b.observedOn) || byRecency(a, b) || a.id.localeCompare(b.id)).at(-1) ?? null;
+
+/** Cadeia de pareceres de UM protocolo, em ordem de sequence. O último é o VIGENTE. */
+const verdictChain = (verdicts: EfficacyVerdictRow[], orgId: string, protocolId: string): EfficacyVerdictRow[] =>
+  verdicts.filter((v) => v.orgId === orgId && v.protocolId === protocolId).sort((a, b) => a.sequence - b.sequence);
 
 function engineObservation(o: EfficacyObservationRow): EfficacyObservation {
   return { id: o.id, observedOn: o.observedOn, value: o.value, ref: o.ref };
 }
 
-/** Cálculo da observação mais recente — só quando o valor é resolvível sem violar a regra de referência. */
-function assessLatest(registered: EfficacyProtocolRow, observations: EfficacyObservationRow[]): EfficacyAssessmentView | null {
+/** Valores de leitura publicada resolvidos NA LEITURA para um item (nunca persistidos). */
+export interface PublishedContext {
+  view: PublishedItemView;
+  baselineValue: number | null;
+  observedValues: Record<string, number | null>;
+}
+
+/** Cálculo da observação mais recente. Em leitura publicada só com os valores resolvidos na leitura. */
+function assessLatest(registered: EfficacyProtocolRow, observations: EfficacyObservationRow[], ctx: PublishedContext | null): EfficacyAssessmentView | null {
   const latest = latestObservation(observations);
-  if (!latest || registered.indicatorOrigin !== "medida_da_organizacao") return null;
+  if (!latest) return null;
+  let baselineValue: number | null;
+  let observedValue: number | null;
+  if (registered.indicatorOrigin === "medida_da_organizacao") {
+    baselineValue = registered.baselineValue;
+    observedValue = latest.value;
+  } else {
+    if (!ctx) return null;
+    baselineValue = ctx.baselineValue;
+    observedValue = ctx.observedValues[latest.id] ?? null;
+  }
   const { protocol } = draftToEngine(registered);
-  const a = assessObservation({ protocol, observation: engineObservation(latest), baselineValue: registered.baselineValue, observedValue: latest.value });
+  const a = assessObservation({ protocol, observation: engineObservation(latest), baselineValue, observedValue });
   return {
     observationId: latest.id,
     observedChange: a.observedChange,
     delta: a.delta,
     changeIsDescriptiveOnly: a.changeIsDescriptiveOnly,
     targetReached: a.targetReached,
-    comparable: a.comparability.comparable,
+    // "Comparável" só quando as referências conferem E os dois valores foram resolvidos na leitura.
+    comparable: a.comparability.comparable && !a.reasons.includes("baseline_sem_valor_resolvido") && !a.reasons.includes("valor_observado_ausente"),
     reasons: [...a.reasons],
   };
 }
 
-export function buildEfficacyItemViews(data: EfficacyData, orgId: string, today: string): EfficacyItemView[] {
+export function buildEfficacyItemViews(
+  data: EfficacyData,
+  orgId: string,
+  today: string,
+  published: ReadonlyMap<string, PublishedContext> = new Map(),
+): EfficacyItemView[] {
   const protocols = data.protocols.filter((p) => p.orgId === orgId);
   const itemIds = [...new Set(protocols.map((p) => p.itemId))];
   return itemIds.map((itemId): EfficacyItemView => {
@@ -324,9 +407,10 @@ export function buildEfficacyItemViews(data: EfficacyData, orgId: string, today:
     const registeredList = own.filter((p) => p.status === "registered");
     const registered = registeredList.at(-1) ?? null;
     const observations = registered ? data.observations.filter((o) => o.orgId === orgId && o.protocolId === registered.id) : [];
-    const verdictRow = registered
-      ? ([...data.verdicts.filter((v) => v.orgId === orgId && v.protocolId === registered.id)].sort(byRecency).at(-1) ?? null)
-      : null;
+    // Vigência: último da CADEIA (sequence) do protocolo vigente — não o "mais recente por horário".
+    const chain = registered ? verdictChain(data.verdicts, orgId, registered.id) : [];
+    const verdictRow = chain.at(-1) ?? null;
+    const ctx = published.get(itemId) ?? null;
     const engine = registered ? draftToEngine(registered).protocol : null;
     const state = deriveEfficacyState({
       protocol: engine,
@@ -339,14 +423,72 @@ export function buildEfficacyItemViews(data: EfficacyData, orgId: string, today:
       registered: registered ? protocolView(registered) : null,
       previousRevisions: Math.max(0, registeredList.length - 1),
       observations: observations.sort((a, b) => a.observedOn.localeCompare(b.observedOn) || byRecency(a, b)).map(observationView),
-      verdict: verdictRow ? verdictView(verdictRow) : null,
+      verdict: verdictRow ? verdictView(verdictRow, true) : null,
+      verdictHistory: chain.map((v) => verdictView(v, v.id === verdictRow?.id)),
+      published: ctx ? ctx.view : null,
       state,
       stateLabel: EFFICACY_STATE_LABEL[state],
       windowStatus: engine ? windowStatus(engine, today) : null,
       registrationIssues: draft ? registrationIssues(draft) : [],
-      assessment: registered ? assessLatest(registered, observations) : null,
+      assessment: registered ? assessLatest(registered, observations, ctx) : null,
     };
   });
+}
+
+const toResolutionView = (r: PublishedReadingOutcome, cycleKey: string): PublishedResolutionView =>
+  r.state === "resolved"
+    ? { state: "resolved", value: r.value, publishedAt: r.publishedAt, cycleKey }
+    : { state: "unavailable", reason: r.reason, message: r.message };
+
+/**
+ * Resolve, NA LEITURA, as referências de cada protocolo registrado sobre leitura publicada.
+ * Os valores vivem só nesta estrutura (resposta e cálculo); nada volta ao banco.
+ */
+async function buildPublishedContexts(data: EfficacyData, orgId: string, store: EfficacyStore, deps: EfficacyDeps): Promise<Map<string, PublishedContext>> {
+  const out = new Map<string, PublishedContext>();
+  const resolve = createPublishedReadingResolver(deps.published);
+  const latestByItem = new Map<string, EfficacyProtocolRow>();
+  for (const p of data.protocols) {
+    if (p.orgId !== orgId || p.status !== "registered") continue;
+    const cur = latestByItem.get(p.itemId);
+    if (!cur || p.revision > cur.revision) latestByItem.set(p.itemId, p);
+  }
+  const manifestFactors = getFibtManifest().factors;
+  await Promise.all(
+    [...latestByItem.values()]
+      .filter((p) => p.indicatorOrigin === "leitura_publicada" && p.baselineRef)
+      .map(async (p) => {
+        const ref = p.baselineRef!;
+        const source = await store.sourceOf(orgId, p.itemId);
+        if (!source) return;
+        const base = { orgId, instrumentVersion: ref.instrumentVersion, calculationVersion: ref.calculationVersion, factorId: source.factorId };
+        const [baseline, cycles] = await Promise.all([
+          resolve({ ...base, cohortKey: ref.cohortKey, cycleKey: ref.cycleKey, waveId: source.waveId }),
+          listObservationCycles(orgId, ref.cycleKey, deps.published).catch(() => []),
+        ]);
+        const observedValues: Record<string, number | null> = {};
+        const observations: Record<string, PublishedResolutionView> = {};
+        for (const o of data.observations.filter((x) => x.orgId === orgId && x.protocolId === p.id && x.ref)) {
+          const r = await resolve({ ...base, cohortKey: o.ref!.cohortKey, cycleKey: o.ref!.cycleKey, instrumentVersion: o.ref!.instrumentVersion, calculationVersion: o.ref!.calculationVersion });
+          observations[o.id] = toResolutionView(r, o.ref!.cycleKey);
+          observedValues[o.id] = r.state === "resolved" ? r.value : null;
+        }
+        out.set(p.itemId, {
+          view: {
+            factorId: source.factorId,
+            factorName: manifestFactors.find((f) => f.id === source.factorId)?.name ?? source.factorId,
+            cohortKey: ref.cohortKey,
+            scale: { min: FIBT_SCALE_MIN, max: FIBT_SCALE_MAX },
+            baseline: toResolutionView(baseline, ref.cycleKey),
+            observationCycles: cycles,
+            observations,
+          },
+          baselineValue: baseline.state === "resolved" ? baseline.value : null,
+          observedValues,
+        });
+      }),
+  );
+  return out;
 }
 
 function governanceView(gate: GovernanceGate): EfficacyGovernanceView {
@@ -369,8 +511,10 @@ export async function loadEfficacyForSession(input: { accessToken?: string }, de
   const auth = await authorizeLedger(input.accessToken, deps);
   if (!auth.ok) return auth;
   try {
-    const data = await storeOf(deps).load(auth.orgId);
-    return { ok: true, items: buildEfficacyItemViews(data, auth.orgId, todayOf(deps)), governance: governanceView(gateOf(deps)) };
+    const store = storeOf(deps);
+    const data = await store.load(auth.orgId);
+    const published = await buildPublishedContexts(data, auth.orgId, store, deps);
+    return { ok: true, items: buildEfficacyItemViews(data, auth.orgId, todayOf(deps), published), governance: governanceView(gateOf(deps)) };
   } catch {
     return { ok: false, category: "backend", error: "Os protocolos de eficácia não puderam ser carregados agora." };
   }
@@ -386,6 +530,7 @@ async function authorizeItem(accessToken: string | undefined, itemId: string, de
 
 const toWrite = (r: StoreWrite): EfficacyWriteOutcome =>
   r.accepted ? { ok: true, accepted: true, id: r.id } : rejected(r.reason ?? "db_error");
+const replayOf = (id: string): EfficacyWriteOutcome => ({ ok: true, accepted: true, id, replayed: true });
 
 /** Normaliza o rascunho: valor de leitura publicada nunca é mantido; referência só em leitura publicada. */
 export function normalizeDraftFields(fields: EfficacyProtocolFields): EfficacyProtocolFields {
@@ -423,9 +568,9 @@ export async function saveEfficacyDraft(
     if (!draft && own.some((p) => p.status === "registered")) return rejected("protocol_registered_use_revision");
     const merged = normalizeDraftFields({ ...(draft ? fieldsOf(draft) : EMPTY_FIELDS), ...input.fields });
     if (input.useSourceAsBaseline && merged.indicatorOrigin === "leitura_publicada") {
-      const ref = await store.deriveSourceRef(a.auth.orgId, input.itemId);
-      if (!ref) return rejected("source_reference_unavailable");
-      merged.baselineRef = ref;
+      const source = await store.sourceOf(a.auth.orgId, input.itemId);
+      if (!source) return rejected("source_reference_unavailable");
+      merged.baselineRef = source.ref;
       merged.baselineValue = null;
     }
     if (draft) return toWrite(await store.updateProtocol(a.auth.orgId, draft.id, merged));
@@ -474,17 +619,85 @@ function registeredOf(data: EfficacyData, orgId: string, itemId: string): Effica
   return data.protocols.filter((p) => p.orgId === orgId && p.itemId === itemId && p.status === "registered").sort((x, y) => x.revision - y.revision).at(-1) ?? null;
 }
 
-export async function recordEfficacyObservation(
-  input: { accessToken?: string; itemId: string; observedOn: string; value: number; note?: string },
-  deps: EfficacyDeps = {},
+/**
+ * Observação de um protocolo registrado. Duas formas, nunca misturadas:
+ *   · `medida_da_organizacao`: `{ observedOn, value }` informados pela organização;
+ *   · `leitura_publicada`: `{ cycleKey }` — o SERVIDOR resolve a publicação elegível desse ciclo
+ *     (PI-14), deriva a data do fato da publicação e grava SÓ a referência (nenhum valor).
+ */
+export interface ObservationRequest {
+  accessToken?: string;
+  itemId: string;
+  observedOn?: string;
+  value?: number;
+  note?: string;
+  cycleKey?: string;
+}
+
+async function recordPublishedObservation(
+  input: ObservationRequest,
+  registered: EfficacyProtocolRow,
+  data: EfficacyData,
+  auth: { orgId: string; userId: string },
+  store: EfficacyStore,
+  deps: EfficacyDeps,
 ): Promise<EfficacyWriteOutcome> {
+  const baseline = registered.baselineRef;
+  if (!baseline || !registered.comparisonRule) return rejected("source_reference_unavailable");
+  if (input.value !== undefined || input.observedOn !== undefined) return rejected("cycle_required");
+  if (!input.cycleKey) return rejected("cycle_required");
+  const cycleKey = normalizeCycleKey(input.cycleKey);
+  if (!cycleKey) return rejected("invalid_cycle");
+  if (cycleKey === baseline.cycleKey) return rejected("same_cycle_as_baseline");
+  if (!isCycleAfter(cycleKey, baseline.cycleKey)) return rejected("cycle_not_after_baseline");
+
+  // Reenvio: a leitura desse ciclo já foi registrada neste protocolo ⇒ sucesso idempotente, sem duplicar.
+  const existing = data.observations.find((o) => o.orgId === auth.orgId && o.protocolId === registered.id && o.ref?.cycleKey === cycleKey);
+  if (existing) return replayOf(existing.id);
+
+  const source = await store.sourceOf(auth.orgId, input.itemId);
+  if (!source) return rejected("source_reference_unavailable");
+  const resolved = await createPublishedReadingResolver(deps.published)({
+    orgId: auth.orgId,
+    cohortKey: baseline.cohortKey,
+    cycleKey,
+    instrumentVersion: baseline.instrumentVersion,
+    calculationVersion: baseline.calculationVersion,
+    factorId: source.factorId,
+  });
+  if (resolved.state === "unavailable") return rejectedWith("published_reading_unavailable", resolved.message, [resolved.reason]);
+
+  // Resolver não aprova comparabilidade: a regra DO PROTOCOLO é conferida sobre as referências.
+  const comparability = checkComparability(baseline, resolved.ref, { ...registered.comparisonRule, requirePublished: true });
+  if (!comparability.comparable) return rejected("observation_not_comparable", comparability.reasons);
+
+  // A data do fato é a da PUBLICAÇÃO (civil, America/Sao_Paulo) — nunca digitada.
+  const observedOn = todayInSaoPaulo(new Date(resolved.publishedAt));
+  if (observedOn < (registered.windowStart ?? "") || observedOn > (registered.windowEnd ?? "")) {
+    return rejectedWith("observation_outside_window", `A leitura de ${cycleKey} foi publicada em ${observedOn.split("-").reverse().join("/")}, fora da janela do protocolo.`);
+  }
+  const write = await store.insertObservation({
+    orgId: auth.orgId, protocolId: registered.id, observedOn, value: null, ref: resolved.ref, note: (input.note ?? "").trim(), recordedBy: auth.userId,
+  });
+  if (!write.accepted && write.reason === "observation_already_recorded") {
+    // Corrida entre dois envios do mesmo ciclo: o índice único decidiu; devolve o que ficou.
+    const again = (await store.load(auth.orgId)).observations.find((o) => o.protocolId === registered.id && o.ref?.cycleKey === cycleKey);
+    if (again) return replayOf(again.id);
+  }
+  return toWrite(write);
+}
+
+export async function recordEfficacyObservation(input: ObservationRequest, deps: EfficacyDeps = {}): Promise<EfficacyWriteOutcome> {
   const a = await authorizeItem(input.accessToken, input.itemId, deps);
   if (a.fail) return a.fail;
   const store = storeOf(deps);
   try {
-    const registered = registeredOf(await store.load(a.auth.orgId), a.auth.orgId, input.itemId);
+    const data = await store.load(a.auth.orgId);
+    const registered = registeredOf(data, a.auth.orgId, input.itemId);
     if (!registered) return rejected("protocol_not_found");
-    if (registered.indicatorOrigin === "leitura_publicada") return rejected("published_reading_resolution_pending");
+    if (registered.indicatorOrigin === "leitura_publicada") return recordPublishedObservation(input, registered, data, a.auth, store, deps);
+    if (input.cycleKey !== undefined) return rejected("cycle_not_applicable");
+    if (input.observedOn === undefined || input.value === undefined) return rejected("invalid_value");
     if (!isIsoDate(input.observedOn) || input.observedOn > todayOf(deps)) return rejected("invalid_date");
     if (!Number.isFinite(input.value)) return rejected("invalid_value");
     if (input.observedOn < (registered.windowStart ?? "") || input.observedOn > (registered.windowEnd ?? "")) return rejected("observation_outside_window");
@@ -506,8 +719,27 @@ export interface VerdictRequest {
   limitations?: string[];
   /** Só para meta QUALITATIVA: o revisor declara se foi atingida. */
   qualitativeTargetReached?: boolean | null;
+  /**
+   * Chave de idempotência DESTA tentativa (uuid gerado pelo cliente). Reenvio com a mesma chave
+   * devolve o mesmo parecer (`replayed`), sem duplicar; a mesma chave em outro parecer é recusada.
+   */
+  requestId: string;
+  /**
+   * Parecer vigente que o revisor VIU (null = nenhum). Se o vigente for outro, nada é gravado
+   * (`verdict_conflict`): ninguém substitui um parecer que não leu, e dois envios concorrentes
+   * sobre o mesmo vigente não produzem dois sucessores.
+   */
+  expectedVerdictId: string | null;
 }
 
+/**
+ * REGRA DE VIGÊNCIA (spec C8 §3.1): pareceres são imutáveis e formam uma cadeia por protocolo
+ * (sequence 1,2,3…; supersedes_id aponta o substituído). O vigente é o último da cadeia do
+ * protocolo vigente. Quem pode emitir/substituir: administrador da organização que NÃO redigiu
+ * nenhuma revisão do protocolo deste item; substituir exige motivo (≥10 caracteres) e, se
+ * conclusivo, D9 aprovada. O banco repete tudo (gatilho + UNIQUE), então a corrida é decidida por
+ * posição na cadeia, não por horário de chegada.
+ */
 export async function recordEfficacyVerdict(input: VerdictRequest, deps: EfficacyDeps = {}): Promise<EfficacyWriteOutcome> {
   const a = await authorizeItem(input.accessToken, input.itemId, deps);
   if (a.fail) return a.fail;
@@ -516,18 +748,45 @@ export async function recordEfficacyVerdict(input: VerdictRequest, deps: Efficac
     const data = await store.load(a.auth.orgId);
     const registered = registeredOf(data, a.auth.orgId, input.itemId);
     if (!registered) return rejected("protocol_not_found");
-    if (registered.createdBy === a.auth.userId) return rejected("reviewer_not_independent");
+    // Independência: quem redigiu QUALQUER revisão do protocolo deste item não emite parecer.
+    if (data.protocols.some((p) => p.orgId === a.auth.orgId && p.itemId === input.itemId && p.createdBy === a.auth.userId)) {
+      return rejected("reviewer_not_independent");
+    }
+    const chain = verdictChain(data.verdicts, a.auth.orgId, registered.id);
+    const sameRequest = chain.find((v) => v.requestId === input.requestId);
+    if (sameRequest) {
+      return sameRequest.reviewerUserId === a.auth.userId && sameRequest.verdict === input.verdict ? replayOf(sameRequest.id) : rejected("request_id_reused");
+    }
+    const current = chain.at(-1) ?? null;
+    if ((current?.id ?? null) !== (input.expectedVerdictId ?? null)) return rejected("verdict_conflict");
+    if (current && (input.reason ?? "").trim().length < 10) return rejected("replacement_needs_reason");
+
     const gate = gateOf(deps);
     const conclusive = input.verdict !== "inconclusiva";
     if (conclusive && !isConclusiveAllowed(gate)) return rejected("governance_pending");
-    if (conclusive && registered.indicatorOrigin === "leitura_publicada") return rejected("published_reading_resolution_pending");
 
     const { protocol } = draftToEngine(registered);
     const observation = latestObservation(data.observations.filter((o) => o.orgId === a.auth.orgId && o.protocolId === registered.id));
-    const assessment: Assessment | null =
-      observation && registered.indicatorOrigin === "medida_da_organizacao"
-        ? assessObservation({ protocol, observation: engineObservation(observation), baselineValue: registered.baselineValue, observedValue: observation.value })
-        : null;
+    let assessment: Assessment | null = null;
+    if (observation && registered.indicatorOrigin === "medida_da_organizacao") {
+      assessment = assessObservation({ protocol, observation: engineObservation(observation), baselineValue: registered.baselineValue, observedValue: observation.value });
+    } else if (observation && registered.indicatorOrigin === "leitura_publicada" && observation.ref && registered.baselineRef) {
+      // PI-14: os dois valores são resolvidos AGORA, pela fronteira de publicação; nenhum é persistido.
+      const source = await store.sourceOf(a.auth.orgId, input.itemId);
+      if (!source) return rejected("source_reference_unavailable");
+      const resolve = createPublishedReadingResolver(deps.published);
+      const base = { orgId: a.auth.orgId, factorId: source.factorId };
+      const [b, o] = await Promise.all([
+        resolve({ ...base, cohortKey: registered.baselineRef.cohortKey, cycleKey: registered.baselineRef.cycleKey, instrumentVersion: registered.baselineRef.instrumentVersion, calculationVersion: registered.baselineRef.calculationVersion, waveId: source.waveId }),
+        resolve({ ...base, cohortKey: observation.ref.cohortKey, cycleKey: observation.ref.cycleKey, instrumentVersion: observation.ref.instrumentVersion, calculationVersion: observation.ref.calculationVersion }),
+      ]);
+      if (b.state === "resolved" && o.state === "resolved") {
+        assessment = assessObservation({ protocol, observation: engineObservation(observation), baselineValue: b.value, observedValue: o.value });
+      } else if (conclusive) {
+        const why = b.state === "unavailable" ? b : (o as Extract<PublishedReadingOutcome, { state: "unavailable" }>);
+        return rejectedWith("published_reading_unavailable", why.message, [why.reason]);
+      }
+    }
 
     const attribution = { status: input.attribution?.status ?? "nao_avaliada", design: input.attribution?.design };
     const targetReached = !conclusive
@@ -549,27 +808,35 @@ export async function recordEfficacyVerdict(input: VerdictRequest, deps: Efficac
     const errors = validateVerdict(protocol, assessment, verdictInput);
     if (errors.length > 0) return rejected("verdict_invalid", errors);
 
-    return toWrite(
-      await store.insertVerdict({
-        orgId: a.auth.orgId,
-        protocolId: registered.id,
-        observationId: observation?.id ?? null,
-        verdict: input.verdict,
-        claimScope: protocol.indicator.kind,
-        evidenceGrade: input.evidenceGrade,
-        observedChange: verdictInput.observedChange,
-        targetReached,
-        attributionStatus: attribution.status,
-        attributionDesign: attribution.design?.trim() || null,
-        reason: (input.reason ?? "").trim(),
-        limitations: (input.limitations ?? []).map((l) => l.trim()).filter(Boolean),
-        reviewerUserId: a.auth.userId,
-        reviewerRole: registered.reviewerRole ?? "",
-        governanceDecision: gate.decisionId,
-        governanceState: gate.state,
-        governanceSource: gate.source,
-      }),
-    );
+    const write = await store.insertVerdict({
+      orgId: a.auth.orgId,
+      protocolId: registered.id,
+      sequence: (current?.sequence ?? 0) + 1,
+      supersedesId: current?.id ?? null,
+      requestId: input.requestId,
+      observationId: observation?.id ?? null,
+      verdict: input.verdict,
+      claimScope: protocol.indicator.kind,
+      evidenceGrade: input.evidenceGrade,
+      observedChange: verdictInput.observedChange,
+      targetReached,
+      attributionStatus: attribution.status,
+      attributionDesign: attribution.design?.trim() || null,
+      reason: (input.reason ?? "").trim(),
+      limitations: (input.limitations ?? []).map((l) => l.trim()).filter(Boolean),
+      reviewerUserId: a.auth.userId,
+      reviewerRole: registered.reviewerRole ?? "",
+      governanceDecision: gate.decisionId,
+      governanceState: gate.state,
+      governanceSource: gate.source,
+    });
+    if (!write.accepted && write.reason === "verdict_conflict") {
+      // Perdeu a corrida pela posição na cadeia. Se o vencedor é o MESMO pedido (reenvio concorrente),
+      // é sucesso idempotente; se é outro parecer, o revisor precisa reler o vigente.
+      const winner = verdictChain((await store.load(a.auth.orgId)).verdicts, a.auth.orgId, registered.id).find((v) => v.requestId === input.requestId);
+      if (winner && winner.reviewerUserId === a.auth.userId && winner.verdict === input.verdict) return replayOf(winner.id);
+    }
+    return toWrite(write);
   } catch {
     return rejected("db_error");
   }
@@ -644,7 +911,7 @@ export function createSupabaseEfficacyStore(): EfficacyStore {
       const [p, o, v] = await Promise.all([
         db.from("efficacy_protocols").select("*").eq("org_id", orgId).order("revision", { ascending: true }),
         db.from("efficacy_observations").select("*").eq("org_id", orgId).order("observed_on", { ascending: true }),
-        db.from("efficacy_verdicts").select("*").eq("org_id", orgId).order("created_at", { ascending: true }),
+        db.from("efficacy_verdicts").select("*").eq("org_id", orgId).order("sequence", { ascending: true }),
       ]);
       if (p.error || o.error || v.error) throw new Error("IVO_EFFICACY_READ_FAILED");
       return {
@@ -656,6 +923,7 @@ export function createSupabaseEfficacyStore(): EfficacyStore {
         })),
         verdicts: (v.data as Array<Record<string, unknown>>).map((r) => ({
           id: String(r.id), orgId: String(r.org_id), protocolId: String(r.protocol_id), observationId: (r.observation_id as string | null) ?? null,
+          sequence: Number(r.sequence), supersedesId: (r.supersedes_id as string | null) ?? null, requestId: String(r.request_id),
           verdict: r.verdict as EfficacyVerdictRow["verdict"], claimScope: r.claim_scope as EfficacyVerdictRow["claimScope"],
           evidenceGrade: r.evidence_grade as EvidenceGrade, observedChange: r.observed_change as EfficacyVerdictRow["observedChange"],
           targetReached: (r.target_reached as boolean | null) ?? null, attributionStatus: r.attribution_status as EfficacyVerdictRow["attributionStatus"],
@@ -695,7 +963,8 @@ export function createSupabaseEfficacyStore(): EfficacyStore {
       const { data, error } = await db
         .from("efficacy_verdicts")
         .insert({
-          org_id: row.orgId, protocol_id: row.protocolId, observation_id: row.observationId, verdict: row.verdict, claim_scope: row.claimScope,
+          org_id: row.orgId, protocol_id: row.protocolId, sequence: row.sequence, supersedes_id: row.supersedesId, request_id: row.requestId,
+          observation_id: row.observationId, verdict: row.verdict, claim_scope: row.claimScope,
           evidence_grade: row.evidenceGrade, observed_change: row.observedChange, target_reached: row.targetReached,
           attribution_status: row.attributionStatus, attribution_design: row.attributionDesign, reason: row.reason, limitations: row.limitations,
           reviewer_user_id: row.reviewerUserId, reviewer_role: row.reviewerRole, governance_decision: row.governanceDecision,
@@ -705,26 +974,31 @@ export function createSupabaseEfficacyStore(): EfficacyStore {
         .single();
       return written(data, error);
     },
-    async deriveSourceRef(orgId, itemId) {
+    async sourceOf(orgId, itemId) {
       const db = await admin();
       const { data: item } = await db
         .from("action_items")
-        .select("plan_id, source_cohort_id, source_instrument_version")
+        .select("plan_id, source_wave_id, source_factor_id, source_cohort_id, source_instrument_version")
         .eq("id", itemId)
         .eq("org_id", orgId)
         .maybeSingle();
-      if (!item?.source_cohort_id || !item.source_instrument_version) return null;
+      if (!item?.source_cohort_id || !item.source_instrument_version || !item.source_wave_id || !item.source_factor_id) return null;
       const [{ data: cohort }, { data: plan }] = await Promise.all([
         db.from("wave_cohorts").select("key").eq("id", item.source_cohort_id).eq("org_id", orgId).maybeSingle(),
         db.from("action_plans").select("cycle_key").eq("id", item.plan_id).eq("org_id", orgId).maybeSingle(),
       ]);
-      if (!cohort?.key || !plan?.cycle_key) return null;
+      const cycleKey = normalizeCycleKey(plan?.cycle_key ? String(plan.cycle_key) : null);
+      if (!cohort?.key || !cycleKey) return null;
       return {
-        cohortKey: String(cohort.key),
-        cycleKey: normalizeCycleKey(String(plan.cycle_key)) ?? String(plan.cycle_key),
-        instrumentVersion: String(item.source_instrument_version),
-        calculationVersion: `fibt-manifest/${item.source_instrument_version ?? getFibtManifest().instrument_version}`,
-        publicationState: "published",
+        waveId: String(item.source_wave_id),
+        factorId: String(item.source_factor_id),
+        ref: {
+          cohortKey: String(cohort.key),
+          cycleKey,
+          instrumentVersion: String(item.source_instrument_version),
+          calculationVersion: `fibt-manifest/${item.source_instrument_version}`,
+          publicationState: "published",
+        },
       };
     },
   };

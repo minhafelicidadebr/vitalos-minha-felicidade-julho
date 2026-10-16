@@ -64,11 +64,13 @@ BEGIN
   INSERT INTO auth.users (id, email) VALUES
     ('a8000000-0000-4000-8000-0000000000a9', 'admin-c8-a@exemplo.invalid'),
     ('a8000000-0000-4000-8000-0000000000aa', 'revisor-c8-a@exemplo.invalid'),
+    ('a8000000-0000-4000-8000-0000000000ab', 'terceiro-c8-a@exemplo.invalid'),
     ('a8000000-0000-4000-8000-0000000000b9', 'admin-c8-b@exemplo.invalid')
   ON CONFLICT (id) DO NOTHING;
   INSERT INTO public.profiles (id, org_id, role, display_name) VALUES
     ('a8000000-0000-4000-8000-0000000000a9', 'a8000000-0000-4000-8000-0000000000a1', 'RH_ADMIN', 'Admin C8 A'),
     ('a8000000-0000-4000-8000-0000000000aa', 'a8000000-0000-4000-8000-0000000000a1', 'RH_ADMIN', 'Revisor C8 A'),
+    ('a8000000-0000-4000-8000-0000000000ab', 'a8000000-0000-4000-8000-0000000000a1', 'RH_ADMIN', 'Terceiro C8 A'),
     ('a8000000-0000-4000-8000-0000000000b9', 'a8000000-0000-4000-8000-0000000000b1', 'RH_ADMIN', 'Admin C8 B')
   ON CONFLICT (id) DO NOTHING;
   INSERT INTO public.action_plans (id, org_id, cycle_key, season_name, created_by) VALUES
@@ -78,6 +80,7 @@ BEGIN
   INSERT INTO public.action_items (id, plan_id, org_id, rank, lever_id, title, effort, start_week, end_week, milestone_week, weeks_budget) VALUES
     ('a8000000-0000-4000-8000-0000000000a3', 'a8000000-0000-4000-8000-0000000000a2', 'a8000000-0000-4000-8000-0000000000a1', 1, 'c8:a1', 'Ação A1', 'medio', 1, 13, 7, 13),
     ('a8000000-0000-4000-8000-0000000000a4', 'a8000000-0000-4000-8000-0000000000a2', 'a8000000-0000-4000-8000-0000000000a1', 2, 'c8:a2', 'Ação A2', 'medio', 1, 13, 7, 13),
+    ('a8000000-0000-4000-8000-0000000000a5', 'a8000000-0000-4000-8000-0000000000a2', 'a8000000-0000-4000-8000-0000000000a1', 3, 'c8:a3', 'Ação A3', 'medio', 1, 13, 7, 13),
     ('a8000000-0000-4000-8000-0000000000b3', 'a8000000-0000-4000-8000-0000000000b2', 'a8000000-0000-4000-8000-0000000000b1', 1, 'c8:b1', 'Ação B1', 'medio', 1, 13, 7, 13)
   ON CONFLICT (id) DO NOTHING;
 END
@@ -189,6 +192,10 @@ DECLARE
   c_rev CONSTANT UUID := 'a8000000-0000-4000-8000-0000000000aa';
   v_pm  UUID := 'a8000000-0000-4000-8000-00000000d001'; -- medida_da_organizacao
   v_obs UUID := 'a8000000-0000-4000-8000-00000000d101';
+  v_v1  UUID := 'a8000000-0000-4000-8000-00000000d201';
+  v_v2  UUID := 'a8000000-0000-4000-8000-00000000d202';
+  v_v3  UUID := 'a8000000-0000-4000-8000-00000000d203';
+  v_req1 UUID := 'a8000000-0000-4000-8000-00000000d2f1';
   v_f   TEXT[] := '{}';
 BEGIN
   IF to_regclass('public.efficacy_protocols') IS NULL THEN RETURN; END IF;
@@ -224,36 +231,67 @@ BEGIN
   v_f := v_f || _proof.c8_expect('UPDATE de observação', format($q$UPDATE public.efficacy_observations SET value = 9 WHERE id = %L$q$, v_obs), 'raised:42501');
   v_f := v_f || _proof.c8_expect('DELETE de observação', format($q$DELETE FROM public.efficacy_observations WHERE id = %L$q$, v_obs), 'raised:42501');
 
-  -- pareceres
+  -- pareceres: cadeia linear por protocolo (sequence + supersedes_id), idempotência (request_id),
+  -- governança registrada no próprio parecer e independência do revisor.
+  -- (a) rejeições com a cadeia vazia
   v_f := v_f || _proof.c8_expect('conclusivo com governança em proposta', format(
-    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
-       VALUES (%L, %L, %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', TRUE, %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_pm, v_obs, c_rev), 'raised:23514');
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, request_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 1, gen_random_uuid(), %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', TRUE, %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_pm, v_obs, c_rev), 'raised:23514');
   v_f := v_f || _proof.c8_expect('revisor = autor do protocolo', format(
-    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
-       VALUES (%L, %L, %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', TRUE, %L, 'Revisão sintética', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, c_a, v_pm, v_obs, c_u), 'raised:42501');
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, request_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 1, gen_random_uuid(), %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', TRUE, %L, 'Revisão sintética', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, c_a, v_pm, v_obs, c_u), 'raised:42501');
   v_f := v_f || _proof.c8_expect('papel do revisor diferente', format(
-    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
-       VALUES (%L, %L, %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', TRUE, %L, 'Outro papel', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, c_a, v_pm, v_obs, c_rev), 'raised:42501');
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, request_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 1, gen_random_uuid(), %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', TRUE, %L, 'Outro papel', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, c_a, v_pm, v_obs, c_rev), 'raised:42501');
   v_f := v_f || _proof.c8_expect('meta atingida com target_reached falso', format(
-    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
-       VALUES (%L, %L, %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', FALSE, %L, 'Revisão sintética', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, c_a, v_pm, v_obs, c_rev), 'raised:23514');
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, request_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 1, gen_random_uuid(), %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', FALSE, %L, 'Revisão sintética', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, c_a, v_pm, v_obs, c_rev), 'raised:23514');
   v_f := v_f || _proof.c8_expect('atribuição sem desenho', format(
-    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, attribution_status, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
-       VALUES (%L, %L, %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', TRUE, 'sustentada_por_desenho', %L, 'Revisão sintética', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, c_a, v_pm, v_obs, c_rev), 'raised:23514');
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, request_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, attribution_status, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 1, gen_random_uuid(), %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', TRUE, 'sustentada_por_desenho', %L, 'Revisão sintética', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, c_a, v_pm, v_obs, c_rev), 'raised:23514');
   v_f := v_f || _proof.c8_expect('inconclusivo sem motivo', format(
-    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, verdict, claim_scope, evidence_grade, observed_change, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
-       VALUES (%L, %L, 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_pm, c_rev), 'raised:23514');
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, request_id, verdict, claim_scope, evidence_grade, observed_change, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 1, gen_random_uuid(), 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_pm, c_rev), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('primeiro parecer com sequência 2', format(
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, request_id, verdict, claim_scope, evidence_grade, observed_change, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 2, gen_random_uuid(), 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', 'Sem dados comparáveis na janela', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_pm, c_rev), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('primeiro parecer apontando um substituído', format(
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, supersedes_id, request_id, verdict, claim_scope, evidence_grade, observed_change, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 1, gen_random_uuid(), gen_random_uuid(), 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', 'Sem dados comparáveis na janela', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_pm, c_rev), 'raised:23514');
+
+  -- (b) a cadeia: 1 (inconclusivo, D9 pendente) → 2 (favorável, D9 de teste) → 3 (desfavorável)
   v_f := v_f || _proof.c8_expect('inconclusivo com motivo e governança pendente', format(
-    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, verdict, claim_scope, evidence_grade, observed_change, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
-       VALUES (%L, %L, 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', 'Sem dados comparáveis na janela', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_pm, c_rev), 'executed');
-  v_f := v_f || _proof.c8_expect('favorável com governança de teste', format(
-    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
-       VALUES (%L, %L, %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', TRUE, %L, 'Revisão sintética', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, c_a, v_pm, v_obs, c_rev), 'executed');
-  v_f := v_f || _proof.c8_expect('desfavorável com governança de teste', format(
-    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
-       VALUES (%L, %L, %L, 'meta_nao_atingida', 'resultado', 'pre_pos', 'melhorou', FALSE, %L, 'Revisão sintética', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, c_a, v_pm, v_obs, c_rev), 'executed');
+    $q$INSERT INTO public.efficacy_verdicts (id, org_id, protocol_id, sequence, request_id, verdict, claim_scope, evidence_grade, observed_change, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, %L, 1, %L, 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', 'Sem dados comparáveis na janela', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, v_v1, c_a, v_pm, v_req1, c_rev), 'executed');
+  v_f := v_f || _proof.c8_expect('sequência repetida (perdeu a corrida)', format(
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, request_id, verdict, claim_scope, evidence_grade, observed_change, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 1, gen_random_uuid(), 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', 'Outro parecer na mesma posição', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_pm, c_rev), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('pular sequência', format(
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, supersedes_id, request_id, verdict, claim_scope, evidence_grade, observed_change, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 3, %L, gen_random_uuid(), 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', 'Pulando uma posição da cadeia', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_pm, v_v1, c_rev), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('sucessor errado (não é o vigente)', format(
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, supersedes_id, request_id, verdict, claim_scope, evidence_grade, observed_change, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 2, gen_random_uuid(), gen_random_uuid(), 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', 'Apontando um parecer inexistente', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_pm, c_rev), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('substituição sem motivo', format(
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, supersedes_id, request_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 2, %L, gen_random_uuid(), %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', TRUE, %L, 'Revisão sintética', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, c_a, v_pm, v_v1, v_obs, c_rev), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('favorável substitui o inconclusivo (D9 de teste)', format(
+    $q$INSERT INTO public.efficacy_verdicts (id, org_id, protocol_id, sequence, supersedes_id, request_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, %L, 2, %L, gen_random_uuid(), %L, 'meta_atingida', 'resultado', 'pre_pos', 'melhorou', TRUE, 'Observação na janela supera a meta sintética', %L, 'Revisão sintética', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, v_v2, c_a, v_pm, v_v1, v_obs, c_rev), 'executed');
+  v_f := v_f || _proof.c8_expect('mesma request_id em outro parecer', format(
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, supersedes_id, request_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 3, %L, %L, %L, 'meta_nao_atingida', 'resultado', 'pre_pos', 'melhorou', FALSE, 'Reenvio com a chave de outra tentativa', %L, 'Revisão sintética', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, c_a, v_pm, v_v2, v_req1, v_obs, c_rev), 'raised:23505');
+  v_f := v_f || _proof.c8_expect('desfavorável substitui o favorável (D9 de teste)', format(
+    $q$INSERT INTO public.efficacy_verdicts (id, org_id, protocol_id, sequence, supersedes_id, request_id, observation_id, verdict, claim_scope, evidence_grade, observed_change, target_reached, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, %L, 3, %L, gen_random_uuid(), %L, 'meta_nao_atingida', 'resultado', 'pre_pos', 'melhorou', FALSE, 'Correção do critério da meta pelo revisor', %L, 'Revisão sintética', 'D9', 'aprovado_para_piloto', 'teste_sintetico')$q$, v_v3, c_a, v_pm, v_v2, v_obs, c_rev), 'executed');
   v_f := v_f || _proof.c8_expect('UPDATE de parecer', $q$UPDATE public.efficacy_verdicts SET reason = 'x'$q$, 'raised:42501');
   v_f := v_f || _proof.c8_expect('DELETE de parecer', $q$DELETE FROM public.efficacy_verdicts$q$, 'raised:42501');
+  IF (SELECT count(*) FROM public.efficacy_verdicts WHERE protocol_id = v_pm) <> 3 THEN
+    v_f := v_f || 'a cadeia deveria ter exatamente 3 pareceres';
+  END IF;
+  IF (SELECT array_agg(sequence ORDER BY sequence) FROM public.efficacy_verdicts WHERE protocol_id = v_pm) IS DISTINCT FROM ARRAY[1,2,3] THEN
+    v_f := v_f || 'sequências da cadeia fora de ordem';
+  END IF;
 
   -- origem publicada: só referência
   v_f := v_f || _proof.c8_expect('ação A1 segue com protocolo publicado', format(
@@ -266,6 +304,138 @@ BEGIN
   RAISE NOTICE 'PROVEN: C8_OBSERVATION_VERDICT_GUARDS=OK';
 END
 $bloco2$;
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- BLOCO 2b · PI-14 — observação sobre LEITURA PUBLICADA: só referência, mesmo recorte e
+-- versões do baseline, ciclo posterior, uma por ciclo (service_role)
+-- ═══════════════════════════════════════════════════════════════════════════
+DO $bloco2b$
+DECLARE
+  c_a   CONSTANT UUID := 'a8000000-0000-4000-8000-0000000000a1';
+  c_ia3 CONSTANT UUID := 'a8000000-0000-4000-8000-0000000000a5';
+  c_u   CONSTANT UUID := 'a8000000-0000-4000-8000-0000000000a9';
+  v_pp  UUID := 'a8000000-0000-4000-8000-00000000d301';
+  v_f   TEXT[] := '{}';
+  v_ref CONSTANT TEXT := '{"cohortKey":"operacoes","cycleKey":"2026-T4","instrumentVersion":"1.0.0","calculationVersion":"fibt-manifest/1.0.0","publicationState":"published"}';
+BEGIN
+  IF to_regclass('public.efficacy_protocols') IS NULL THEN RETURN; END IF;
+  PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  EXECUTE 'SET LOCAL ROLE service_role';
+
+  v_f := v_f || _proof.c8_expect('protocolo de leitura publicada (rascunho)', format(
+    $q$INSERT INTO public.efficacy_protocols (id, org_id, item_id, revision, created_by, objective, indicator_label, indicator_kind, indicator_origin, unit, direction,
+         baseline_observed_on, baseline_population, baseline_source, baseline_ref, target_kind, target_value, meaningful_difference,
+         window_start, window_end, source, comparison_rule, responsible_role, reviewer_role)
+       VALUES (%L, %L, %L, 1, %L, 'Elevar o fator na próxima leitura publicada', 'Fator sintético (leitura publicada)', 'resultado', 'leitura_publicada', 'escala 0-4', 'aumentar',
+         '2026-09-30', 'Setor sintético', 'Leitura publicada sintética', %L::jsonb, 'numerico', 3.0, 0.2,
+         '2026-10-01', '2026-12-31', 'Próxima leitura publicada sintética',
+         '{"sameCohort":true,"sameInstrumentVersion":true,"sameCalculationVersion":true,"requirePublished":true}'::jsonb, 'Coordenação sintética', 'Revisão sintética')$q$, v_pp, c_a, c_ia3, c_u, v_ref), 'executed');
+  v_f := v_f || _proof.c8_expect('baseline_ref com estado não publicado', format(
+    $q$UPDATE public.efficacy_protocols SET baseline_ref = jsonb_set(%L::jsonb, '{publicationState}', '"protected"') WHERE id = %L$q$, v_ref, v_pp), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('baseline_ref com ciclo mal formado', format(
+    $q$UPDATE public.efficacy_protocols SET baseline_ref = jsonb_set(%L::jsonb, '{cycleKey}', '"2026-T9"') WHERE id = %L$q$, v_ref, v_pp), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('registrar protocolo de leitura publicada', format(
+    $q$UPDATE public.efficacy_protocols SET status = 'registered' WHERE id = %L$q$, v_pp), 'executed');
+
+  v_f := v_f || _proof.c8_expect('referência de outro recorte', format(
+    $q$INSERT INTO public.efficacy_observations (org_id, protocol_id, observed_on, ref, recorded_by)
+       VALUES (%L, %L, '2026-11-18', jsonb_set(jsonb_set(%L::jsonb, '{cohortKey}', '"atendimento"'), '{cycleKey}', '"2027-T1"'), %L)$q$, c_a, v_pp, v_ref, c_u), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('referência de outra versão do instrumento', format(
+    $q$INSERT INTO public.efficacy_observations (org_id, protocol_id, observed_on, ref, recorded_by)
+       VALUES (%L, %L, '2026-11-18', jsonb_set(jsonb_set(%L::jsonb, '{instrumentVersion}', '"1.1.0"'), '{cycleKey}', '"2027-T1"'), %L)$q$, c_a, v_pp, v_ref, c_u), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('referência de outra versão do cálculo', format(
+    $q$INSERT INTO public.efficacy_observations (org_id, protocol_id, observed_on, ref, recorded_by)
+       VALUES (%L, %L, '2026-11-18', jsonb_set(jsonb_set(%L::jsonb, '{calculationVersion}', '"fibt-manifest/1.1.0"'), '{cycleKey}', '"2027-T1"'), %L)$q$, c_a, v_pp, v_ref, c_u), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('referência do MESMO ciclo do baseline', format(
+    $q$INSERT INTO public.efficacy_observations (org_id, protocol_id, observed_on, ref, recorded_by) VALUES (%L, %L, '2026-11-18', %L::jsonb, %L)$q$, c_a, v_pp, v_ref, c_u), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('referência de ciclo ANTERIOR ao baseline', format(
+    $q$INSERT INTO public.efficacy_observations (org_id, protocol_id, observed_on, ref, recorded_by)
+       VALUES (%L, %L, '2026-11-18', jsonb_set(%L::jsonb, '{cycleKey}', '"2026-T3"'), %L)$q$, c_a, v_pp, v_ref, c_u), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('referência não publicada', format(
+    $q$INSERT INTO public.efficacy_observations (org_id, protocol_id, observed_on, ref, recorded_by)
+       VALUES (%L, %L, '2026-11-18', jsonb_set(jsonb_set(%L::jsonb, '{publicationState}', '"protected"'), '{cycleKey}', '"2027-T1"'), %L)$q$, c_a, v_pp, v_ref, c_u), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('referência com ciclo mal formado', format(
+    $q$INSERT INTO public.efficacy_observations (org_id, protocol_id, observed_on, ref, recorded_by)
+       VALUES (%L, %L, '2026-11-18', jsonb_set(%L::jsonb, '{cycleKey}', '"2027-T9"'), %L)$q$, c_a, v_pp, v_ref, c_u), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('valor digitado em leitura publicada', format(
+    $q$INSERT INTO public.efficacy_observations (org_id, protocol_id, observed_on, value, recorded_by) VALUES (%L, %L, '2026-11-18', 3.2, %L)$q$, c_a, v_pp, c_u), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('referência com valor embutido', format(
+    $q$INSERT INTO public.efficacy_observations (org_id, protocol_id, observed_on, ref, recorded_by)
+       VALUES (%L, %L, '2026-11-18', jsonb_set(jsonb_set(%L::jsonb, '{cycleKey}', '"2027-T1"'), '{value}', '3.2'), %L)$q$, c_a, v_pp, v_ref, c_u), 'raised:23514');
+  v_f := v_f || _proof.c8_expect('referência válida de ciclo posterior', format(
+    $q$INSERT INTO public.efficacy_observations (org_id, protocol_id, observed_on, ref, recorded_by)
+       VALUES (%L, %L, '2026-11-18', jsonb_set(%L::jsonb, '{cycleKey}', '"2027-T1"'), %L)$q$, c_a, v_pp, v_ref, c_u), 'executed');
+  v_f := v_f || _proof.c8_expect('mesma leitura (ciclo) duas vezes', format(
+    $q$INSERT INTO public.efficacy_observations (org_id, protocol_id, observed_on, ref, recorded_by)
+       VALUES (%L, %L, '2026-11-19', jsonb_set(%L::jsonb, '{cycleKey}', '"2027-T1"'), %L)$q$, c_a, v_pp, v_ref, c_u), 'raised:23505');
+  v_f := v_f || _proof.c8_expect('recorte com outra caixa em outro ciclo posterior', format(
+    $q$INSERT INTO public.efficacy_observations (org_id, protocol_id, observed_on, ref, recorded_by)
+       VALUES (%L, %L, '2026-11-20', jsonb_set(jsonb_set(%L::jsonb, '{cohortKey}', '"OPERACOES"'), '{cycleKey}', '"2027-T2"'), %L)$q$, c_a, v_pp, v_ref, c_u), 'executed');
+  IF EXISTS (SELECT 1 FROM public.efficacy_observations WHERE protocol_id = v_pp AND (value IS NOT NULL OR ref::text ~ '"(value|mean)"')) THEN
+    v_f := v_f || 'observação de leitura publicada guardou valor';
+  END IF;
+
+  EXECUTE 'RESET ROLE';
+  IF array_length(v_f, 1) > 0 THEN
+    RAISE EXCEPTION 'C8 bloco 2b FALHOU: %', array_to_string(v_f, ' | ');
+  END IF;
+  RAISE NOTICE 'PROVEN: C8_PUBLISHED_REFERENCE_GUARDS=OK';
+END
+$bloco2b$;
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- BLOCO 2c · independência ampla: quem redigiu QUALQUER revisão não emite parecer (service_role)
+-- ═══════════════════════════════════════════════════════════════════════════
+DO $bloco2c$
+DECLARE
+  c_a   CONSTANT UUID := 'a8000000-0000-4000-8000-0000000000a1';
+  c_ia2 CONSTANT UUID := 'a8000000-0000-4000-8000-0000000000a4';
+  c_u   CONSTANT UUID := 'a8000000-0000-4000-8000-0000000000a9';
+  c_rev CONSTANT UUID := 'a8000000-0000-4000-8000-0000000000aa';
+  c_ter CONSTANT UUID := 'a8000000-0000-4000-8000-0000000000ab';
+  v_pm  CONSTANT UUID := 'a8000000-0000-4000-8000-00000000d001';
+  v_p2  UUID := 'a8000000-0000-4000-8000-00000000d002';
+  v_f   TEXT[] := '{}';
+BEGIN
+  IF to_regclass('public.efficacy_protocols') IS NULL THEN RETURN; END IF;
+  PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  EXECUTE 'SET LOCAL ROLE service_role';
+
+  -- revisão 2 da medida, redigida por outra pessoa (c_rev) — a autora da revisão 1 (c_u) continua impedida
+  v_f := v_f || _proof.c8_expect('revisão 2 da medida (rascunho)', format(
+    $q$INSERT INTO public.efficacy_protocols (id, org_id, item_id, revision, supersedes_id, created_by, objective, indicator_label, indicator_kind, indicator_origin, unit, direction,
+         baseline_observed_on, baseline_population, baseline_source, baseline_value, target_kind, target_value, meaningful_difference,
+         window_start, window_end, source, comparison_rule, responsible_role, reviewer_role)
+       SELECT %L, org_id, item_id, 2, id, %L, objective, indicator_label, indicator_kind, indicator_origin, unit, direction,
+         baseline_observed_on, baseline_population, baseline_source, baseline_value, target_kind, target_value, meaningful_difference,
+         window_start, window_end, source, comparison_rule, responsible_role, reviewer_role
+       FROM public.efficacy_protocols WHERE id = %L$q$, v_p2, c_rev, v_pm), 'executed');
+  v_f := v_f || _proof.c8_expect('registrar revisão 2', format($q$UPDATE public.efficacy_protocols SET status = 'registered' WHERE id = %L$q$, v_p2), 'executed');
+  -- parecer sobre a revisão 1 (superada) é recusado
+  v_f := v_f || _proof.c8_expect('parecer novo sobre revisão superada', format(
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, request_id, verdict, claim_scope, evidence_grade, observed_change, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 4, gen_random_uuid(), 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', 'Tentativa sobre revisão superada', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_pm, c_ter), 'raised:23514');
+  -- autora da revisão 1 e autor da revisão 2: impedidos; terceira pessoa: emite (sequência 1 da nova revisão)
+  v_f := v_f || _proof.c8_expect('autora da revisão 1 emite parecer da revisão 2', format(
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, request_id, verdict, claim_scope, evidence_grade, observed_change, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 1, gen_random_uuid(), 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', 'Tentativa da autora da revisão 1', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_p2, c_u), 'raised:42501');
+  v_f := v_f || _proof.c8_expect('autor da revisão 2 emite parecer da revisão 2', format(
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, request_id, verdict, claim_scope, evidence_grade, observed_change, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 1, gen_random_uuid(), 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', 'Tentativa do autor da revisão 2', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_p2, c_rev), 'raised:42501');
+  v_f := v_f || _proof.c8_expect('terceira pessoa emite parecer da revisão 2 (cadeia nova começa em 1)', format(
+    $q$INSERT INTO public.efficacy_verdicts (org_id, protocol_id, sequence, request_id, verdict, claim_scope, evidence_grade, observed_change, reason, reviewer_user_id, reviewer_role, governance_decision, governance_state, governance_source)
+       VALUES (%L, %L, 1, gen_random_uuid(), 'inconclusiva', 'resultado', 'descritiva', 'nao_comparavel', 'Primeiro parecer da revisão 2', %L, 'Revisão sintética', 'D9', 'proposta', 'registro_canonico')$q$, c_a, v_p2, c_ter), 'executed');
+  IF (SELECT count(*) FROM public.efficacy_verdicts WHERE protocol_id = v_pm) <> 3 THEN
+    v_f := v_f || 'pareceres da revisão 1 não deveriam ter mudado';
+  END IF;
+
+  EXECUTE 'RESET ROLE';
+  IF array_length(v_f, 1) > 0 THEN
+    RAISE EXCEPTION 'C8 bloco 2c FALHOU: %', array_to_string(v_f, ' | ');
+  END IF;
+  RAISE NOTICE 'PROVEN: C8_VERDICT_CHAIN=OK';
+END
+$bloco2c$;
 
 -- ═══════════════════════════════════════════════════════════════════════════
 -- BLOCO 3 · papéis de API: authenticated (A, B) e anon
@@ -332,8 +502,8 @@ BEGIN
   -- Observações e pareceres são append-only; o cascade de FK remove ao apagar a ação.
   DELETE FROM public.action_items WHERE org_id IN ('a8000000-0000-4000-8000-0000000000a1', 'a8000000-0000-4000-8000-0000000000b1');
   DELETE FROM public.action_plans WHERE org_id IN ('a8000000-0000-4000-8000-0000000000a1', 'a8000000-0000-4000-8000-0000000000b1');
-  DELETE FROM public.profiles WHERE id IN ('a8000000-0000-4000-8000-0000000000a9', 'a8000000-0000-4000-8000-0000000000aa', 'a8000000-0000-4000-8000-0000000000b9');
-  DELETE FROM auth.users WHERE id IN ('a8000000-0000-4000-8000-0000000000a9', 'a8000000-0000-4000-8000-0000000000aa', 'a8000000-0000-4000-8000-0000000000b9');
+  DELETE FROM public.profiles WHERE id IN ('a8000000-0000-4000-8000-0000000000a9', 'a8000000-0000-4000-8000-0000000000aa', 'a8000000-0000-4000-8000-0000000000ab', 'a8000000-0000-4000-8000-0000000000b9');
+  DELETE FROM auth.users WHERE id IN ('a8000000-0000-4000-8000-0000000000a9', 'a8000000-0000-4000-8000-0000000000aa', 'a8000000-0000-4000-8000-0000000000ab', 'a8000000-0000-4000-8000-0000000000b9');
   DELETE FROM public.organizations WHERE id IN ('a8000000-0000-4000-8000-0000000000a1', 'a8000000-0000-4000-8000-0000000000b1');
 END
 $limpeza$;

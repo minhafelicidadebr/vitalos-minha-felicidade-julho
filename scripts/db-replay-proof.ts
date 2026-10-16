@@ -1007,7 +1007,12 @@ async function provarPromocaoActionPlan(pacoteR6: string[], pacoteC8: string[]):
             suite.code !== 0 ? suite.err.split("\n").filter((l) => l.includes("FAILED") || l.includes("ERROR") || l.includes("  - ")).slice(0, 12).join(" | ") : `rpc_provado=${rpcProvado}`,
         );
         const c8 = await psql(lerSql("supabase", "tests", "08_ivo_efficacy_protocols.sql"), database);
-        const c8Provado = c8.err.includes("C8_PATH=PROVED") && !c8.err.includes("C8_PATH=SKIP");
+        // Cadeia de pareceres e guardas de referência publicada (PI-14) fazem parte da prova, não só o caminho.
+        const c8Provado =
+            c8.err.includes("C8_PATH=PROVED") &&
+            !c8.err.includes("C8_PATH=SKIP") &&
+            c8.err.includes("C8_VERDICT_CHAIN=OK") &&
+            c8.err.includes("C8_PUBLISHED_REFERENCE_GUARDS=OK");
         registrar(
             "C8 promoção: suíte 08 com caminho completo PROVADO (não SKIP) no clone produtivo promovido",
             c8.code === 0 && c8Provado,

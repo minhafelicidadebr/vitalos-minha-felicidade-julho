@@ -3,7 +3,7 @@ import type { EvidenceGrade, ObservedChange } from "@/engine/ivo/efficacy-protoc
 import { GOVERNANCE_STATE_LABEL, type GovernanceState } from "@/engine/ivo/governance-decision";
 import { efficacyIssueLabel } from "@/lib/ivo/efficacy-labels";
 import { formatIsoDateLong } from "@/lib/ivo/local-date";
-import type { EfficacyGovernanceView, EfficacyItemView, EfficacyProtocolFields, FibtActionView } from "@/lib/ivo/ivo-views";
+import type { EfficacyGovernanceView, EfficacyItemView, EfficacyProtocolFields, FibtActionView, PublishedResolutionView } from "@/lib/ivo/ivo-views";
 import { Field, buttonPrimary, buttonSecondary, inputClass } from "./FibtActionLoop";
 
 // Protocolo de eficácia (C8) no cartão da ação. Separa SEMPRE quatro coisas:
@@ -22,12 +22,30 @@ export interface VerdictFormInput {
   reason: string;
   limitations: string[];
   qualitativeTargetReached: boolean | null;
+  /** Chave de idempotência DESTA tentativa (reenvio = mesmo parecer, nunca dois). */
+  requestId: string;
+  /** Parecer vigente que a pessoa viu (null = nenhum): ninguém substitui o que não leu. */
+  expectedVerdictId: string | null;
+}
+/** Medida da organização (data + valor) OU leitura publicada (só o ciclo; o servidor resolve a publicação). */
+export type ObservationFormInput = { observedOn: string; value: number; note?: string } | { cycleKey: string; note?: string };
+
+/** Identificador de tentativa. `randomUUID` só existe em contexto seguro; o fallback mantém o formato uuid v4. */
+export function newRequestId(): string {
+  const c = globalThis.crypto as Crypto | undefined;
+  if (c?.randomUUID) return c.randomUUID();
+  const b = new Uint8Array(16);
+  (c ?? { getRandomValues: (a: Uint8Array) => a.map(() => Math.floor(Math.random() * 256)) }).getRandomValues(b);
+  b[6] = (b[6]! & 0x0f) | 0x40;
+  b[8] = (b[8]! & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 export interface EfficacyCallbacks {
   saveDraft: (itemId: string, fields: Partial<EfficacyProtocolFields>, useSourceAsBaseline: boolean) => Promise<PanelResult>;
   startRevision: (itemId: string) => Promise<PanelResult>;
   register: (itemId: string) => Promise<PanelResult>;
-  observe: (itemId: string, input: { observedOn: string; value: number; note?: string }) => Promise<PanelResult>;
+  observe: (itemId: string, input: ObservationFormInput) => Promise<PanelResult>;
   verdict: (itemId: string, input: VerdictFormInput) => Promise<PanelResult>;
 }
 
@@ -291,6 +309,83 @@ function ProtocolDraftForm({ action, item, busy, callbacks }: { action: FibtActi
   );
 }
 
+const fmtNumber = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+
+/** Resolução de uma referência a leitura publicada: valor só quando há publicação elegível; senão, motivo. */
+function ResolutionText({ r }: { r: PublishedResolutionView }) {
+  return r.state === "resolved" ? (
+    <>
+      valor na publicação {fmtNumber(r.value)} <span className="text-xs">(resolvido na leitura; não é armazenado)</span>
+    </>
+  ) : (
+    <>indisponível: {r.message}</>
+  );
+}
+
+/**
+ * Observação sobre LEITURA PUBLICADA: a pessoa escolhe só o ciclo. O servidor resolve a publicação elegível,
+ * deriva a data do fato e grava apenas a referência — sem valor digitado, sem agregação ao vivo.
+ */
+function PublishedObservationForm({ action, item, busy, callbacks }: { action: FibtActionView; item: EfficacyItemView; busy: boolean; callbacks: EfficacyCallbacks }) {
+  const pub = item.published;
+  const [cycle, setCycle] = useState("");
+  const [note, setNote] = useState("");
+  const { pending, feedback, run, clear } = useGuardedAction();
+  const p = `pobs-${action.id}`;
+  if (!pub) {
+    return (
+      <p className="text-sm text-muted-foreground" role="note">
+        A referência da leitura publicada deste protocolo não pôde ser resolvida agora. Nenhum valor é estimado; tente novamente mais tarde.
+      </p>
+    );
+  }
+  const recorded = new Set(item.observations.map((o) => o.ref?.cycleKey));
+  const options = pub.observationCycles.filter((c) => !recorded.has(c.cycleKey));
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!cycle) return;
+    const ok = await run(() => callbacks.observe(action.id, { cycleKey: cycle, note: note.trim() || undefined }));
+    if (ok) {
+      setCycle("");
+      setNote("");
+    }
+  }
+  return (
+    <form className="space-y-2" onSubmit={submit} aria-label="Registrar observação de leitura publicada">
+      <p className="text-sm text-muted-foreground" role="note">
+        Indicador: fator <strong className="text-foreground">{pub.factorName}</strong> do setor <strong className="text-foreground">{pub.cohortKey}</strong>, lido na publicação (escala {pub.scale.min}–{pub.scale.max}). Linha de base —{" "}
+        <ResolutionText r={pub.baseline} />.
+      </p>
+      {options.length === 0 ? (
+        <p className="text-sm text-muted-foreground" role="note">
+          Não há leitura FIB-T de outro ciclo, posterior à linha de base, ainda não observada. Quando houver, ela aparece aqui; nenhum valor é digitado nem estimado.
+        </p>
+      ) : (
+        <>
+          <Field id={`${p}-ciclo`} label="Ciclo da leitura publicada a observar" hint="O servidor confere publicação, recorte e versões; se não houver leitura elegível, nada é gravado e o motivo é mostrado.">
+            <select id={`${p}-ciclo`} aria-describedby={`${p}-ciclo-hint`} className={inputClass} value={cycle} onChange={(e) => { setCycle(e.target.value); clear(); }}>
+              <option value="">Selecione…</option>
+              {options.map((c) => (
+                <option key={c.cycleKey} value={c.cycleKey}>
+                  {c.cycleKey}
+                  {c.waves > 1 ? ` (${c.waves} ondas — ambíguo)` : ""}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field id={`${p}-nota`} label="Nota (opcional)">
+            <input id={`${p}-nota`} maxLength={500} className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} />
+          </Field>
+          <button type="submit" className={buttonSecondary} aria-disabled={busy || pending || !cycle}>
+            {pending ? "Resolvendo a publicação…" : "Registrar observação da leitura publicada"}
+          </button>
+        </>
+      )}
+      <Feedback feedback={feedback} />
+    </form>
+  );
+}
+
 function ObservationForm({ action, item, today, busy, callbacks }: { action: FibtActionView; item: EfficacyItemView; today: string; busy: boolean; callbacks: EfficacyCallbacks }) {
   const reg = item.registered!;
   const [date, setDate] = useState(today);
@@ -300,11 +395,7 @@ function ObservationForm({ action, item, today, busy, callbacks }: { action: Fib
   const { pending, feedback, run, clear } = useGuardedAction();
   const p = `obs-${action.id}`;
   if (reg.indicatorOrigin === "leitura_publicada") {
-    return (
-      <p className="text-sm text-muted-foreground" role="note">
-        Observação sobre leitura publicada de outro ciclo ainda não está disponível: a resolução protegida do valor não foi implementada. Nada é copiado nem estimado.
-      </p>
-    );
+    return <PublishedObservationForm action={action} item={item} busy={busy} callbacks={callbacks} />;
   }
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -350,12 +441,20 @@ function VerdictForm({ action, item, governance, busy, callbacks }: { action: Fi
   const [reason, setReason] = useState("");
   const [limitations, setLimitations] = useState("");
   const [qual, setQual] = useState<"" | "sim" | "nao">("");
+  // Uma chave por TENTATIVA: reenviar (duplo clique, rede caiu após gravar) devolve o mesmo parecer.
+  const [requestId, setRequestId] = useState(newRequestId);
+  const [localError, setLocalError] = useState<string | null>(null);
   const { pending, feedback, run, clear } = useGuardedAction();
   const p = `ver-${action.id}`;
   const a = item.assessment;
+  const current = item.verdict;
   async function submit(e: FormEvent) {
     e.preventDefault();
-    await run(() =>
+    if (current && reason.trim().length < 10) {
+      setLocalError("Para substituir o parecer vigente, registre o motivo (pelo menos 10 caracteres).");
+      return;
+    }
+    const ok = await run(() =>
       callbacks.verdict(action.id, {
         verdict,
         evidenceGrade: grade,
@@ -363,11 +462,22 @@ function VerdictForm({ action, item, governance, busy, callbacks }: { action: Fi
         reason: reason.trim(),
         limitations: limitations.split("\n").map((l) => l.trim()).filter(Boolean),
         qualitativeTargetReached: qual === "" ? null : qual === "sim",
+        requestId,
+        expectedVerdictId: current?.id ?? null,
       }),
     );
+    if (ok) {
+      setRequestId(newRequestId());
+      setReason("");
+    }
   }
   return (
-    <form className="space-y-2" onSubmit={submit} aria-label="Emitir parecer de eficácia">
+    <form className="space-y-2" onSubmit={submit} aria-label={current ? "Substituir o parecer vigente" : "Emitir parecer de eficácia"}>
+      {current ? (
+        <p className="text-sm text-muted-foreground" role="note">
+          Substitui o parecer nº {current.sequence} ({VERDICT_LABEL[current.verdict]}). O anterior não é apagado: fica no histórico, marcado como substituído. Se outra pessoa emitir um parecer antes de você, nada é gravado e você relê o vigente.
+        </p>
+      ) : null}
       {a ? (
         <p className="text-sm text-muted-foreground" role="note">
           Cálculo que o servidor usará: mudança observada <strong className="text-foreground">{CHANGE_LABEL[a.observedChange]}</strong>
@@ -421,15 +531,16 @@ function VerdictForm({ action, item, governance, busy, callbacks }: { action: Fi
           <textarea id={`${p}-desenho`} rows={2} maxLength={1000} className={`${inputClass} min-h-16 py-2`} value={design} onChange={(e) => setDesign(e.target.value)} />
         </Field>
       ) : null}
-      <Field id={`${p}-motivo`} label={verdict === "inconclusiva" ? "Motivo (obrigatório)" : "Observações do revisor (opcional)"}>
-        <textarea id={`${p}-motivo`} rows={2} maxLength={1000} className={`${inputClass} min-h-16 py-2`} value={reason} onChange={(e) => setReason(e.target.value)} />
+      <Field id={`${p}-motivo`} label={current ? "Motivo da substituição (obrigatório)" : verdict === "inconclusiva" ? "Motivo (obrigatório)" : "Observações do revisor (opcional)"}>
+        <textarea id={`${p}-motivo`} rows={2} maxLength={1000} className={`${inputClass} min-h-16 py-2`} value={reason} onChange={(e) => { setReason(e.target.value); setLocalError(null); }} />
       </Field>
       <Field id={`${p}-lim`} label="Limitações (uma por linha)">
         <textarea id={`${p}-lim`} rows={2} className={`${inputClass} min-h-16 py-2`} value={limitations} onChange={(e) => setLimitations(e.target.value)} />
       </Field>
-      <p className="text-xs text-muted-foreground">Quem criou o protocolo não emite o parecer; o parecer é identificado pelo papel revisor do protocolo.</p>
+      <p className="text-xs text-muted-foreground">Quem redigiu qualquer revisão do protocolo não emite nem substitui o parecer; o parecer é identificado pelo papel revisor do protocolo.</p>
+      {localError ? <p role="alert" className="text-sm font-medium text-destructive">{localError}</p> : null}
       <button type="submit" className={buttonPrimary} aria-disabled={busy || pending}>
-        {pending ? "Registrando parecer…" : "Emitir parecer"}
+        {pending ? "Registrando parecer…" : current ? "Substituir parecer" : "Emitir parecer"}
       </button>
       <Feedback feedback={feedback} />
     </form>
@@ -526,7 +637,15 @@ export function EfficacyPanel({
               <ul className="list-disc space-y-0.5 pl-5 text-muted-foreground">
                 {item!.observations.map((o) => (
                   <li key={o.id}>
-                    <time dateTime={o.observedOn}>{formatIsoDateLong(o.observedOn)}</time> — {o.value !== null ? `valor ${o.value}` : "referência a leitura publicada (valor não copiado)"}{o.note ? ` · ${o.note}` : ""}
+                    <time dateTime={o.observedOn}>{formatIsoDateLong(o.observedOn)}</time> —{" "}
+                    {o.value !== null ? (
+                      `valor ${o.value}`
+                    ) : (
+                      <>
+                        leitura publicada de {o.ref?.cycleKey} ({o.ref?.cohortKey}): {item!.published?.observations[o.id] ? <ResolutionText r={item!.published.observations[o.id]!} /> : "valor resolvido na leitura"}
+                      </>
+                    )}
+                    {o.note ? ` · ${o.note}` : ""}
                   </li>
                 ))}
               </ul>
@@ -545,14 +664,32 @@ export function EfficacyPanel({
                 <li>Atribuição causal: {ATTRIBUTION_LABEL[v.attribution.status]}</li>
                 <li>Governança D9 no parecer: {GOVERNANCE_STATE_LABEL[v.governance.state as GovernanceState] ?? v.governance.state}</li>
                 {v.reason ? <li>Motivo: {v.reason}</li> : null}
+                <li>
+                  Parecer vigente: nº {v.sequence}
+                  {v.supersedesId ? " (substitui o anterior)" : ""}
+                </li>
               </ul>
+              {item!.verdictHistory.length > 1 ? (
+                <details className="mt-2">
+                  <summary className="min-h-11 cursor-pointer py-2 text-muted-foreground">Histórico de pareceres ({item!.verdictHistory.length})</summary>
+                  <ol className="space-y-1 text-muted-foreground">
+                    {item!.verdictHistory.map((h) => (
+                      <li key={h.id}>
+                        nº {h.sequence}: {VERDICT_LABEL[h.verdict]} — {h.current ? "vigente" : "substituído"}
+                        {h.governance.source === "teste_sintetico" ? " · teste sintético" : ""} · <time dateTime={h.createdAt}>{formatIsoDateLong(h.createdAt.slice(0, 10))}</time>
+                        {h.reason ? ` · ${h.reason}` : ""}
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              ) : null}
             </div>
           ) : null}
           {v ? (
             <details className="rounded-md border border-border">
               <summary className="min-h-11 cursor-pointer px-3 py-2 font-medium text-foreground">Registrar nova observação ou novo parecer</summary>
               <div className="space-y-3 px-3 pb-3">
-                <p className="text-xs text-muted-foreground">Os registros são acumulativos: o parecer mais recente vale e os anteriores permanecem no histórico.</p>
+                <p className="text-xs text-muted-foreground">Os registros são imutáveis. Um novo parecer substitui o vigente com motivo e não apaga o anterior, que fica no histórico como substituído.</p>
                 {followUp}
               </div>
             </details>

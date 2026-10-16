@@ -13,14 +13,19 @@
 --                           permitido); REGISTRADO é imutável; revisar = nova linha
 --                           (revision + 1, supersedes_id). Nenhum papel de API apaga.
 --   efficacy_observations — medida posterior (append-only), dentro da janela.
---   efficacy_verdicts     — parecer do revisor (append-only). Parecer CONCLUSIVO só
---                           existe com governança D9 aprovada registrada no próprio
---                           parecer; sem ela só cabe "inconclusiva".
+--   efficacy_verdicts     — parecer do revisor (append-only, CADEIA LINEAR): cada parecer
+--                           tem sequence e supersedes_id; o VIGENTE é o de maior sequence do
+--                           protocolo vigente (nunca decidido por timestamp). Parecer CONCLUSIVO
+--                           só existe com governança D9 aprovada registrada no próprio parecer;
+--                           sem ela só cabe "inconclusiva". request_id torna o reenvio idempotente.
 --
 -- GARANTIAS NO BANCO (não só na aplicação)
 --   · nenhum valor de leitura publicada é persistido: para origem
 --     'leitura_publicada' o baseline e a observação guardam só a REFERÊNCIA
---     (coorte, ciclo, versões) — CHECK recusa chave extra, inclusive 'value';
+--     (coorte, ciclo, versões) — CHECK recusa chave extra, inclusive 'value'.
+--     A observação sobre leitura publicada só entra com referência do MESMO recorte e das
+--     MESMAS versões do baseline, em ciclo POSTERIOR, uma por ciclo (o valor é resolvido
+--     pelo servidor na leitura, sem persistência);
 --   · integridade entre organizações por FK composta (item_id, org_id);
 --   · protocolo registrado é imutável; observações e pareceres são append-only
 --     (UPDATE bloqueado por gatilho; DELETE direto não é concedido a nenhum papel de API —
@@ -114,11 +119,20 @@ BEGIN
       FOREIGN KEY (protocol_id, org_id) REFERENCES public.efficacy_protocols (id, org_id) ON DELETE CASCADE
     );
 
+    -- Uma leitura publicada por ciclo e protocolo: reenvio (inclusive concorrente) não duplica.
+    CREATE UNIQUE INDEX IF NOT EXISTS efficacy_observations_one_reading_per_cycle
+      ON public.efficacy_observations (protocol_id, (ref ->> 'cycleKey')) WHERE ref IS NOT NULL;
+
     -- ───────────────────────── pareceres ─────────────────────────
     CREATE TABLE IF NOT EXISTS public.efficacy_verdicts (
       id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       org_id               UUID NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
       protocol_id          UUID NOT NULL,
+      -- Vigência explícita: sequence 1,2,3… por protocolo; supersedes_id = parecer substituído.
+      sequence             INTEGER NOT NULL CHECK (sequence >= 1),
+      supersedes_id        UUID,
+      -- Chave de idempotência gerada pelo cliente por tentativa: o reenvio devolve o mesmo parecer.
+      request_id           UUID NOT NULL,
       observation_id       UUID,
       verdict              TEXT NOT NULL CHECK (verdict IN ('meta_atingida', 'meta_nao_atingida', 'inconclusiva')),
       claim_scope          TEXT NOT NULL CHECK (claim_scope IN ('execucao', 'resultado')),
@@ -136,8 +150,11 @@ BEGIN
       governance_source    TEXT NOT NULL CHECK (governance_source IN ('registro_canonico', 'teste_sintetico')),
       created_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       UNIQUE (id, org_id),
+      CONSTRAINT efficacy_verdicts_protocol_sequence_key UNIQUE (protocol_id, sequence),
+      CONSTRAINT efficacy_verdicts_protocol_request_key UNIQUE (protocol_id, request_id),
       FOREIGN KEY (protocol_id, org_id) REFERENCES public.efficacy_protocols (id, org_id) ON DELETE CASCADE,
-      FOREIGN KEY (observation_id, org_id) REFERENCES public.efficacy_observations (id, org_id) ON DELETE CASCADE
+      FOREIGN KEY (observation_id, org_id) REFERENCES public.efficacy_observations (id, org_id) ON DELETE CASCADE,
+      FOREIGN KEY (supersedes_id, org_id) REFERENCES public.efficacy_verdicts (id, org_id) ON DELETE CASCADE
     );
 
     -- ───────────────────────── CHECKs (sempre recriados; todos IS TRUE) ─────────────────────────
@@ -156,6 +173,8 @@ BEGIN
           jsonb_typeof(baseline_ref) = 'object'
           AND (baseline_ref - 'cohortKey' - 'cycleKey' - 'instrumentVersion' - 'calculationVersion' - 'publicationState') = '{}'::jsonb
           AND baseline_ref ?& ARRAY['cohortKey', 'cycleKey', 'instrumentVersion', 'calculationVersion', 'publicationState']
+          AND baseline_ref ->> 'publicationState' = 'published'
+          AND baseline_ref ->> 'cycleKey' ~ '^[0-9]{4}-T[1-4]$'
         )
       ) IS TRUE
     );
@@ -225,10 +244,20 @@ BEGIN
           jsonb_typeof(ref) = 'object'
           AND (ref - 'cohortKey' - 'cycleKey' - 'instrumentVersion' - 'calculationVersion' - 'publicationState') = '{}'::jsonb
           AND ref ?& ARRAY['cohortKey', 'cycleKey', 'instrumentVersion', 'calculationVersion', 'publicationState']
+          AND ref ->> 'publicationState' = 'published'
+          AND ref ->> 'cycleKey' ~ '^[0-9]{4}-T[1-4]$'
         )
       ) IS TRUE
     );
 
+    ALTER TABLE public.efficacy_verdicts DROP CONSTRAINT IF EXISTS efficacy_verdicts_chain_shape;
+    ALTER TABLE public.efficacy_verdicts ADD CONSTRAINT efficacy_verdicts_chain_shape CHECK (
+      ((sequence = 1) = (supersedes_id IS NULL)) IS TRUE
+    );
+    ALTER TABLE public.efficacy_verdicts DROP CONSTRAINT IF EXISTS efficacy_verdicts_replacement_needs_reason;
+    ALTER TABLE public.efficacy_verdicts ADD CONSTRAINT efficacy_verdicts_replacement_needs_reason CHECK (
+      (supersedes_id IS NULL OR char_length(btrim(reason)) >= 10) IS TRUE
+    );
     ALTER TABLE public.efficacy_verdicts DROP CONSTRAINT IF EXISTS efficacy_verdicts_conclusive_needs_governance;
     ALTER TABLE public.efficacy_verdicts ADD CONSTRAINT efficacy_verdicts_conclusive_needs_governance CHECK (
       (
@@ -321,6 +350,18 @@ BEGIN
       IF v_p.indicator_origin = 'leitura_publicada' AND (NEW.value IS NOT NULL OR NEW.ref IS NULL) THEN
         RAISE EXCEPTION 'efficacy_observation_published_reading_is_reference_only' USING ERRCODE = '23514';
       END IF;
+      IF v_p.indicator_origin = 'leitura_publicada' THEN
+        -- Mesmo recorte e mesmas versões do baseline (as três regras são obrigatórias nesta origem).
+        IF lower(NEW.ref ->> 'cohortKey') IS DISTINCT FROM lower(v_p.baseline_ref ->> 'cohortKey')
+           OR NEW.ref ->> 'instrumentVersion' IS DISTINCT FROM v_p.baseline_ref ->> 'instrumentVersion'
+           OR NEW.ref ->> 'calculationVersion' IS DISTINCT FROM v_p.baseline_ref ->> 'calculationVersion' THEN
+          RAISE EXCEPTION 'efficacy_observation_reference_not_comparable' USING ERRCODE = '23514';
+        END IF;
+        -- Ciclo posterior ao do baseline (AAAA-Tn ordena lexicograficamente).
+        IF NEW.ref ->> 'cycleKey' <= v_p.baseline_ref ->> 'cycleKey' THEN
+          RAISE EXCEPTION 'efficacy_observation_cycle_not_after_baseline' USING ERRCODE = '23514';
+        END IF;
+      END IF;
       IF v_p.indicator_origin = 'medida_da_organizacao' AND (NEW.ref IS NOT NULL OR NEW.value IS NULL) THEN
         RAISE EXCEPTION 'efficacy_observation_organization_measure_needs_value' USING ERRCODE = '23514';
       END IF;
@@ -332,6 +373,7 @@ BEGIN
     DECLARE
       v_p public.efficacy_protocols%ROWTYPE;
       v_obs_protocol UUID;
+      v_prev public.efficacy_verdicts%ROWTYPE;
     BEGIN
       IF TG_OP <> 'INSERT' THEN
         RAISE EXCEPTION 'efficacy_verdict_append_only' USING ERRCODE = '42501';
@@ -349,8 +391,28 @@ BEGIN
       IF lower(btrim(NEW.reviewer_role)) <> lower(btrim(v_p.reviewer_role)) THEN
         RAISE EXCEPTION 'efficacy_verdict_reviewer_role_mismatch' USING ERRCODE = '42501';
       END IF;
-      IF NEW.reviewer_user_id = v_p.created_by THEN
+      -- Independência: quem redigiu QUALQUER revisão do protocolo deste item não emite parecer.
+      IF EXISTS (
+        SELECT 1 FROM public.efficacy_protocols a
+         WHERE a.item_id = v_p.item_id AND a.org_id = v_p.org_id AND a.created_by = NEW.reviewer_user_id
+      ) THEN
         RAISE EXCEPTION 'efficacy_verdict_reviewer_must_be_independent' USING ERRCODE = '42501';
+      END IF;
+      -- Cadeia linear: o novo parecer é o sucessor direto do vigente (ou o primeiro).
+      SELECT * INTO v_prev FROM public.efficacy_verdicts
+       WHERE protocol_id = NEW.protocol_id AND org_id = NEW.org_id
+       ORDER BY sequence DESC LIMIT 1;
+      IF NOT FOUND THEN
+        IF NEW.sequence <> 1 OR NEW.supersedes_id IS NOT NULL THEN
+          RAISE EXCEPTION 'efficacy_verdict_chain_invalid' USING ERRCODE = '23514';
+        END IF;
+      ELSE
+        IF NEW.sequence <> v_prev.sequence + 1 THEN
+          RAISE EXCEPTION 'efficacy_verdict_sequence_conflict' USING ERRCODE = '23514';
+        END IF;
+        IF NEW.supersedes_id IS DISTINCT FROM v_prev.id THEN
+          RAISE EXCEPTION 'efficacy_verdict_chain_invalid' USING ERRCODE = '23514';
+        END IF;
       END IF;
       IF NEW.observation_id IS NOT NULL THEN
         SELECT protocol_id INTO v_obs_protocol FROM public.efficacy_observations

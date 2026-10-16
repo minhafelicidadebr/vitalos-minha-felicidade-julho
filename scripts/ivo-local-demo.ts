@@ -253,8 +253,20 @@ async function upgrade(): Promise<void> {
   await assertLocalTarget(stack);
   const present = await scalar("SELECT (to_regclass('public.efficacy_protocols') IS NOT NULL)::TEXT;");
   if (present === "true") {
-    console.log("  ok   protocolos de eficácia (C8) já presentes neste stack local (nada reaplicado)");
-    return;
+    // Revisão local anterior da migration (ainda sem a cadeia de pareceres): o stack é descartável e
+    // a migration nunca foi aplicada fora dele — recria as três tabelas C8 e o schema de gatilhos.
+    const current = await scalar(
+      "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='efficacy_verdicts' AND column_name='request_id')::TEXT;",
+    );
+    if (current === "true") {
+      console.log("  ok   protocolos de eficácia (C8) já presentes e atuais neste stack local (nada reaplicado)");
+      return;
+    }
+    const dropped = await psql(
+      "DROP TABLE IF EXISTS public.efficacy_verdicts, public.efficacy_observations, public.efficacy_protocols CASCADE; DROP SCHEMA IF EXISTS ivo_c8 CASCADE;",
+    );
+    if (dropped.code !== 0) fail(`recriação do C8 local falhou: ${dropped.err.trim().split("\n").slice(0, 3).join(" | ")}`);
+    console.log("  ok   revisão local anterior do C8 removida (dados sintéticos; será recriada abaixo)");
   }
   const r = await psql(readFileSync(join(ROOT, "supabase", "migrations", C8_MIGRATION), "utf8"));
   if (r.code !== 0) fail(`migration ${C8_MIGRATION}: ${r.err.trim().split("\n").slice(0, 6).join(" | ")}`);

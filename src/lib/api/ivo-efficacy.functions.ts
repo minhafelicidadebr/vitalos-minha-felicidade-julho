@@ -48,9 +48,12 @@ export const ivoEfficacySchemas = {
     .object({ accessToken: token, itemId, fields: draftFields, useSourceAsBaseline: z.boolean().optional() })
     .strict(),
   itemOnly: z.object({ accessToken: token, itemId }).strict(),
-  observation: z
-    .object({ accessToken: token, itemId, observedOn: isoDate, value: z.number().finite(), note: text(500).optional() })
-    .strict(),
+  // Duas formas, nunca misturadas: medida da organização (data + valor) OU leitura publicada (só o ciclo —
+  // o servidor resolve a publicação elegível e deriva a data do fato; valor do cliente não existe nesta forma).
+  observation: z.union([
+    z.object({ accessToken: token, itemId, observedOn: isoDate, value: z.number().finite(), note: text(500).optional() }).strict(),
+    z.object({ accessToken: token, itemId, cycleKey: z.string().regex(/^\d{4}-T[1-4]$/), note: text(500).optional() }).strict(),
+  ]),
   verdict: z
     .object({
       accessToken: token,
@@ -64,6 +67,9 @@ export const ivoEfficacySchemas = {
       reason: text(1000).optional(),
       limitations: z.array(text(300)).max(10).optional(),
       qualitativeTargetReached: z.boolean().nullable().optional(),
+      // Vigência e idempotência: ver recordEfficacyVerdict (spec C8 §3.1).
+      requestId: z.string().uuid(),
+      expectedVerdictId: z.string().uuid().nullable(),
     })
     .strict(),
 };

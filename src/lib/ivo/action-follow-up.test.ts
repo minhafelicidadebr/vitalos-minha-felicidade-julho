@@ -40,7 +40,7 @@ const plan: FibtActionPlanView = {
   createdAt: "2026-10-04T23:50:00.000Z", activatedAt: "2026-10-04T23:59:00.000Z", missingAccountability: 0, actions: [action],
 };
 const emptyEfficacy = (over: Partial<EfficacyItemView> = {}): EfficacyItemView => ({
-  itemId: "item-1", draft: null, registered: null, previousRevisions: 0, observations: [], verdict: null,
+  itemId: "item-1", draft: null, registered: null, previousRevisions: 0, observations: [], verdict: null, verdictHistory: [], published: null,
   state: "sem_protocolo", stateLabel: "Sem protocolo de avaliação", windowStatus: null, registrationIssues: [], assessment: null, ...over,
 });
 
@@ -80,6 +80,7 @@ describe("linha do tempo da ação", () => {
         id: "ver-1", protocolId: "prot-1", observationId: "obs-1", verdict: "meta_atingida", claimScope: "resultado", evidenceGrade: "pre_pos",
         observedChange: "melhorou", targetReached: true, attribution: { status: "nao_avaliada", design: null }, reason: "", limitations: [],
         reviewerRole: "Revisão sintética", governance: { decision: "D9", state: "aprovado_para_piloto", source: "teste_sintetico" }, createdAt: "2026-11-16T12:00:00.000Z",
+        sequence: 1, supersedesId: null, current: true,
       },
     });
     const entries = buildActionTimeline(action, plan, efficacy, parseContentRef);
