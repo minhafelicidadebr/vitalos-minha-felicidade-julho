@@ -9,6 +9,15 @@ import { effectiveLevel, operationalCta, statusLabel, type GuideServerContext } 
 
 const MODE_LABEL = { atua: "Você atua", acompanha: "Você acompanha", dependencia: "Depende de decisão" } as const;
 const HANDOFF_ICON = { leitura: Eye, decisao: ClipboardCheck, acao: Users, retorno: BookOpen } as const;
+const Q2_SCENE_OWNERS: GuidePerspective[] = ["rh", "rh", "rh", "lideranca", "rh", "colaborador"];
+
+function sceneOwnerLabel(index: number, perspective: GuidePerspective) {
+  if (perspective === "rh" && [0, 1, 2, 4].includes(index)) return "Sua atuação · RH";
+  if (perspective === "lideranca" && index === 3) return "Sua atuação · Liderança";
+  if (perspective === "colaborador" && index === 5) return "Seu acompanhamento";
+  if (perspective === "sst" && index === 5) return "Devolutiva disponível como membro";
+  return ["RH", "RH", "RH", "Liderança", "RH", "Equipe"][index] ?? "Equipe";
+}
 
 export function InlineDetail({ label, children }: { label: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -190,11 +199,44 @@ export function GuideJourney({ content, context, environment, stage, perspective
 
         {/* Caso e passagens */}
         <section id="guide-scene" aria-labelledby="guide-scene-title" className="order-2 space-y-4 lg:order-1">
-          <h3 id="guide-scene-title" className="font-medium text-foreground">O caso nesta etapa</h3>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h3 id="guide-scene-title" className="font-semibold text-foreground">Jornada compartilhada</h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                A sequência mostra o fluxo completo. Seu papel está destacado.
+              </p>
+            </div>
+            <StatusChip text={`Perspectiva · ${perspLabel}`} solid />
+          </div>
           <ol className="space-y-2 text-sm text-foreground">
-            {lens.scene.map((s, i) => (
-              <li key={s} className="flex gap-2"><span aria-hidden className="mt-0.5 text-xs font-semibold text-primary">{i + 1}</span><span>{s}</span></li>
-            ))}
+            {lens.scene.map((s, i) => {
+              const q2 = lens.lens === "Q2";
+              const ownsStep = q2 && Q2_SCENE_OWNERS[i] === perspective;
+              const followsReturn = q2 && perspective === "sst" && i === 5;
+              const owner = q2 ? sceneOwnerLabel(i, perspective) : null;
+              return (
+                <li
+                  key={s}
+                  className={`relative flex gap-3 rounded-xl border p-3 transition-[background-color,border-color,box-shadow] duration-200 motion-reduce:transition-none ${
+                    ownsStep ? "border-primary bg-primary/10 shadow-sm ring-1 ring-primary/30" :
+                    followsReturn ? "border-primary/50 bg-primary/5" : "border-border bg-card/60"
+                  }`}
+                >
+                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-xs font-semibold ${
+                    ownsStep ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground"
+                  }`} aria-hidden>{i + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    {owner ? (
+                      <span className={`mb-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        ownsStep || followsReturn ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                      }`}>{owner}</span>
+                    ) : null}
+                    <span className="block leading-relaxed">{s}</span>
+                  </span>
+                  {ownsStep ? <span className="sr-only">Esta etapa corresponde à sua perspectiva selecionada.</span> : null}
+                </li>
+              );
+            })}
           </ol>
           {lens.lens === "Q2" ? <Handoffs content={content} perspective={perspective} /> : null}
           <Dialog>
@@ -262,8 +304,10 @@ function Handoffs({ content, perspective }: { content: GuideContent; perspective
   const ActiveIcon = HANDOFF_ICON[active.id as keyof typeof HANDOFF_ICON] ?? Eye;
   return (
     <section aria-labelledby={id + "-title"} className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <h4 id={id + "-title"} className="font-serif text-xl text-foreground">Passagens de responsabilidade</h4>
-      <p className="mt-1 text-sm text-muted-foreground">Escolha uma etapa para ver o que fica registrado.</p>
+      <h4 id={id + "-title"} className="font-serif text-xl text-foreground">Quem faz o quê no fluxo</h4>
+      <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+        A etapa em destaque corresponde ao perfil selecionado. As outras mostram de quem você recebe e para quem segue a próxima entrega.
+      </p>
       <ol className="mt-4 grid gap-2 min-[480px]:grid-cols-2">
         {content.handoffs.map((step, index) => {
           const Icon = HANDOFF_ICON[step.id as keyof typeof HANDOFF_ICON] ?? Eye;
