@@ -252,25 +252,48 @@ export function GuideJourney({ content, context, environment, stage, perspective
 }
 
 function Handoffs({ content, perspective }: { content: GuideContent; perspective: GuidePerspective }) {
+  const id = useId();
+  const [selection, setSelection] = useState<{ perspective: GuidePerspective; handoffId: string }>();
+  const active = (selection?.perspective === perspective
+    ? content.handoffs.find((item) => item.id === selection.handoffId)
+    : undefined) ?? content.handoffs.find((item) => item.perspective === perspective) ?? content.handoffs[0];
+  if (!active) return null;
+
+  const ActiveIcon = HANDOFF_ICON[active.id as keyof typeof HANDOFF_ICON] ?? Eye;
   return (
-    <section aria-labelledby="handoffs-title" className="rounded-xl border border-border bg-card p-3">
-      <h4 id="handoffs-title" className="text-sm font-medium text-foreground">Passagens de responsabilidade</h4>
-      <ol className="mt-2 grid gap-2 sm:grid-cols-4">
-        {content.handoffs.map((h, i) => {
-          const Icon = HANDOFF_ICON[h.id as keyof typeof HANDOFF_ICON] ?? Eye;
-          const mine = h.perspective === perspective;
+    <section aria-labelledby={id + "-title"} className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <h4 id={id + "-title"} className="font-serif text-xl text-foreground">Passagens de responsabilidade</h4>
+      <p className="mt-1 text-sm text-muted-foreground">Escolha uma etapa para ver o que fica registrado.</p>
+      <ol className="mt-4 grid gap-2 min-[480px]:grid-cols-2">
+        {content.handoffs.map((step, index) => {
+          const Icon = HANDOFF_ICON[step.id as keyof typeof HANDOFF_ICON] ?? Eye;
+          const selected = step.id === active.id;
           return (
-            <li key={h.id} className={`rounded-lg p-2 text-sm ${mine ? "border-2 border-primary bg-primary/5" : "border border-border"}`}>
-              <p className="flex items-center gap-1 font-medium text-foreground">
-                <Icon aria-hidden className="h-4 w-4 text-primary" />
-                <span>{i + 1}. {h.verb}</span>
-              </p>
-              <p className="text-xs text-muted-foreground">{h.owner}{mine ? " · você" : ""}</p>
-              <InlineDetail label="Que evidência fica?">{h.evidence}</InlineDetail>
+            <li key={step.id} className="min-w-0">
+              <button
+                type="button"
+                aria-pressed={selected}
+                aria-controls={id + "-evidence"}
+                onClick={() => setSelection({ perspective, handoffId: step.id })}
+                className={`flex h-full min-h-16 w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selected ? "border-primary bg-primary/10 ring-1 ring-primary" : "border-border bg-background hover:bg-muted"}`}
+              >
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon aria-hidden className="h-5 w-5" /></span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-foreground">{index + 1}. {step.verb}</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">{step.owner}{step.perspective === perspective ? " · seu papel no exemplo" : ""}</span>
+                </span>
+              </button>
             </li>
           );
         })}
       </ol>
+      <div id={id + "-evidence"} aria-live="polite" className="mt-4 flex items-start gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-4">
+        <ActiveIcon aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+        <div>
+          <p className="text-sm font-semibold text-foreground">Evidência · {active.verb}</p>
+          <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground">{active.evidence}</p>
+        </div>
+      </div>
     </section>
   );
 }
