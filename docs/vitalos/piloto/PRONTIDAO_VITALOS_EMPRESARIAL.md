@@ -10,7 +10,7 @@
 | Commit base | `main` @ `78ed5d5` (merge do #83) |
 | Branch desta continuação | `claude/empresarial-onda0-q1-continuidade` (parte de `codex/empresarial-ativacao-q1`, PR #84, commit `968c63c`) |
 | PRs abertos que podem duplicar trabalho | #80, #81 (orientação Q2 por perfil), #82 (Q5 decisão + cabeçalho 320 px), #67 (isolamento de assentos entre orgs). Rever antes de tocar Q2/Q5 ou convites. |
-| Verificação local nesta sessão | `bun test src`: 4330 testes, 25 falhas, **todas pré-existentes e de ambiente** (pacotes `ajv`, `ajv-formats` e `motion-utils` não instalados porque 35 entradas do `bun.lock` apontam para um espelho privado bloqueado). Lista de falhas idêntica antes/depois desta mudança. `tsc --noEmit`: 13 erros, todos `Cannot find module 'ajv'`. **O gate completo (`bun run gate`) precisa rodar num ambiente com o lockfile resolvido antes do merge.** |
+| Verificação local (gate completo, 28/11/2026, branch `feat/empresarial-onda0-claude` @ `6e9c8aa`) | `bun install` resolveu 508 pacotes sem o espelho bloqueado (lockfile sem alteração). `bun run gate` saiu com código 0: **`bun test src scripts` 4809 testes / 407 arquivos, 0 falhas**; paridade de schema OK; `tsc --noEmit` limpo; varredura de segredos sem achados (artefato de build ausente, não incluído). As 25 falhas e os 13 erros `ajv` da sessão anterior eram só de ambiente e desapareceram. Isto prova o **código** (Implementada), não o app publicado nem homologação. |
 
 ### Estados
 
@@ -81,7 +81,7 @@ Regra de aceite desta matriz: a mesma resposta precisa valer no **menu**, na **t
 | D-02 | Entitlements Q3/Q4/Q5: quais módulos entram no pacote contratado? | Founder + comercial | Q3–Q5 ficam demonstrativos; não bloqueia Q1/Q2. |
 | D-03 | Instrumento PERMA+V: versão, método de leitura e fonte. | Comitê científico | Bloqueia coleta Q3; prática educativa segue. |
 | D-04 | Homologação: qual projeto/ambiente e quais contas de teste usar para as provas da Onda 0. | Founder | Bloqueia a passagem de "Implementada" para "Comprovada". |
-| D-05 | Lockfile: trocar o espelho privado por `registry.npmjs.org` no `bun.lock` ou manter. | Founder | Gate completo só roda fora desta sessão. |
+| D-05 | Lockfile: trocar o espelho privado por `registry.npmjs.org` no `bun.lock` ou manter. | Founder | Gate rodou verde em 28/11 com o lockfile atual (Windows, bun 1.3.14); só falha em ambientes que não alcançam o espelho. Decisão pode virar "manter". |
 | D-06 | Telas com lista de bloqueio (`/onda`, `/devolutiva`, `canSeeCollective`): trocar por lista de permissão do que cada papel vê agregado. | Founder + produto | SST, CIPA, consultor e parceiro seguem vendo a visão agregada demonstrativa. |
 
 ---
