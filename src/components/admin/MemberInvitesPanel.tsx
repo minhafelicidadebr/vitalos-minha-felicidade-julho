@@ -111,6 +111,7 @@ export function MemberInvitesPanel({
                           variant="destructive"
                           className="min-h-11"
                           disabled={busy}
+                          onBlur={() => setConfirming((cur) => (cur === inv.token ? null : cur))}
                           onClick={() => {
                             setConfirming(null);
                             onRevoke(inv.token);

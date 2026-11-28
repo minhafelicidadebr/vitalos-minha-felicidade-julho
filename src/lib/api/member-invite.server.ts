@@ -122,11 +122,21 @@ export async function listMemberInvites(orgId: string): Promise<MemberInviteSumm
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const admin = supabaseAdmin as any;
 
-  const { data } = await admin
+  // Tolerância à ordem de implantação: se o código subir antes da migration 20261128120000,
+  // a coluna revoked_at ainda não existe e a leitura com ela falha. Sem esta volta, a lista some.
+  let res = await admin
     .from("member_invites")
     .select("token, email, role, used_at, expires_at, created_at, revoked_at")
     .eq("org_id", orgId)
     .order("created_at", { ascending: false });
+  if (res.error) {
+    res = await admin
+      .from("member_invites")
+      .select("token, email, role, used_at, expires_at, created_at")
+      .eq("org_id", orgId)
+      .order("created_at", { ascending: false });
+  }
+  const data = res.data;
 
   return ((data ?? []) as MemberInviteRow[]).map(toSummary);
 }
@@ -140,11 +150,21 @@ export async function resolveMemberInvite(token: string): Promise<MemberInviteRe
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const admin = supabaseAdmin as any;
 
-  const { data: invite } = await admin
+  // Mesma tolerância à ordem de implantação: sem revoked_at (migration ainda não aplicada) a
+  // leitura falharia e TODO convite apareceria como inválido na tela pública de aceite.
+  let res = await admin
     .from("member_invites")
     .select("email, role, used_at, expires_at, revoked_at, organizations(name, pack_id)")
     .eq("token", token)
     .maybeSingle();
+  if (res.error) {
+    res = await admin
+      .from("member_invites")
+      .select("email, role, used_at, expires_at, organizations(name, pack_id)")
+      .eq("token", token)
+      .maybeSingle();
+  }
+  const invite = res.data;
 
   if (!invite) return { valid: false, reason: "invalid_token" };
   if (invite.used_at) return { valid: false, reason: "already_used" };

@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, mock, test } from "bun:test";
 type Inv = { token: string; org_id: string; email: string; role: string; used_at: string | null; revoked_at: string | null };
 let invites: Inv[] = [];
 let seq = 0;
+let columnMissing = false;
 const ADMIN_ROLES = ["RH_ADMIN"];
 
 function pendingAdmin(org: string, except?: string) {
@@ -17,9 +18,10 @@ const fakeAdmin = {
   from: (table: string) =>
     table === "member_invites"
       ? {
-          select: () => ({
+          select: (cols: string) => ({
             eq: (_c: string, token: string) => ({
               maybeSingle: async () => {
+                if (columnMissing && cols.includes("revoked_at")) return { data: null, error: { message: "column revoked_at does not exist" } };
                 const inv = invites.find((i) => i.token === token);
                 return {
                   data: inv
@@ -66,6 +68,7 @@ const { revokeMemberInvite, reissueMemberInvite, resolveMemberInvite, acceptMemb
 
 beforeEach(() => {
   seq = 0;
+  columnMissing = false;
   invites = [
     { token: "a-pend", org_id: "org-a", email: "x@a.com", role: "RH_ADMIN", used_at: null, revoked_at: null },
     { token: "a-used", org_id: "org-a", email: "y@a.com", role: "COLABORADOR", used_at: "t", revoked_at: null },
@@ -131,5 +134,14 @@ describe("convite cancelado na tela pública de aceite", () => {
     if ("error" in r) throw new Error("reenvio deveria funcionar");
     expect(await resolveMemberInvite("a-pend")).toEqual({ valid: false, reason: "revoked" });
     expect(await resolveMemberInvite(r.token)).toMatchObject({ valid: true });
+  });
+});
+
+describe("ordem de implantação: código antes da migration (sem a coluna revoked_at)", () => {
+  test("a tela pública de aceite continua resolvendo convites válidos (não vira tudo \"inválido\")", async () => {
+    columnMissing = true;
+    expect(await resolveMemberInvite("b-pend")).toMatchObject({ valid: true });
+    expect(await resolveMemberInvite("a-used")).toEqual({ valid: false, reason: "already_used" });
+    expect(await resolveMemberInvite("nao-existe")).toEqual({ valid: false, reason: "invalid_token" });
   });
 });
