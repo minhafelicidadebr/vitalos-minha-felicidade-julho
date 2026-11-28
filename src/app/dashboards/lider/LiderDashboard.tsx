@@ -7,6 +7,7 @@ import { usePack } from "@/engine/pack";
 import { ContextualHelp } from "@/features/help/ContextualHelp";
 import { HELP_LIDER_ACAO } from "@/domain/help/pilot-help";
 import { buildTrend } from "@/engine/trend/trend-engine";
+import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
 import { rankPriorities } from "@/engine/priority/priority-engine";
 import {
   detectEarlyWarnings,
@@ -467,6 +468,7 @@ const STATUS_STYLE: Record<ActionItem["status"], { label: string; cls: string }>
 };
 
 function ActionPlanCard({ items }: { items: ActionItem[] }) {
+  const { roleId } = useEffectiveRole();
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -480,7 +482,7 @@ function ActionPlanCard({ items }: { items: ActionItem[] }) {
           <p className="text-xs text-muted-foreground">Ações da equipe ligadas aos pilares</p>
         </div>
         <div className="-mr-2 -mt-2">
-          <ContextualHelp entry={HELP_LIDER_ACAO} size="sm" />
+          <ContextualHelp entry={HELP_LIDER_ACAO} roleId={roleId} size="sm" />
         </div>
       </div>
       <div className="space-y-1 px-3 pb-4">
