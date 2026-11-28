@@ -106,6 +106,7 @@ const revNone = await call("member-invite", "revokeMemberInviteLink", { accessTo
 step("X3", "sem sessão válida", "recusado", revNone?.ok === false);
 
 // 4 · assento administrativo: reenviar mantém um assento; cancelar libera
+const originalPlan = (await admin.from("organizations").select("plan").eq("id", orgA).single()).data.plan as string;
 await admin.from("organizations").update({ plan: "enterprise" }).eq("id", orgA);
 const before = await pendingAdminInvites(orgA);
 const adm = await call("member-invite", "createMemberInviteLink", { accessToken: rhA.accessToken, email: `adm.${RUN}@integ.test`, role: "RH_ADMIN" });
@@ -118,6 +119,8 @@ else {
   const revAdm = await call("member-invite", "revokeMemberInviteLink", { accessToken: rhA.accessToken, token: reAdm.token });
   step("S2", "RH Alfa", "cancelar libera o assento", revAdm?.ok === true && (await pendingAdminInvites(orgA)) === before);
 }
+// Restaura o plano: a jornada não deixa a organização em estado diferente do encontrado.
+await admin.from("organizations").update({ plan: originalPlan }).eq("id", orgA);
 
 console.log(failures ? `\nConvites: ${failures} falha(s).` : "\nConvites: todas as verificações passaram.");
 process.exit(failures ? 1 : 0);
