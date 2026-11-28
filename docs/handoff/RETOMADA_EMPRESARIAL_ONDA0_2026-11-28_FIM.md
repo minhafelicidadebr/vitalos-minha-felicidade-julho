@@ -14,7 +14,7 @@ descartável, produção, SQL de escrita em dado real, editar `AppShell`/`admin.
 | Item | Situação |
 | --- | --- |
 | Gate | Verde (ver acima) |
-| 0.2 revogar/reenviar convite | Migration `20261128120000` escrita, provada no banco local descartável (SQL) e ponta a ponta pelas server functions (12/12, `invite-revoke-journey.ts`). Painel `MemberInvitesPanel` + contêiner `MemberInvitesAdmin` prontos e testados, NÃO ligados ao `/admin`. **Migration não autorizada para a `main`.** |
+| 0.2 revogar/reenviar convite | Migration `20261128120000` escrita, provada no banco local descartável (SQL) e ponta a ponta pelas server functions (12/12, `invite-revoke-journey.ts`). Painel `MemberInvitesPanel` + contêiner `MemberInvitesAdmin` prontos e testados, NÃO ligados ao `/admin`. **Migration AUTORIZADA pelo founder (28/11) para chegar à `main` por merge do PR; revisada contra as definições vigentes (ver matriz). Merge exige antes #84 e #85 e decisão de ordem; não executado.** |
 | 0.3b | Parcial: rotas de demonstração abrem para colaborador real. Módulo `routeGuardNavId` + teste prontos; falta a linha no `AppShell` (nota ao Lovable). |
 | 0.3c | Ícones de ajuda por papel efetivo feitos; `AppShell` sem piscar menu de demo é do Lovable. |
 | 1.1 Q1 RH + SST | Prova local 16/16 (`q1-review-journey.ts`). O motivo da pendência COPSOQ tem teste de componente; falta vê-lo em navegador. |

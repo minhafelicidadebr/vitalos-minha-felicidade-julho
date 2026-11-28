@@ -237,7 +237,10 @@ END;
 $$;
 
 -- ── accept_member_invite: revogado não aceita ───────────────────────────────
--- Corpo idêntico ao de 20260714120000; única mudança: razão 'revoked' após 'already_used'.
+-- Corpo idêntico ao VIGENTE (20260901120000_current_production_definer_surface_security_closure),
+-- que já inclui o fechamento de identidade (unauthenticated / identity_mismatch fora do service_role).
+-- Única mudança: razão 'revoked' depois de 'already_used'. NUNCA copiar o corpo de 20260714120000:
+-- ele é anterior ao endurecimento de identidade e o desfaria em produção.
 CREATE OR REPLACE FUNCTION public.accept_member_invite(
   p_invite_token TEXT,
   p_user_id      UUID
@@ -248,24 +251,37 @@ DECLARE
   v_invite     public.member_invites%ROWTYPE;
   v_user_email TEXT;
   v_existing   public.profiles%ROWTYPE;
+  v_caller     UUID := auth.uid();
+  v_is_service BOOLEAN := (auth.role() = 'service_role');
 BEGIN
-  SELECT * INTO v_invite FROM public.member_invites WHERE token = p_invite_token FOR UPDATE;
+  IF NOT v_is_service THEN
+    IF v_caller IS NULL THEN
+      RETURN QUERY SELECT NULL::UUID, NULL::TEXT, 'unauthenticated'::TEXT;
+      RETURN;
+    END IF;
+    IF v_caller <> p_user_id THEN
+      RETURN QUERY SELECT NULL::UUID, NULL::TEXT, 'identity_mismatch'::TEXT;
+      RETURN;
+    END IF;
+  END IF;
+
+  SELECT * INTO v_invite
+    FROM public.member_invites
+   WHERE token = p_invite_token
+   FOR UPDATE;
 
   IF NOT FOUND THEN
     RETURN QUERY SELECT NULL::UUID, NULL::TEXT, 'invalid_token'::TEXT;
     RETURN;
   END IF;
-
   IF v_invite.used_at IS NOT NULL THEN
     RETURN QUERY SELECT NULL::UUID, NULL::TEXT, 'already_used'::TEXT;
     RETURN;
   END IF;
-
   IF v_invite.revoked_at IS NOT NULL THEN
     RETURN QUERY SELECT NULL::UUID, NULL::TEXT, 'revoked'::TEXT;
     RETURN;
   END IF;
-
   IF v_invite.expires_at IS NOT NULL AND v_invite.expires_at < NOW() THEN
     RETURN QUERY SELECT NULL::UUID, NULL::TEXT, 'expired'::TEXT;
     RETURN;
@@ -287,12 +303,15 @@ BEGIN
   VALUES (p_user_id, v_invite.org_id, v_invite.role, split_part(v_user_email, '@', 1));
 
   UPDATE public.member_invites
-  SET used_at = NOW(), used_by_user_id = p_user_id
-  WHERE token = p_invite_token;
+     SET used_at = NOW(), used_by_user_id = p_user_id
+   WHERE token = p_invite_token;
 
   RETURN QUERY SELECT v_invite.org_id, v_invite.role, NULL::TEXT;
 END;
 $$;
+
+COMMENT ON FUNCTION public.accept_member_invite(TEXT, UUID) IS
+  'Aceita convite de membro. p_user_id deve ser auth.uid(), exceto no caminho deliberado de service_role. EXECUTE apenas para service_role. Convite cancelado (revoked_at) não aceita.';
 
 -- ── Privilégios (só service_role) ───────────────────────────────────────────
 REVOKE ALL ON FUNCTION public.revoke_member_invite(UUID, TEXT, UUID)
