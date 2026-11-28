@@ -127,6 +127,7 @@ export const COLUMN_DEPENDENCIES: ColumnDependency[] = [
   { table: "member_invites", column: "used_at", usedBy: "member-invite.server.ts resolveMemberInvite/listMemberInvites" },
   { table: "member_invites", column: "expires_at", usedBy: "member-invite.server.ts resolveMemberInvite/listMemberInvites" },
   { table: "member_invites", column: "created_at", usedBy: "member-invite.server.ts listMemberInvites" },
+  { table: "member_invites", column: "revoked_at", usedBy: "member-invite.server.ts resolveMemberInvite/listMemberInvites" },
   { table: "organizations", column: "pack_id", usedBy: "member-invite.server.ts createMemberInvite/resolveMemberInvite" },
   { table: "organizations", column: "plan", usedBy: "member-invite.server.ts createMemberInvite" },
   { table: "profiles", column: "org_id", usedBy: "member-invite.server.ts createMemberInvite (contagem de seats)" },

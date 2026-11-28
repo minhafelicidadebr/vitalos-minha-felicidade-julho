@@ -54,6 +54,7 @@ type MemberInviteItem = {
   usedAt: string | null;
   expiresAt: string | null;
   createdAt: string;
+  revokedAt: string | null;
   link: string;
 };
 
@@ -67,6 +68,33 @@ export const adminListMemberInvites = createServerFn({ method: "GET" })
 
     const { listMemberInvites } = await import("./member-invite.server");
     return { invites: await listMemberInvites(auth.membership.orgId) };
+  });
+
+const manageInviteSchema = accessTokenSchema.extend({ token: z.string().min(1) });
+
+/** Cancela um convite pendente da PRÓPRIA organização do admin (org vem da sessão, nunca do payload). */
+export const revokeMemberInviteLink = createServerFn({ method: "POST" })
+  .inputValidator(manageInviteSchema)
+  .handler(async ({ data }): Promise<{ ok: true } | { ok: false; error: string }> => {
+    if (!isCloudReady()) return { ok: false, error: "Cloud não ativado." };
+    const auth = await requireOrgAdmin(data.accessToken);
+    if (!auth.ok) return { ok: false, error: describeAuthFailure(auth.reason) };
+    const { revokeMemberInvite } = await import("./member-invite.server");
+    const result = await revokeMemberInvite(auth.membership.orgId, auth.membership.userId, data.token);
+    return "error" in result ? { ok: false, error: result.error } : { ok: true };
+  });
+
+/** Reenvia: cancela o convite anterior e gera um novo link, sem ocupar dois assentos. */
+export const reissueMemberInviteLink = createServerFn({ method: "POST" })
+  .inputValidator(manageInviteSchema)
+  .handler(async ({ data }): Promise<MemberInviteOk | MemberInviteErr> => {
+    if (!isCloudReady()) return { ok: false, error: "Cloud não ativado." };
+    const auth = await requireOrgAdmin(data.accessToken);
+    if (!auth.ok) return { ok: false, error: describeAuthFailure(auth.reason) };
+    const { reissueMemberInvite } = await import("./member-invite.server");
+    const result = await reissueMemberInvite(auth.membership.orgId, auth.membership.userId, data.token);
+    if ("error" in result) return { ok: false, error: result.error };
+    return { ok: true, token: result.token, email: result.email, role: result.role, link: result.link };
   });
 
 const tokenSchema = z.object({ token: z.string().min(1) });
@@ -85,6 +113,7 @@ export const checkMemberInviteToken = createServerFn({ method: "GET" })
       const messages: Record<string, string> = {
         invalid_token: "Link de convite inválido.",
         already_used: "Este convite já foi utilizado.",
+        revoked: "Este convite foi cancelado pelo administrador. Peça um novo link.",
         expired: "Este convite expirou. Peça um novo link ao administrador.",
       };
       return { valid: false, error: messages[result.reason] };
