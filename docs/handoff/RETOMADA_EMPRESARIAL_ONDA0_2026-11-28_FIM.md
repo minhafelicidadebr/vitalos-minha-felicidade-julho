@@ -19,7 +19,7 @@ descartável, produção, SQL de escrita em dado real, editar `AppShell`/`admin.
 | 0.3c | Ícones de ajuda por papel efetivo feitos; `AppShell` sem piscar menu de demo é do Lovable. |
 | 1.1 Q1 RH + SST | Prova local 16/16 (`q1-review-journey.ts`). O motivo da pendência COPSOQ tem teste de componente; falta vê-lo em navegador. |
 | 2.1 Q2 | Parcial: jornada sintética passou; supressão k ≥ 5 provada na projeção; não há exportação do Q2. Lacuna: ativação do plano grava `activated_at` sem quem ativou. "Oito transições" não está definido em nenhum doc. |
-| 0.1 | Cada etapa tem prova local isolada (primeiro admin/aceite em `mo2-journey`, preparação e retomada em `q1-review-journey`); roteiro único e homologação dependem de D-04. |
+| 0.1 | Roteiro único em prova local: `scripts/integ-local/onboarding-journey.ts` (15/15, 2 organizações). Homologação depende de D-04. |
 | 5.0 Q5 | Não iniciado de propósito: sobreposição com #78/#80/#81/#82. |
 
 ## Decisões que só o founder toma (nenhuma foi presumida)

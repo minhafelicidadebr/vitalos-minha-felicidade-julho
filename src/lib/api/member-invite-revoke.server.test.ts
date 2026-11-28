@@ -14,10 +14,31 @@ function pendingAdmin(org: string, except?: string) {
 }
 
 const fakeAdmin = {
-  from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: { plan: "pilot" } }) }) }) }),
+  from: (table: string) =>
+    table === "member_invites"
+      ? {
+          select: () => ({
+            eq: (_c: string, token: string) => ({
+              maybeSingle: async () => {
+                const inv = invites.find((i) => i.token === token);
+                return {
+                  data: inv
+                    ? { email: inv.email, role: inv.role, used_at: inv.used_at, expires_at: null, revoked_at: inv.revoked_at, organizations: { name: "Org", pack_id: "enterprise" } }
+                    : null,
+                };
+              },
+            }),
+          }),
+        }
+      : { select: () => ({ eq: () => ({ single: async () => ({ data: { plan: "pilot" } }) }) }) },
   rpc: async (name: string, a: Record<string, unknown>) => {
     const orgId = a.p_org_id as string;
     const inv = invites.find((i) => i.token === a.p_token && i.org_id === orgId);
+    if (name === "accept_member_invite") {
+      const t = invites.find((i) => i.token === a.p_invite_token);
+      const error = !t ? "invalid_token" : t.used_at ? "already_used" : t.revoked_at ? "revoked" : null;
+      return { data: [{ org_id: error ? null : t!.org_id, role: error ? null : t!.role, error }], error: null };
+    }
     if (name === "revoke_member_invite") {
       if (!inv) return { data: { ok: false, reason: "not_found" }, error: null };
       if (inv.used_at) return { data: { ok: false, reason: "already_used" }, error: null };
@@ -41,7 +62,7 @@ const fakeAdmin = {
 };
 mock.module("@/integrations/supabase/client.server", () => ({ supabaseAdmin: fakeAdmin }));
 
-const { revokeMemberInvite, reissueMemberInvite } = await import("./member-invite.server");
+const { revokeMemberInvite, reissueMemberInvite, resolveMemberInvite, acceptMemberInvite } = await import("./member-invite.server");
 
 beforeEach(() => {
   seq = 0;
@@ -89,5 +110,26 @@ describe("reissueMemberInvite", () => {
   });
   test("convite já aceito: recusa", async () => {
     expect("error" in (await reissueMemberInvite("org-a", "u1", "a-used"))).toBe(true);
+  });
+});
+
+describe("convite cancelado na tela pública de aceite", () => {
+  test("resolver: cancelado vem como motivo próprio, não como inválido", async () => {
+    await revokeMemberInvite("org-a", "u1", "a-pend");
+    expect(await resolveMemberInvite("a-pend")).toEqual({ valid: false, reason: "revoked" });
+    expect(await resolveMemberInvite("b-pend")).toMatchObject({ valid: true });
+    expect(await resolveMemberInvite("nao-existe")).toEqual({ valid: false, reason: "invalid_token" });
+  });
+  test("aceitar convite cancelado devolve mensagem humana e nenhum vínculo", async () => {
+    await revokeMemberInvite("org-a", "u1", "a-pend");
+    expect(await acceptMemberInvite("a-pend", "user-9")).toEqual({
+      error: "Este convite foi cancelado pelo administrador. Peça um novo link.",
+    });
+  });
+  test("após reenviar, o link antigo segue cancelado e o novo resolve como válido", async () => {
+    const r = await reissueMemberInvite("org-a", "u1", "a-pend");
+    if ("error" in r) throw new Error("reenvio deveria funcionar");
+    expect(await resolveMemberInvite("a-pend")).toEqual({ valid: false, reason: "revoked" });
+    expect(await resolveMemberInvite(r.token)).toMatchObject({ valid: true });
   });
 });
