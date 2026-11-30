@@ -48,10 +48,11 @@ const profiles = {
 const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:opacity-50";
 const secondary = "inline-flex min-h-11 items-center rounded-xl border border-border px-3 py-2 text-sm font-medium hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
 
-export function DecisionLab({ lens, role, onBack, evidence, arenaEvidence, recall, onNext, onDraft, onComplete }: {
+export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academia", evidence, arenaEvidence, recall, onNext, onDraft, onComplete }: {
   lens: LabLens;
   role: LabRole;
   onBack: () => void;
+  backLabel?: string;
   evidence: ReactNode;
   arenaEvidence: ReactNode;
   recall?: ReactNode;
@@ -129,7 +130,7 @@ export function DecisionLab({ lens, role, onBack, evidence, arenaEvidence, recal
   return (
     <article aria-labelledby={id} className="min-w-0 space-y-5 rounded-3xl border border-primary/30 bg-card p-4 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <button type="button" className={secondary} onClick={onBack}>Voltar à Academia</button>
+        <button type="button" className={secondary} onClick={onBack}>{backLabel}</button>
         <span className="text-sm text-muted-foreground">{lens.toUpperCase()} · {profile.label} · Caso fictício</span>
       </div>
       <header className="space-y-2 border-b border-border pb-4">
