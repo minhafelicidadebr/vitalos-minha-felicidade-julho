@@ -479,6 +479,14 @@ test("Q5 só conclui com revisão definida e diferencia efeito de execução", (
   expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Síntese para revisão" }));
   expect(screen.getByText("Efeito:").parentElement?.textContent).toBe("Efeito: ainda não avaliado.");
   expect(screen.getByText("Quando:").parentElement?.textContent).toBe("Quando: Após a próxima devolutiva.");
+  const transfer = screen.getByText("Aplicar a síntese em outro cenário").closest("details")!;
+  transfer.open = true;
+  fireEvent.click(within(transfer).getByRole("button", { name: "Ver o novo caso" }));
+  fireEvent.click(within(transfer).getByRole("radio", { name: /reduziu os pedidos urgentes/ }));
+  expect(within(transfer).getByText(/A mudança de volume também pode ter contribuído/)).toBeTruthy();
+  fireEvent.click(within(transfer).getByRole("radio", { name: /houve menos pedidos urgentes/ }));
+  expect(within(transfer).getByText(/acompanhe períodos comparáveis/)).toBeTruthy();
+  expect(completions).toBe(1);
 });
 
 test("a síntese Q5 chega ao Q1 sem apagar o progresso da trilha", () => {

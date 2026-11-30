@@ -1,5 +1,22 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, BookOpen, ClipboardCheck, Compass, Search } from "lucide-react";
+import { PrivatePracticeCase, type PracticeCase } from "../../components/ivo/PrivatePracticeCase";
+
+const nextCycleTransfer: PracticeCase = {
+  recall: "Antes de abrir o caso, lembre quais informações ajudam a diferenciar uma mudança observada de um efeito avaliado.",
+  situation: "Em outra equipe fictícia, a operação reorganizou a passagem de turno. Na semana seguinte, o registro mostrou menos pedidos urgentes. Na mesma semana, o volume de pedidos também caiu.",
+  question: "O que cabe registrar na síntese do ciclo?",
+  options: [
+    {
+      label: "A passagem de turno foi reorganizada e houve menos pedidos urgentes no período observado.",
+      feedback: "Isso separa a ação registrada da mudança observada. Para avaliar o efeito, acompanhe períodos comparáveis, o volume de trabalho e o relato da equipe.",
+    },
+    {
+      label: "A reorganização da passagem de turno reduziu os pedidos urgentes.",
+      feedback: "A síntese pode registrar a queda observada. A mudança de volume também pode ter contribuído. Preserve essa informação e combine nova observação antes de atribuir a queda à intervenção.",
+    },
+  ],
+};
 
 const questions = [
   {
@@ -134,6 +151,20 @@ export function Q5SynthesisCase({ onComplete, onNextCycle }: {
               </button>
             )}
           </div>
+        )}
+        {closed && (
+          <details className="rounded-xl border border-border bg-background p-3 sm:p-4">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <Compass aria-hidden="true" className="size-4 shrink-0 text-primary" />
+              Aplicar a síntese em outro cenário
+            </summary>
+            <div className="space-y-3">
+              <PrivatePracticeCase example={nextCycleTransfer} />
+              <p className="text-sm text-muted-foreground">
+                No próximo Q1, inclua na escuta as condições que mudaram entre os períodos. Isso ajuda a decidir o que vale medir de novo.
+              </p>
+            </div>
+          </details>
         )}
         <p className="text-xs text-muted-foreground">Exercício de síntese. A proposta fica nesta visita.</p>
       </div>
