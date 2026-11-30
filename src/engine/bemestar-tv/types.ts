@@ -32,7 +32,14 @@ export interface ResearchClaim {
   /** O que a pesquisa sustenta, sem ampliar o que a fonte diz. */
   text: string;
   grade: EvidenceGrade;
-  source: { title: string; citation: string; investigated: string; observed: string; limits: string; url: string };
+  source: {
+    title: string;
+    citation: string;
+    investigated: string;
+    observed: string;
+    limits: string;
+    url: string;
+  };
 }
 
 export interface PracticeChoice {
@@ -86,8 +93,19 @@ export interface Episode {
   durationSec: number | null;
   captions: CaptionState;
   rights: Rights;
-  editorial: { status: EditorialStatus; version: number; reviewedAt: string | null; reviewer: string | null };
-  tags: { themes: string[]; lenses: Lens[]; dimensions: string[]; profiles: Profile[]; competencies: string[] };
+  editorial: {
+    status: EditorialStatus;
+    version: number;
+    reviewedAt: string | null;
+    reviewer: string | null;
+  };
+  tags: {
+    themes: string[];
+    lenses: Lens[];
+    dimensions: string[];
+    profiles: Profile[];
+    competencies: string[];
+  };
   /** Mapeamento herdado do inventário: aproximação editorial, não correspondência direta. */
   mapping: { perma: string; fib: string; ods: string; kind: "editorial_approximation" | "direct" };
   ficha: Ficha | null;

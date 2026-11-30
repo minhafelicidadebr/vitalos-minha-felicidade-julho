@@ -12,7 +12,11 @@ describe("inventário dos 45 registros", () => {
     expect(TED_INVENTORY).toHaveLength(45);
     expect(new Set(TED_INVENTORY.map((r) => r.id)).size).toBe(45);
     expect(TED_INVENTORY.map((r) => r.id)[44]).toBe("TED-045");
-    expect(TED_INVENTORY.every((r) => isValidProviderId(r.providerId) && r.year >= 2004 && r.year <= 2020)).toBe(true);
+    expect(
+      TED_INVENTORY.every(
+        (r) => isValidProviderId(r.providerId) && r.year >= 2004 && r.year <= 2020,
+      ),
+    ).toBe(true);
   });
 });
 
@@ -45,7 +49,10 @@ describe("primeiro lote", () => {
   test("o piloto Q2 tem trilha de colaborador e de liderança; todo exercício declara adaptação didática", () => {
     const q2 = FIRST_LOT.filter((e) => e.tags.lenses.includes("Q2"));
     expect(q2.length).toBeGreaterThanOrEqual(2);
-    expect(q2.some((e) => e.ficha?.experiment.colaborador) && q2.some((e) => e.ficha?.experiment.lideranca)).toBe(true);
+    expect(
+      q2.some((e) => e.ficha?.experiment.colaborador) &&
+        q2.some((e) => e.ficha?.experiment.lideranca),
+    ).toBe(true);
     for (const e of FIRST_LOT) {
       expect(e.ficha!.didacticAdaptation).toContain("adaptação didática original");
       expect(e.ficha!.presents.verifiedAgainstSource).toBe(false);
@@ -61,7 +68,8 @@ describe("primeiro lote", () => {
     expect(MOWBRAY_2022.source.limits).toBe(employeeVoiceEvidence.limits);
     expect(EDMONDSON_1999.source.url).toBe("https://doi.org/10.2307/2666999");
     const allowed = new Set([EDMONDSON_1999.id, MOWBRAY_2022.id]);
-    for (const e of FIRST_LOT) for (const r of e.ficha!.research) expect(allowed.has(r.id)).toBe(true);
+    for (const e of FIRST_LOT)
+      for (const r of e.ficha!.research) expect(allowed.has(r.id)).toBe(true);
   });
   test("sem afirmação de impacto garantido nas fichas", () => {
     const text = JSON.stringify(FIRST_LOT.map((e) => e.ficha));

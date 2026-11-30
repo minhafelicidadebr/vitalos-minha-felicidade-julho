@@ -54,9 +54,14 @@ export function recommend(
   ctx: RecommendContext,
   limit = 3,
 ): { items: Recommendation[]; empty: string | null } {
-  if (!ctx.moduleEnabled) return { items: [], empty: "O módulo não está habilitado para a sua organização." };
+  if (!ctx.moduleEnabled)
+    return { items: [], empty: "O módulo não está habilitado para a sua organização." };
   if (!ctx.role) {
-    return { items: [], empty: "Ainda não foi possível identificar o seu papel; a biblioteca segue aberta para exploração." };
+    return {
+      items: [],
+      empty:
+        "Ainda não foi possível identificar o seu papel; a biblioteca segue aberta para exploração.",
+    };
   }
 
   const usable = usableSignals(ctx.signals);
@@ -79,11 +84,15 @@ export function recommend(
     let score = 1;
     let basis: Basis = "curadoria_geral";
 
-    const themeHit = usable.some((s) => (SIGNAL_TO_THEME[s.dimension] ?? []).some((t) => ep.tags.themes.includes(t)));
+    const themeHit = usable.some((s) =>
+      (SIGNAL_TO_THEME[s.dimension] ?? []).some((t) => ep.tags.themes.includes(t)),
+    );
     if (themeHit) {
       score += 5;
       basis = "sinal_agregado";
-      reasons.push("Uma leitura agregada autorizada aponta para este tema; ela, por si só, não diz o que ocorre na sua equipe.");
+      reasons.push(
+        "Uma leitura agregada autorizada aponta para este tema; ela, por si só, não diz o que ocorre na sua equipe.",
+      );
     }
     if (ctx.phase && ep.tags.lenses.includes(ctx.phase)) {
       score += 3;
@@ -97,9 +106,21 @@ export function recommend(
       if (basis === "curadoria_geral") basis = "tema_escolhido";
       reasons.push("É do tema que você escolheu.");
     }
-    scored.push({ episode: ep, basis, score, reasons, competency: practice.competency, signalNote });
+    scored.push({
+      episode: ep,
+      basis,
+      score,
+      reasons,
+      competency: practice.competency,
+      signalNote,
+    });
   }
   scored.sort((a, b) => b.score - a.score || a.episode.id.localeCompare(b.episode.id));
   const items = scored.slice(0, limit);
-  return { items, empty: items.length ? null : "Nenhum episódio elegível para o seu papel agora; explore a biblioteca inteira." };
+  return {
+    items,
+    empty: items.length
+      ? null
+      : "Nenhum episódio elegível para o seu papel agora; explore a biblioteca inteira.",
+  };
 }

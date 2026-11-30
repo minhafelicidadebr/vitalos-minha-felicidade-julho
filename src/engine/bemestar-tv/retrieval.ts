@@ -29,14 +29,29 @@ export interface RetrievalContext {
 }
 
 export type Answer =
-  | { supported: true; items: Array<{ label: string; text: string; passage: Passage }>; note: string }
-  | { supported: false; message: string; suggestion: { episodeId: string; titlePt: string } | null };
+  | {
+      supported: true;
+      items: Array<{ label: string; text: string; passage: Passage }>;
+      note: string;
+    }
+  | {
+      supported: false;
+      message: string;
+      suggestion: { episodeId: string; titlePt: string } | null;
+    };
 
 export const NO_SUPPORT = "As fontes disponíveis não sustentam essa conclusão.";
 
-const STOP = new Set("a o as os de da do das dos e em um uma que para por com se na no nas nos como ao é são qual quais sobre isso esse essa este esta me meu minha".split(" "));
+const STOP = new Set(
+  "a o as os de da do das dos e em um uma que para por com se na no nas nos como ao é são qual quais sobre isso esse essa este esta me meu minha".split(
+    " ",
+  ),
+);
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const tokens = (s: string) => norm(s).split(/[^a-z0-9]+/).filter((t) => t.length > 2 && !STOP.has(t));
+const tokens = (s: string) =>
+  norm(s)
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length > 2 && !STOP.has(t));
 
 /** Consultas ficam livres de dados pessoais óbvios; nada disto é registrado. */
 export function sanitizeQuery(q: string): string {
@@ -55,11 +70,19 @@ const LABEL: Record<PassageKind, string> = {
 };
 
 /** Corpus indexável: só episódios cujo direito de uso em IA está autorizado, com passagens da própria ficha. */
-export function buildCorpus(episodes: readonly Episode[], now: Date, opts: { preview?: boolean } = {}): Passage[] {
+export function buildCorpus(
+  episodes: readonly Episode[],
+  now: Date,
+  opts: { preview?: boolean } = {},
+): Passage[] {
   const out: Passage[] = [];
   for (const ep of episodes) {
     if (!surfaceEligibility(ep, "ai", now, opts).ok || !ep.ficha) continue;
-    const base = { episodeId: ep.id, episodeVersion: ep.editorial.version, orgScope: null as string | null };
+    const base = {
+      episodeId: ep.id,
+      episodeVersion: ep.editorial.version,
+      orgScope: null as string | null,
+    };
     out.push({
       ...base,
       id: `${ep.id}:presents`,
@@ -73,7 +96,12 @@ export function buildCorpus(episodes: readonly Episode[], now: Date, opts: { pre
         id: `${ep.id}:${c.id}`,
         kind: "research",
         text: `${c.text} Limite: ${c.source.limits}`,
-        citation: { title: c.source.title, author: c.source.citation, year: null, url: c.source.url },
+        citation: {
+          title: c.source.title,
+          author: c.source.citation,
+          year: null,
+          url: c.source.url,
+        },
       });
     }
     for (const [profile, p] of Object.entries(ep.ficha.experiment)) {
@@ -82,14 +110,24 @@ export function buildCorpus(episodes: readonly Episode[], now: Date, opts: { pre
         id: `${ep.id}:exp:${profile}`,
         kind: "experiment",
         text: `${p.competency}. ${p.scenario} ${p.observe}`,
-        citation: { title: `Exercício VitalOS · ${ep.titlePt}`, author: "VitalOS", year: null, url: null },
+        citation: {
+          title: `Exercício VitalOS · ${ep.titlePt}`,
+          author: "VitalOS",
+          year: null,
+          url: null,
+        },
       });
     }
   }
   return out;
 }
 
-export function ask(question: string, corpus: readonly Passage[], episodes: readonly Episode[], ctx: RetrievalContext): Answer {
+export function ask(
+  question: string,
+  corpus: readonly Passage[],
+  episodes: readonly Episode[],
+  ctx: RetrievalContext,
+): Answer {
   const byId = new Map(episodes.map((e) => [e.id, e]));
   const q = new Set(tokens(sanitizeQuery(question)));
   const scored: Array<{ p: Passage; score: number }> = [];
@@ -124,7 +162,8 @@ function suggest(q: Set<string>, episodes: readonly Episode[], ctx: RetrievalCon
   let best: { id: string; titlePt: string; score: number } | null = null;
   for (const e of episodes) {
     if (!surfaceEligibility(e, "catalog", ctx.now, { preview: ctx.preview }).ok) continue;
-    const score = new Set(tokens([e.titlePt, ...e.tags.themes].join(" ")).filter((t) => q.has(t))).size;
+    const score = new Set(tokens([e.titlePt, ...e.tags.themes].join(" ")).filter((t) => q.has(t)))
+      .size;
     if (score > 0 && (!best || score > best.score)) best = { id: e.id, titlePt: e.titlePt, score };
   }
   return best ? { episodeId: best.id, titlePt: best.titlePt } : null;

@@ -13,7 +13,12 @@ export interface CatalogFilters {
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-export function searchCatalog(episodes: readonly Episode[], f: CatalogFilters, now: Date, opts: { preview?: boolean } = {}): Episode[] {
+export function searchCatalog(
+  episodes: readonly Episode[],
+  f: CatalogFilters,
+  now: Date,
+  opts: { preview?: boolean } = {},
+): Episode[] {
   const q = f.query ? norm(f.query).split(/\s+/).filter(Boolean) : [];
   return episodes.filter((e) => {
     if (!isInCatalog(e, now, opts)) return false;
@@ -24,11 +29,14 @@ export function searchCatalog(episodes: readonly Episode[], f: CatalogFilters, n
     if (f.duration) {
       if (e.durationSec === null) return false;
       const m = e.durationSec / 60;
-      const ok = f.duration === "short" ? m <= 10 : f.duration === "medium" ? m > 10 && m <= 20 : m > 20;
+      const ok =
+        f.duration === "short" ? m <= 10 : f.duration === "medium" ? m > 10 && m <= 20 : m > 20;
       if (!ok) return false;
     }
     if (q.length) {
-      const hay = norm([e.titlePt, e.titleOriginal, e.speaker, ...e.tags.themes, ...e.tags.competencies].join(" "));
+      const hay = norm(
+        [e.titlePt, e.titleOriginal, e.speaker, ...e.tags.themes, ...e.tags.competencies].join(" "),
+      );
       if (!q.every((t) => hay.includes(t))) return false;
     }
     return true;
