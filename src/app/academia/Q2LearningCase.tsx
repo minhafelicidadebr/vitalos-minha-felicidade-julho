@@ -650,17 +650,17 @@ function PracticeFollowUp({ lens, role }: { lens: CaseLens; role: LabRole }) {
   );
 }
 
-export function AcademyLearningCases({ recommendationAvailability = "available" }: { recommendationAvailability?: RecommendationAvailability } = {}) {
+export function AcademyLearningCases({ recommendationAvailability = "available", defaultRole }: { recommendationAvailability?: RecommendationAvailability; defaultRole?: LabRole } = {}) {
   const nextCycleTitle = useId();
   const [lens, setLens] = useState<TrailStage>("q1");
   const [practiced, setPracticed] = useState<TrailStage[]>([]);
   const [currentComplete, setCurrentComplete] = useState(false);
   const [nextCyclePractice, setNextCyclePractice] = useState<Q5PracticeFollowUp | null>(null);
   const caseContainer = useRef<HTMLElement>(null);
-  const [practiceRole, setPracticeRole] = useState<CaseRole>("rh");
-  const [guidedRoles, setGuidedRoles] = useState<Record<LabLens, LabRole>>({ q1: "rh", q2: "lideranca" });
+  const [practiceRole, setPracticeRole] = useState<CaseRole>(defaultRole && defaultRole in q2Cases ? (defaultRole as CaseRole) : "rh");
+  const [guidedRoles, setGuidedRoles] = useState<Record<LabLens, LabRole>>({ q1: defaultRole ?? "rh", q2: defaultRole === "sst" ? "rh" : defaultRole ?? "lideranca" });
   const [labLens, setLabLens] = useState<LabLens | null>(null);
-  const [labRole, setLabRole] = useState<LabRole>("rh");
+  const [labRole, setLabRole] = useState<LabRole>(defaultRole ?? "rh");
   const labContainer = useRef<HTMLElement>(null);
   const labTrigger = useRef<HTMLElement | null>(null);
   const [draftReview, setDraftReview] = useState<string | null>(null);
