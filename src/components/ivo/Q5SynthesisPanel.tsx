@@ -48,6 +48,13 @@ function period(p: { from: string | null; to: string | null }): string | null {
   return a ?? b;
 }
 
+function emptyLabel(phase: Q5Phase, hasProtected: boolean): string {
+  if (phase === "evaluated_effect") return "Ainda não avaliado";
+  if (phase === "observed_change")
+    return hasProtected ? "Leitura protegida" : "Sem comparação disponível";
+  return "Sem registro";
+}
+
 function Card({
   icon: Icon,
   title,
@@ -57,7 +64,8 @@ function Card({
   icon: typeof Eye;
   title: string;
   children: ReactNode;
-  pending?: boolean;
+  /** Rótulo do estado vazio: distingue sem registro, leitura protegida, sem comparação e não avaliado. */
+  pending?: string | null;
 }) {
   return (
     <section
@@ -69,7 +77,7 @@ function Card({
         <span className="min-w-0">{title}</span>
         {pending ? (
           <span className="ml-auto shrink-0 rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">
-            Ainda não avaliado
+            {pending}
           </span>
         ) : null}
       </h3>
@@ -129,7 +137,7 @@ export function Q5SynthesisPanel({
               <Card
                 icon={meta.icon}
                 title={s.title}
-                pending={empty && (s.phase === "evaluated_effect" || s.phase === "observed_change")}
+                pending={empty ? emptyLabel(s.phase, protectedCount > 0) : null}
               >
                 {empty ? (
                   <>
@@ -161,7 +169,11 @@ export function Q5SynthesisPanel({
                 </details>
               </Card>
               {s.phase === "decision" ? (
-                <Card icon={BookOpen} title="Aprendizagem relatada" pending={learning.count === 0}>
+                <Card
+                  icon={BookOpen}
+                  title="Aprendizagem relatada"
+                  pending={learning.count === 0 ? "Sem registro" : null}
+                >
                   {learning.count === 0 ? (
                     <>
                       <p>Nenhuma aprendizagem relatada neste ciclo.</p>

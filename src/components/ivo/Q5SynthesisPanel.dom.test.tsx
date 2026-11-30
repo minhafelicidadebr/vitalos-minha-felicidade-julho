@@ -23,7 +23,9 @@ describe("Q5SynthesisPanel", () => {
   test("sem registros: explica e aponta o próximo passo; efeito, mudança e aprendizagem dizem 'Ainda não avaliado'", () => {
     render(<Q5SynthesisPanel contract={empty} learning={none} proposals={[]} />);
     expect(screen.getByText("Ainda não há registros neste ciclo.")).toBeTruthy();
-    expect(screen.getAllByText("Ainda não avaliado").length).toBe(3);
+    expect(screen.getAllByText("Ainda não avaliado").length).toBe(1);
+    expect(screen.getByText("Sem comparação disponível")).toBeTruthy();
+    expect(screen.getAllByText("Sem registro").length).toBe(3);
     expect(screen.getByText(/Efeito não avaliado/)).toBeTruthy();
   });
 
@@ -59,6 +61,7 @@ describe("Q5SynthesisPanel", () => {
     });
     render(<Q5SynthesisPanel contract={c} learning={none} proposals={[]} />);
     expect(screen.getByText(/1 leitura\(s\) ficaram protegidas/)).toBeTruthy();
+    expect(screen.getByText("Leitura protegida")).toBeTruthy();
     expect(document.body.textContent).not.toContain("3 participa");
   });
 

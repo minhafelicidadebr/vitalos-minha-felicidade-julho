@@ -7,6 +7,7 @@ import { currentIvoAccessToken } from "@/components/ivo/ivo-session";
 import { loadFibtActionLoopFn } from "@/lib/api/ivo-action-loop.functions";
 import { buildQ5EvidenceContract } from "@/engine/q5/q5-evidence-contract";
 import { cycleOfInstant, formatCycleKey } from "@/domain/ivo/cycle-key";
+import { q5AccessMessage } from "@/lib/ivo/q5-access-copy";
 import { proposeNextCycle } from "@/lib/ivo/q5-next-cycle";
 import { q5RecordsFromPlans } from "@/lib/ivo/q5-records";
 import type { LoadFibtActionLoopOutcome } from "@/lib/ivo/ivo-views";
@@ -95,7 +96,7 @@ function IvoSinteseRoute() {
           {outcome && !outcome.ok ? (
             <IvoAccessNotice
               category={outcome.category}
-              message={outcome.error}
+              message={q5AccessMessage(outcome.category, outcome.error)}
               redirectTo="/ivo-integral/sintese"
               onRetry={() => void load()}
             />
