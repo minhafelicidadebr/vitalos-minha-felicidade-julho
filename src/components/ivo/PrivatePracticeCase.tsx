@@ -1,5 +1,4 @@
 import { useId, useState } from "react";
-import { buttonSecondary } from "./FibtActionLoop";
 
 export interface PracticeCase {
   recall: string;
@@ -18,7 +17,7 @@ export function PrivatePracticeCase({ example }: { example: PracticeCase }) {
       <p className="font-medium">Exercício fictício</p>
       <p>{example.recall}</p>
       <button
-        className={buttonSecondary}
+        className="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         type="button"
         aria-expanded={opened}
         aria-controls={`${id}-caso`}

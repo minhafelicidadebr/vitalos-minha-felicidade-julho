@@ -15,6 +15,13 @@ const profiles = {
     owner: "RH e SST, com participação da equipe",
     indicator: "Conflitos de demanda revisados com a equipe e encaminhados à gestão",
   },
+  sst: {
+    label: "SST",
+    decision: "Observar a atividade nos horários críticos, ouvir quem executa o trabalho e cruzar os relatos com tarefas, prazos e recursos.",
+    transfer: "Conferir nos horários de pico como cobertura, apoio e repasse de turno afetam a exposição da equipe.",
+    owner: "SST, em parceria com RH, operação e trabalhadores",
+    indicator: "Condições de exposição investigadas e controles revistos com quem executa o trabalho",
+  },
   lideranca: {
     label: "Liderança",
     decision: "Reorganizar com a equipe a sequência das entregas e escalar as restrições de prazo ou capacidade.",

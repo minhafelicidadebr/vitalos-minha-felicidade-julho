@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, ClipboardList, Compass, Scale } from "lucide-reac
 import { q1Lab } from "./q1-decision-lab-content";
 import { AcademyLearningHero } from "./DecisionLabIntro";
 
-export type LabRole = "rh" | "lideranca" | "colaborador" | "gestor";
+export type LabRole = "rh" | "sst" | "lideranca" | "colaborador" | "gestor";
 export type LabLens = "q1" | "q2";
 
 const profiles = {
@@ -21,6 +21,13 @@ const profiles = {
     transfer: "Investigar a barreira com escuta protegida e pactuar como os relatos serão tratados.",
     owner: "RH e liderança da área",
     indicator: "Proporção de encaminhamentos com devolutiva no prazo combinado",
+  },
+  sst: {
+    label: "SST",
+    decision: "Apoiar o RH a distinguir relatos sobre organização do trabalho de questões que pedem encaminhamento técnico.",
+    transfer: "Orientar canais adequados para questões de segurança e condições de trabalho.",
+    owner: "RH, com apoio técnico de SST",
+    indicator: "Questões sobre condições de trabalho com encaminhamento definido",
   },
   lideranca: {
     label: "Liderança",
@@ -234,7 +241,7 @@ export function DecisionLab({ lens, role, onBack, evidence, arenaEvidence, recal
             <aside className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 p-4">
               <div className="min-w-0">
                 <h3 className="font-semibold">{lens === "q1" ? "Pratique a devolutiva no Q2" : "Pratique as relações de trabalho no Q3"}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{lens === "q1" ? "Em um novo caso fictício, use o mesmo perfil para decidir como dar retorno à equipe." : "Na próxima etapa, ensaie como confirmar prazos e próximos passos entre equipes."}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{lens === "q2" ? "Na próxima etapa, ensaie como confirmar prazos e próximos passos entre equipes." : role === "sst" ? "Escolha uma perspectiva de devolutiva no Q2. A prática de SST fica no Q1." : "Em um novo caso fictício, use o mesmo perfil para decidir como dar retorno à equipe."}</p>
               </div>
               <button type="button" className={primary} onClick={onNext}>{lens === "q1" ? "Continuar para o Q2" : "Continuar para o Q3"} <ArrowRight aria-hidden="true" className="size-4 shrink-0" /></button>
             </aside>

@@ -77,7 +77,7 @@ test("retoma primeiro a revisão disponível, com o papel correto e foco restaur
     expect(upcoming.textContent).toContain("Agendada para");
     fireEvent.click(due);
     expect(screen.getByRole("heading", { name: "Cartão de revisão · Colaborador" })).toBeTruthy();
-    expect(screen.getByText(/Que pergunta ajuda você a transformar uma força em ação/)).toBeTruthy();
+    expect(screen.getByText(/quer praticar uma força sem compartilhar seu perfil/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Voltar às revisões" }));
     expect(document.activeElement).toBe(due);
   } finally {
@@ -160,6 +160,25 @@ test("abre o exercício pela biblioteca e preserva o tema encontrado", () => {
   expect((search as HTMLInputElement).value).toBe("Manual de classificação");
 });
 
+test("encontra a ficha da Arena Q2 pelo autor e expõe os limites", () => {
+  const { container } = render(<AcademyLearningCases />);
+  container.querySelector("details")!.open = true;
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Mowbray" } });
+  fireEvent.click(screen.getByRole("button", { name: "Ver achados e limites" }));
+  const source = screen.getByRole("dialog", { name: "O uso dos canais de escuta pela gestão" });
+  expect(within(source).getByText(/dois casos qualitativos/)).toBeTruthy();
+  expect(within(source).getByRole("link", { name: "Abrir artigo original" }).getAttribute("href")).toBe("https://doi.org/10.1111/1467-8551.12469");
+});
+
+test("o hero do Q1 inicia uma missão especificamente para SST", () => {
+  render(<AcademyLearningCases recommendationAvailability="under-review" />);
+  expect(screen.getByRole("heading", { name: "Conteúdo em revisão editorial" })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Perfil da prática fictícia"), { target: { value: "sst" } });
+  fireEvent.click(screen.getByRole("button", { name: "Começar prática" }));
+  expect(screen.getByRole("radio", { name: /Observar a atividade nos horários críticos/ })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Por que recebi esta recomendação?" })).toBeNull();
+});
+
 test("acompanha a aplicação separadamente da data de revisão", () => {
   const reviewKey = "vitalos:academia:q2:review:v2:lideranca";
   const practiceKey = "vitalos:academia:demo:practice:v1:q2:lideranca";
@@ -169,14 +188,17 @@ test("acompanha a aplicação separadamente da data de revisão", () => {
     render(<AcademyLearningCases />);
     const card = () => screen.getByRole("button", { name: /Q2 · Escuta e devolutiva · Liderança/ });
     fireEvent.click(card());
+    expect(screen.getByText("Aplique em outro cenário")).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", { name: "Quero ajustar antes de tentar de novo" }));
     expect(screen.getByText(/Mude um detalhe de cada vez/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("O que observei"), { target: { value: "Ainda há um impedimento" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar acompanhamento" }));
     expect(screen.getByText("Acompanhamento salvo neste navegador.")).toBeTruthy();
     expect(localStorage.getItem(reviewKey)).toBe(originalReview);
     fireEvent.click(screen.getByRole("button", { name: "Voltar às revisões" }));
     fireEvent.click(card());
     expect((screen.getByRole("radio", { name: "Quero ajustar antes de tentar de novo" }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText("O que observei") as HTMLSelectElement).value).toBe("Ainda há um impedimento");
   } finally {
     localStorage.removeItem(reviewKey);
     localStorage.removeItem(practiceKey);
@@ -197,7 +219,7 @@ test("Q1 e Q2 preservam a prática geral quando a recomendação fica suspensa",
 
 test("RH leva a prática Q1 ao Agir e retoma a missão", () => {
   render(<AcademyLearningCases />);
-  fireEvent.click(screen.getByRole("button", { name: "Praticar recomendação" }));
+  fireEvent.click(screen.getByRole("button", { name: "Começar prática" }));
 
   function respond(choice: RegExp, reason: number) {
     fireEvent.click(screen.getByRole("radio", { name: choice }));
@@ -227,13 +249,15 @@ test("RH leva a prática Q1 ao Agir e retoma a missão", () => {
 test("a recomendação Q2 liga a fonte, a missão e a minuta fictícia", () => {
   render(<AcademyLearningCases />);
   fireEvent.click(screen.getByRole("button", { name: "Q2 · Escuta e devolutiva" }));
+  expect((screen.getByLabelText("Perfil da prática fictícia") as HTMLSelectElement).value).toBe("lideranca");
+  fireEvent.change(screen.getByLabelText("Perfil da prática fictícia"), { target: { value: "rh" } });
   fireEvent.click(screen.getByRole("button", { name: "Por que recebi esta recomendação?" }));
   const recommendation = screen.getByRole("dialog", { name: "Por que recebi esta recomendação?" });
   expect(within(recommendation).getByText(/FIB-T · Item 20/)).toBeTruthy();
   expect(within(recommendation).getByText(/FURTADO, C. A./)).toBeTruthy();
   expect(within(recommendation).getByRole("link", { name: "Consultar estudo original" }).getAttribute("href")).toBe("https://doi.org/10.1111/1467-8551.12469");
   (recommendation as HTMLDialogElement).close();
-  fireEvent.click(screen.getByRole("button", { name: "Praticar recomendação" }));
+  fireEvent.click(screen.getByRole("button", { name: "Começar prática" }));
   expect(screen.getByRole("heading", { name: "A equipe foi ouvida. O que acontece agora?" })).toBeTruthy();
   const reason = (index: string) => within(screen.getByRole("group", { name: "O que pesou na sua escolha?" })).getAllByRole("radio")[Number(index)];
   const submit = () => fireEvent.click(screen.getByRole("button", { name: "Ver devolutiva" }));

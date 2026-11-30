@@ -1,11 +1,10 @@
 import { useId, useRef, useState } from "react";
-import { ArrowRight, BookOpen, ClipboardList, Compass, X } from "lucide-react";
+import { BookOpen, ClipboardList, Compass, X } from "lucide-react";
 import { findFibtItem, getFibtManifest } from "../../domain/instruments/fibt/fibt-instrument";
 import { employeeVoiceEvidence, jobDesignEvidence, nr1Guidance } from "./decision-lab-evidence";
 import { q1LearningMatrix } from "./q1-learning-matrix";
 import type { LabLens, LabRole } from "./DecisionLab";
 
-const priorityClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const secondaryClass = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 py-2 text-left text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const sourceClass = "inline-flex min-h-11 items-center text-sm underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
 
@@ -25,6 +24,7 @@ const recommendations = {
     instrumentLabel: "Estudo da versão curta brasileira",
     byRole: {
       rh: "Aprofunde o sinal com a equipe e SST antes de propor uma medida.",
+      sst: "Investigue as condições de trabalho nos horários críticos e revise os controles com quem executa as tarefas.",
       gestor: "Pratique uma decisão sobre prioridades e recursos.",
       lideranca: "Pratique como negociar prazos e explicitar prioridades.",
       colaborador: "Pratique como relatar demandas que competem pelo mesmo tempo.",
@@ -33,7 +33,7 @@ const recommendations = {
   q2: {
     title: "Dar retorno às sugestões da equipe",
     signal: "Na leitura fictícia, o fator Satisfação com a empresa levou a equipe a investigar a comunicação interna. A escuta identificou sugestões sem devolutiva.",
-    origin: q2Item ? "FIB-T · Item " + q2Item.number + " · percepção de eficácia da comunicação interna" : null,
+    origin: q2Item?.factor_id === "satisfacao_empresa" ? "FIB-T · Item " + q2Item.number + " · percepção de eficácia da comunicação interna" : null,
     distinction: "O item justifica a pertinência do tema. A recomendação usa a leitura do fator e o relato fictício, sem atribuir um escore ao item.",
     evidence: employeeVoiceEvidence,
     mechanism: "O estudo ajuda a perguntar quais contribuições chegam a quem decide e quais ficam sem encaminhamento.",
@@ -41,6 +41,7 @@ const recommendations = {
     instrumentLabel: null,
     byRole: {
       rh: "Pratique como pactuar quem responde, por qual canal e quando.",
+      sst: "Pratique como orientar o encaminhamento de questões sobre condições de trabalho.",
       gestor: "Pratique como destravar um encaminhamento entre áreas.",
       lideranca: "Pratique como explicar quem decide e quando haverá retorno.",
       colaborador: "Pratique como perguntar pelo encaminhamento de uma contribuição.",
@@ -48,7 +49,7 @@ const recommendations = {
   },
 } satisfies Record<LabLens, { byRole: Record<LabRole, string>; [key: string]: unknown }>;
 
-export type RecommendationAvailability = "available" | "insufficient-reading" | "source-unavailable";
+export type RecommendationAvailability = "available" | "insufficient-reading" | "source-unavailable" | "under-review";
 
 const fallbackCopy = {
   "insufficient-reading": {
@@ -59,9 +60,13 @@ const fallbackCopy = {
     title: "Referência da recomendação indisponível",
     description: "A recomendação fica suspensa enquanto sua referência não pode ser consultada. Você pode praticar com o caso fictício da etapa.",
   },
+  "under-review": {
+    title: "Conteúdo em revisão editorial",
+    description: "A indicação personalizada será exibida após a revisão das fontes. O caso fictício da etapa já pode ser praticado.",
+  },
 };
 
-export function LabRecommendation({ lens, role, onPractice, availability = "available" }: { lens: LabLens; role: LabRole; onPractice?: (trigger: HTMLButtonElement) => void; availability?: RecommendationAvailability }) {
+export function LabRecommendation({ lens, role, availability = "available" }: { lens: LabLens; role: LabRole; availability?: RecommendationAvailability }) {
   const recommendation = recommendations[lens];
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -74,7 +79,6 @@ export function LabRecommendation({ lens, role, onPractice, availability = "avai
       <section aria-label="Disponibilidade da recomendação" className="mb-4 space-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5">
         <h3 className="font-serif text-xl">{title}</h3>
         <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
-        {onPractice && <button type="button" className={secondaryClass} onClick={(event) => onPractice(event.currentTarget)}>Praticar com caso fictício <ArrowRight aria-hidden="true" className="size-4 shrink-0" /></button>}
       </section>
     );
   }
@@ -85,7 +89,6 @@ export function LabRecommendation({ lens, role, onPractice, availability = "avai
       <h3 className="font-serif text-xl sm:text-2xl">{recommendation.title}</h3>
       <p className="text-sm leading-relaxed">{recommendation.byRole[role]}</p>
       <div className="flex flex-wrap gap-2">
-        {onPractice && <button type="button" className={priorityClass} onClick={(event) => onPractice(event.currentTarget)}>Praticar recomendação <ArrowRight aria-hidden="true" className="size-4 shrink-0" /></button>}
         <button ref={trigger} type="button" aria-haspopup="dialog" className={secondaryClass} onClick={() => dialog.current?.showModal()}>Por que recebi esta recomendação?</button>
       </div>
       <dialog ref={dialog} aria-labelledby={id} onClose={() => trigger.current?.focus()} className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/60">
