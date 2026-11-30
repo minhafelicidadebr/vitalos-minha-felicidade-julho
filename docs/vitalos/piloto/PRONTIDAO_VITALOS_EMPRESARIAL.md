@@ -142,6 +142,33 @@ Gate no commit de código `8ff580d`: saída 0; 4887 testes em 419 arquivos, 0 fa
 | 5.0 Q5 | Contrato e adaptador (testes) | Tela institucional e capa da Academia (aguardam o commit do Codex) |
 | Identidade do aceite | SQL local descrito e provado; teste TS | Correção SQL (autorização), reprovar em homologação; confirmação de e-mail no Auth |
 
+---
+
+## 7. 3ª onda de 29/11: jornada por perfil, Q5 institucional, Academia
+
+Prova local (pilha descartável, contas sintéticas, 2 organizações). Nada comprovado em homologação.
+
+**Decisões (≤ 3 linhas cada).** Academia: reusar os 4 commits do Codex (`codex/academia-hero-ux`, cherry-pick sem conflito) e ligar `AcademyLearningCases` à página com o papel efetivo (`labRoleForEffectiveRole`); a ligação que o Codex tinha só sem commit estava num academia.tsx antigo e foi refeita sobre o atual. Q5: estender o contrato existente com uma tela de leitura (`/ivo-integral/sintese`) alimentada pelo mesmo carregador e filtro por papel das ações; aprendizagem relatada entra como contagem da própria visão, fora do contrato. Passagem ao próximo ciclo: leitura, porque não há capacidade de gravação prevista para a decisão manter/ajustar/encerrar.
+
+**Jornada por perfil (navegador local).**
+| Perfil | Rota | Resultado |
+| --- | --- | --- |
+| Liderança | `/ondas`, `/sst` | Bloqueio "Acesso restrito ao seu papel — não pertence ao escopo de Líder de Equipe", com volta à visão geral |
+| Liderança | `/experimentos`, `/ivo-integral/acoes` | Abre (o pack lista a liderança); ações só as atribuídas |
+| Liderança | `/ivo-integral/sintese` | Síntese com as ações das quais é responsável (aviso de escopo) |
+| Liderança | `/rh` | Casca abre; o dado real é recusado no servidor (decisão 6 segue aberta) |
+| Liderança | `/lider` | **Achado:** abre com conteúdo de demonstração ("Olá, Rafael…", IVO 645) para conta real; não há variante real do dashboard de liderança |
+| SST | `/sst`, `/ivo-integral/preparar-q1` | Abre; revisão técnica é etapa distinta da preparação |
+| SST | `/ondas` | Vê as ondas, sem botões, com "Seu papel consulta o painel" |
+| SST | `/ivo-integral/sintese` | "Acesso não autorizado: a leitura FIB-T por setor é conduzida pelo RH" (texto do servidor, fala de FIB-T) |
+| RH Beta | `/ivo-integral/sintese` | Estado vazio próprio; nenhum dado da Alfa |
+| RH Alfa | `/academia` | Trilha Q1 a Q5 e casos fictícios identificados, perfil inicial RH; `/ivo-integral/preparar-q1` mostra "Praticar antes da coleta" |
+Observação: o menu lateral não foi lido (recolhido); a prova de menu por papel segue sendo a de 0.3b. Uma tentativa por iframe derrubou a sessão por concorrência (artefato do método) e foi refeita por navegação.
+
+**Q5 (`/ivo-integral/sintese`).** Cards separados (execução, decisão, aprendizagem relatada, mudança observada, efeito avaliado) com origem, data e cobertura; "Ainda não avaliado" + próximo passo onde não há avaliação; leitura protegida some sem número; estados carregando, vazio, erro e acesso; sem rolagem horizontal a 375 px; margem inferior para os controles flutuantes. 6 testes de componente e de proposta. Comparado com a `main` (#83): o Q5 de lá é demonstrativo; esta tela usa o contrato institucional.
+**Lacunas registradas:** (a) mudança observada fica sempre vazia (não há comparação de leituras publicadas no contrato); (b) efeito avaliado depende de protocolo de eficácia; (c) a decisão manter/ajustar/encerrar não é gravada (sem capacidade prevista); (d) o servidor devolve texto de FIB-T ao SST na síntese; (e) `/lider` com conteúdo de demonstração para conta real.
+**Falta em homologação:** todo o percurso acima com contas reais; leitura Q5 com planos persistidos de homologação.
+
 ## Fontes internas
 
 - [Continuidade do dashboard](MACRO_ONDA_DASHBOARD_CONTINUIDADE_2026-11-25.md)
