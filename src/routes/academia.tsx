@@ -184,6 +184,15 @@ function AcademiaPage() {
         </section>
 
         {packId === "enterprise" && (
+          <Link
+            to="/bem-estar-tv"
+            className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/30 bg-primary/5 p-4 text-sm font-medium text-foreground hover:bg-primary/10"
+          >
+            <span>Bem-Estar TV · assista a uma ideia, pratique uma decisão e revise depois</span>
+            <span className="text-primary">Abrir a biblioteca →</span>
+          </Link>
+        )}
+        {packId === "enterprise" && (
           <AcademyLearningCases defaultRole={labRoleForEffectiveRole(roleContext.roleId) ?? undefined} />
         )}
 
