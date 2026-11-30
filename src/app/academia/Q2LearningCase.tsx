@@ -165,7 +165,7 @@ function EvidenceReference({ lens, application, label, reference, guidance = fal
 
 const legacyReviewKey = "vitalos:academia:q2:review:v1";
 const reviewKey = (lens: CaseLens, role: LabRole) => "vitalos:academia:" + lens + ":review:v2:" + role;
-type SavedReview = { dueAt: string; schedule: ReturnType<typeof initialSchedule> };
+type SavedReview = { dueAt: string; schedule: ReturnType<typeof initialSchedule>; nextVariant?: number };
 const recallGrades = [
   { label: "Ainda não lembrei", quality: 1 },
   { label: "Lembrei com esforço", quality: 3 },
@@ -211,12 +211,45 @@ const reviewScenarios: Record<CaseLens, string> = {
   q4: "Em uma reunião apressada, alguém quer praticar uma força sem compartilhar seu perfil. Como você preserva essa escolha?",
 };
 
+const reviewCompetencies: Record<CaseLens, string> = {
+  q1: "Investigar demandas e condições de trabalho",
+  q2: "Organizar a escuta e dar retorno à equipe",
+  q3: "Confirmar o entendimento entre equipes",
+  q4: "Praticar forças de caráter de forma voluntária",
+};
+
+const reviewApplications = {
+  q1: [
+    { question: reviewScenarios.q1, answer: "Aprofunde com quem trabalha no horário crítico. Levante volume, cobertura e apoio antes de propor um ajuste e combine como observar o resultado.", source: workloadInterventionEvidence },
+    { question: "Os prazos foram reorganizados, mas outro turno passou a acumular pedidos. O que você precisa conferir antes de manter a medida?", answer: "Observe como a carga se distribuiu antes e depois da mudança. Ouça os dois turnos e reveja prazos, capacidade e apoio com a equipe.", source: workloadInterventionEvidence },
+  ],
+  q2: [
+    { question: reviewScenarios.q2, answer: "Explique o que segue pendente, quem pode decidir e quando haverá nova atualização. Se estiver na equipe, use o canal combinado para pedir clareza.", source: employeeVoiceEvidence },
+    { question: "A equipe recebe avisos sobre decisões prontas, mas não sabe onde encaminhar uma contribuição. O que vale esclarecer primeiro?", answer: "Confirme qual canal recebe a contribuição, quem a acompanha e de que forma a equipe consegue verificar seu encaminhamento.", source: employeeVoiceEvidence },
+  ],
+  q3: [
+    { question: reviewScenarios.q3, answer: "Explicite a divergência e confirme com as duas equipes o prazo, o responsável e o próximo passo.", source: q3Case.evidence },
+    { question: "Uma tarefa mudou de prioridade depois do repasse. Como conferir se a atualização chegou a quem vai executar?", answer: "Envie a mudança pelo canal combinado e peça que quem recebe confirme em palavras próprias o que mudou e qual será o próximo passo.", source: q3Case.evidence },
+  ],
+  q4: [
+    { question: reviewScenarios.q4, answer: "Ofereça exemplos de comportamentos e deixe a escolha com a pessoa. Ela pode refletir em particular sobre o que experimentou.", source: q4Case.evidence },
+    { question: "Uma pessoa quer praticar curiosidade em uma reunião, mas prefere começar observando. O que a equipe pode oferecer?", answer: "Respeite o tempo da pessoa. Ofereça uma escolha concreta, como fazer uma pergunta aberta quando se sentir à vontade.", source: q4Case.evidence },
+  ],
+} as const;
+
+function getReviewVariant(saved: SavedReview | null) {
+  if (!saved) return 0;
+  if (saved.nextVariant === 0 || saved.nextVariant === 1 || saved.nextVariant === 2) return saved.nextVariant;
+  return (saved.schedule.repetition % 3 + saved.schedule.lapses % 3) % 3;
+}
+
 function Q2RecallCard({ lens, role, onSave }: { lens: CaseLens; role: LabRole; onSave: () => void }) {
   const scenario = role === "sst" ? sstRecall : role === "gestor"
     ? managementRecall[lens === "q1" ? "q1" : "q2"]
     : (lens === "q3" || lens === "q4" ? extendedCases[lens].cases : lens === "q1" ? q1Cases : q2Cases)[role];
   const [saved, setSaved] = useState(() => readReview(lens, role));
-  const [isTransferReview] = useState(() => !!saved && (saved.schedule.repetition + saved.schedule.lapses) % 2 === 1);
+  const [variant] = useState(() => getReviewVariant(saved));
+  const application = reviewApplications[lens][variant - 1];
   const [showAnswer, setShowAnswer] = useState(false);
   const [message, setMessage] = useState("");
   const due = saved ? new Date(saved.dueAt) : null;
@@ -229,7 +262,7 @@ function Q2RecallCard({ lens, role, onSave }: { lens: CaseLens; role: LabRole; o
       setMessage("Não foi possível calcular uma nova data. Você ainda pode revisar agora.");
       return;
     }
-    const value = { dueAt: next.toISOString(), schedule };
+    const value = { dueAt: next.toISOString(), schedule, nextVariant: (variant + 1) % 3 };
     try {
       localStorage.setItem(reviewKey(lens, role), JSON.stringify(value));
       setSaved(value);
@@ -244,10 +277,16 @@ function Q2RecallCard({ lens, role, onSave }: { lens: CaseLens; role: LabRole; o
     <div className="space-y-3 rounded-2xl border border-primary/30 bg-card p-4 sm:p-5">
       <h3 className="flex items-center gap-2 font-serif text-xl"><BookOpen aria-hidden="true" className="size-5 shrink-0 text-primary" /> Cartão de revisão · {scenario.label}</h3>
       {due && <p className="text-sm">{canSchedule ? "Revisão disponível desde " : "Próxima revisão em "}<time dateTime={due.toISOString()}>{due.toLocaleDateString("pt-BR")}</time>.</p>}
-      {isTransferReview && <p className="text-xs font-semibold text-primary">Aplique em outro cenário</p>}
-      <p className="text-sm">{isTransferReview ? reviewScenarios[lens] : scenario.recall} Tente formular sua resposta de memória.</p>
+      <p className="rounded-lg border border-border bg-background p-3 text-sm"><strong>Competência:</strong> {reviewCompetencies[lens]}</p>
+      {application && <p className="text-xs font-semibold text-primary">Aplique em outro cenário</p>}
+      <p className="text-sm">{application?.question ?? scenario.recall} Tente formular sua resposta de memória.</p>
       <button type="button" className={secondaryClass} aria-expanded={showAnswer} onClick={() => setShowAnswer((value) => !value)}>{showAnswer ? "Ocultar resposta" : "Revelar resposta"}</button>
-      {showAnswer && <p className="rounded-xl bg-primary/5 p-3 text-sm" role="status">{scenario.reviewNote}</p>}
+      {showAnswer && (
+        <div className="space-y-2 rounded-xl bg-primary/5 p-3 text-sm">
+          <p role="status">{application?.answer ?? scenario.reviewNote}</p>
+          <EvidenceReference lens={lens} reference={application?.source} application={"Competência praticada: " + reviewCompetencies[lens] + ". " + applications[lens]} label="Ver fonte e limites da revisão" />
+        </div>
+      )}
       {showAnswer && canSchedule && (
         <fieldset className="grid min-w-0 gap-2 sm:grid-cols-3">
           <legend className="mb-2 text-sm font-medium">Como foi lembrar?</legend>

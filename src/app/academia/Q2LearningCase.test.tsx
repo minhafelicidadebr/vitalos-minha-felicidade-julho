@@ -195,6 +195,13 @@ test("acompanha a aplicação separadamente da data de revisão", () => {
     fireEvent.change(screen.getByLabelText("Mostrar cartões"), { target: { value: "scheduled" } });
     fireEvent.click(card());
     expect(screen.getByText("Aplique em outro cenário")).toBeTruthy();
+    expect(screen.getByText(/Organizar a escuta e dar retorno à equipe/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Revelar resposta" }));
+    expect(screen.getByText(/Explique o que segue pendente/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Ver fonte e limites da revisão" }));
+    const source = screen.getByRole("dialog", { name: "O uso dos canais de escuta pela gestão" });
+    expect(within(source).getByText(/dois casos qualitativos/)).toBeTruthy();
+    (source as HTMLDialogElement).close();
     fireEvent.click(screen.getByRole("radio", { name: "Quero ajustar antes de tentar de novo" }));
     expect(screen.getByText(/Mude um detalhe de cada vez/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("O que observei"), { target: { value: "Ainda há um impedimento" } });
