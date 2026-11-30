@@ -480,14 +480,17 @@ const additionalEvidence = [
 function AcademyEvidenceLibrary({ onOpenCase, onOpenLab }: { onOpenCase: (lens: CaseLens) => void; onOpenLab: (lens: LabLens, trigger: HTMLButtonElement) => void }) {
   const id = useId();
   const [query, setQuery] = useState("");
+  const [lensFilter, setLensFilter] = useState<CaseLens | "all">("all");
   const queryField = useRef<HTMLInputElement>(null);
   const terms = normalizeEvidenceSearch(query).split(/[^a-z0-9]+/).filter(Boolean);
   const matches = caseChoices.filter(({ lens, label }) => {
+    if (lensFilter !== "all" && lens !== lensFilter) return false;
     const source = evidenceByLens[lens];
     const text = normalizeEvidenceSearch([label, source.title, source.citation, source.url, evidenceType[lens], evidenceTopics[lens]].join(" "));
     return terms.every((term) => text.includes(term));
   });
   const additionalMatches = additionalEvidence.filter(({ lens, source, topic, kind }) => {
+    if (lensFilter !== "all" && lens !== lensFilter) return false;
     const text = normalizeEvidenceSearch([lens, source.title, source.citation, source.url, topic, kind].join(" "));
     return terms.every((term) => text.includes(term));
   });
@@ -501,12 +504,19 @@ function AcademyEvidenceLibrary({ onOpenCase, onOpenLab }: { onOpenCase: (lens: 
         <label htmlFor={id} className="text-sm font-medium">Buscar por tema, autor ou caso</label>
         <div className="flex flex-wrap gap-2">
           <input ref={queryField} id={id} type="search" maxLength={120} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ex.: segurança psicológica" className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" />
-          {query && <button type="button" className={secondaryClass} onClick={() => { setQuery(""); queryField.current?.focus(); }}>Limpar busca</button>}
+          {(query || lensFilter !== "all") && <button type="button" className={secondaryClass} onClick={() => { setQuery(""); setLensFilter("all"); queryField.current?.focus(); }}>Limpar busca</button>}
         </div>
+        <label className="flex flex-wrap items-center gap-2 text-sm">
+          Etapa da evidência
+          <select value={lensFilter} onChange={(event) => setLensFilter(event.target.value as CaseLens | "all")} className="min-h-11 max-w-full rounded-xl border border-border bg-background px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <option value="all">Todas as etapas</option>
+            {caseChoices.map(({ lens, label }) => <option key={lens} value={lens}>{label}</option>)}
+          </select>
+        </label>
         <p role="status" className="text-xs text-muted-foreground">{resultCount === 1 ? "1 fonte encontrada" : resultCount + " fontes encontradas"}</p>
       </div>
       {resultCount === 0 ? (
-        <p className="rounded-xl border border-dashed border-border p-3 text-sm">Nenhuma ficha corresponde à busca. Tente um tema como <strong>relações</strong> ou um código como <strong>Q3</strong>.</p>
+        <p className="rounded-xl border border-dashed border-border p-3 text-sm">Nenhuma ficha corresponde à busca. Experimente limpar os filtros ou buscar outro tema, como <strong>relações</strong>.</p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {matches.map(({ lens, label }) => (
@@ -529,6 +539,7 @@ function AcademyEvidenceLibrary({ onOpenCase, onOpenLab }: { onOpenCase: (lens: 
               <p className="text-xs text-muted-foreground">{kind} · {source.citation}</p>
               <p className="text-xs leading-relaxed">{application}</p>
               <EvidenceReference lens={lens} application={application} reference={source} label="Ver achados e limites" />
+              <button type="button" className={secondaryClass} onClick={(event) => onOpenLab(lens, event.currentTarget)}>Abrir missão que usa este estudo</button>
             </li>
           ))}
         </ul>
@@ -721,6 +732,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
     requestAnimationFrame(() => caseContainer.current?.focus());
   }
   const [reviews, setReviews] = useState<ReviewEntry[]>([]);
+  const [reviewFilter, setReviewFilter] = useState<"all" | "due" | "scheduled">("all");
   const [active, setActive] = useState<ReviewEntry | null>(null);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const reviewTrigger = useRef<HTMLButtonElement>(null);
@@ -744,6 +756,11 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
 
   const now = Date.now();
   const dueCount = reviews.filter((entry) => Date.parse(entry.dueAt) <= now).length;
+  const visibleReviews = reviews.filter((entry) => {
+    if (reviewFilter === "all") return true;
+    const isDue = Date.parse(entry.dueAt) <= now;
+    return reviewFilter === "due" ? isDue : !isDue;
+  });
   const guidedLens = lens === "q1" || lens === "q2" ? lens : null;
   const guidedRole = guidedLens ? guidedRoles[guidedLens] : practiceRole;
 
@@ -774,8 +791,17 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
                 {dueCount > 0 ? (dueCount === 1 ? "1 cartão disponível para revisar." : dueCount + " cartões disponíveis para revisar.") : "Você pode consultar os cartões antes da próxima data."}
               </p>
             </div>
+            <label className="flex flex-wrap items-center gap-2 text-sm">
+              Mostrar cartões
+              <select value={reviewFilter} onChange={(event) => setReviewFilter(event.target.value as typeof reviewFilter)} className="min-h-11 rounded-xl border border-border bg-background px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <option value="all">Todos ({reviews.length})</option>
+                <option value="due">Disponíveis agora ({dueCount})</option>
+                <option value="scheduled">Agendados ({reviews.length - dueCount})</option>
+              </select>
+            </label>
+            {visibleReviews.length === 0 && <p role="status" className="text-sm text-muted-foreground">{reviewFilter === "due" ? "Nenhum cartão disponível agora. Em Todos, você pode consultar as revisões agendadas." : "Nenhum cartão agendado. Em Todos, você pode consultar as revisões disponíveis."}</p>}
             <ul className="grid gap-2 sm:grid-cols-2">
-              {reviews.map((entry) => {
+              {visibleReviews.map((entry) => {
                 const date = new Date(entry.dueAt);
                 const isDue = date.getTime() <= now;
                 return (

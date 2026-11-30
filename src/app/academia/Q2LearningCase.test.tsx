@@ -164,6 +164,9 @@ test("encontra a ficha da Arena Q2 pelo autor e expõe os limites", () => {
   const { container } = render(<AcademyLearningCases />);
   container.querySelector("details")!.open = true;
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Mowbray" } });
+  fireEvent.change(screen.getByLabelText("Etapa da evidência"), { target: { value: "q1" } });
+  expect(screen.getByText(/Nenhuma ficha corresponde/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Etapa da evidência"), { target: { value: "q2" } });
   fireEvent.click(screen.getByRole("button", { name: "Ver achados e limites" }));
   const source = screen.getByRole("dialog", { name: "O uso dos canais de escuta pela gestão" });
   expect(within(source).getByText(/dois casos qualitativos/)).toBeTruthy();
@@ -187,6 +190,9 @@ test("acompanha a aplicação separadamente da data de revisão", () => {
   try {
     render(<AcademyLearningCases />);
     const card = () => screen.getByRole("button", { name: /Q2 · Escuta e devolutiva · Liderança/ });
+    fireEvent.change(screen.getByLabelText("Mostrar cartões"), { target: { value: "due" } });
+    expect(screen.getByText(/Nenhum cartão disponível agora/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Mostrar cartões"), { target: { value: "scheduled" } });
     fireEvent.click(card());
     expect(screen.getByText("Aplique em outro cenário")).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", { name: "Quero ajustar antes de tentar de novo" }));
