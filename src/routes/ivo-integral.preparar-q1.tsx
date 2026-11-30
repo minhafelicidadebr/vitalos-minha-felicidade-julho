@@ -5,6 +5,7 @@ import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
 import { AppShell } from "@/app/shell/AppShell";
 import { Q1PreparationWorkspace } from "@/components/ivo/Q1PreparationWorkspace";
 import { Q1TechnicalReviewPanel } from "@/components/ivo/Q1TechnicalReviewPanel";
+import { Q1PreparationPractice } from "@/components/ivo/CopsoqPreparationNotice";
 import { cycleOfInstant, formatCycleKey } from "@/domain/ivo/cycle-key";
 import { cycleSchema, prepMessages } from "@/domain/survey/q1-preparation";
 import { ContextualHelp } from "@/features/help/ContextualHelp";
@@ -119,6 +120,7 @@ function PreparationPage() {
                 className="space-y-5"
               >
                 <Q1TechnicalReviewPanel scope={session.org.orgId} cycle={cycle} />
+                <Q1PreparationPractice />
                 <Q1PreparationWorkspace scope={session.org.orgId} cycle={cycle} />
               </div>
             )}
