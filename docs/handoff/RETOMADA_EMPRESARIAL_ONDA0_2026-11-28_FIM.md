@@ -23,7 +23,7 @@ descartável, produção, SQL de escrita em dado real, editar `AppShell`/`admin.
 | 5.0 Q5 | Não iniciado de propósito: sobreposição com #78/#80/#81/#82. |
 
 ## Decisões que só o founder toma (nenhuma foi presumida)
-1. Autorizar a migration `20261128120000` na `main` (entra junto com código e painel).
+1. Migration `20261128120000` na `main`: houve autorização verbal do founder na sessão de 28/11, mas a passagem de bastão a lista como pendente. **Tratar como NÃO resolvida: reconfirmar com o founder, com a ordem #84 → #85 → #86 à vista, antes de qualquer merge.**
 2. D-04: ambiente de homologação e contas de teste.
 3. Ordem de merge: #84, depois #85 e #86 com rebase.
 4. `/ondas`: manter a demonstração aberta a visitante sem sessão ou endurecer o servidor.
