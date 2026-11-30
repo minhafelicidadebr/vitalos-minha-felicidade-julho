@@ -82,10 +82,6 @@ export function LeaderWorkPanel({
           {orgName}
           {work.cycleKey ? ` · ciclo ${work.cycleKey}` : ""}
         </p>
-        <p className="mt-3 text-sm text-foreground">
-          Sua responsabilidade aqui: acompanhar as ações que o RH atribuiu a você e registrar o que
-          foi feito. Esta tela não mostra pontuação de pessoas nem compara equipes.
-        </p>
       </header>
 
       <section
@@ -117,6 +113,11 @@ export function LeaderWorkPanel({
           </a>
         </div>
       </section>
+
+      <p className="px-1 text-sm text-muted-foreground">
+        Sua responsabilidade aqui: acompanhar as ações que o RH atribuiu a você e registrar o que
+        foi feito. Esta tela não mostra pontuação de pessoas nem compara equipes.
+      </p>
 
       {work.attention.length > 0 && (
         <section aria-labelledby="lw-att" className="space-y-2">

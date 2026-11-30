@@ -60,6 +60,9 @@ describe("LeaderWorkPanel", () => {
     expect(screen.getByText("20/11/2026")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Rafael|645|IVO da equipe/);
     expect(screen.getByRole("link", { name: /Ver a síntese do ciclo/ })).toBeTruthy();
+    const next = screen.getByText("Próximo passo");
+    const duty = screen.getByText(/Sua responsabilidade aqui/);
+    expect(next.compareDocumentPosition(duty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
   test("sem ações: estado útil com próximo passo", () => {
     render(
