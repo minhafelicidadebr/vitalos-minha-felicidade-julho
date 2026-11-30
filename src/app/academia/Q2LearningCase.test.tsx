@@ -212,6 +212,11 @@ test("acompanha a aplicação separadamente da data de revisão", () => {
     fireEvent.click(card());
     expect((screen.getByRole("radio", { name: "Quero ajustar antes de tentar de novo" }) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText("O que observei") as HTMLSelectElement).value).toBe("Ainda há um impedimento");
+    fireEvent.click(screen.getByRole("button", { name: "Retomar a prática" }));
+    expect((screen.getByLabelText("Perfil no laboratório") as HTMLSelectElement).value).toBe("lideranca");
+    expect(screen.getByRole("radio", { name: /Confirmar o que a equipe espera saber/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Voltar ao cartão de revisão" }));
+    expect((screen.getByLabelText("O que observei") as HTMLSelectElement).value).toBe("Ainda há um impedimento");
   } finally {
     localStorage.removeItem(reviewKey);
     localStorage.removeItem(practiceKey);
