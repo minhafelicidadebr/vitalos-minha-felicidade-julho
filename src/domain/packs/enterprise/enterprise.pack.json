@@ -157,6 +157,12 @@
       "group": "agir"
     },
     {
+      "id": "synthesis",
+      "label": "Síntese do ciclo",
+      "roles": ["RH_ADMIN", "CHRO", "LIDER_EQUIPE"],
+      "group": "agir"
+    },
+    {
       "id": "forecast",
       "label": "Trajetória",
       "roles": ["RH_ADMIN", "CHRO", "C_LEVEL", "HOLDING_ADMIN", "GESTOR_CARTEIRA"],
