@@ -15,6 +15,7 @@ function AcademyPreview() {
           <option value="available">Leitura e referência disponíveis</option>
           <option value="insufficient-reading">Leitura insuficiente</option>
           <option value="source-unavailable">Referência indisponível</option>
+          <option value="under-review">Conteúdo em revisão</option>
         </select>
       </label>
       <AcademyLearningCases recommendationAvailability={availability} />

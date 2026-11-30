@@ -1,4 +1,4 @@
-import { useId, useRef } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { BookOpen, Compass, Lightbulb, X } from "lucide-react";
 import type { LabLens, LabRole } from "./DecisionLab";
 import q1Image from "../../assets/academia-lab-q1.webp";
@@ -55,6 +55,7 @@ const caseBrief = {
     report: "A equipe relata que duas entregas críticas disputam o mesmo horário.",
     tasks: {
       rh: "Decida como aprofundar o sinal antes de recomendar uma medida à gestão.",
+      sst: "Decida como investigar a atividade real e identificar quais controles precisam de revisão.",
       gestor: "Decida como investigar o conflito antes de mudar metas ou recursos.",
       lideranca: "Decida como esclarecer as prioridades com quem realiza as entregas.",
       colaborador: "Decida como levar o conflito de prazos à liderança pelo canal disponível.",
@@ -86,6 +87,7 @@ const rolePractice = {
   },
   q1: {
     rh: "Combine escuta coletiva e análise da atividade com SST.",
+    sst: "Cruze a observação do trabalho com relatos, demanda e recursos nos horários críticos.",
     gestor: "Identifique que mudança em metas ou recursos depende da gestão.",
     lideranca: "Explicite a prioridade e negocie os conflitos de prazo com a equipe.",
     colaborador: "Descreva quais tarefas competem pelo tempo e peça orientação.",
@@ -107,7 +109,7 @@ const lensLabels: Record<IntroLens, string> = {
 };
 
 /** Capa comum das missões Q1–Q5. Mantém a foto, a pergunta e a explicação no mesmo padrão. */
-export function AcademyLearningHero({ lens, role = "rh" }: { lens: IntroLens; role?: LabRole }) {
+export function AcademyLearningHero({ lens, role = "rh", nextStep }: { lens: IntroLens; role?: LabRole; nextStep?: ReactNode }) {
   const visual = visuals[lens];
   const brief = caseBrief[lens];
   const practices = rolePractice[lens] as IntroRoles;
@@ -143,7 +145,8 @@ export function AcademyLearningHero({ lens, role = "rh" }: { lens: IntroLens; ro
               </li>
             ))}
           </ol>
-          <button ref={trigger} type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} className="mt-1 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          {nextStep}
+          <button ref={trigger} type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} className="mt-1 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border border-primary/35 bg-card px-4 py-2.5 text-left text-sm font-semibold text-foreground hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
             <Lightbulb aria-hidden="true" className="size-4 shrink-0" /> Por que isso importa?
           </button>
         </div>

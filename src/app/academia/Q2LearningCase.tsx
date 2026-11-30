@@ -15,6 +15,7 @@ import { Q1LearningMatrix } from "./Q1LearningMatrix";
 import { AcademyLearningHero } from "./DecisionLabIntro";
 import { DemoAgirDraft, LabRecommendation, type RecommendationAvailability } from "./LabRecommendation";
 import { employeeVoiceEvidence, nr1Guidance, workloadInterventionEvidence } from "./decision-lab-evidence";
+import { PrivatePracticeCase, type PracticeCase } from "../../components/ivo/PrivatePracticeCase";
 
 const q2Cases = {
   rh: {
@@ -55,6 +56,34 @@ const q2Cases = {
 type CaseRole = keyof typeof q2Cases;
 type CaseLens = "q1" | "q2" | "q3" | "q4";
 const extendedCases = { q3: q3Case, q4: q4Case } as const;
+const extendedPractice = {
+  q3: {
+    title: "PERMA · Engajamento em uma tarefa",
+    example: {
+      recall: "Pense em que condição ajudaria uma pessoa a se concentrar em uma tarefa sem acumular demandas.",
+      situation: "Em uma equipe fictícia, interrupções frequentes dificultam concluir uma tarefa que exige atenção.",
+      question: "Qual mudança a equipe pode experimentar e revisar?",
+      options: [
+        { label: "Combinar um período de concentração e uma via para urgências.", feedback: "Combine o horário e a via para urgências com quem depende da entrega. Depois, pergunte se foi possível manter a atenção e como ficaram as demandas do restante da equipe." },
+        { label: "Usar o número de tarefas concluídas como medida de engajamento.", feedback: "A quantidade de entregas descreve produtividade. Pergunte também como a pessoa vivenciou a tarefa e quais condições ajudaram ou atrapalharam sua concentração." },
+      ],
+    },
+    application: "O PERMA ajuda a situar o tema do engajamento. O período de concentração é uma proposta didática a experimentar e revisar com a equipe.",
+  },
+  q4: {
+    title: "VIA · Curiosidade ou trabalho em equipe",
+    example: {
+      recall: "Lembre um comportamento observável que expresse curiosidade ou trabalho em equipe.",
+      situation: "Em uma reunião fictícia, uma pessoa levanta uma dúvida e a equipe está prestes a decidir sem ouvi-la.",
+      question: "Como a liderança pode oferecer uma oportunidade voluntária de prática?",
+      options: [
+        { label: "Oferecer opções, como fazer uma pergunta aberta ou convidar alguém a contribuir.", feedback: "Dê espaço para cada pessoa escolher se e como quer praticar. Depois, observe se houve oportunidade de participação." },
+        { label: "Distribuir tarefas conforme as forças que você atribui às pessoas.", feedback: "Convide a pessoa a escolher o comportamento que deseja praticar. A vivência de uma reunião é insuficiente para atribuir um perfil pessoal." },
+      ],
+    },
+    application: "A classificação oferece vocabulário para escolher comportamentos. A atividade preserva a escolha individual e dispensa a exposição de resultados pessoais.",
+  },
+} satisfies Record<"q3" | "q4", { title: string; example: PracticeCase; application: string }>;
 const practiceObservation = {
   q3: {
     rh: "Na próxima entrega compartilhada, pergunte aos dois times onde a informação se perdeu e se o acordo ajudou a esclarecer o encaminhamento.",
@@ -169,12 +198,25 @@ const managementRecall = {
   q1: { label: "Gestão", recall: "A equipe recebeu duas entregas críticas no mesmo horário. Que decisão cabe à gestão e como ela verifica se ajudou?", reviewNote: "Revise metas, capacidade e recursos com a equipe e SST. Confira se a medida foi executada e se os conflitos de prazo diminuíram sem transferir a pressão para outro turno." },
   q2: { label: "Gestão", recall: "Uma sugestão da equipe depende de duas áreas e ainda está pendente. Como você garante um retorno?", reviewNote: "Defina quem decide, quem acompanha e quando haverá atualização. Confira com a equipe se ela entendeu o encaminhamento e como acompanhar a resposta." },
 };
+const sstRecall = {
+  label: "SST",
+  recall: "Que evidências você reuniria para investigar a pressão de tempo nos horários críticos?",
+  reviewNote: "Cruze observação da atividade e escuta com dados sobre tarefas, prazos, recursos e controles. Planeje com a equipe como verificar se os ajustes reduziram a pressão.",
+};
+
+const reviewScenarios: Record<CaseLens, string> = {
+  q1: "Na troca de turno, os pedidos se acumulam e a equipe relata pouca cobertura. Como você aplica o que aprendeu para investigar a situação conforme seu papel?",
+  q2: "O prazo de retorno chegou e a decisão ainda depende de outra área. O que cabe ao seu papel para que a equipe acompanhe o encaminhamento?",
+  q3: "Duas equipes receberam instruções diferentes sobre o prazo de uma entrega. Como você ajuda a restabelecer um entendimento comum?",
+  q4: "Em uma reunião apressada, alguém quer praticar uma força sem compartilhar seu perfil. Como você preserva essa escolha?",
+};
 
 function Q2RecallCard({ lens, role, onSave }: { lens: CaseLens; role: LabRole; onSave: () => void }) {
-  const scenario = role === "gestor"
+  const scenario = role === "sst" ? sstRecall : role === "gestor"
     ? managementRecall[lens === "q1" ? "q1" : "q2"]
     : (lens === "q3" || lens === "q4" ? extendedCases[lens].cases : lens === "q1" ? q1Cases : q2Cases)[role];
   const [saved, setSaved] = useState(() => readReview(lens, role));
+  const [isTransferReview] = useState(() => !!saved && (saved.schedule.repetition + saved.schedule.lapses) % 2 === 1);
   const [showAnswer, setShowAnswer] = useState(false);
   const [message, setMessage] = useState("");
   const due = saved ? new Date(saved.dueAt) : null;
@@ -202,7 +244,8 @@ function Q2RecallCard({ lens, role, onSave }: { lens: CaseLens; role: LabRole; o
     <div className="space-y-3 rounded-2xl border border-primary/30 bg-card p-4 sm:p-5">
       <h3 className="flex items-center gap-2 font-serif text-xl"><BookOpen aria-hidden="true" className="size-5 shrink-0 text-primary" /> Cartão de revisão · {scenario.label}</h3>
       {due && <p className="text-sm">{canSchedule ? "Revisão disponível desde " : "Próxima revisão em "}<time dateTime={due.toISOString()}>{due.toLocaleDateString("pt-BR")}</time>.</p>}
-      <p className="text-sm">{scenario.recall} Tente formular sua resposta de memória.</p>
+      {isTransferReview && <p className="text-xs font-semibold text-primary">Aplique em outro cenário</p>}
+      <p className="text-sm">{isTransferReview ? reviewScenarios[lens] : scenario.recall} Tente formular sua resposta de memória.</p>
       <button type="button" className={secondaryClass} aria-expanded={showAnswer} onClick={() => setShowAnswer((value) => !value)}>{showAnswer ? "Ocultar resposta" : "Revelar resposta"}</button>
       {showAnswer && <p className="rounded-xl bg-primary/5 p-3 text-sm" role="status">{scenario.reviewNote}</p>}
       {showAnswer && canSchedule && (
@@ -282,6 +325,15 @@ export function Q2LearningCase({ lens = "q2", initialRole = "rh", onRoleChange, 
               </select>
             </label>
             <button type="button" className={actionClass} onClick={() => { setFirstChoice(null); setPracticeStatus("observar"); goTo(1); }}>Começar o caso <ArrowRight aria-hidden="true" className="size-4" /></button>
+            {(lens === "q3" || lens === "q4") && (
+              <details className="rounded-xl border border-border bg-card p-3 text-sm">
+                <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                  <BookOpen aria-hidden="true" className="size-4 shrink-0 text-primary" /> {extendedPractice[lens].title}
+                </summary>
+                <PrivatePracticeCase example={extendedPractice[lens].example} />
+                <EvidenceReference lens={lens} application={extendedPractice[lens].application} label="Consultar a fonte da prática complementar" />
+              </details>
+            )}
           </>
         )}
         {(step === 1 || review) && (
@@ -388,11 +440,13 @@ const reviewRoles: ReadonlyArray<{ role: LabRole; label: string }> = [
   { role: "lideranca", label: "Liderança" },
   { role: "colaborador", label: "Colaborador" },
   { role: "gestor", label: "Gestão" },
+  { role: "sst", label: "SST" },
 ];
 
 function listSavedReviews() {
   return caseChoices.flatMap(({ lens, label }) => reviewRoles.flatMap(({ role, label: roleLabel }) => {
     if (role === "gestor" && lens !== "q1" && lens !== "q2") return [];
+    if (role === "sst" && lens !== "q1") return [];
     const review = readReview(lens, role);
     return review ? [{ lens, label, role, roleLabel, dueAt: review.dueAt }] : [];
   })).sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt));
@@ -418,6 +472,11 @@ const evidenceType: Record<CaseLens, string> = {
   q4: "Manual de classificação",
 };
 
+const additionalEvidence = [
+  { id: "q1-apoio-demandas", lens: "q1", source: workloadInterventionEvidence, topic: "apoio demandas crônicas intervenção bombeiros Ângelo Chambel", kind: "Estudo com grupo de comparação", application: "Compare o que mudou em apoio e em demandas antes de sugerir o que acompanhar." },
+  { id: "q2-canais-escuta", lens: "q2", source: employeeVoiceEvidence, topic: "canais escuta encaminhamento voz Mowbray devolutiva encaminhamento", kind: "Estudo qualitativo", application: "Identifique quem recebe a contribuição e em que ponto o retorno pode se perder." },
+] as const;
+
 function AcademyEvidenceLibrary({ onOpenCase, onOpenLab }: { onOpenCase: (lens: CaseLens) => void; onOpenLab: (lens: LabLens, trigger: HTMLButtonElement) => void }) {
   const id = useId();
   const [query, setQuery] = useState("");
@@ -428,20 +487,25 @@ function AcademyEvidenceLibrary({ onOpenCase, onOpenLab }: { onOpenCase: (lens: 
     const text = normalizeEvidenceSearch([label, source.title, source.citation, source.url, evidenceType[lens], evidenceTopics[lens]].join(" "));
     return terms.every((term) => text.includes(term));
   });
+  const additionalMatches = additionalEvidence.filter(({ lens, source, topic, kind }) => {
+    const text = normalizeEvidenceSearch([lens, source.title, source.citation, source.url, topic, kind].join(" "));
+    return terms.every((term) => text.includes(term));
+  });
+  const resultCount = matches.length + additionalMatches.length;
 
   return (
     <details className="rounded-2xl border border-primary/25 bg-card p-3 sm:p-4">
       <summary className="min-h-11 cursor-pointer rounded-lg px-1 py-2 font-serif text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Biblioteca de evidências</summary>
-      <p className="mb-3 px-1 text-sm text-muted-foreground">Consulte as quatro publicações usadas nos exercícios e veja como cada uma orienta a prática.</p>
+      <p className="mb-3 px-1 text-sm text-muted-foreground">Encontre as fontes usadas nos casos e na Arena. Confira o que cada estudo ajuda a interpretar e os limites para aplicá-lo.</p>
       <div role="search" aria-label="Buscar na biblioteca" className="mb-3 space-y-1 px-1">
         <label htmlFor={id} className="text-sm font-medium">Buscar por tema, autor ou caso</label>
         <div className="flex flex-wrap gap-2">
           <input ref={queryField} id={id} type="search" maxLength={120} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ex.: segurança psicológica" className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" />
           {query && <button type="button" className={secondaryClass} onClick={() => { setQuery(""); queryField.current?.focus(); }}>Limpar busca</button>}
         </div>
-        <p role="status" className="text-xs text-muted-foreground">{matches.length === 1 ? "1 fonte encontrada" : matches.length + " fontes encontradas"}</p>
+        <p role="status" className="text-xs text-muted-foreground">{resultCount === 1 ? "1 fonte encontrada" : resultCount + " fontes encontradas"}</p>
       </div>
-      {matches.length === 0 ? (
+      {resultCount === 0 ? (
         <p className="rounded-xl border border-dashed border-border p-3 text-sm">Nenhuma ficha corresponde à busca. Tente um tema como <strong>relações</strong> ou um código como <strong>Q3</strong>.</p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2">
@@ -458,6 +522,15 @@ function AcademyEvidenceLibrary({ onOpenCase, onOpenLab }: { onOpenCase: (lens: 
               </div>
             </li>
           ))}
+          {additionalMatches.map(({ id: sourceId, lens, source, kind, application }) => (
+            <li key={sourceId} className="min-w-0 space-y-2 rounded-xl border border-border bg-background p-3">
+              <p className="text-xs font-semibold text-primary">{lens.toUpperCase()} · Arena de Evidências</p>
+              <h3 className="text-sm font-semibold">{source.title}</h3>
+              <p className="text-xs text-muted-foreground">{kind} · {source.citation}</p>
+              <p className="text-xs leading-relaxed">{application}</p>
+              <EvidenceReference lens={lens} application={application} reference={source} label="Ver achados e limites" />
+            </li>
+          ))}
         </ul>
       )}
     </details>
@@ -470,20 +543,47 @@ const practiceOutcomes = [
   { id: "ajustar", label: "Quero ajustar antes de tentar de novo", guidance: "Mude um detalhe de cada vez. Você pode ajustar o momento, o canal ou a forma de fazer a pergunta." },
 ] as const;
 
+const practiceNotes = {
+  tried: ["Combinei o próximo passo", "Fiz uma pergunta de esclarecimento", "Observei como a rotina acontece"],
+  observed: ["Ficou claro quem acompanha", "Ainda há um impedimento", "Preciso observar outra vez"],
+  adjust: ["Rever o momento", "Esclarecer o encaminhamento", "Manter e voltar a observar"],
+} as const;
+type PracticeNote = Record<keyof typeof practiceNotes, string>;
+const emptyPracticeNote: PracticeNote = { tried: "", observed: "", adjust: "" };
+const practiceNoteFields = [
+  ["tried", "O que experimentei"],
+  ["observed", "O que observei"],
+  ["adjust", "O que ajustaria"],
+] as const;
+
 function PracticeFollowUp({ lens, role }: { lens: CaseLens; role: LabRole }) {
   const id = useId();
   const key = "vitalos:academia:demo:practice:v1:" + lens + ":" + role;
   const [saved, setSaved] = useState<string | null>(null);
   const [selected, setSelected] = useState<string>("");
   const [notice, setNotice] = useState("");
+  const [note, setNote] = useState<PracticeNote>(emptyPracticeNote);
+  const [savedNote, setSavedNote] = useState<PracticeNote>(emptyPracticeNote);
   const outcome = practiceOutcomes.find((item) => item.id === selected);
 
   useEffect(() => {
     try {
-      const previous = practiceOutcomes.find((item) => item.id === localStorage.getItem(key));
+      const raw = localStorage.getItem(key);
+      const record = raw?.startsWith("{") ? JSON.parse(raw) as { outcome?: unknown; note?: unknown } : null;
+      const previous = practiceOutcomes.find((item) => item.id === (record?.outcome ?? raw));
       if (previous) {
         setSelected(previous.id);
         setSaved(previous.id);
+      }
+      const stored = record?.note;
+      if (stored && typeof stored === "object") {
+        const restored = { ...emptyPracticeNote };
+        for (const [field] of practiceNoteFields) {
+          const value = (stored as Record<string, unknown>)[field];
+          if (typeof value === "string" && (practiceNotes[field] as readonly string[]).includes(value)) restored[field] = value;
+        }
+        setNote(restored);
+        setSavedNote(restored);
       }
     } catch {
       // A revisão continua disponível se o armazenamento estiver indisponível.
@@ -493,8 +593,11 @@ function PracticeFollowUp({ lens, role }: { lens: CaseLens; role: LabRole }) {
   function save() {
     if (!outcome) return;
     try {
-      localStorage.setItem(key, outcome.id);
+      const nextNote = outcome.id === "ainda-nao" ? emptyPracticeNote : note;
+      localStorage.setItem(key, JSON.stringify({ outcome: outcome.id, note: nextNote }));
       setSaved(outcome.id);
+      setNote(nextNote);
+      setSavedNote(nextNote);
       setNotice("Acompanhamento salvo neste navegador.");
     } catch {
       setNotice("O navegador não permitiu salvar o acompanhamento.");
@@ -504,7 +607,7 @@ function PracticeFollowUp({ lens, role }: { lens: CaseLens; role: LabRole }) {
   return (
     <section aria-labelledby={id + "-heading"} className="space-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5">
       <h3 id={id + "-heading"} className="font-serif text-xl">Como foi a prática?</h3>
-      <p className="text-sm text-muted-foreground">Registre sua experiência nesta simulação. O registro descreve o que você informa sobre a prática.</p>
+      <p className="text-sm text-muted-foreground">Diário de aplicação da simulação. As escolhas ficam neste navegador. O envio de uma proposta ao Agir faz parte de um passo separado.</p>
       <fieldset className="min-w-0 space-y-2">
         <legend className="mb-2 text-sm font-semibold">Escolha uma opção</legend>
         {practiceOutcomes.map((item) => (
@@ -515,9 +618,22 @@ function PracticeFollowUp({ lens, role }: { lens: CaseLens; role: LabRole }) {
         ))}
       </fieldset>
       {outcome && <p className="rounded-xl bg-primary/5 p-3 text-sm"><strong>Próximo passo:</strong> {outcome.guidance}</p>}
+      {outcome && outcome.id !== "ainda-nao" && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {practiceNoteFields.map(([field, label]) => (
+            <label key={field} className="grid min-w-0 gap-1 text-sm font-medium">
+              {label}
+              <select value={note[field]} onChange={(event) => { setNote({ ...note, [field]: event.target.value }); setNotice(""); }} className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <option value="">Escolha opcional</option>
+                {practiceNotes[field].map((option) => <option key={option}>{option}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className={actionClass} disabled={!outcome || saved === selected} onClick={save}>Salvar acompanhamento</button>
-        <p role="status" className="text-sm text-muted-foreground">{notice || (saved && saved === selected ? "Registro anterior recuperado." : "")}</p>
+        <button type="button" className={actionClass} disabled={!outcome || (saved === selected && savedNote === note)} onClick={save}>Salvar acompanhamento</button>
+        <p role="status" className="text-sm text-muted-foreground">{notice || (saved && saved === selected && savedNote === note ? "Registro anterior recuperado." : "")}</p>
       </div>
     </section>
   );
@@ -531,6 +647,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
   const [nextCyclePractice, setNextCyclePractice] = useState<Q5PracticeFollowUp | null>(null);
   const caseContainer = useRef<HTMLElement>(null);
   const [practiceRole, setPracticeRole] = useState<CaseRole>("rh");
+  const [guidedRoles, setGuidedRoles] = useState<Record<LabLens, LabRole>>({ q1: "rh", q2: "lideranca" });
   const [labLens, setLabLens] = useState<LabLens | null>(null);
   const [labRole, setLabRole] = useState<LabRole>("rh");
   const labContainer = useRef<HTMLElement>(null);
@@ -552,9 +669,9 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
     requestAnimationFrame(() => draftTrigger.current?.focus());
   }
 
-  function openLab(target: LabLens, trigger: HTMLButtonElement) {
+  function openLab(target: LabLens, trigger: HTMLButtonElement, role: LabRole = practiceRole) {
     labTrigger.current = trigger;
-    setLabRole(practiceRole);
+    setLabRole(role);
     setLabLens(target);
     requestAnimationFrame(() => labContainer.current?.focus());
   }
@@ -593,11 +710,12 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
   function continueFromLab() {
     setDraftReview(null);
     if (labLens === "q1") {
+      if (labRole === "sst") setLabRole(guidedRoles.q2);
       setLabLens("q2");
       requestAnimationFrame(() => labContainer.current?.focus());
       return;
     }
-    if (labRole !== "gestor") setPracticeRole(labRole);
+    if (labRole !== "gestor" && labRole !== "sst") setPracticeRole(labRole);
     setLabLens(null);
     chooseCase("q3");
     requestAnimationFrame(() => caseContainer.current?.focus());
@@ -626,11 +744,28 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
 
   const now = Date.now();
   const dueCount = reviews.filter((entry) => Date.parse(entry.dueAt) <= now).length;
+  const guidedLens = lens === "q1" || lens === "q2" ? lens : null;
+  const guidedRole = guidedLens ? guidedRoles[guidedLens] : practiceRole;
 
   return (
     <div className="space-y-4">
       <div hidden={active !== null || labLens !== null} className="space-y-4">
-        <AcademyLearningHero lens={lens} role={practiceRole} />
+        <AcademyLearningHero lens={lens} role={guidedRole} nextStep={guidedLens && (
+          <div className="space-y-2 border-t border-border pt-3">
+            <p className="text-sm font-semibold">Seu próximo passo</p>
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="grid min-w-0 gap-1 text-xs font-medium">
+                Perfil da prática fictícia
+                <select value={guidedRole} onChange={(event) => { const role = event.target.value as LabRole; setGuidedRoles((current) => ({ ...current, [guidedLens]: role })); }} className="min-h-11 rounded-xl border border-border bg-background px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                  {reviewRoles.filter(({ role }) => role !== "sst" || guidedLens === "q1").map(({ role, label }) => <option key={role} value={role}>{label}</option>)}
+                </select>
+              </label>
+              <button type="button" className={actionClass} onClick={(event) => openLab(guidedLens, event.currentTarget, guidedRole)}>
+                Começar prática <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+              </button>
+            </div>
+          </div>
+        )} />
         {reviews.length > 0 && (
           <section aria-label="Minhas revisões" className="space-y-3 rounded-2xl border border-primary/25 bg-card p-4 sm:p-5">
             <div>
@@ -690,7 +825,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
               </dl>
             </section>
           )}
-          {(lens === "q1" || lens === "q2") && <LabRecommendation lens={lens} role={practiceRole} availability={recommendationAvailability} onPractice={recommendationAvailability === "available" ? (trigger) => openLab(lens, trigger) : undefined} />}
+          {guidedLens && <LabRecommendation lens={guidedLens} role={guidedRole} availability={recommendationAvailability} />}
           {(lens === "q1" || lens === "q2") && <button type="button" className={actionClass + " mb-3"} onClick={(event) => openLab(lens, event.currentTarget)}>Abrir Laboratório de Decisões <ArrowRight aria-hidden="true" className="size-4" /></button>}
           {lens === "q5" ? (
             <Q5SynthesisCase onComplete={completeCase} onNextCycle={(followUp) => {
@@ -719,6 +854,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
               setDraftReview(null);
             }} className="min-h-11 rounded-xl border border-border bg-card px-3 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
               <option value="rh">RH</option>
+              {labLens === "q1" && <option value="sst">SST</option>}
               <option value="gestor">Gestão</option>
               <option value="lideranca">Liderança</option>
               <option value="colaborador">Colaborador</option>
@@ -734,11 +870,17 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
             </>}
             onComplete={() => markPracticed(labLens)}
             onNext={continueFromLab}
-            onDraft={labRole === "rh" ? openDemoDraft : undefined}
-            recall={<Q2RecallCard lens={labLens} role={labRole} onSave={refreshReviews} />}
+            onDraft={labRole === "rh" || labRole === "lideranca" || (labLens === "q1" && labRole === "sst") ? openDemoDraft : undefined}
+            recall={<div className="space-y-4">
+              <Q2RecallCard lens={labLens} role={labRole} onSave={refreshReviews} />
+              <PracticeFollowUp lens={labLens} role={labRole} />
+            </div>}
             arenaEvidence={labLens === "q1"
               ? <EvidenceReference lens="q1" reference={workloadInterventionEvidence} application="Compare apoio e demandas. Um avanço em uma dimensão pode conviver com uma piora em outra." label="Ver estudo sobre demandas e apoio" />
-              : <EvidenceReference lens="q2" application={applications.q2} label="Ver evidência" />}
+              : <div className="flex flex-wrap gap-2">
+                <EvidenceReference lens="q2" application={applications.q2} label="Consultar estudo sobre segurança psicológica" />
+                <EvidenceReference lens="q2" reference={employeeVoiceEvidence} application={additionalEvidence[1].application} label="Comparar com o estudo sobre canais" />
+              </div>}
           />
         </section>
       )}
