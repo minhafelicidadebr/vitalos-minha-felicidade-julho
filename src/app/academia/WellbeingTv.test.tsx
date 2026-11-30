@@ -6,9 +6,15 @@ afterEach(cleanup);
 
 test("oferece catálogo completo, curadoria por perfil e prática com fonte", () => {
   render(<WellbeingTv />);
-  expect(screen.getAllByRole("article")).toHaveLength(2);
-  fireEvent.click(screen.getByRole("button", { name: "Ver recomendações para mim" }));
+  expect(screen.getAllByRole("article")).toHaveLength(4);
+  fireEvent.change(screen.getByLabelText("Filtrar por tema"), { target: { value: "Engajamento" } });
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "fluxo atencao" } });
   expect(screen.getAllByRole("article")).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: /Abrir ficha e praticar Flow/ }));
+  expect(screen.getByRole("link", { name: "Assistir no TED" }).getAttribute("href")).toContain("flow_the_secret_to_happiness");
+  fireEvent.click(screen.getByRole("button", { name: "Fechar ficha" }));
+  fireEvent.click(screen.getByRole("button", { name: "Ver recomendações para mim" }));
+  expect(screen.getAllByRole("article")).toHaveLength(3);
   fireEvent.change(screen.getByLabelText("Perfil da simulação"), { target: { value: "lideranca" } });
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "decisao" } });
   fireEvent.click(screen.getByRole("button", { name: /Abrir ficha e praticar Quem responde/ }));
