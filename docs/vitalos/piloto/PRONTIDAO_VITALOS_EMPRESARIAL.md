@@ -185,6 +185,31 @@ Prova local (pilha descartável, contas sintéticas, 2 organizações), navegaç
 **Limitações.** Menu de grupo em 1100 px vira menu completo (breakpoint do shell). A revisão da Academia fica no navegador (sem persistência institucional). Aprendizagem individual separada dos registros institucionais: a revisão não entra no Q5.
 **Falta em homologação:** tudo acima com contas reais; leitura com planos persistidos; decisão sobre restringir as cascas.
 
+## 9. 5ª onda de 30/11: fechamento do ciclo (jornada por papel, menu Q5, delta da Academia)
+
+Prova local (pilha descartável, contas sintéticas, 2 organizações, navegação sequencial). Nada comprovado em homologação.
+
+**Decisões.** Liderança: a ação prioritária passa a abrir o painel (antes vinha o texto de responsabilidade); o texto desce para depois do cartão. Menu: item `synthesis` proposto em commit próprio (pack + `NAV_ROUTES` + grupo Agir), papéis RH_ADMIN, CHRO e LIDER_EQUIPE, igual ao contrato do servidor; `ef3e3bb` segue intacto para revisão do Lovable. Academia: aplicados só `be911a4` e `b653c84` (cherry-pick, um conflito de estado inicial resolvido mantendo o papel efetivo da sessão). Restrição das cascas `/rh` e `/lider`: segue decisão de produto, sem alteração.
+
+**Jornada por papel (Alfa; Beta só nos isolamentos já provados em §7).**
+| Papel | Passo | Resultado |
+| --- | --- | --- |
+| Liderança | `/lider` | "Verificando acesso…" → visão de trabalho; próximo passo e os dois links (registrar, síntese) antes do texto; sem dado de demonstração |
+| Liderança | `/ivo-integral/acoes` | 3 ações atribuídas; evidência de execução gravada na ação "Aplicação da prática aprovada" (o campo recarregou com o registro) |
+| Liderança | `/ivo-integral/sintese` | A evidência aparece como "1 evidência(s)" na execução; aprendizagem "Sem registro"; mudança observada "Sem comparação disponível"; efeito "Ainda não avaliado"; propostas de manter com responsável, revisão e pergunta do novo ciclo; aviso "você vê as ações das quais é responsável" |
+| RH Alfa | `/ivo-integral/sintese` | Mesma síntese sem o aviso de escopo (visão da organização); 4 propostas |
+| RH Alfa | menu | "Síntese do ciclo" no grupo Agir |
+| Liderança | menu desktop e 375 px | "Síntese do ciclo" listada; sem rolagem horizontal; no 375 px os controles flutuantes cobrem o canto direito do texto, e o conteúdo segue alcançável pela rolagem |
+| SST | `/ivo-integral/sintese` | Recusa genérica do shell ("não pertence ao escopo de Profissional SST"); com o item no pack o guard responde antes da página, então o texto específico da §8 (com próximo passo) deixa de aparecer; item ausente do menu |
+| Colaborador | `/ivo-integral/sintese` | Mesma recusa genérica; item ausente do menu |
+| SST e colaborador | `/devolutiva` | Abre com conteúdo rotulado "Q3 PERMA+V · demonstração" (IVO 618); a cerimônia real depende da capability DEVOLUTIVA e não foi exercida |
+**Lacunas registradas.** (a) a devolutiva que chega à equipe hoje, nesta pilha, é a demonstração rotulada; o fluxo real não foi provado; (b) o texto específico da síntese para SST fica oculto pelo guard se o item entrar no pack (ganho: uma regra só; custo: mensagem menos útil, a decidir no review); (c) pousio pós-login: SST e colaborador entram em `/colaborador` e liderança também antes de ir a `/lider` por URL (não investigado nesta rodada); (d) o nome mostrado é a parte local do e-mail enquanto não houver nome de exibição.
+**Academia.** Testes de `src/app/academia`: 45 passam com os dois commits. O percurso Q2 → fonte → retomar prática com o perfil do cartão → voltar à revisão e o segundo cenário do Q5 estão cobertos por teste de componente; **não** reabertos em navegador nesta rodada (a prova de §8 cobriu o cartão e o diálogo).
+**Falta em homologação:** tudo acima com contas reais, a devolutiva real, a decisão sobre o item no menu e sobre as cascas.
+
+### Encaixe da Bem-Estar TV (contrato mínimo)
+Ponto de entrada: card em `/academia` (pack empresarial) → `/bem-estar-tv`. Reuso: hero fotográfico da Academia (`academia-lab-q2.webp`), ficha de evidência (`employeeVoiceEvidence`, fonte, limites, nível), agendador de revisão espaçada (`engine/learning/sm2-engine.ts`) e prática por perfil (Q2). Contrato mínimo da recomendação: `{ perfil, etapa (Q1–Q5), motivo (basis: sinal agregado | fase e papel | tema escolhido | curadoria geral), fonte (id do episódio + versão da ficha + identificador do provedor), direitos por ativo }`; só dado agregado autorizado entra como sinal, e sem leitura utilizável a recomendação cai para fase e papel e diz isso. Implementação própria na branch `feat/bem-estar-tv` (documentos em `docs/vitalos/bem-estar-tv/`); capa, player, legenda, transcrição e uso em IA dependem de autorização por conteúdo.
+
 ## Fontes internas
 
 - [Continuidade do dashboard](MACRO_ONDA_DASHBOARD_CONTINUIDADE_2026-11-25.md)
