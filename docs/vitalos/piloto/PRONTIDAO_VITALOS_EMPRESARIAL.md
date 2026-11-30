@@ -169,6 +169,22 @@ Observação: o menu lateral não foi lido (recolhido); a prova de menu por pape
 **Lacunas registradas:** (a) mudança observada fica sempre vazia (não há comparação de leituras publicadas no contrato); (b) efeito avaliado depende de protocolo de eficácia; (c) a decisão manter/ajustar/encerrar não é gravada (sem capacidade prevista); (d) o servidor devolve texto de FIB-T ao SST na síntese; (e) `/lider` com conteúdo de demonstração para conta real.
 **Falta em homologação:** todo o percurso acima com contas reais; leitura Q5 com planos persistidos de homologação.
 
+---
+
+## 8. 4ª onda de 30/11: liderança, menu, Q5 e Academia (delta)
+
+Prova local (pilha descartável, contas sintéticas, 2 organizações), navegação sequencial (sem iframes). Nada comprovado em homologação.
+
+**Decisões.** Liderança: entre reusar o dashboard de demonstração, entregar uma visão de leitura ou deixar dependente de produto, escolhida a visão de leitura sobre o contrato já autorizado (`loadFibtActionLoopFn`, filtro `own_actions`); a demonstração fica só para visitante sem sessão. `/rh` e `/lider` para outro papel: manter a decisão vigente (casca aberta, servidor é a autoridade) e acrescentar aviso com volta ao painel próprio; **proposta de restrição adicional segue para decisão de produto (item 6 da retomada)**. Academia: aplicar só o delta `0869189`.
+
+**Liderança (`lider.alfa`).** `/lider` com sessão pendente → "Verificando sua organização…" → "Carregando as ações atribuídas a você…" → visão de trabalho; amostragem a cada 150 ms por 9 s: nenhum quadro com nome, IVO ou cards da demonstração. A visão traz responsabilidade, próximo passo (atenção primeiro), ações atribuídas com revisão, o que acompanhar e nº de registros, e links para registrar nas ações e para a síntese do ciclo. Antes: "Olá, Rafael", IVO 645.
+**Menu.** Liderança: sem "Gestão de Ondas" nem SST. SST: "Gestão de Ondas", "Relatórios", "SST & NR-1", "Matriz NR-1", "Drivers de Trabalho", "Pipeline Protegido"; o menu de grupo "Medir" a 1440 px e o menu completo a 1100 px e a 375 px listam o mesmo conjunto, sem rolagem horizontal. A `Síntese do ciclo` não está no menu (item de pack/AppShell, proposta ao Lovable: adicionar `synthesis` ao pack e a `NAV_ROUTES`).
+**Entrada direta.** SST em `/lider`: aviso "Este é o painel da liderança…" com "Ir para o meu painel" e recusa "As ações do ciclo são atribuídas às lideranças pelo RH…" (sem FIB-T). Liderança em `/rh`: aviso "Este é o painel do RH…" com volta. Liderança em `/ondas` e `/sst`: "Acesso restrito ao seu papel".
+**Q5.** SST em `/ivo-integral/sintese`: recusa específica da síntese com próximo passo; estados vazios com rótulos distintos ("Sem registro", "Leitura protegida", "Sem comparação disponível", "Ainda não avaliado").
+**Academia (delta 0869189 aplicado).** Liderança abre com perfil "Liderança"; Q2 liderança: cenário → aplicação → resposta → cartão de revisão com "Competência: Organizar a escuta e dar retorno à equipe" → resposta → "Ver fonte e limites da revisão" (Edmondson, 1999, com limites) → "Lembrei com esforço" → "Próxima revisão em 01/12/2026", salva por perfil no navegador. "Por que isso importa?": `<dialog>` com X de 44 px, Escape fecha e o foco volta ao botão. Exercícios identificados como fictícios.
+**Limitações.** Menu de grupo em 1100 px vira menu completo (breakpoint do shell). A revisão da Academia fica no navegador (sem persistência institucional). Aprendizagem individual separada dos registros institucionais: a revisão não entra no Q5.
+**Falta em homologação:** tudo acima com contas reais; leitura com planos persistidos; decisão sobre restringir as cascas.
+
 ## Fontes internas
 
 - [Continuidade do dashboard](MACRO_ONDA_DASHBOARD_CONTINUIDADE_2026-11-25.md)
