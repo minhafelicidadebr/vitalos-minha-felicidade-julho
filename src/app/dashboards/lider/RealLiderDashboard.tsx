@@ -4,6 +4,7 @@ import { IvoAccessNotice, IvoLoading } from "@/components/ivo/IvoAccessNotice";
 import { currentIvoAccessToken } from "@/components/ivo/ivo-session";
 import { formatDay } from "@/components/ivo/Q5SynthesisPanel";
 import { loadFibtActionLoopFn } from "@/lib/api/ivo-action-loop.functions";
+import { leaderAccessMessage } from "@/lib/ivo/q5-access-copy";
 import { buildLeaderWork, type LeaderActionItem, type LeaderWork } from "@/lib/ivo/leader-work";
 import { todayInSaoPaulo } from "@/lib/ivo/local-date";
 import type { LoadFibtActionLoopOutcome } from "@/lib/ivo/ivo-views";
@@ -215,17 +216,19 @@ export function RealLiderDashboard({ org, roleLabel }: { org: RealOrgSession; ro
       <div className="mx-auto max-w-3xl space-y-3 px-4 py-8">
         <IvoAccessNotice
           category={state.outcome.category}
-          message={state.outcome.error}
+          message={leaderAccessMessage(state.outcome.category, state.outcome.error)}
           redirectTo="/lider"
           onRetry={() => void load()}
         />
-        <p className="text-sm text-muted-foreground">
-          Próximo passo:{" "}
-          <a className="text-primary underline" href="/academia">
-            continue pela Academia
-          </a>{" "}
-          enquanto o acesso é conferido.
-        </p>
+        {state.outcome.category !== "forbidden" && (
+          <p className="text-sm text-muted-foreground">
+            Próximo passo:{" "}
+            <a className="text-primary underline" href="/academia">
+              continue pela Academia
+            </a>{" "}
+            enquanto o acesso é conferido.
+          </p>
+        )}
       </div>
     );
   }

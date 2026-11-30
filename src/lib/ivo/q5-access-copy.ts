@@ -12,3 +12,14 @@ export function q5AccessMessage(category: IvoFailureCategory, serverMessage: str
   }
   return serverMessage;
 }
+
+// Mesma troca para a visão de trabalho da liderança: a recusa por papel fala das ações atribuídas.
+export function leaderAccessMessage(category: IvoFailureCategory, serverMessage: string): string {
+  if (category === "forbidden") {
+    return (
+      "As ações do ciclo são atribuídas às lideranças pelo RH; seu papel não tem ações atribuídas aqui. " +
+      "Próximo passo: abra o seu painel pelo menu ou continue pela Academia."
+    );
+  }
+  return serverMessage;
+}

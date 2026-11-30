@@ -15,3 +15,16 @@ describe("mensagem de acesso da síntese do Q5", () => {
     expect(q5AccessMessage("backend", "Falhou.")).toBe("Falhou.");
   });
 });
+
+import { leaderAccessMessage } from "./q5-access-copy";
+describe("mensagem de acesso da visão de liderança", () => {
+  test("recusa por papel não fala de FIB-T e dá próximo passo", () => {
+    const m = leaderAccessMessage(
+      "forbidden",
+      "A leitura FIB-T por setor é conduzida pelo RH da organização.",
+    );
+    expect(m).not.toContain("FIB-T");
+    expect(m).toContain("Próximo passo");
+    expect(leaderAccessMessage("backend", "x")).toBe("x");
+  });
+});

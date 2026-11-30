@@ -1,4 +1,5 @@
 import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
+import { HomeBoundaryNotice } from "@/app/identity/HomeBoundaryNotice";
 import { resolvePackBundle } from "@/domain/packs/registry";
 import { LiderDashboard } from "./LiderDashboard";
 import { RealLiderDashboard } from "./RealLiderDashboard";
@@ -56,7 +57,14 @@ export function LiderEntry() {
     const roleLabel =
       resolvePackBundle(org.orgPackId).pack.roles.find((r) => r.id === org.role)?.label ??
       "Liderança";
-    return <RealLiderDashboard org={org} roleLabel={roleLabel} />;
+    return (
+      <>
+        <div className="mx-auto max-w-3xl px-4 pt-8 sm:px-6 empty:hidden">
+          <HomeBoundaryNotice role={org.role} here="/lider" panelOwner="da liderança" />
+        </div>
+        <RealLiderDashboard org={org} roleLabel={roleLabel} />
+      </>
+    );
   }
   return <LiderDashboard />;
 }
