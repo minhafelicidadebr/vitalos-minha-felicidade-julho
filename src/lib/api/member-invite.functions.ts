@@ -121,20 +121,38 @@ export const checkMemberInviteToken = createServerFn({ method: "GET" })
     return { valid: true, orgName: result.orgName, roleLabel: result.roleLabel, email: result.email };
   });
 
-const acceptSchema = accessTokenSchema.extend({ token: z.string().min(1) });
+// Não aceita userId/orgId/role: o schema descarta qualquer campo extra. Quem aceita é SEMPRE o dono da sessão.
+export const acceptSchema = accessTokenSchema.extend({ token: z.string().min(1) });
 
 type AcceptOk = { ok: true; orgId: string; role: string };
 type AcceptErr = { ok: false; error: string };
+
+export interface AcceptInviteDeps {
+  resolveIdentity: typeof resolveAuthenticatedUserId;
+  accept(token: string, userId: string): Promise<{ orgId: string; role: string } | { error: string }>;
+}
+
+/**
+ * Núcleo do aceite, com dependências injetáveis. O RPC accept_member_invite roda como service_role e
+ * por isso CONFIA em p_user_id: o único userId que chega a ele é o resolvido da sessão aqui, nunca um
+ * valor do payload. Sem sessão válida, o RPC não é chamado.
+ */
+export async function acceptInviteForSession(
+  data: z.infer<typeof acceptSchema>,
+  deps: AcceptInviteDeps,
+): Promise<AcceptOk | AcceptErr> {
+  const identity = await deps.resolveIdentity(data.accessToken);
+  if (!identity.ok) return { ok: false, error: describeAuthFailure(identity.reason) };
+
+  const result = await deps.accept(data.token, identity.userId);
+  if ("error" in result) return { ok: false, error: result.error };
+  return { ok: true, orgId: result.orgId, role: result.role };
+}
 
 /** Aceita o convite — exige sessão autenticada, mas NÃO exige perfil ainda (é o que esta ação cria). */
 export const submitMemberInviteAcceptance = createServerFn({ method: "POST" })
   .inputValidator(acceptSchema)
   .handler(async ({ data }): Promise<AcceptOk | AcceptErr> => {
-    const identity = await resolveAuthenticatedUserId(data.accessToken);
-    if (!identity.ok) return { ok: false, error: describeAuthFailure(identity.reason) };
-
     const { acceptMemberInvite } = await import("./member-invite.server");
-    const result = await acceptMemberInvite(data.token, identity.userId);
-    if ("error" in result) return { ok: false, error: result.error };
-    return { ok: true, orgId: result.orgId, role: result.role };
+    return acceptInviteForSession(data, { resolveIdentity: resolveAuthenticatedUserId, accept: acceptMemberInvite });
   });
