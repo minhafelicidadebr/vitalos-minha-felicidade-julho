@@ -6,6 +6,7 @@
 // Uso: bun --no-env-file scripts/integ-local/removal-journey.ts
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { randomBytes, randomUUID } from "node:crypto";
 
 const here = import.meta.dir;
 const repo = join(here, "..", "..");
@@ -205,6 +206,45 @@ check("A4", "aposentadoria: a organização continua existindo, sem perfis", q(`
 const gamaReuse = q(`select count(*) from first_admin_invites where org_id = '${gama}' and accepted_at is not null;`)[0];
 console.log(`INFO A5 · convite aceito preservado: ${gamaReuse}; a organização aposentada mantém o nome e o identificador (sem sinal de estado no schema)`);
 check("A6", "aposentadoria: a Alfa permaneceu intacta", JSON.stringify(alfaBefore2) === JSON.stringify(counts(alfa, alfaWaves)));
+
+// ── Marcação e reutilização da organização aposentada ──
+// A7: não há coluna de estado; a marcação é o nome. O banco aceita renomear (não há gatilho em organizations) e o convite imutável segue ligado.
+const retiredName = `TESTE-HML-APOSENTADA-${new Date().toISOString().slice(0, 10)}-01`;
+const rn = await admin.from("organizations").update({ name: retiredName }).eq("id", gama);
+const nameNow = q(`select name from organizations where id = '${gama}';`)[0];
+check("A7", "aposentadoria: a organização é marcada pelo nome (TESTE-HML-APOSENTADA-…) e o convite imutável continua ligado a ela", !rn.error && nameNow === retiredName && q(`select count(*) from first_admin_invites where org_id = '${gama}';`)[0] === "1", rn.error?.message ?? nameNow);
+
+// A8: reutilização: novo primeiro administrador na mesma organização aposentada, pelas funções reais do app.
+const origin = "http://localhost:8094";
+const { toJSONAsync, fromCrossJSON } = await import(Bun.resolveSync("seroval", repo));
+const mods = new Map<string, string>();
+async function call(file: string, name: string, data: unknown): Promise<any> {
+  if (!mods.has(file)) {
+    const r = await fetch(`${origin}/src/lib/api/${file}.functions.ts`);
+    if (!r.ok) throw new Error("app indisponível em 8094");
+    mods.set(file, await r.text());
+  }
+  const id = new RegExp(`export const ${name} = [^\\n]+createClientRpc\\("([^"]+)"`).exec(mods.get(file)!)?.[1];
+  if (!id) throw new Error("server fn ausente: " + name);
+  const r = await fetch(`${origin}/_serverFn/${id}`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json", "x-tsr-serverFn": "true", origin }, body: JSON.stringify(await toJSONAsync({ data })) });
+  const json = await r.json();
+  const value = r.headers.has("x-tss-serialized") ? fromCrossJSON(json, {}) : json;
+  return value?.result ?? value;
+}
+const PASSWORD = "Synthetic-local-only-2026!";
+const newRh = `rh.reuso.${randomBytes(2).toString("hex")}@integ.test`;
+await admin.auth.admin.createUser({ email: newRh, password: PASSWORD, email_confirm: true });
+const anon = createClient(API, keys.ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const op = await anon.auth.signInWithPassword({ email: "platform@integ.test", password: PASSWORD });
+const nrh = await anon.auth.signInWithPassword({ email: newRh, password: PASSWORD });
+const tok = randomBytes(32).toString("hex");
+const issued = await call("first-admin", "issueFirstAdminFn", { accessToken: op.data.session?.access_token ?? "", organizationId: gama, email: newRh, requestId: randomUUID(), token: tok });
+check("A8", "reuso: o operador emite um novo convite de primeiro administrador na organização aposentada", issued?.ok === true, issued?.ok ? "" : JSON.stringify(issued).slice(0, 200));
+const accepted = issued?.ok ? await call("first-admin", "acceptFirstAdminFn", { accessToken: nrh.data.session?.access_token ?? "", token: tok }) : null;
+const profile = q(`select count(*) from profiles where org_id = '${gama}' and role = 'RH_ADMIN';`)[0];
+check("A9", "reuso: o novo administrador aceita e passa a RH_ADMIN somente nessa organização aposentada", accepted?.ok === true && profile === "1", accepted?.ok ? "" : JSON.stringify(accepted).slice(0, 200));
+const invitesNow = q(`select count(*) from first_admin_invites where org_id = '${gama}';`)[0];
+console.log(`INFO A10 · convites do primeiro administrador agora ligados à organização reutilizada: ${invitesNow} (o antigo permanece imutável; o histórico acumula, um por rodada)`);
 
 console.log(failures ? `\nRemoção: ${failures} falha(s).` : "\nRemoção: todas as verificações passaram.");
 process.exit(failures ? 1 : 0);
