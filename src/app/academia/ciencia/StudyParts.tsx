@@ -1,6 +1,7 @@
 // Peças compartilhadas pelos dois estudos (necessidade comprovada nos dois):
 // abertura com imagem e CTAs, janela "Por que isso importa?", janela de evidência e escolhas com devolutiva.
 import { useId, useRef, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   BookOpen,
@@ -12,7 +13,12 @@ import {
 } from "lucide-react";
 import q1Image from "../../../assets/academia-lab-q1.webp";
 import q2Image from "../../../assets/academia-lab-q2.webp";
-import type { CatalogRecord, Choice } from "@/domain/academia/ciencia-em-pratica";
+import {
+  ROLE_LABEL,
+  type CatalogRecord,
+  type Choice,
+  type StudyRole,
+} from "@/domain/academia/ciencia-em-pratica";
 
 export const primaryBtn =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:opacity-50";
@@ -187,7 +193,10 @@ export function StudyOpening({
   why: { title: string; text: string }[];
 }) {
   return (
-    <section className="grid overflow-hidden rounded-3xl border border-border/70 bg-card shadow-sm md:grid-cols-[1.1fr_1fr]">
+    <section
+      data-ciencia
+      className="grid overflow-hidden rounded-3xl border border-border/70 bg-card shadow-sm md:grid-cols-[1.1fr_1fr]"
+    >
       <div className="order-1 space-y-4 p-5 sm:p-7">
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
           <FlaskConical aria-hidden="true" className="size-4" /> {record.qStage} · caso fictício
@@ -278,5 +287,55 @@ export function StepHeader({ step, total, title }: { step: number; total: number
       </p>
       <h3 className="mt-1 font-serif text-xl">{title}</h3>
     </div>
+  );
+}
+
+/**
+ * "Onde isso entra no ciclo": liga o estudo à etapa Q de origem. A leitura do guia usa a perspectiva do
+ * EXERCÍCIO; os links que levam a telas com acesso restrito aparecem só pelo papel REAL da sessão
+ * (o servidor continua sendo a autoridade).
+ */
+export function StageLinks({
+  record,
+  sessionRole,
+  perspective,
+}: {
+  record: CatalogRecord;
+  sessionRole: StudyRole | null;
+  perspective: StudyRole;
+}) {
+  const linkClass =
+    "inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
+  const q1 = record.qStage === "Q1";
+  return (
+    <nav
+      aria-label={`Onde isso entra no ciclo (${record.qStage})`}
+      className="rounded-xl border border-border bg-background/60 p-3"
+    >
+      <p className="text-sm font-semibold">Onde isso entra no ciclo · {record.qStage}</p>
+      <div className="mt-1 flex flex-wrap gap-x-5">
+        <Link
+          to="/ivo-integral/guia"
+          search={{ etapa: record.qStage, perfil: perspective }}
+          className={linkClass}
+        >
+          Ver o {record.qStage} para {ROLE_LABEL[perspective]}{" "}
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+        {q1 && (sessionRole === "rh" || sessionRole === "sst") && (
+          <Link to="/ivo-integral/preparar-q1" className={linkClass}>
+            {sessionRole === "rh"
+              ? "Levar a hipótese à preparação do Q1"
+              : "Ver a preparação do Q1"}{" "}
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        )}
+        {!q1 && (sessionRole === "rh" || sessionRole === "lideranca") && (
+          <Link to="/ivo-integral/acoes" className={linkClass}>
+            Registrar a ação no ciclo <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        )}
+      </div>
+    </nav>
   );
 }

@@ -1,5 +1,5 @@
 // Estudo 1 · Radar de Atenção (Q1). Prever → experimentar → comparar → aplicar → revisão de transferência.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ClipboardList, Microscope, Search } from "lucide-react";
 import {
   completeActivity,
@@ -10,6 +10,7 @@ import { CATALOG, RADAR, ROLE_LABEL, type StudyRole } from "@/domain/academia/ci
 import {
   ChoiceList,
   EvidenceDialog,
+  StageLinks,
   StepHeader,
   StudyOpening,
   primaryBtn,
@@ -85,6 +86,7 @@ export function RadarStudy({
 
   return (
     <section
+      data-ciencia
       aria-labelledby="radar-title"
       className="space-y-4 rounded-3xl border border-border/70 bg-card p-5 shadow-sm sm:p-7"
     >
@@ -214,6 +216,7 @@ export function RadarStudy({
             </article>
           </div>
           <EvidenceDialog record={record} />
+          <StageLinks record={record} sessionRole={role} perspective={role ?? "colaborador"} />
           {nav(2, () => go(4), "Aplicar no meu papel")}
         </div>
       )}
@@ -274,7 +277,11 @@ export function RadarStudy({
         </div>
       )}
 
-      {step === 5 && <Done onExit={onExit} dueAt={a?.reviewDueAt ?? null} />}
+      {step === 5 && (
+        <Done onExit={onExit} dueAt={a?.reviewDueAt ?? null}>
+          <StageLinks record={record} sessionRole={role} perspective={perspective} />
+        </Done>
+      )}
 
       {step === 99 && (
         <div className="space-y-3">
@@ -314,7 +321,15 @@ export function RadarStudy({
   );
 }
 
-export function Done({ onExit, dueAt }: { onExit: () => void; dueAt: string | null }) {
+export function Done({
+  onExit,
+  dueAt,
+  children,
+}: {
+  onExit: () => void;
+  dueAt: string | null;
+  children?: ReactNode;
+}) {
   return (
     <div
       className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm"
@@ -328,6 +343,7 @@ export function Done({ onExit, dueAt }: { onExit: () => void; dueAt: string | nu
         Concluir o exercício mostra o que você praticou; aplicar no trabalho e avaliar efeito são
         passos distintos.
       </p>
+      {children}
       <button type="button" className={secondaryBtn} onClick={onExit}>
         <ArrowLeft aria-hidden="true" className="size-4" /> Voltar a Meu aprendizado
       </button>

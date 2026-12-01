@@ -17,6 +17,7 @@ import {
 import {
   ChoiceList,
   EvidenceDialog,
+  StageLinks,
   StepHeader,
   StudyOpening,
   primaryBtn,
@@ -109,6 +110,7 @@ export function SeEntaoStudy({
 
   return (
     <section
+      data-ciencia
       aria-labelledby="se-title"
       className="space-y-4 rounded-3xl border border-border/70 bg-card p-5 shadow-sm sm:p-7"
     >
@@ -316,7 +318,11 @@ export function SeEntaoStudy({
         </div>
       )}
 
-      {step === 5 && <Done onExit={onExit} dueAt={a?.reviewDueAt ?? null} />}
+      {step === 5 && (
+        <Done onExit={onExit} dueAt={a?.reviewDueAt ?? null}>
+          <StageLinks record={record} sessionRole={role} perspective={perspective} />
+        </Done>
+      )}
 
       {step === 99 && (
         <div className="space-y-3">
