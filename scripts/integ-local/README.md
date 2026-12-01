@@ -35,3 +35,13 @@ Encerrar e descartar:
 ```powershell
 docker compose -f scripts/integ-local/compose.yml --env-file scripts/integ-local/.env.integ down
 ```
+
+## Jornadas de navegador (regressão repetível)
+
+Com a pilha no ar, o app em `bun --no-env-file scripts/integ-local/app.ts` (porta 8094) e as jornadas de dados executadas (`mo2-journey.ts` cria contas e plano; `q1-review-journey.ts`, a conta SST):
+
+```powershell
+bun run e2e:integ
+```
+
+Dirige um Edge headless por CDP (sem dependência nova), só em loopback, e cobre: recusa da síntese por papel, painel da liderança sem dados de demonstração, Radar de Atenção (devolutiva só após a resposta, retomada após recarregar, diálogo com Escape e foco, bloqueio de ação fora do papel), isolamento do progresso entre contas, registro corrompido, menu mobile e rolagem horizontal em 320, 375, 768 e 1440 px. Sai com código 1 se qualquer verificação falhar; mutação de UI (renomear "Próximo passo") a derruba. Não roda no CI do GitHub: precisa de Docker com as imagens da pilha e do Edge.

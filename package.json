@@ -41,6 +41,7 @@
     "staging:org-invite-proof": "bun run scripts/staging-org-invite-identity-proof.ts",
     "staging:fibt1-proof": "bun run scripts/fibt1-staging-proof.ts",
     "staging:fibt1-preflight": "bun run scripts/fibt1-final-preflight.ts",
+    "e2e:integ": "bun scripts/integ-local/browser-journey.ts",
     "gate": "bun test src scripts && bun run parity && bunx tsc --noEmit && bun run secret-scan"
   },
   "//overrides": "Pinos exatos de dependencia transitiva com vulneravel alcancavel em RUNTIME. fast-uri: ajv (runtime) resolvia 3.0.x, vulneravel a confusao de host (3 advisories high); 3.1.5 corrige no mesmo major. dompurify: jspdf (runtime, navegador) resolvia <=3.4.11, XSS por subarvore destacada; 3.4.14 corrige no mesmo major. NAO fixar brace-expansion aqui: override e global e forca 5.x sobre o minimatch que espera a API v2, quebrando o eslint -- e a vulnerabilidade e DoS de ferramenta de desenvolvimento, nao de producao (P2, ver runbook G1).",
