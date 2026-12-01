@@ -30,3 +30,16 @@ Evitar: Demucs (arquivado), Coqui TTS/XTTS (empresa encerrada; pesos não comerc
 
 ## Fluxo-padrão
 roteiro → storyboard (skill `video-storyboard-narrative-tokens`) → locução/voz → montagem → legenda → revisão do fundador → exportar 9:16 e 16:9 → **só então** publicar (nunca automático).
+
+## Camadas do "look cinematográfico" (institucional, vendas, educativo)
+O visual de estúdio vem de 5 camadas, nesta ordem de impacto: **luz e lente → composição e movimento de câmera → cor (grade) → som → ritmo de edição**. Ferramenta nenhuma substitui luz e áudio bons.
+| Camada | Prática | Ferramentas (grátis) |
+|---|---|---|
+| Imagem real | 4K 24/30 fps, obturador ≈ 2× o fps, lente 35/50/85 mm equiv., luz de 3 pontos (chave suave a 45°, contraluz, preenchimento), fundo separado do sujeito | celular/câmera + kit de luz; sem software |
+| Imagem gerada | prompts com lente, luz e movimento declarados; sempre rotulada como ilustração | Veo/Gemini; Wan2.2, LTX-Video (Apache) via ComfyUI, só em GPU na nuvem |
+| Relight/profundidade | ajustar luz e paralaxe em imagens estáticas | IC-Light (Apache), Depth-Anything-V2 (Apache); RVM é GPL |
+| Movimento | push-in lento, dolly, paralaxe, estabilização, câmera lenta por interpolação | HyperFrames/Remotion (câmera e zoom em código), Gyroflow (GPL), Practical-RIFE (MIT) |
+| Cor | LUT/ACES, contraste suave, grão leve, pele natural | DaVinci Resolve; OpenColorIO (BSD) |
+| Som | voz limpa, ambiente, trilha baixa, efeitos de transição, loudness −14 LUFS | FFmpeg `loudnorm`; DeepFilterNet (checar licença); Audacity; trilha só com licença clara (MusicGen/AudioCraft: código MIT, **confirmar licença dos pesos**) |
+| VFX/3D | letreiros 3D, objetos, simulações | Blender |
+Prioridade de investimento: 1) som, 2) luz, 3) roteiro/ritmo, 4) cor, 5) efeitos. Gerar vídeo de IA por último e só como apoio.
