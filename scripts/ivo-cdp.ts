@@ -84,7 +84,7 @@ export async function connectPage(port: number): Promise<Cdp> {
 }
 
 export function spawnEdge(port: number, profile: string) {
-  return Bun.spawn(
+  const proc = Bun.spawn(
     [
       EDGE,
       "--headless=new",
@@ -98,6 +98,14 @@ export function spawnEdge(port: number, profile: string) {
     ],
     { stdout: "ignore", stderr: "ignore" },
   );
+  // No Windows, `kill()` só encerra o processo inicial; os filhos do Edge ficam vivos, seguram o perfil temporário
+  // (EBUSY na limpeza) e se acumulam entre execuções. `taskkill /T` encerra a árvore inteira.
+  if (process.platform === "win32") {
+    proc.kill = () => {
+      Bun.spawnSync(["taskkill", "/PID", String(proc.pid), "/T", "/F"], { stdout: "ignore", stderr: "ignore" });
+    };
+  }
+  return proc;
 }
 
 export async function waitFor(

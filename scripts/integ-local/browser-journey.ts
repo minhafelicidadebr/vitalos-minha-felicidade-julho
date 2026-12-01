@@ -6,7 +6,7 @@
 // Só loopback. Contas e dados sintéticos.
 //
 // Uso: bun scripts/integ-local/browser-journey.ts   (sai com código 1 se qualquer verificação falhar)
-import { mkdtempSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -597,8 +597,6 @@ try {
   } catch {
     /* perfil temporário em uso: o sistema limpa depois */
   }
-  mkdirSync(profile, { recursive: true });
-  rmSync(profile, { recursive: true, force: true });
 }
 console.log(
   failures
