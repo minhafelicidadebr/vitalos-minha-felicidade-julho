@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
-import { Cdp, connectPage, navigate, spawnEdge, viewport, waitFor } from "../ivo-cdp";
+import { Cdp, connectPage, navigate, pressKey, spawnEdge, viewport, waitFor } from "../ivo-cdp";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const APP = "http://localhost:8094";
@@ -84,6 +84,56 @@ async function login(email: string) {
   );
   await Bun.sleep(800);
 }
+
+/** Grava um progresso sintético no escopo da sessão atual (só para chegar a uma tela sem repetir todo o fluxo). */
+async function seedProgress(roleKey: string, activity: string, step: number, completed: boolean) {
+  await cdp.eval(`(() => {
+    const k = Object.keys(localStorage).find(k => /^sb-.*-auth-token$/.test(k));
+    const id = JSON.parse(localStorage.getItem(k)).user.id;
+    const now = new Date().toISOString();
+    const doc = { v: 1, activities: { [${JSON.stringify(activity)}]: { step: ${step}, choices: {}, completedAt: ${completed ? "now" : "null"}, reviewDueAt: ${completed ? "now" : "null"}, transferOk: null, updatedAt: now } } };
+    localStorage.setItem('vitalos:academia:ciencia:v1:u:' + id + ':' + ${JSON.stringify(roleKey)}, JSON.stringify(doc));
+  })()`);
+}
+
+/**
+ * Contraste WCAG AA dos textos DENTRO dos blocos de Ciência em prática, calculado na página:
+ * qualquer cor CSS (oklch, rgb, alpha) é convertida via canvas; o fundo efetivo é composto subindo os ancestrais.
+ * Ignora controles desabilitados (isentos). Texto grande: ≥ 24px, ou ≥ 18,66px em negrito (limite 3:1).
+ */
+const CONTRAST_SCRIPT = `(() => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  // Compõe as camadas sobre branco no próprio canvas (o navegador faz a mistura de cores e de alfa).
+  const comp = (layers) => { cx.globalCompositeOperation = 'source-over'; cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1, 1); for (const c of layers) { cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); } const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
+  const lum = (c) => { const t = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2]; };
+  const bgLayers = (el) => { const chain = []; for (let n = el; n; n = n.parentElement) chain.push(getComputedStyle(n).backgroundColor); return chain.reverse(); };
+  const bad = [];
+  for (const root of document.querySelectorAll('[data-ciencia]')) {
+    for (const el of root.querySelectorAll('*')) {
+      if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue;
+      const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
+      if (!own || el.closest('button:disabled,[disabled]')) continue;
+      const st = getComputedStyle(el);
+      const layers = bgLayers(el);
+      const bg = comp(layers);
+      const fg = comp([...layers, st.color]);
+      const L1 = lum(fg), L2 = lum(bg);
+      const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+      const size = parseFloat(st.fontSize), bold = parseInt(st.fontWeight, 10) >= 700;
+      const need = size >= 24 || (bold && size >= 18.66) ? 3 : 4.5;
+      if (ratio < need) bad.push(el.tagName.toLowerCase() + ' "' + el.textContent.trim().slice(0, 28) + '" ' + ratio.toFixed(2) + '<' + need);
+    }
+  }
+  return bad;
+})()`;
+async function contrastIssues(): Promise<string[]> {
+  return cdp.eval<string[]>(CONTRAST_SCRIPT);
+}
+const stageLinks = () =>
+  cdp.eval<string>(
+    "[...document.querySelectorAll('nav[aria-label^=\"Onde isso entra\"] a')].map(a => a.textContent.trim()).join(' | ')",
+  );
 
 async function go(path: string) {
   await navigate(cdp, `${APP}${path}`);
@@ -203,6 +253,29 @@ async function main() {
   await waitFor(cdp, has("incompleto ou corrompido"), "aviso de registro corrompido", 60000);
   check("C11", "registro corrompido gera aviso e recomeça", true);
 
+  await go("/colaborador");
+  await waitFor(
+    cdp,
+    "!!document.querySelector('#meu-aprendizado-card')",
+    "cartão Meu aprendizado na visão do colaborador",
+    60000,
+  );
+  const card = await cdp.eval<boolean>(
+    "!!document.querySelector('#meu-aprendizado-card')?.closest('section')?.querySelector('a[href^=\"/academia/ciencia\"]')",
+  );
+  check("C12", "visão do colaborador traz o cartão Meu aprendizado com a ação principal", card);
+
+  await seedProgress("COLABORADOR", "radar-atencao", 5, true);
+  await go("/academia/ciencia?estudo=radar-atencao");
+  await waitFor(cdp, has("Estudo concluído."), "painel de conclusão do Radar");
+  const colabLinks = await stageLinks();
+  check(
+    "C13",
+    "colaborador · elo com o Q1 pelo guia, sem atalho para a preparação do RH",
+    /Ver o Q1 para Colaborador/.test(colabLinks) && !/preparação do Q1/.test(colabLinks),
+    colabLinks,
+  );
+
   // ── Liderança: painel, ordem, ausência de demonstração, progresso isolado, menu mobile ──
   await login("lider.alfa@integ.test");
   const seen = new Set<string>();
@@ -265,6 +338,99 @@ async function main() {
     }
   }
   await viewport(cdp, 1280, 900, false);
+
+  await seedProgress("LIDER_EQUIPE", "plano-se-entao", 5, true);
+  await go("/academia/ciencia?estudo=plano-se-entao");
+  await waitFor(cdp, has("Estudo concluído."), "painel de conclusão do Se–Então");
+  const leadLinks = await stageLinks();
+  check(
+    "L6",
+    "liderança · Se–Então leva às ações do ciclo",
+    /Ver o Q2 para/.test(leadLinks) && /Registrar a ação no ciclo/.test(leadLinks),
+    leadLinks,
+  );
+
+  // ── Acessibilidade: teclado, tema claro e escuro, movimento reduzido, contraste ──
+  await cdp.eval(
+    "Object.keys(localStorage).filter(k => k.endsWith(':LIDER_EQUIPE') && k.startsWith('vitalos:academia:ciencia:v1:')).forEach(k => localStorage.removeItem(k))",
+  );
+  await go("/academia/ciencia?estudo=plano-se-entao");
+  await waitFor(cdp, has("Montar um plano"), "abertura do Se–Então");
+  let reached = false;
+  let noRing = "";
+  for (let i = 0; i < 80; i++) {
+    await pressKey(cdp, "Tab");
+    const info = await cdp.eval<{ inside: boolean; ring: boolean; name: string }>(`(() => {
+      const a = document.activeElement; const st = getComputedStyle(a);
+      const ring = (st.outlineStyle !== 'none' && parseFloat(st.outlineWidth) > 0) || (!!st.boxShadow && st.boxShadow !== 'none');
+      return { inside: !!a.closest('[data-ciencia]'), ring, name: (a.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 40) };
+    })()`);
+    if (info.inside && !info.ring) noRing = info.name;
+    if (info.inside && info.name.includes("Montar um plano")) {
+      reached = true;
+      break;
+    }
+  }
+  check(
+    "A1",
+    "teclado alcança o CTA principal e todo foco dentro do bloco tem indicador visível",
+    reached && !noRing,
+    noRing ? `sem indicador: ${noRing}` : "",
+  );
+  if (reached) {
+    await pressKey(cdp, "Enter");
+    await waitFor(cdp, hasRe("etapa 1 de 4"), "etapa 1 aberta pelo teclado");
+    check("A2", "Enter no CTA abre a primeira etapa", true);
+  }
+
+  for (const [theme, reduce] of [
+    ["light", false],
+    ["dark", false],
+    ["light", true],
+  ] as const) {
+    await cdp.eval(`localStorage.setItem('vita.theme', ${JSON.stringify(theme)})`);
+    await cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" }],
+    });
+    for (const path of ["/academia/ciencia", "/academia/ciencia?estudo=radar-atencao"]) {
+      await go(path);
+      await Bun.sleep(1500);
+      const themed = await cdp.eval<boolean>(
+        `document.documentElement.classList.contains('dark') === ${theme === "dark"}`,
+      );
+      const probe = await cdp.eval<string>(
+        "(() => { const e = document.createElement('div'); e.style.transition = 'opacity 1s'; document.body.appendChild(e); const d = getComputedStyle(e).transitionDuration; e.remove(); return d; })()",
+      );
+      const motion = reduce ? parseFloat(probe) < 0.01 : parseFloat(probe) >= 1;
+      const animating = await cdp.eval<number>(
+        "document.getAnimations().filter(a => a.effect?.target?.closest?.('[data-ciencia]')).length",
+      );
+      const issues = await contrastIssues();
+      check(
+        "A3",
+        `${theme}${reduce ? " + movimento reduzido" : ""} · ${path} · tema aplicado, contraste AA${reduce ? ", sem animações" : ""}`,
+        themed && motion && issues.length === 0 && (!reduce || animating === 0),
+        `${issues.slice(0, 2).join("; ")}${reduce ? ` animações=${animating}` : ""}`,
+      );
+    }
+  }
+  await cdp.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
+  });
+  await cdp.eval("localStorage.setItem('vita.theme', 'dark')");
+
+  // ── RH: elo com a preparação do Q1 ──
+  await login("rh.alfa@integ.test");
+  await seedProgress("RH_ADMIN", "radar-atencao", 5, true);
+  await go("/academia/ciencia?estudo=radar-atencao");
+  await waitFor(cdp, has("Estudo concluído."), "painel de conclusão do Radar para RH");
+  const rhLinks = await stageLinks();
+  check(
+    "R1",
+    "RH · Radar leva à preparação do Q1",
+    /Levar a hipótese à preparação do Q1/.test(rhLinks),
+    rhLinks,
+  );
 
   // ── SST: síntese recusada, item fora do menu ──
   await login("sst.alfa@integ.test");
