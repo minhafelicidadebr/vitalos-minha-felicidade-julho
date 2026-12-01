@@ -31,6 +31,7 @@ const JOURNEYS = [
   "respondent",
   "first-rh",
   "browser",
+  "removal",
 ] as const;
 const file = (j: string) => join(here, j === "browser" ? "browser-journey.ts" : `${j}-journey.ts`);
 

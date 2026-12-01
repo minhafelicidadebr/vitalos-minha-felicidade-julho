@@ -210,6 +210,22 @@ try {
     !(await cdp.eval("!!document.querySelector('[role=radiogroup]')")) && !/Alfa|Beta/.test(bad) && /inv[aá]lid|expirad|dispon[ií]vel|n[aã]o/i.test(bad),
     bad.replace(/\s+/g, " ").slice(0, 140),
   );
+
+  // Estados do link: revogado e expirado (alterados no banco descartável, como o RH faria pela tela de revogação).
+  const stateOf = async (t: string, want: RegExp, id: string, label: string) => {
+    await navigate(cdp, `${origin}/respond/s/${t}`);
+    await waitFor(cdp, "!!document.querySelector('h1') && !/Verificando/.test(document.body.innerText)", "tela do link", 30000);
+    await Bun.sleep(500);
+    const text = await body();
+    check(id, label, want.test(text) && !(await cdp.eval("!!document.querySelector('[role=radiogroup]')")), text.replace(/s+/g, " ").slice(0, 110));
+  };
+  await admin.from("sector_links").update({ status: "revoked", revoked_at: new Date().toISOString() }).eq("wave_id", waveId).eq("status", "active");
+  await stateOf(token!, /foi desativado/i, "Q11", "link revogado mostra \"Este link foi desativado\" e nenhum questionário");
+  const again = await call("sector-operations", "adminIssueWaveSectorLink", { accessToken: at, waveId, cohortKey: "equipe", expiresInDays: 1 });
+  if (again?.token) {
+    await admin.from("sector_links").update({ expires_at: new Date(Date.now() - 3600_000).toISOString() }).eq("wave_id", waveId).eq("status", "active");
+    await stateOf(again.token, /expirou/i, "Q12", "link expirado mostra \"Este link expirou\" e nenhum questionário");
+  } else check("Q12", "novo link emitido para o teste de expiração", false, JSON.stringify(again).slice(0, 120));
 } catch (e) {
   failures++;
   console.log(`FAIL erro · ${(e as Error).message}`);
