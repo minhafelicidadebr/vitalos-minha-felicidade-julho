@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AcademyLearningCases } from "@/app/academia/Q2LearningCase";
+import { CienciaEntry } from "@/app/academia/ciencia/CienciaEntry";
 import { labRoleForEffectiveRole } from "@/app/academia/effective-lab-role";
 import { AppShell } from "@/app/shell/AppShell";
 import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
@@ -182,6 +183,8 @@ function AcademiaPage() {
             <div><dt className="font-semibold">Participação e aprendizagem</dt><dd className="mt-1 text-muted-foreground">Marcar uma atividade registra participação; não certifica domínio, retenção ou aplicação no trabalho. A sincronização de participação depende da sessão e do serviço disponível.</dd></div>
           </dl>
         </section>
+
+        {packId === "enterprise" && <CienciaEntry />}
 
         {packId === "enterprise" && (
           <AcademyLearningCases defaultRole={labRoleForEffectiveRole(roleContext.roleId) ?? undefined} />

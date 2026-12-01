@@ -99,6 +99,12 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
           >
             Continuar na Academia →
           </Link>
+          <Link
+            to="/academia/ciencia"
+            className="ml-1 mt-4 inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-medium text-primary underline underline-offset-4"
+          >
+            Ciência em prática: meu aprendizado
+          </Link>
         </motion.div>
       ) : (
         <motion.div

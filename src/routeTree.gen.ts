@@ -89,6 +89,7 @@ import { Route as TrajetoriaRouteImport } from './routes/trajetoria'
 import { Route as ViatRouteImport } from './routes/viat'
 import { Route as VitrineRouteImport } from './routes/vitrine'
 import { Route as VozSeguraRouteImport } from './routes/voz-segura'
+import { Route as AcademiaCienciaRouteImport } from './routes/academia_.ciencia'
 import { Route as AceitarConviteTokenRouteImport } from './routes/aceitar-convite.$token'
 import { Route as ApiApresentacaoRouteImport } from './routes/api.apresentacao'
 import { Route as ApiGuiaRouteImport } from './routes/api.guia'
@@ -510,6 +511,11 @@ const VozSeguraRoute = VozSeguraRouteImport.update({
   path: '/voz-segura',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademiaCienciaRoute = AcademiaCienciaRouteImport.update({
+  id: '/academia_/ciencia',
+  path: '/academia/ciencia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AceitarConviteTokenRoute = AceitarConviteTokenRouteImport.update({
   id: '/aceitar-convite/$token',
   path: '/aceitar-convite/$token',
@@ -692,6 +698,7 @@ export interface FileRoutesByFullPath {
   '/viat': typeof ViatRoute
   '/vitrine': typeof VitrineRoute
   '/voz-segura': typeof VozSeguraRoute
+  '/academia/ciencia': typeof AcademiaCienciaRoute
   '/aceitar-convite/$token': typeof AceitarConviteTokenRoute
   '/api/apresentacao': typeof ApiApresentacaoRoute
   '/api/guia': typeof ApiGuiaRoute
@@ -794,6 +801,7 @@ export interface FileRoutesByTo {
   '/viat': typeof ViatRoute
   '/vitrine': typeof VitrineRoute
   '/voz-segura': typeof VozSeguraRoute
+  '/academia/ciencia': typeof AcademiaCienciaRoute
   '/aceitar-convite/$token': typeof AceitarConviteTokenRoute
   '/api/apresentacao': typeof ApiApresentacaoRoute
   '/api/guia': typeof ApiGuiaRoute
@@ -897,6 +905,7 @@ export interface FileRoutesById {
   '/viat': typeof ViatRoute
   '/vitrine': typeof VitrineRoute
   '/voz-segura': typeof VozSeguraRoute
+  '/academia_/ciencia': typeof AcademiaCienciaRoute
   '/aceitar-convite/$token': typeof AceitarConviteTokenRoute
   '/api/apresentacao': typeof ApiApresentacaoRoute
   '/api/guia': typeof ApiGuiaRoute
@@ -1001,6 +1010,7 @@ export interface FileRouteTypes {
     | '/viat'
     | '/vitrine'
     | '/voz-segura'
+    | '/academia/ciencia'
     | '/aceitar-convite/$token'
     | '/api/apresentacao'
     | '/api/guia'
@@ -1103,6 +1113,7 @@ export interface FileRouteTypes {
     | '/viat'
     | '/vitrine'
     | '/voz-segura'
+    | '/academia/ciencia'
     | '/aceitar-convite/$token'
     | '/api/apresentacao'
     | '/api/guia'
@@ -1205,6 +1216,7 @@ export interface FileRouteTypes {
     | '/viat'
     | '/vitrine'
     | '/voz-segura'
+    | '/academia_/ciencia'
     | '/aceitar-convite/$token'
     | '/api/apresentacao'
     | '/api/guia'
@@ -1308,6 +1320,7 @@ export interface RootRouteChildren {
   ViatRoute: typeof ViatRoute
   VitrineRoute: typeof VitrineRoute
   VozSeguraRoute: typeof VozSeguraRoute
+  AcademiaCienciaRoute: typeof AcademiaCienciaRoute
   AceitarConviteTokenRoute: typeof AceitarConviteTokenRoute
   ApiApresentacaoRoute: typeof ApiApresentacaoRoute
   ApiGuiaRoute: typeof ApiGuiaRoute
@@ -1892,6 +1905,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VozSeguraRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academia_/ciencia': {
+      id: '/academia_/ciencia'
+      path: '/academia/ciencia'
+      fullPath: '/academia/ciencia'
+      preLoaderRoute: typeof AcademiaCienciaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/aceitar-convite/$token': {
       id: '/aceitar-convite/$token'
       path: '/aceitar-convite/$token'
@@ -2116,6 +2136,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViatRoute: ViatRoute,
   VitrineRoute: VitrineRoute,
   VozSeguraRoute: VozSeguraRoute,
+  AcademiaCienciaRoute: AcademiaCienciaRoute,
   AceitarConviteTokenRoute: AceitarConviteTokenRoute,
   ApiApresentacaoRoute: ApiApresentacaoRoute,
   ApiGuiaRoute: ApiGuiaRoute,
