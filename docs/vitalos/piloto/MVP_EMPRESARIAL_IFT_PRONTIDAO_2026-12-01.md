@@ -32,12 +32,12 @@ Legenda: **N** observado em navegador local · **T** coberto por teste/servidor 
 
 ### Onda 2 · Q1 e Q2 até a devolutiva
 
-| Passo                                                                | Estado        | Evidência                                                                                                                                                                                                                                                                                                                                                                |
-| -------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Q1: RH prepara, SST revisa, COPSOQ pendente                          | T + N parcial | `q1-review-journey.ts` (16); COPSOQ pendente visto em navegador em 29/11                                                                                                                                                                                                                                                                                                 |
-| Q2: link FIB-T, respostas, publicação, proteção abaixo do mínimo     | T + N parcial | `mo2-journey.ts` (54): Alfa publicada, Beta protegida (4 respostas); navegador em 29/11                                                                                                                                                                                                                                                                                  |
-| Agir: prioridade, teste, responsável, prazo, sinal, evidência        | **N**         | Liderança registra evidência em `/ivo-integral/acoes` e a vê na síntese (jornada de navegador)                                                                                                                                                                                                                                                                           |
-| Evoluir: devolutiva para a equipe e recepção na conta do colaborador | N parcial     | **Já existe** a devolutiva coletiva C2 ("O que a organização está fazendo", `MemberPlanFeedback`, em `/diario` e `/ivo-integral/q2`): projeção fechada para todo membro (decisão D3 do operador). O colaborador a recebe (jornada de navegador, passo D1). **Faltam** "o que foi observado", "o que ainda precisa ser avaliado" e a publicação explícita pelo RH. Ver §3 |
+| Passo                                                                | Estado        | Evidência                                                                                                                                                                                                                                                                                                                     |
+| -------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1: RH prepara, SST revisa, COPSOQ pendente                          | T + N parcial | `q1-review-journey.ts` (16); COPSOQ pendente visto em navegador em 29/11                                                                                                                                                                                                                                                      |
+| Q2: link FIB-T, respostas, publicação, proteção abaixo do mínimo     | T + N parcial | `mo2-journey.ts` (54): Alfa publicada, Beta protegida (4 respostas); navegador em 29/11                                                                                                                                                                                                                                       |
+| Agir: prioridade, teste, responsável, prazo, sinal, evidência        | **N**         | Liderança registra evidência em `/ivo-integral/acoes` e a vê na síntese (jornada de navegador)                                                                                                                                                                                                                                |
+| Evoluir: devolutiva para a equipe e recepção na conta do colaborador | **N**         | Devolutiva coletiva C2 (`/diario`, `/ivo-integral/q2`) **estendida em 01/12 (opção B')** com "O que foi observado" e "O que ainda precisa ser avaliado", derivadas do contrato do Q5. Recepção provada na conta de um colaborador (jornada de navegador, passos D1 e D2). A publicação explícita pelo RH (opção A) ficou fora |
 
 ### Onda 3 · Contrato de contexto com a Academia
 
@@ -62,14 +62,9 @@ Estado: **não implementado**. Proposta mínima em §4. O piloto Ciência em pr�
 1. **Publicação explícita pelo RH** ("Publique a devolutiva"): hoje a visibilidade é automática quando o plano está ativo, sem ato de publicação nem trilha de quem publicou e quando.
 2. **"O que foi observado"** e **"o que ainda precisa ser avaliado"**: a síntese do Q5 já separa essas fases (`/ivo-integral/sintese`, só para RH e liderança), mas o colaborador não as recebe.
 
-**Decisão em aberto (reconfirmar).** A decisão "A: RH publica" foi tomada com base na minha afirmação incompleta. Com o que existe, as opções são:
+**Decisão (01/12/2026): B'.** A decisão A foi reconfirmada como B' depois da correção acima. Implementado em `feat/devolutiva-observado-e-avaliar`: o motor puro `src/engine/q5/member-follow-up.ts` lê só as fases de mudança observada e de efeito avaliado do contrato do Q5, o servidor as devolve junto da C2 e `MemberPlanFeedback` as mostra. Execução, contagem de evidência e decisão nunca chegam ao membro (teste); coorte abaixo do limiar k e linguagem causal continuam fora (contrato do Q5). Sem migration.
 
-| Opção                   | O que é                                                                                                                                                                                                          | Exige                                               |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| A                       | RH **publica** um registro (autor, data, conteúdo derivado das fases do Q5 e, se quiser, uma mensagem curta); o colaborador lê o publicado. Convive com a C2 ou a substitui                                      | Migration nova e autorização de SQL (escrita local) |
-| B'                      | **Estender a C2**: acrescentar à projeção fechada duas seções, "Mudança observada" e "Ainda não avaliado" (as mesmas frases do contrato do Q5, sem número fora do k ≥ 5). Mantém a visibilidade automática da D3 | Só código; sem migration                            |
-| C                       | Manter a C2 como está e provar só a recepção (já provada)                                                                                                                                                        | Nada; não entrega as duas seções                    |
-| Nenhum SQL foi escrito. |
+**Fora do B':** a **publicação explícita pelo RH** (registro com autor, data e mensagem). Fica como evolução: exige migration e autorização de SQL, e a visibilidade da C2 continua automática (decisão D3 do operador).
 
 ## 4. Contrato mínimo com a Academia (proposta; Onda 3)
 
@@ -80,18 +75,18 @@ Reuso: Estúdio de Co-design e o fluxo de ações já existentes.
 
 ## 5. Critério de entrega (estado)
 
-| Critério                              | Estado                                                                                                                                               |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Operador provisiona a organização     | T                                                                                                                                                    |
-| Perfis chegam aos painéis corretos    | N (4 papéis)                                                                                                                                         |
-| Isolamento entre organizações         | T + N parcial                                                                                                                                        |
-| RH e SST concluem a preparação do Q1  | T (COPSOQ pendente)                                                                                                                                  |
-| Colaborador recebe a devolutiva do Q2 | N parcial: recebe a devolutiva coletiva C2 (o que está sendo feito); faltam as seções "observado" e "ainda não avaliado" e a publicação pelo RH (§3) |
-| "IFT já pode testar"                  | **NÃO**: exige ambiente e versão homologados (D-04) e a devolutiva                                                                                   |
+| Critério                              | Estado                                                                                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Operador provisiona a organização     | T                                                                                                                                         |
+| Perfis chegam aos painéis corretos    | N (4 papéis)                                                                                                                              |
+| Isolamento entre organizações         | T + N parcial                                                                                                                             |
+| RH e SST concluem a preparação do Q1  | T (COPSOQ pendente)                                                                                                                       |
+| Colaborador recebe a devolutiva do Q2 | **N**: recebe o que está sendo feito, o que foi observado e o que ainda precisa ser avaliado (opção B'). Sem publicação explícita pelo RH |
+| "IFT já pode testar"                  | **NÃO**: exige ambiente e versão homologados (D-04) e a devolutiva                                                                        |
 
 ## 6. Pendências por tipo
 
-- **Decisão sua:** devolutiva A × B' × C (§3, a reconfirmar); ambiente de homologação (D-04, runbook); ordem #84 → #85 → #86; destino da `feat/bem-estar-tv` local diante do Codex.
+- **Decisão sua:** se o IFT quer a publicação explícita pelo RH (opção A, evolução do §3); ambiente de homologação (D-04, runbook); ordem #84 → #85 → #86; destino da `feat/bem-estar-tv` local diante do Codex.
 - **Autorização específica:** migration nova (se A), aplicar a `20261128120000` fora da pilha local, merge, publicação, homologação com contas reais.
 - **GitHub:** abrir os PRs da pilha; novo run do check do #84 e primeiro run dos demais.
 - **Construção (eu, sem autorização adicional):** contrato da Academia (§4), mapa Mensurar · Educar · Transformar · Evoluir e manual do IFT.
