@@ -3,7 +3,8 @@
 // Dirigem um Edge headless pelo Chrome DevTools Protocol, sem dependência nova.
 // Alvos: http://localhost:8080 (app) e http://127.0.0.1:55424 (Mailpit) — só loopback.
 import { writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
 
 export const APP = "http://localhost:8080";
 export const MAILPIT = "http://127.0.0.1:55424";
@@ -98,14 +99,40 @@ export function spawnEdge(port: number, profile: string) {
     ],
     { stdout: "ignore", stderr: "ignore" },
   );
-  // No Windows, `kill()` só encerra o processo inicial; os filhos do Edge ficam vivos, seguram o perfil temporário
-  // (EBUSY na limpeza) e se acumulam entre execuções. `taskkill /T` encerra a árvore inteira.
+  // No Windows, o processo que o Bun guarda é só um lançador: o navegador real e seus filhos ficam vivos, seguram o
+  // perfil temporário (EBUSY na limpeza) e se acumulam entre execuções. Por isso `kill()` encerra APENAS os processos
+  // cujo `--user-data-dir` é o perfil temporário DESTA execução (ver `stopEdgeForProfile`).
   if (process.platform === "win32") {
-    proc.kill = () => {
-      Bun.spawnSync(["taskkill", "/PID", String(proc.pid), "/T", "/F"], { stdout: "ignore", stderr: "ignore" });
+    const launcherKill = proc.kill.bind(proc);
+    proc.kill = (...args: Parameters<typeof proc.kill>) => {
+      stopEdgeForProfile(profile);
+      launcherKill(...args);
     };
   }
   return proc;
+}
+
+/**
+ * Encerra os processos do Edge cujo `--user-data-dir` é exatamente `profile`, e mais nenhum.
+ * Recusa qualquer perfil que não seja `<pasta temporária do usuário>\vitalos-*`, para nunca tocar no navegador do usuário.
+ * Antes de encerrar, imprime o caminho confirmado e cada PID alvo. Devolve a quantidade encerrada.
+ */
+export function stopEdgeForProfile(profile: string): number {
+  const full = resolve(profile);
+  const safe = resolve(dirname(full)) === resolve(tmpdir()) && /^vitalos-[A-Za-z0-9_-]+$/.test(basename(full));
+  if (!safe) {
+    console.log(`INFO Edge: perfil fora do padrão <temp>\\vitalos-*, nada encerrado: ${full}`);
+    return 0;
+  }
+  const ps = [
+    `$p = '${full.replace(/'/g, "''")}'`,
+    `$alvo = Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -match ('--user-data-dir="?' + [regex]::Escape($p) + '("|\\s|$)') }`,
+    `$alvo | ForEach-Object { Write-Output $_.ProcessId; Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`,
+  ].join("; ");
+  const r = Bun.spawnSync(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", ps], { stdout: "pipe", stderr: "ignore" });
+  const pids = r.stdout.toString().split(/\s+/).filter((x) => /^\d+$/.test(x));
+  console.log(`INFO Edge: perfil confirmado ${full}; processos encerrados: ${pids.length}${pids.length ? ` (PIDs ${pids.slice(0, 12).join(", ")}${pids.length > 12 ? ", …" : ""})` : ""}`);
+  return pids.length;
 }
 
 export async function waitFor(
