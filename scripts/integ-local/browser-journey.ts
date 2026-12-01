@@ -537,7 +537,9 @@ async function main() {
   check("S0", "SST · /sst oferece o atalho para a revisão técnica do Q1", true);
   await clickSel("[data-testid=sst-q1-review-shortcut] a");
   await waitFor(cdp, "location.pathname === '/ivo-integral/preparar-q1'", "abertura da preparação do Q1 pelo SST", 30000);
-  await waitFor(cdp, "/Revisão técnica|Preparar avaliação Q1/.test(document.body.innerText)", "página de preparação do Q1", 30000);
+  // O título "Preparar avaliação Q1" existe antes de o vínculo carregar (e o "Voltar" aponta para /painel enquanto o papel é desconhecido):
+  // só o painel "Revisão técnica do ciclo" prova que o vínculo do SST já foi resolvido.
+  await waitFor(cdp, "document.body.innerText.includes('Revisão técnica do ciclo')", "painel de revisão técnica (vínculo do SST resolvido)", 60000);
   const sstBack = await cdp.eval<string | null>("(() => { const a = [...document.querySelectorAll('a')].find(x => /Voltar ao painel/.test(x.textContent)); return a ? a.getAttribute('href') : null; })()");
   check("S0b", "SST · \"Voltar\" da preparação leva de volta a /sst (não ao /painel)", sstBack === "/sst", String(sstBack));
   check("S0c", "SST · a página não exibe o aviso antigo de revisão indisponível", !(await body()).includes("ainda não está disponível nesta área"));
