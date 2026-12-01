@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Grid3x3, Network } from "lucide-react";
 import { AppShell } from "@/app/shell/AppShell";
+import { SstQ1ReviewShortcut } from "@/components/ivo/SstQ1ReviewShortcut";
 import { usePack } from "@/engine/pack";
 import { summarizeNR1Readiness } from "@/engine/domainb/nr1-readiness-engine";
 import { rankDriversByExposure } from "@/engine/nr1/crosswalk-engine";
@@ -141,6 +142,8 @@ function SSTPage() {
             {org.name} · Material preparatório (não é PGR) · Emitido em {formatReportDate()}
           </p>
         </div>
+
+        <SstQ1ReviewShortcut />
 
         <motion.div
           initial={{ opacity: 0, y: 12 }}

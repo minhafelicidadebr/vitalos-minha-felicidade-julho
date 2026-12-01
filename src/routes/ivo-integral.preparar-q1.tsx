@@ -10,12 +10,17 @@ import { cycleOfInstant, formatCycleKey } from "@/domain/ivo/cycle-key";
 import { cycleSchema, prepMessages } from "@/domain/survey/q1-preparation";
 import { ContextualHelp } from "@/features/help/ContextualHelp";
 import { HELP_Q1_PREPARACAO } from "@/domain/help/contextual-help";
+import { ENTERPRISE_LOGIN_HOME } from "@/lib/auth/auth-recovery";
 
 export const Route = createFileRoute("/ivo-integral/preparar-q1")({
   validateSearch: z.object({ cycle: z.string().optional() }),
   head: () => ({ meta: [{ title: "Preparar avaliação Q1 · VitalOS" }] }),
   component: PreparationPage,
 });
+/** Volta à casa do papel (mesma tabela do login); sem papel conhecido, ao painel. */
+function backHome(role: string | undefined): string {
+  return role && Object.hasOwn(ENTERPRISE_LOGIN_HOME, role) ? ENTERPRISE_LOGIN_HOME[role] : "/painel";
+}
 function PreparationPage() {
   const session = useRealOrgSession();
   const search = Route.useSearch();
@@ -28,7 +33,7 @@ function PreparationPage() {
     <AppShell>
       <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:py-10">
         <Link
-          to={session.org?.role === "RH_ADMIN" ? "/rh" : "/painel"}
+          to={backHome(session.org?.role)}
           className="inline-flex min-h-11 items-center rounded-md text-sm text-primary underline"
         >
           Voltar ao painel
@@ -56,9 +61,6 @@ function PreparationPage() {
         ) : session.org?.orgPackId !== "enterprise" ? (
           <div role="alert" className="space-y-2 rounded-lg border bg-muted/40 p-4">
             <p>{prepMessages.forbidden}</p>
-            {session.org?.orgPackId === "enterprise" && session.org.role === "SST_PROFISSIONAL" && (
-              <p>A revisão técnica por SST ainda não está disponível nesta área.</p>
-            )}
           </div>
         ) : (
           <>
