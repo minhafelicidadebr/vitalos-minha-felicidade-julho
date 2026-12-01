@@ -56,7 +56,7 @@ Só no navegador de quem testa (não vai ao banco): progresso da Academia e o di
 
 ## 5. Remoção: privilegiada × aposentadoria (comparação; nenhuma das duas será executada em homologação sem decisão)
 
-### 5.1 O que a prova local mostrou (pilha descartável; `removal-journey`, 16 verificações)
+### 5.1 O que a prova local mostrou (pilha descartável; `removal-journey`, 19 verificações)
 
 - **A exclusão direta da organização é recusada.** 15 chaves estrangeiras apontam para ela sem cascata (perfis, convites, ondas, setores, módulos, tabelas do Q1). Nada é apagado pela metade.
 - **Os convites do primeiro administrador são imutáveis por desenho** (gatilho de auditoria `first_admin_immutable`): a remoção na ordem correta, sem privilégio, é recusada e desfeita.
@@ -93,6 +93,8 @@ Só no navegador de quem testa (não vai ao banco): progresso da Academia e o di
 ### 5.4 Recomendação
 
 **B (aposentadoria) como padrão**, com as mesmas 3 organizações **reutilizadas** entre rodadas (evita o acúmulo), porque não suspende nenhuma trilha de auditoria nem exige privilégio elevado. Adotar **A** só se o founder exigir remoção total das contas **e** autorizar, em separado, a suspensão transitória de gatilhos no ambiente (com janela sem outros usuários e a conferência de gatilhos acima). Em qualquer caso: executar primeiro um ensaio com contagem (`select count`) das linhas a apagar, em transação com `rollback`, antes do `commit`.
+
+A organização aposentada pode ser **reutilizada** com um novo primeiro administrador (provado local: marcação por nome, novo convite, aceite; o convite antigo permanece e o histórico cresce um por rodada). Detalhe operacional e resultado observado: `PROPOSTA_APOSENTADORIA_E_IDENTIFICACAO_ORGS_TESTE_2026-12-01.md`.
 
 **Decisão D-08 (remoção):** A, B ou B agora e A depois. **Nada foi executado em homologação.**
 
