@@ -1,0 +1,769 @@
+{
+  "source": "Mapeamento do Ecossistema TED: A Base da Nova Ciência da Felicidade (PDF do fundador; transcrição SINTETIZADA, não integral)",
+  "talks": [
+    {
+      "id": "ted-001",
+      "title": "A nova era da psicologia positiva",
+      "speaker": "Martin Seligman",
+      "originalTitle": "The new era of positive psychology",
+      "year": 2004,
+      "url": "https://www.ted.com/talks/martin_seligman_the_new_era_of_positive_psychology",
+      "thesis": "Martin Seligman, o fundador da Psicologia Positiva, argumenta que a psicologia passou 60 anos focada apenas na doença (patologia) e negligenciou o florescimento. Ele propõe três caminhos distintos para a felicidade: a Vida Agradável (emoções positivas), a Vida Engajada (Flow/trabalho/parentalidade) e a Vida Significativa (servir a algo maior), demonstrando que as duas últimas contribuem muito mais para a satisfação duradoura do que o mero prazer.",
+      "insights": [
+        "A psicologia não deve ser apenas o estudo da fraqueza e do dano, mas também o estudo da força e da virtude.",
+        "A busca exclusiva pelo prazer (Vida Agradável) tem pouca correlação com a satisfação de vida a longo prazo.",
+        "O uso das \"Forças de Assinatura\" (Signature Strengths) é o caminho para o Engajamento (Flow)."
+      ],
+      "quote": "A psicologia deveria ser tão preocupada com a força quanto é com a fraqueza. Deveria ser tão interessada em construir as melhores coisas da vida quanto em reparar as piores. Deveria ser tão interessada em tornar a vida das pessoas normais gratificante e, com o gênio, nutrir o alto talento.",
+      "permaPredominant": "Significado (Meaning) e Engajamento (Engagement).",
+      "odsPrimary": "ODS 3 - Saúde e Bem-estar."
+    },
+    {
+      "id": "ted-002",
+      "title": "Flow, o segredo da felicidade",
+      "speaker": "Mihaly Csikszentmihalyi",
+      "originalTitle": "Flow, the secret to happiness",
+      "year": 2004,
+      "url": "https://www.ted.com/talks/mihaly_csikszentmihalyi_flow_the_secret_to_happiness",
+      "thesis": "Csikszentmihalyi investiga o que faz a vida valer a pena ao estudar criativos e profissionais de alto desempenho. Ele descobre o estado de \"Flow\" (Fluxo), um estado de concentração absoluta onde a existência temporal é suspensa, o ego desaparece e a ação se funde com a consciência. O Flow ocorre no equilíbrio exato entre o nível de desafio e o nível de habilidade do indivíduo.",
+      "insights": [
+        "O dinheiro não compra felicidade acima de um nível básico de segurança; a falta dele traz miséria, mas o excesso não garante bem-estar.",
+        "O sistema nervoso humano não consegue processar mais de 110 bits de informação por segundo; no Flow, toda essa capacidade é usada na tarefa, fazendo o \"eu\" desaparecer.",
+        "Apatia é o oposto do Flow (baixo desafio, baixa habilidade)."
+      ],
+      "quote": "Você está num estado de êxtase a tal ponto que sente que quase não existe. Eu experienciei isso várias vezes. Minha mão parece não pertencer a mim, e eu não tenho nada a ver com o que está acontecendo. Eu apenas sento lá e assisto em um estado de admiração. E a música simplesmente flui.",
+      "permaPredominant": "Engajamento (Engagement).",
+      "odsPrimary": "ODS 8 - Trabalho Decente e Crescimento Econômico."
+    },
+    {
+      "id": "ted-003",
+      "title": "Do que é feita uma vida boa? Lições do mais longo estudo sobre felicidade",
+      "speaker": "Robert Waldinger",
+      "originalTitle": "What makes a good life? Lessons from the longest study on happiness",
+      "year": 2015,
+      "url": "https://www.ted.com/talks/robert_waldinger_what_makes_a_good_life_lessons_from",
+      "thesis": "Como diretor do Estudo de Harvard sobre Desenvolvimento Adulto (que acompanha vidas há mais de 75 anos), Waldinger revela a conclusão empírica definitiva: bons relacionamentos nos mantêm mais felizes e saudáveis. Não é a fama, o dinheiro ou o trabalho duro. A solidão mata tanto quanto o tabagismo ou o alcoolismo, e a qualidade das relações (não a quantidade) é o que protege o cérebro e o corpo.",
+      "insights": [
+        "Conexões sociais são benéficas; a solidão é tóxica.",
+        "Viver em meio a conflitos é ruim para a saúde; relacionamentos calorosos são protetores.",
+        "Bons relacionamentos protegem não apenas o corpo, mas o cérebro (memória)."
+      ],
+      "quote": "A mensagem mais clara que tiramos deste estudo de 75 anos é esta: Bons relacionamentos nos mantêm mais felizes e saudáveis. Ponto final.",
+      "permaPredominant": "Relacionamentos (Relationships).",
+      "odsPrimary": "ODS 3 - Saúde e Bem-estar (fator preventivo de doenças crônicas)."
+    },
+    {
+      "id": "ted-004",
+      "title": "A surpreendente ciência da felicidade",
+      "speaker": "Dan Gilbert",
+      "originalTitle": "The surprising science of happiness",
+      "year": 2004,
+      "url": "https://www.ted.com/talks/dan_gilbert_the_surprising_science_of_happiness",
+      "thesis": "Dan Gilbert desafia a crença de que precisamos conseguir o que queremos para sermos felizes. Ele apresenta o conceito de \"Felicidade Sintética\" — a capacidade do nosso \"simulador de experiências\" (córtex pré-frontal) de criar felicidade real mesmo quando não obtemos o resultado desejado. Ele prova que a felicidade sintética é neurobiologicamente tão real quanto a felicidade natural (conseguir o que se quer).",
+      "insights": [
+        "O viés de impacto nos faz superestimar a duração e intensidade de sofrimentos futuros.",
+        "A liberdade de escolha (e a capacidade de mudar de ideia) é inimiga da felicidade sintética; estar \"preso\" a uma decisão muitas vezes nos faz amá-la mais.",
+        "O sistema imunológico psicológico funciona melhor quando não temos opção de escapar."
+      ],
+      "quote": "Nós sintetizamos felicidade, mas achamos que a felicidade é uma coisa a ser encontrada. [...] A felicidade natural é o que sentimos quando conseguimos o que queremos. A felicidade sintética é o que fazemos quando não conseguimos o que queremos. E na nossa sociedade, temos uma forte crença de que a felicidade sintética é de um tipo inferior.",
+      "permaPredominant": "Emoções Positivas (Positive Emotions) e Resiliência.",
+      "odsPrimary": "ODS 12 - Consumo e Produção Responsáveis."
+    },
+    {
+      "id": "ted-005",
+      "title": "O poder da vulnerabilidade",
+      "speaker": "Brené Brown",
+      "originalTitle": "The power of vulnerability",
+      "year": 2010,
+      "url": "https://www.ted.com/talks/brene_brown_the_power_of_vulnerability",
+      "thesis": "Brené Brown apresenta sua pesquisa qualitativa sobre conexão humana. Ela descobriu que a diferença entre pessoas que têm um forte senso de amor e pertencimento e aquelas que lutam por isso é a crença de que são dignas de amor (worthiness). A chave para essa conexão é a vulnerabilidade — a coragem de ser imperfeito e deixar-se ver verdadeiramente. Entorpecer a vulnerabilidade (medo/vergonha) entorpece também a alegria e a gratidão.",
+      "insights": [
+        "Conexão é o propósito da neurobiologia humana; é por isso que estamos aqui.",
+        "Você não pode entorpecer seletivamente as emoções; se entorpece o medo, entorpece a alegria.",
+        "Pessoas \"Plenas\" (Wholehearted) abraçam a vulnerabilidade como necessária, não como fraqueza."
+      ],
+      "quote": "Vulnerabilidade não é fraqueza. [...] É o berço da alegria, da criatividade, do pertencimento, do amor. [...] Para me deixar ver, profundamente vista, vulneravelmente vista; amar com todo o meu coração, mesmo que não haja garantia.",
+      "permaPredominant": "Relacionamentos (Relationships) e Significado (Meaning).",
+      "odsPrimary": "ODS 5 - Igualdade de Gênero e ODS 10 - Redução das Desigualdades (Transversal)."
+    },
+    {
+      "id": "ted-006",
+      "title": "O meu derrame de perspicácia",
+      "speaker": "Jill Bolte Taylor",
+      "originalTitle": "My stroke of insight",
+      "year": 2008,
+      "url": "https://www.ted.com/talks/jill_bolte_taylor_my_stroke_of_insight",
+      "thesis": "A neuroanatomista Jill Bolte Taylor narra sua experiência em primeira pessoa ao sofrer um grave derrame (AVC) no hemisfério esquerdo do cérebro. Ao perder as funções de linguagem, linearidade e ego (responsabilidades do hemisfério esquerdo), ela acessa a consciência pura do hemisfério direito: um estado de \"Nirvana\", conexão energética total e paz profunda. A palestra é uma prova neurobiológica da nossa capacidade de escolher entre a ansiedade da separação e a paz da conexão.",
+      "insights": [
+        "O hemisfério direito processa o momento presente e a conexão energética (\"somos todos um\").",
+        "O hemisfério esquerdo processa o passado/futuro, a linguagem e a separação (\"eu sou\").",
+        "Temos a capacidade cognitiva de \"escolher\" qual circuito neural queremos ativar: a paz do lado direito ou o planejamento do esquerdo."
+      ],
+      "quote": "Eu olhei para o meu braço e percebi que não conseguia mais definir os limites do meu corpo. Eu não conseguia definir onde eu começava e onde eu terminava. Porque os átomos e as moléculas do meu braço se misturaram com os átomos e moléculas da parede. E tudo o que eu conseguia detectar era essa energia. Energia.",
+      "permaPredominant": "Significado (Meaning) e Vitalidade (Vitality).",
+      "odsPrimary": "ODS 3 - Saúde e Bem-estar."
+    },
+    {
+      "id": "ted-007",
+      "title": "Os hábitos da felicidade",
+      "speaker": "Matthieu Ricard",
+      "originalTitle": "The habits of happiness",
+      "year": 2004,
+      "url": "https://www.ted.com/talks/matthieu_ricard_the_habits_of_happiness",
+      "thesis": "Matthieu Ricard, monge budista e geneticista (frequentemente chamado de \"o homem mais feliz do mundo\" devido a estudos de neuroimagem), argumenta que a felicidade não é uma sucessão de experiências prazerosas, mas uma \"maneira de ser\". Ele apresenta a felicidade como uma habilidade que pode ser treinada, tal como o xadrez ou o piano, através da neuroplasticidade e da meditação (treinamento da mente).",
+      "insights": [
+        "Prazer se esgota com o uso; Felicidade (Sukha) é um estado profundo de florescimento que perdura.",
+        "Podemos mudar a estrutura do cérebro treinando qualidades como benevolência e atenção plena.",
+        "A mente é a tradutora da realidade; mudar a mente muda a experiência do mundo."
+      ],
+      "quote": "Nós gastamos tanta energia tentando consertar o mundo exterior... Se transformarmos nossa maneira de perceber as coisas, transformamos a qualidade de nossas vidas. E essa mudança é possível. É o treinamento da mente.",
+      "permaPredominant": "Emoções Positivas (Positive Emotions) e Significado (Meaning).",
+      "odsPrimary": "ODS 16 - Paz, Justiça e Instituições Eficazes."
+    },
+    {
+      "id": "ted-008",
+      "title": "Você não é refém das suas emoções",
+      "speaker": "Lisa Feldman Barrett",
+      "originalTitle": "You aren't at the mercy of your emotions",
+      "year": 2017,
+      "url": "https://www.ted.com/talks/lisa_feldman_barrett_you_aren_t_at_the_mercy_of_your_",
+      "thesis": "Barrett apresenta a revolucionária \"Teoria da Emoção Construída\". Ela desafia a visão clássica de que as emoções são reações inatas que acontecem conosco. Em vez disso, o cérebro constrói emoções em tempo real, usando experiências passadas para prever e dar significado às sensações corporais. Isso implica que temos muito mais controle (e responsabilidade) sobre nossa vida emocional do que pensávamos.",
+      "insights": [
+        "Emoções são palpites (previsões) que o cérebro constrói no momento.",
+        "\"Granularidade Emocional\" (ter palavras precisas para sentimentos) ajuda o cérebro a construir emoções mais gerenciáveis.",
+        "Você é o arquiteto da sua experiência; mudar seus conceitos hoje muda suas emoções amanhã."
+      ],
+      "quote": "Emoções não são embutidas no seu cérebro ao nascer. Elas são apenas construídas. [...] Você tem mais controle sobre suas emoções do que imagina. Não estou dizendo que você pode estalar os dedos e mudar como se sente... mas seu cérebro está programado para que, se você mudar os ingredientes que usa para fazer emoções, você possa transformar sua vida emocional.",
+      "permaPredominant": "Emoções Positivas (Regulação) e Realização (Accomplishment).",
+      "odsPrimary": "ODS 4 - Educação de Qualidade."
+    },
+    {
+      "id": "ted-009",
+      "title": "Os benefícios do exercício para o cérebro",
+      "speaker": "Wendy Suzuki",
+      "originalTitle": "The brain-changing benefits of exercise",
+      "year": 2017,
+      "url": "https://www.ted.com/talks/wendy_suzuki_the_brain_changing_benefits_of_exercise",
+      "thesis": "A neurocientista Wendy Suzuki explica como o exercício físico é a atitude mais transformadora que você pode tomar pelo seu cérebro hoje. Ela detalha os mecanismos biológicos: o exercício promove a liberação imediata de neurotransmissores (dopamina, serotonina) e, a longo prazo, estimula a neurogênese (nascimento de novas células) no hipocampo, protegendo o cérebro contra doenças neurodegenerativas e depressão.",
+      "insights": [
+        "Exercício tem efeitos imediatos no humor e foco.",
+        "Aumenta o volume do hipocampo (memória) e do córtex pré-frontal (atenção).",
+        "Funciona como um \"super plano de aposentadoria\" para o cérebro, fortalecendo-o contra Alzheimer."
+      ],
+      "quote": "O exercício é a coisa mais transformadora que você pode fazer pelo seu cérebro hoje. [...] Não é apenas sobre ter um corpo perfeito ou 'tanquinho'. É sobre a biologia do que acontece no seu cérebro que faz do exercício uma ferramenta tão poderosa.",
+      "permaPredominant": "Vitalidade (Vitality).",
+      "odsPrimary": "ODS 3 - Saúde e Bem-estar."
+    },
+    {
+      "id": "ted-010",
+      "title": "Quer ser feliz? Seja grato",
+      "speaker": "David Steindl-Rast",
+      "originalTitle": "Want to be happy? Be grateful",
+      "year": 2013,
+      "url": "https://www.ted.com/talks/david_steindl_rast_want_to_be_happy_be_grateful",
+      "thesis": "O monge e estudioso David Steindl-Rast propõe uma inversão lógica: não é a felicidade que nos torna gratos, é a gratidão que nos torna felizes. Ele define gratidão não apenas como um sentimento, mas como uma prática de reconhecer que cada momento é um \"presente\" (gift) gratuito. Ele oferece um método simples: \"Pare. Olhe. Siga.\" (Stop. Look. Go.) para cultivar essa consciência e reconectar-se com a vida.",
+      "insights": [
+        "A oportunidade é o presente dentro de cada presente.",
+        "A gratidão constrói resiliência; não podemos ser gratos pela violência, mas sim pela oportunidade de responder a ela com coragem.",
+        "Uma sociedade grata é uma sociedade que consome menos e compartilha mais (suficiência)."
+      ],
+      "quote": "Não é a felicidade que nos torna gratos. É a gratidão que nos torna felizes. Se você acha que é a felicidade que te faz grato, pense novamente. É a gratidão que nos faz felizes.",
+      "permaPredominant": "Emoções Positivas e Significado.",
+      "odsPrimary": "ODS 12 - Consumo e Produção Responsáveis."
+    },
+    {
+      "id": "ted-011",
+      "title": "O paradoxo da escolha",
+      "speaker": "Barry Schwartz",
+      "originalTitle": "The paradox of choice",
+      "year": 2005,
+      "url": "https://www.ted.com/talks/barry_schwartz_the_paradox_of_choice",
+      "thesis": "O psicólogo Barry Schwartz ataca o dogma oficial das sociedades industriais ocidentais: a crença de que maximizar a liberdade (através da maximização da escolha) maximiza o bem-estar. Ele demonstra que o excesso de opções produz paralisia em vez de libertação, e insatisfação em vez de alegria, devido ao aumento das expectativas, ao custo de oportunidade e à auto-culpa.",
+      "insights": [
+        "A paralisia da análise: muitas opções nos fazem adiar ou evitar decisões.",
+        "O segredo da felicidade é ter baixas expectativas (ou expectativas realistas).",
+        "\"Maximizadores\" (que buscam o melhor absoluto) são mais infelizes que \"Satisfatores\" (que buscam o bom o suficiente)."
+      ],
+      "quote": "Tudo era melhor quando tudo era pior. [...] A razão é que quando você tem 200 tipos de molho de salada para escolher, se você comprar um que não é perfeito, a culpa é sua. Quando havia apenas um tipo e você não gostava, a culpa era do mundo. A escalada de expectativas trazida pela escolha excessiva é a inimiga da satisfação.",
+      "permaPredominant": "Emoções Positivas.",
+      "odsPrimary": "ODS 12 - Consumo e Produção Responsáveis."
+    },
+    {
+      "id": "ted-012",
+      "title": "O enigma da experiência versus memória",
+      "speaker": "Daniel Kahneman",
+      "originalTitle": "The riddle of experience vs. memory",
+      "year": 2010,
+      "url": "https://www.ted.com/talks/daniel_kahneman_the_riddle_of_experience_vs_memory",
+      "thesis": "O Nobel Daniel Kahneman distingue dois \"eus\" dentro de cada pessoa: o \"Eu que Experimenta\" (que vive o momento presente) e o \"Eu que Lembra\" (que mantém a história da nossa vida). Ele prova que o que faz o Eu que Experimenta feliz (prazer sensorial, clima, conforto) é diferente do que satisfaz o Eu que Lembra (conquistas, significado, mudanças). A confusão entre felicidade (no momento) e satisfação com a vida (reflexão) distorce as políticas públicas e decisões pessoais.",
+      "insights": [
+        "A regra do \"Pico-Fim\" (Peak-End Rule): o final de uma experiência determina como a lembramos, ignorando a duração total.",
+        "Dinheiro compra felicidade para o Eu que Experimenta apenas até certo ponto (aprox. $60k/ano nos EUA), mas a correlação com a satisfação do Eu que Lembra não satura."
+      ],
+      "quote": "Nós não escolhemos entre experiências, nós escolhemos entre memórias de experiências. Na verdade, nós nem pensamos no nosso futuro como experiências; nós pensamos no nosso futuro como memórias antecipadas.",
+      "permaPredominant": "Emoções Positivas (Experiência) vs. Significado/Realização (Memória).",
+      "odsPrimary": "ODS 8 - Trabalho Decente e Crescimento Econômico."
+    },
+    {
+      "id": "ted-013",
+      "title": "Temos controle sobre nossas próprias decisões?",
+      "speaker": "Dan Ariely",
+      "originalTitle": "Are we in control of our own decisions?",
+      "year": 2008,
+      "url": "https://www.ted.com/talks/dan_ariely_are_we_in_control_of_our_own_decisions",
+      "thesis": "O economista comportamental Dan Ariely usa ilusões visuais como metáfora para ilustrar \"ilusões cognitivas\". Ele demonstra que nossas decisões — desde doação de órgãos até assinaturas de revistas e escolhas amorosas — não são racionais, mas fortemente influenciadas pelo design do ambiente (\"Arquitetura de Escolha\") e por opções padrão (defaults). Isso prova que não somos os mestres da nossa própria agência como gostamos de acreditar.",
+      "insights": [
+        "O poder do \"padrão\" (default): países com doação de órgãos presumida têm taxas de adesão próximas a 100%; os outros, próximas a 0%.",
+        "Relatividade: nós não sabemos o que queremos a menos que vejamos em contexto.",
+        "Entender nossas limitações cognitivas é o primeiro passo para desenhar um mundo melhor."
+      ],
+      "quote": "Nós acordamos de manhã e sentimos que tomamos decisões. [...] Mas o que esses resultados mostram é que muitas dessas decisões não residem dentro de nós. Elas residem em quem desenhou o formulário. [...] Se temos ilusões visuais, não teríamos também ilusões cognitivas?",
+      "permaPredominant": "Engajamento (Agência e Tomada de Decisão).",
+      "odsPrimary": "ODS 12 - Consumo e Produção Responsáveis."
+    },
+    {
+      "id": "ted-014",
+      "title": "O Índice do Planeta Feliz",
+      "speaker": "Nic Marks",
+      "originalTitle": "The Happy Planet Index",
+      "year": 2010,
+      "url": "https://www.ted.com/talks/nic_marks_the_happy_planet_index",
+      "thesis": "O estatístico Nic Marks questiona por que medimos o sucesso de uma nação pela sua produtividade (PIB) e não pelo bem-estar de seu povo e do planeta. Ele introduz o \"Happy Planet Index\" (HPI), uma métrica de eficiência que calcula quanto bem-estar humano um país gera por unidade de recurso ambiental consumido. Ele apresenta a Costa Rica como líder mundial (alta felicidade, alta longevidade, baixa pegada ecológica).",
+      "insights": [
+        "O PIB foi criado para medir a produção de guerra, não o bem-estar.",
+        "A \"Eficiência da Felicidade\": Bem-estar x Expectativa de Vida / Pegada Ecológica.",
+        "5 Ações para o Bem-estar (baseadas em evidências): Conectar, Ser Ativo, Prestar Atenção, Aprender, Doar."
+      ],
+      "quote": "Acredito que paramos de sonhar. [...] O Happy Planet Index é sobre criar uma bússola para as nações, mostrando que podemos ter uma boa vida sem que isso custe a Terra. [...] O PIB mede tudo, exceto o que faz a vida valer a pena.\" (Citando R. Kennedy).",
+      "permaPredominant": "Significado (Meaning) e Vitalidade.",
+      "odsPrimary": "ODS 13 - Ação Contra a Mudança Global do Clima."
+    },
+    {
+      "id": "ted-015",
+      "title": "Menos coisas, mais felicidade",
+      "speaker": "Graham Hill",
+      "originalTitle": "Less stuff, more happiness",
+      "year": 2011,
+      "url": "https://www.ted.com/talks/graham_hill_less_stuff_more_happiness",
+      "thesis": "Graham Hill, fundador do TreeHugger, defende o \"Minimalismo de Vida\" (Life Editing). Ele argumenta que o excesso de bens materiais não apenas ocupa espaço físico, mas ocupa espaço mental, gerando estresse e dívidas. Ele propõe três regras para editar a vida: eliminar impiedosamente, pensar pequeno (eficiência espacial) e multifuncionalidade. Menos coisas liberam recursos para mais experiências.",
+      "insights": [
+        "O espaço médio das casas americanas triplicou em 50 anos, mas a felicidade estagnou.",
+        "O consumo excessivo leva a dívidas e pegada ecológica insustentável.",
+        "\"Editar\" a vida cria espaço para o que realmente importa."
+      ],
+      "quote": "Tenho a sugerir que menos coisas e menos espaço vão resultar em uma pegada menor. É uma ótima maneira de economizar dinheiro. E vai te dar um pouco mais de facilidade na sua vida. [...] Eu aposto que a maioria de nós seria mais feliz com menos coisas e mais liberdade.",
+      "permaPredominant": "Engajamento (Foco) e Emoções Positivas (Liberdade).",
+      "odsPrimary": "ODS 12 - Consumo e Produção Responsáveis."
+    },
+    {
+      "id": "ted-016",
+      "title": "O dom e o poder da coragem emocional",
+      "speaker": "Susan David",
+      "originalTitle": "The gift and power of emotional courage",
+      "year": 2017,
+      "url": "https://www.ted.com/talks/susan_david_the_gift_and_power_of_emotional_courage",
+      "thesis": "A psicóloga Susan David introduz o conceito de \"Agilidade Emocional\". Ela critica a cultura da \"positividade tóxica\", argumentando que suprimir emoções difíceis (\"ser positivo a todo custo\") leva a menor resiliência. A agilidade emocional envolve encarar as emoções não como diretrizes (ordens), mas como dados (informações) que sinalizam nossos valores. A aceitação radical de todas as emoções é o pré-requisito para o florescimento.",
+      "insights": [
+        "\"Positividade tóxica\" é uma forma de rigidez emocional que nos torna frágeis.",
+        "Emoções são dados, não diretrizes; elas apontam para o que nos importa.",
+        "Coragem não é a ausência de medo; é caminhar o seu porquê (valores) com o medo ao seu lado."
+      ],
+      "quote": "A positividade forçada é ineficaz. [...] Quando empurramos de lado emoções difíceis para abraçar uma falsa positividade, perdemos a capacidade de desenvolver habilidades para lidar com o mundo como ele é, não como desejamos que ele seja.",
+      "permaPredominant": "Emoções Positivas (Regulação) e Significado.",
+      "odsPrimary": "ODS 3 - Saúde e Bem-estar."
+    },
+    {
+      "id": "ted-017",
+      "title": "Como fazer do estresse seu amigo",
+      "speaker": "Kelly McGonigal",
+      "originalTitle": "How to make stress your friend",
+      "year": 2013,
+      "url": "https://www.ted.com/talks/kelly_mcgonigal_how_to_make_stress_your_friend",
+      "thesis": "A psicóloga da saúde Kelly McGonigal confessa que ensinou errado sobre o estresse por anos. Novos estudos revelam que o estresse só faz mal se você acredita que ele faz mal. Ela apresenta a biologia da coragem: sob estresse, o corpo libera oxitocina (o hormônio do abraço), o que nos impulsiona a buscar apoio social. O estresse não é um defeito, é um mecanismo biológico de conexão e preparação para o desafio.",
+      "insights": [
+        "A crença sobre o estresse altera a fisiologia da resposta ao estresse (vasoconstrição vs. vasodilatação).",
+        "Ocitocina é um hormônio de estresse; ela protege o coração e incentiva a conexão social.",
+        "Ajudar os outros cria resiliência física contra os danos do estresse."
+      ],
+      "quote": "O seu coração acelerado está preparando você para a ação. Se você respirar mais rápido, não é problema. É mais oxigênio para o seu cérebro. [...] Quando você vê o estresse dessa forma, seu corpo acredita em você e sua resposta ao estresse se torna mais saudável.",
+      "permaPredominant": "Relacionamentos (Relationships) e Vitalidade (Vitality).",
+      "odsPrimary": "ODS 3 - Saúde e Bem-estar."
+    },
+    {
+      "id": "ted-018",
+      "title": "Por que todos nós precisamos praticar primeiros socorros emocionais",
+      "speaker": "Guy Winch",
+      "originalTitle": "Why we all need to practice emotional first aid",
+      "year": 2014,
+      "url": "https://www.ted.com/talks/guy_winch_why_we_all_need_to_practice_emotional_first",
+      "thesis": "Guy Winch aponta uma disparidade gritante: sabemos aplicar um curativo num corte físico, mas não sabemos tratar a solidão, o fracasso ou a rejeição. Ele defende a \"Higiene Emocional\" — a prática diária de tratar feridas psicológicas antes que infeccionem. Ele foca especificamente em como a ruminação (remoer pensamentos) e a solidão distorcem nossa percepção e causam danos físicos reais.",
+      "insights": [
+        "A solidão crônica aumenta a chance de morte precoce em 14%.",
+        "O fracasso engana a mente, fazendo-nos acreditar que não somos capazes (Indefensibilidade Aprendida).",
+        "Devemos parar o sangramento emocional (ruminação) com distração e auto-compaixão."
+      ],
+      "quote": "Nós sustentamos feridas psicológicas muito mais frequentemente do que físicas... Fracasso, rejeição, solidão. E elas pioram se as ignorarmos. [...] Por que priorizamos o corpo sobre a mente? É hora de fechar a lacuna.",
+      "permaPredominant": "Vitalidade (Vitality) e Emoções Positivas.",
+      "odsPrimary": "ODS 3 - Saúde e Bem-estar."
+    },
+    {
+      "id": "ted-019",
+      "title": "Como os piores momentos da vida nos transformam em quem somos",
+      "speaker": "Andrew Solomon",
+      "originalTitle": "How the worst moments in our lives make us who we are",
+      "year": 2014,
+      "url": "https://www.ted.com/talks/andrew_solomon_how_the_worst_moments_in_our_lives_",
+      "thesis": "Andrew Solomon aborda a construção de significado a partir do trauma. Ele distingue \"superar\" (fechar o capítulo) de \"forjar sentido\" (integrar o capítulo). Ele argumenta que a identidade é construída quando transformamos a humilhação e a dor em narrativas de dignidade. É uma exploração profunda do crescimento pós-traumático e da resiliência.",
+      "insights": [
+        "Forjar sentido é tomar a matéria-prima do trauma e construir uma identidade.",
+        "A diversidade e a adversidade são combustíveis para a identidade; a normalidade é um mito.",
+        "O oposto da depressão não é a felicidade, mas a vitalidade."
+      ],
+      "quote": "Forjar sentido é sobre mudar a nós mesmos. Construir significado é sobre mudar o mundo. [...] Se você banir os dragões, você bane os heróis também.",
+      "permaPredominant": "Significado (Meaning) e Relacionamentos.",
+      "odsPrimary": "ODS 10 - Redução das Desigualdades."
+    },
+    {
+      "id": "ted-020",
+      "title": "Por que você deve definir seus medos em vez de seus objetivos",
+      "speaker": "Tim Ferriss",
+      "originalTitle": "Why you should define your fears instead of your goals",
+      "year": 2017,
+      "url": "https://www.ted.com/talks/tim_ferriss_why_you_should_define_your_fears_instead_o",
+      "thesis": "Tim Ferriss apresenta a técnica do \"Fear-Setting\" (Definição de Medos), baseada na filosofia Estoica (Sêneca). Ele argumenta que o que mais nos paralisa não é a incapacidade de alcançar metas, mas o medo desconhecido das consequências da ação. Ao visualizar detalhadamente os piores cenários possíveis, suas prevenções e reparações, a paralisia se dissolve. É uma ferramenta de gestão de risco emocional para a tomada de decisões difíceis.",
+      "insights": [
+        "As escolhas difíceis (o que mais tememos fazer) são geralmente o que mais precisamos fazer.",
+        "O custo da inação (status quo) é frequentemente maior que o risco da ação, mas é ignorado.",
+        "O estoicismo é um sistema operacional para prosperar em ambientes de alto estresse."
+      ],
+      "quote": "Nós sofremos mais na imaginação do que na realidade. (Sêneca) [...] Eu visualizo meus medos em detalhes extremos. O que de pior pode acontecer? Como eu previno? Como eu reparo? E de repente, o medo perde o poder.",
+      "permaPredominant": "Realização (Accomplishment) e Engajamento.",
+      "odsPrimary": "ODS 8 - Trabalho Decente e Crescimento Econômico."
+    },
+    {
+      "id": "ted-021",
+      "title": "Como comprar felicidade",
+      "speaker": "Michael Norton",
+      "originalTitle": "How to buy happiness",
+      "year": 2011,
+      "url": "https://www.ted.com/talks/michael_norton_how_to_buy_happiness",
+      "thesis": "O pesquisador de Harvard Michael Norton desafia a noção de que dinheiro não traz felicidade. Ele apresenta dados empíricos globais (de estudantes no Canadá a agricultores em Uganda) demonstrando que a correlação falha porque gastamos errado: gastamos conosco (consumo pessoal), o que não altera a felicidade a longo prazo. No entanto, o \"gasto pró-social\" (gastar com os outros) causa um aumento causal e significativo no bem-estar, independentemente do valor gasto ou da cultura.",
+      "insights": [
+        "Ganhar na loteria muitas vezes destrói a vida social e aumenta o isolamento (comportamento antissocial).",
+        "Gastar 5 ou 20 dólares com outra pessoa gera o mesmo pico de felicidade; a intenção importa mais que o valor.",
+        "Equipes de vendas que praticam gastos pró-sociais (compram presentes uns para os outros) vendem drasticamente mais (ROI positivo)."
+      ],
+      "quote": "Se você acha que dinheiro não pode comprar felicidade, você não está gastando direito. [...] O que vemos repetidamente é que gastar dinheiro com outras pessoas tem um retorno maior para você do que gastar com você mesmo.",
+      "permaPredominant": "Relacionamentos (Relationships) e Significado (Meaning).",
+      "odsPrimary": "ODS 10 - Redução das Desigualdades."
+    },
+    {
+      "id": "ted-022",
+      "title": "Ajudar os outros nos torna mais felizes -- mas importa como fazemos isso",
+      "speaker": "Elizabeth Dunn",
+      "originalTitle": "Helping others makes us happier -- but it matters how we do it",
+      "year": 2019,
+      "url": "https://www.ted.com/talks/elizabeth_dunn_helping_others_makes_us_happier_but_it",
+      "thesis": "A psicóloga Elizabeth Dunn aprofunda a pesquisa sobre altruísmo. Ela descobriu que nem todo ato de dar gera felicidade. A doação \"cega\" ou obrigatória não ativa o sistema de recompensa. Para que a generosidade impulsione o bem-estar, ela precisa ter três componentes: Conexão (social), Volição (escolha livre) e Impacto (ver o resultado). Isso explica por que doações anônimas para caridades burocráticas muitas vezes parecem vazias, enquanto ajudar um vizinho traz alegria.",
+      "insights": [
+        "O \"brilho caloroso\" (warm glow) do altruísmo é uma adaptação evolutiva detectável até em crianças de 2 anos.",
+        "Deixamos de sentir alegria ao doar quando não vemos o impacto (alienação da caridade).",
+        "Devemos tratar a filantropia como tratamos nossos investimentos: buscando retorno (emocional e social)."
+      ],
+      "quote": "Nós evoluímos para encontrar alegria em ajudar os outros. [...] Mas não basta apenas dar. Precisamos ver como nossa generosidade faz a diferença. Precisamos nos sentir conectados às pessoas que estamos ajudando.",
+      "permaPredominant": "Significado (Meaning) e Relacionamentos.",
+      "odsPrimary": "ODS 17 - Parcerias e Meios de Implementação."
+    },
+    {
+      "id": "ted-023",
+      "title": "Você é um doador ou um tomador?",
+      "speaker": "Adam Grant",
+      "originalTitle": "Are you a giver or a taker?",
+      "year": 2016,
+      "url": "https://www.ted.com/talks/adam_grant_are_you_a_giver_or_a_taker",
+      "thesis": "O psicólogo organizacional Adam Grant categoriza as pessoas em três estilos de interação: Tomadores (egoístas), Compensadores (troca justa) e Doadores (altruístas). Ele revela um paradoxo: os Doadores estão tanto no fundo quanto no topo da escala de sucesso. A diferença é que os Doadores de sucesso são estratégicos (não se sacrificam até o burnout). Ele argumenta que organizações prosperam quando eliminam os Tomadores e protegem os Doadores, criando uma cultura de \"ajuda de cinco minutos\".",
+      "insights": [
+        "Tomadores criam paranoia e destroem a cultura; Doadores criam segurança psicológica.",
+        "O impacto negativo de um Tomador é o dobro ou triplo do impacto positivo de um Doador.",
+        "O segredo para o sucesso dos Doadores é pedir ajuda também (reciprocidade)."
+      ],
+      "quote": "As pessoas mais bem-sucedidas são Doadores. [...] Mas os Doadores precisam se proteger. Eles precisam aprender a ser especialistas em triagem, para que não sejam explorados pelos Tomadores.",
+      "permaPredominant": "Relacionamentos (Relationships) e Realização (Accomplishment).",
+      "odsPrimary": "ODS 8 - Trabalho Decente e Crescimento Econômico."
+    },
+    {
+      "id": "ted-024",
+      "title": "Estamos vivendo uma escassez de empatia, mas podemos consertar isso",
+      "speaker": "Jamil Zaki",
+      "originalTitle": "We're experiencing an empathy shortage, but we can fix it",
+      "year": 2017,
+      "url": "https://www.ted.com/talks/jamil_zaki_we_re_experiencing_an_empathy_shortage_bu",
+      "thesis": "O psicólogo Jamil Zaki combate a visão de que a empatia é um traço fixo (você tem ou não tem). Ele apresenta pesquisas mostrando que a empatia é uma habilidade treinável, como um músculo. Ele alerta que estamos vivendo uma crise de empatia (níveis caindo drasticamente desde os anos 70), mas prova que, através da neuroplasticidade e prática deliberada, podemos reverter isso e \"escolher\" a empatia mesmo quando é difícil.",
+      "insights": [
+        "A empatia não é um recurso finito que se esgota; ela pode ser renovável.",
+        "Pessoas que acreditam que a empatia pode ser desenvolvida se esforçam mais para entender os outros.",
+        "Instituições podem ser projetadas para cultivar empatia (cultura de cuidado)."
+      ],
+      "quote": "A empatia não é algo que acontece com você. É uma escolha que você faz. [...] Se mudarmos nossas crenças sobre a empatia, podemos mudar nossa cultura. Podemos construir um mundo mais gentil.",
+      "permaPredominant": "Relacionamentos (Relationships).",
+      "odsPrimary": "ODS 16 - Paz, Justiça e Instituições Eficazes."
+    },
+    {
+      "id": "ted-025",
+      "title": "Meu desejo: A Carta pela Compaixão",
+      "speaker": "Karen Armstrong",
+      "originalTitle": "My wish: The Charter for Compassion",
+      "year": 2008,
+      "url": "https://www.ted.com/talks/karen_armstrong_my_wish_the_charter_for_compassion",
+      "thesis": "A historiadora religiosa Karen Armstrong, vencedora do TED Prize, argumenta que todas as grandes tradições religiosas e éticas compartilham o mesmo núcleo: a Regra de Ouro (tratar os outros como gostaria de ser tratado). Ela convoca o mundo a resgatar a Compaixão não como um sentimento de pena, mas como uma determinação prática e racional de se colocar no lugar do outro para desmontar o egoísmo. Seu desejo resultou na criação da \"Carta pela Compaixão\".",
+      "insights": [
+        "Fundamentalismo não é a essência da fé; a compaixão é.",
+        "Compaixão significa \"sentir com\"; destronar-se do centro do seu mundo.",
+        "O conhecimento global sem compaixão global leva ao desastre."
+      ],
+      "quote": "Eu quero que vocês ajudem a criar, lançar e propagar uma Carta pela Compaixão... baseada no princípio fundamental da Regra de Ouro. [...] Precisamos aprender a implementar a Regra de Ouro globalmente, de modo que tratemos todas as nações, todos os povos, como gostaríamos de ser tratados.",
+      "permaPredominant": "Significado (Meaning).",
+      "odsPrimary": "ODS 16 - Paz, Justiça e Instituições Eficazes."
+    },
+    {
+      "id": "ted-026",
+      "title": "Garra: O poder da paixão e da perseverança",
+      "speaker": "Angela Duckworth",
+      "originalTitle": "Grit: The power of passion and perseverance",
+      "year": 2013,
+      "url": "https://www.ted.com/talks/angela_lee_duckworth_grit_the_power_of_passion_and_p",
+      "thesis": "A psicóloga Angela Duckworth, após estudar cadetes militares, professores novatos e vendedores, descobriu que o maior preditor de sucesso não é o QI, o talento social ou a aparência, mas sim a \"Garra\" (Grit). Garra é definida como paixão e perseverança para objetivos de longo prazo. É ter resistência. É viver a vida como uma maratona, não uma corrida de velocidade. O talento não garante a garra; muitas vezes, são inversamente relacionados.",
+      "insights": [
+        "O talento x esforço = habilidade; habilidade x esforço = conquista (o esforço conta duas vezes).",
+        "A melhor maneira de desenvolver garra em crianças é a \"mentalidade de crescimento\" (Carol Dweck).",
+        "Sucesso é sustentar o interesse e o esforço por anos, apesar dos fracassos."
+      ],
+      "quote": "Garra é viver a vida como se fosse uma maratona, não uma corrida de 100 metros. [...] Em nossos dados, o talento geralmente não está relacionado ou é até inversamente relacionado à garra.",
+      "permaPredominant": "Realização (Accomplishment) e Engajamento.",
+      "odsPrimary": "ODS 4 - Educação de Qualidade."
+    },
+    {
+      "id": "ted-027",
+      "title": "Dentro da mente de um mestre da procrastinação",
+      "speaker": "Tim Urban",
+      "originalTitle": "Inside the mind of a master procrastinator",
+      "year": 2016,
+      "url": "https://www.ted.com/talks/tim_urban_inside_the_mind_of_a_master_procrastinator",
+      "thesis": "Tim Urban usa uma metáfora brilhante para explicar a neurociência da procrastinação: o cérebro tem um \"Tomador de Decisões Racional\" e um \"Macaco da Gratificação Instantânea\". O Macaco só se preocupa com o presente fácil e divertido. O único medo do Macaco é o \"Monstro do Pânico\" (prazos finais). O problema real é a procrastinação de longo prazo (sem prazos), onde o Monstro do Pânico nunca acorda, levando a uma vida de espectador e infelicidade.",
+      "insights": [
+        "Gratificação instantânea sem merecimento gera culpa, ansiedade e auto-ódio (o \"Playground Escuro\").",
+        "Existem dois tipos de procrastinação: com prazos (estresse agudo) e sem prazos (arrependimento crônico).",
+        "Todos somos procrastinadores em áreas da vida onde não há prazos (saúde, relacionamentos, carreira)."
+      ],
+      "quote": "O Macaco da Gratificação Instantânea não quer que você faça nada produtivo ou difícil. [...] A procrastinação de longo prazo faz as pessoas se sentirem como espectadoras de suas próprias vidas. A frustração não é que elas não conseguiram alcançar seus sonhos; é que elas nem sequer conseguiram começar a persegui-los.",
+      "permaPredominant": "Realização (Accomplishment) e Engajamento.",
+      "odsPrimary": "ODS 8 - Trabalho Decente e Crescimento Econômico."
+    },
+    {
+      "id": "ted-028",
+      "title": "Tente algo novo por 30 dias",
+      "speaker": "Matt Cutts",
+      "originalTitle": "Try something new for 30 days",
+      "year": 2011,
+      "url": "https://www.ted.com/talks/matt_cutts_try_something_new_for_30_days",
+      "thesis": "Em uma das palestras mais curtas e virais do TED, Matt Cutts propõe um método simples de design de vida: desafios de 30 dias. A ideia é que 30 dias é o tempo exato para adicionar um novo hábito ou subtrair um antigo. Ele descobriu que, ao fazer esses desafios, o tempo parou de \"voar\" e tornou-se memorável, e sua autoconfiança cresceu. Pequenas mudanças sustentáveis são mais eficazes que grandes resoluções radicais.",
+      "insights": [
+        "Mudanças pequenas e sustentáveis têm maior probabilidade de permanecer.",
+        "Você pode fazer qualquer coisa por 30 dias (até o que odeia), provando a si mesmo sua capacidade.",
+        "A ação cura o medo e constrói identidade."
+      ],
+      "quote": "Aprendi que, quando faço mudanças pequenas e sustentáveis, coisas que consigo manter fazendo, é mais provável que elas durem. [...] Os próximos 30 dias vão passar, você gostando ou não. Então, por que não pensar em algo que você sempre quis tentar e dar uma chance?",
+      "permaPredominant": "Realização (Accomplishment) e Engajamento.",
+      "odsPrimary": "ODS 12 - Consumo e Produção Responsáveis (hábitos de vida)."
+    },
+    {
+      "id": "ted-029",
+      "title": "Esqueça as grandes mudanças, comece com um minúsculo hábito",
+      "speaker": "BJ Fogg",
+      "originalTitle": "Forget big change, start with a tiny habit",
+      "year": 2012,
+      "url": "https://www.ted.com/talks/bj_fogg_forget_big_change_start_with_a_tiny_habit",
+      "thesis": "BJ Fogg, fundador do Laboratório de Design de Comportamento de Stanford, argumenta que dependemos demais da \"motivação\", que é instável. Para mudar comportamento a longo prazo, precisamos de: (1) Gatilho, (2) Habilidade (ser fácil) e (3) Motivação. O segredo é tornar o hábito tão minúsculo (ex: passar fio dental em um dente) que não exija motivação. Ele introduz a fórmula: \"Depois de [Hábito Existente], eu irei [Hábito Minúsculo]\".",
+      "insights": [
+        "A motivação é como uma onda: sobe e desce; não se pode confiar nela para mudanças diárias.",
+        "\"Plante uma semente no lugar certo\": ancore o novo hábito a uma rotina já existente.",
+        "Celebre imediatamente: a emoção positiva (celebração) é o que \"cimenta\" o hábito no cérebro, não a repetição."
+      ],
+      "quote": "Se você plantar a semente certa no lugar certo, ela crescerá sem adulação. [...] Nós mudamos melhor nos sentindo bem, não nos sentindo mal. [...] Depois de colocar meus pés no chão pela manhã, direi: 'hoje vai ser um ótimo dia'.",
+      "permaPredominant": "Realização (Accomplishment) e Emoções Positivas.",
+      "odsPrimary": "ODS 3 - Saúde e Bem-estar."
+    },
+    {
+      "id": "ted-030",
+      "title": "Como alcançar seus objetivos mais ambiciosos",
+      "speaker": "Stephen Duneier",
+      "originalTitle": "How to Achieve Your Most Ambitious Goals",
+      "year": 2017,
+      "url": "https://www.ted.com/talks/stephen_duneier_how_to_achieve_your_most_ambitious_",
+      "thesis": "Stephen Duneier, gestor de investimentos, revela como usou \"ajustes marginais\" para aprender alemão, tricotar, pilotar helicópteros e perder peso, apesar de ter dificuldades de concentração. O segredo não é a força de vontade, mas a quebra de grandes metas em micro-decisões binárias. Ele transforma metas impossíveis em uma sequência de escolhas de \"sim ou não\" que duram 5 a 10 minutos. A melhoria marginal agregada leva a resultados exponenciais.",
+      "insights": [
+        "O caminho para a grandeza é pavimentado por decisões mundanas e pequenas.",
+        "Você não precisa mudar sua personalidade; precisa mudar sua abordagem de tomada de decisão.",
+        "\"Novak Djokovic não é estatisticamente muito melhor que o 100º do mundo em cada ponto, mas a pequena margem (52% vs 48%) o faz ganhar milhões a mais.\""
+      ],
+      "quote": "O que está entre você e seus objetivos mais ambiciosos não é a falta de talento ou habilidade. É a falta de consistência. É a decisão de parar. [...] Eu pego tarefas realmente grandes e as quebro em pedaços gerenciáveis de 5 a 10 minutos.",
+      "permaPredominant": "Realização (Accomplishment) e Engajamento.",
+      "odsPrimary": "ODS 4 - Educação de Qualidade."
+    },
+    {
+      "id": "ted-031",
+      "title": "As escolas matam a criatividade?",
+      "speaker": "Sir Ken Robinson",
+      "originalTitle": "Do schools kill creativity?",
+      "year": 2006,
+      "url": "https://www.ted.com/talks/sir_ken_robinson_do_schools_kill_creativity",
+      "thesis": "Na palestra mais assistida da história do TED, Sir Ken Robinson argumenta que o sistema educacional global, desenhado para a era industrial, prioriza a conformidade e a hierarquia acadêmica em detrimento da inteligência diversificada. Ele defende que a criatividade é tão importante quanto a alfabetização. O sistema atual estigmatiza o erro, o que mata a capacidade criativa inata das crianças. O objetivo é reformar a educação para cultivar o \"Elemento\" de cada indivíduo.",
+      "insights": [
+        "Todas as crianças nascem artistas; o problema é permanecer artista enquanto crescemos.",
+        "Se você não estiver preparado para errar, nunca terá uma ideia original.",
+        "A inteligência é diversa, dinâmica e distinta; a hierarquia atual (matemática > artes) desperdiça talentos."
+      ],
+      "quote": "Minha convicção é que a criatividade agora é tão importante na educação quanto a alfabetização, e devemos tratá-la com o mesmo status. [...] Estamos educando as pessoas para fora de suas capacidades criativas.",
+      "permaPredominant": "Realização (Accomplishment) e Engajamento.",
+      "odsPrimary": "ODS 4 - Educação de Qualidade."
+    },
+    {
+      "id": "ted-032",
+      "title": "Seu gênio criativo elusivo",
+      "speaker": "Elizabeth Gilbert",
+      "originalTitle": "Your elusive creative genius",
+      "year": 2009,
+      "url": "https://www.ted.com/talks/elizabeth_gilbert_your_elusive_creative_genius",
+      "thesis": "A autora de \"Comer, Rezar, Amar\", Elizabeth Gilbert, aborda a saúde mental dos criativos. Ela sugere uma mudança de perspectiva psicológica: em vez de acreditar que uma pessoa é um gênio (o que coloca um peso insuportável no ego), devemos voltar à ideia greco-romana de que a pessoa tem um gênio (uma entidade externa, um espírito que a auxilia). Essa dissociação protege o artista do narcisismo no sucesso e da depressão no fracasso.",
+      "insights": [
+        "A visão renascentista do indivíduo como o centro da criação gerou ansiedade de desempenho.",
+        "Devemos \"aparecer para trabalhar\"; o gênio (inspiração) pode ou não aparecer, mas nossa parte é o trabalho.",
+        "Essa estrutura mental promove resiliência e longevidade artística."
+      ],
+      "quote": "Acredito que permitir que alguém, uma mera pessoa, acredite que ele ou ela é o receptáculo, a fonte e a essência de todo o mistério divino, criativo, desconhecido e eterno, é colocar muita responsabilidade sobre uma psique humana frágil. Isso cria expectativas incontroláveis.",
+      "permaPredominant": "Significado (Meaning) e Vitalidade (Saúde Mental).",
+      "odsPrimary": "ODS 3 - Saúde e Bem-estar."
+    },
+    {
+      "id": "ted-033",
+      "title": "Brincar é mais do que diversão",
+      "speaker": "Stuart Brown",
+      "originalTitle": "Play is more than just fun",
+      "year": 2008,
+      "url": "https://www.ted.com/talks/stuart_brown_play_is_more_than_just_fun",
+      "thesis": "O Dr. Stuart Brown, psiquiatra e fundador do National Institute for Play, apresenta dados neurocientíficos mostrando que o brincar não é frívolo; é essencial para o desenvolvimento do cérebro, a adaptabilidade e a inteligência social. Ele estudou histórias de assassinos em massa e descobriu um padrão comum: a privação severa de brincadeiras na infância. O oposto de brincar não é trabalhar, é a depressão.",
+      "insights": [
+        "O brincar estimula a neurogênese (crescimento do cérebro) no córtex frontal.",
+        "A brincadeira é o treino da natureza para o inesperado e a adaptabilidade.",
+        "Casais que brincam juntos permanecem juntos; o brincar é a base da confiança."
+      ],
+      "quote": "O oposto de brincar não é trabalho. É depressão. [...] Se você olhar para o que produz uma sensação de atemporalidade e prazer... o brincar nos conecta e nos torna mais flexíveis.",
+      "permaPredominant": "Emoções Positivas e Relacionamentos.",
+      "odsPrimary": "ODS 3 - Saúde e Bem-estar."
+    },
+    {
+      "id": "ted-034",
+      "title": "Meu ano de dizer sim para tudo",
+      "speaker": "Shonda Rhimes",
+      "originalTitle": "My year of saying yes to everything",
+      "year": 2016,
+      "url": "https://www.ted.com/talks/shonda_rhimes_my_year_of_saying_yes_to_everything",
+      "thesis": "Shonda Rhimes, a gigante da TV americana, descreve a perda do \"Hum\" (o zumbido do trabalho viciante e bem-sucedido) e o burnout. Ela recuperou sua alegria ao dizer \"sim\" para brincar com suas filhas sempre que elas pediam. Ela descobriu que o trabalho não funciona sem a brincadeira. O \"Hum\" é substituído por algo melhor: o amor e a conexão humana real, que é o combustível que permite que o trabalho exista.",
+      "insights": [
+        "O vício em trabalho (workaholism) pode ser uma fuga da vida real.",
+        "15 minutos de brincadeira ininterrupta são suficientes para recarregar a conexão e a criatividade.",
+        "Você pode perder o \"Hum\" (sucesso), mas se tiver amor e brincadeira, você sobrevive."
+      ],
+      "quote": "Trabalho não funciona sem brincadeira. [...] Eu disse sim para menos trabalho e mais brincadeira. E de alguma forma, o teto não caiu. A Terra não se abriu.",
+      "permaPredominant": "Relacionamentos (Relationships) e Vitalidade.",
+      "odsPrimary": "ODS 8 - Trabalho Decente e Crescimento Econômico."
+    },
+    {
+      "id": "ted-035",
+      "title": "Contos de criatividade e brincadeira",
+      "speaker": "Tim Brown",
+      "originalTitle": "Tales of creativity and play",
+      "year": 2008,
+      "url": "https://www.ted.com/talks/tim_brown_tales_of_creativity_and_play",
+      "thesis": "Tim Brown, CEO da IDEO, explora a relação entre o pensamento lúdico e o pensamento criativo no design e inovação. Ele demonstra que o medo do julgamento social inibe a criatividade adulta. Para inovar, precisamos de ambientes que permitam a \"brincadeira exploratória\" e a \"brincadeira construtiva\" (prototipagem). A confiança é o pré-requisito para o brincar, e o brincar é o pré-requisito para a inovação.",
+      "insights": [
+        "Crianças não têm medo de compartilhar ideias ruins; adultos se auto-editam por medo de julgamento.",
+        "Prototipar com as mãos (pensar fazendo) é uma forma de brincar que gera soluções.",
+        "Ambientes de trabalho sérios demais matam a inovação."
+      ],
+      "quote": "Nós tememos o julgamento dos nossos pares... Isso nos faz ficar conservadores no nosso pensamento. [...] A brincadeira é sobre exploração. É sobre construir para pensar.",
+      "permaPredominant": "Engajamento e Realização.",
+      "odsPrimary": "ODS 9 - Indústria, Inovação e Infraestrutura."
+    },
+    {
+      "id": "ted-036",
+      "title": "A arte da quietude",
+      "speaker": "Pico Iyer",
+      "originalTitle": "The art of stillness",
+      "year": 2014,
+      "url": "https://www.ted.com/talks/pico_iyer_the_art_of_stillness",
+      "thesis": "O escritor de viagens Pico Iyer argumenta que, em uma era de movimento constante e distração digital, a quietude (stillness) tornou-se o luxo supremo. Ele observa que não viajamos para ver lugares, mas para ver com novos olhos, e a melhor maneira de limpar a visão é parar. Ele cita Leonard Cohen e outros criativos que usam o \"Sabbath\" (pausa secular) não como uma prática religiosa, mas como uma estratégia de sanidade e criatividade.",
+      "insights": [
+        "Em uma época de aceleração, nada é mais revigorante do que ir devagar.",
+        "Em uma época de distração, nada é mais luxuoso do que prestar atenção.",
+        "A quietude não é o fim do movimento, mas o que dá sentido ao movimento."
+      ],
+      "quote": "Nós temos a sensação de que estamos a poucos centímetros de distância de uma tela gigante... e é apenas dando um passo para trás, para a quietude, que podemos começar a ver o que estamos fazendo e para onde estamos indo.",
+      "permaPredominant": "Vitalidade (Vitality) e Significado (Meaning).",
+      "odsPrimary": "ODS 3 - Saúde e Bem-estar."
+    },
+    {
+      "id": "ted-037",
+      "title": "Nublado com chance de alegria",
+      "speaker": "Gavin Pretor-Pinney",
+      "originalTitle": "Cloudy with a chance of joy",
+      "year": 2013,
+      "url": "https://www.ted.com/talks/gavin_pretor_pinney_cloudy_with_a_chance_of_joy",
+      "thesis": "Gavin Pretor-Pinney, fundador da \"Sociedade de Apreciação das Nuvens\", faz um manifesto contra a eficiência linear e a favor da contemplação. Ele argumenta que olhar para as nuvens — uma atividade universalmente considerada \"perda de tempo\" — é, na verdade, um exercício vital de imaginação e pausa. Ele conecta a natureza efêmera das nuvens à necessidade humana de sonhar e desconectar do mundo digital.",
+      "insights": [
+        "Vivemos ocupados demais para olhar para cima; perdemos a conexão com a atmosfera que nos sustenta.",
+        "A observação de nuvens é uma forma acessível de meditação mindfulness (atenção plena).",
+        "Precisamos de atividades que não tenham \"propósito\" produtivo para nutrir a alma."
+      ],
+      "quote": "As nuvens são para os sonhadores e sua contemplação beneficia a alma. [...] Elas são a poesia da natureza... a parte mais igualitária da natureza, pois todos nós temos uma visão fantástica do céu.",
+      "permaPredominant": "Emoções Positivas (Admiração/Awe) e Engajamento.",
+      "odsPrimary": "ODS 15 - Vida Terrestre (Consciência Ambiental)."
+    },
+    {
+      "id": "ted-038",
+      "title": "Natureza. Beleza. Gratidão.",
+      "speaker": "Louie Schwartzberg",
+      "originalTitle": "Nature. Beauty. Gratitude.",
+      "year": 2011,
+      "url": "https://www.ted.com/talks/louie_schwartzberg_nature_beauty_gratitude",
+      "thesis": "O cineasta Louie Schwartzberg usa a tecnologia de time-lapse para revelar o que o olho humano não consegue ver: a dança contínua da natureza. A palestra é uma meditação visual acompanhada pela narração do monge Beneditino David Steindl-Rast sobre a gratidão. A tese é que a beleza da natureza não é apenas decorativa, mas uma ferramenta de sobrevivência e uma porta de entrada para a conexão espiritual e a gratidão pelo \"agora\".",
+      "insights": [
+        "A beleza é a ferramenta da natureza para a sobrevivência (polinização).",
+        "O \"agora\" é o único momento que temos; desperdiçá-lo é ingratidão.",
+        "A tecnologia pode ser usada para nos reconectar com a natureza, não apenas para nos afastar dela."
+      ],
+      "quote": "Você acha que este é apenas mais um dia na sua vida? Não é apenas mais um dia. É o único dia que lhe foi dado. Hoje. Ele é um presente. É o único presente que você tem agora.",
+      "permaPredominant": "Significado (Meaning) e Emoções Positivas.",
+      "odsPrimary": "ODS 15 - Vida Terrestre."
+    },
+    {
+      "id": "ted-039",
+      "title": "5 maneiras de ouvir melhor",
+      "speaker": "Julian Treasure",
+      "originalTitle": "5 ways to listen better",
+      "year": 2011,
+      "url": "https://www.ted.com/talks/julian_treasure_5_ways_to_listen_better",
+      "thesis": "O especialista em som Julian Treasure alerta que estamos \"perdendo nossa audição\" em sentido figurado: não sabemos mais ouvir conscientemente em meio ao ruído cacofônico do mundo moderno. O som afeta nossa saúde (batimentos cardíacos, hormônios) e produtividade. Ele propõe 5 exercícios para \"limpar os ouvidos\", incluindo o silêncio (3 min/dia) e o \"Savoring\" (saborear sons mundanos), essenciais para a conexão humana e saúde mental.",
+      "insights": [
+        "Ouvir não é um processo passivo, é ativo; nós criamos o que ouvimos.",
+        "O ruído constante suprime nossa capacidade de empatia e compreensão.",
+        "\"RASA\" (Receive, Appreciate, Summarize, Ask) é a técnica para ouvir em relacionamentos."
+      ],
+      "quote": "Estamos perdendo nossa capacidade de ouvir. Passamos 60% do nosso tempo de comunicação ouvindo, mas não somos muito bons nisso. [...] A audição consciente cria compreensão.",
+      "permaPredominant": "Relacionamentos (Relationships) e Engajamento.",
+      "odsPrimary": "ODS 11 - Cidades e Comunidades Sustentáveis."
+    },
+    {
+      "id": "ted-040",
+      "title": "Como as árvores conversam umas com as outras",
+      "speaker": "Suzanne Simard",
+      "originalTitle": "How trees talk to each other",
+      "year": 2016,
+      "url": "https://www.ted.com/talks/suzanne_simard_how_trees_talk_to_each_other",
+      "thesis": "A ecologista Suzanne Simard apresenta décadas de pesquisa provando que a floresta não é uma coleção de indivíduos competindo, mas um superorganismo conectado. Debaixo da terra, existe uma \"internet fúngica\" (micorrizas) que permite às árvores trocar carbono, nutrientes e sinais de alerta. As \"Árvores Mães\" nutrem as mais jovens. Essa descoberta muda nossa visão de mundo: a cooperação, e não apenas a competição, é a base da vida e da resiliência dos sistemas.",
+      "insights": [
+        "As árvores compartilham recursos; as mais ricas doam para as mais pobres (rede de segurança social).",
+        "A diversidade e a conexão criam resiliência contra doenças e clima.",
+        "A natureza nos ensina que o bem-estar individual depende do bem-estar da comunidade."
+      ],
+      "quote": "Uma floresta é muito mais do que o que você vê... Há um outro mundo, um mundo de infinitas vias biológicas que conectam as árvores e permitem que elas se comuniquem e permitam que a floresta se comporte como se fosse um único organismo.",
+      "permaPredominant": "Relacionamentos (Relationships) e Significado.",
+      "odsPrimary": "ODS 15 - Vida Terrestre."
+    },
+    {
+      "id": "ted-041",
+      "title": "Como grandes líderes inspiram ação",
+      "speaker": "Simon Sinek",
+      "originalTitle": "How great leaders inspire action",
+      "year": 2009,
+      "url": "https://www.ted.com/talks/simon_sinek_how_great_leaders_inspire_action",
+      "thesis": "Simon Sinek apresenta o \"Círculo Dourado\" (Porquê, Como, O Que). Ele argumenta biologicamente que a maioria das organizações comunica de fora para dentro (O Que -> Porquê), falando ao neocórtex (razão/linguagem), o que não gera comportamento. Líderes inspiradores (como Apple ou Martin Luther King) comunicam de dentro para fora (Porquê -> O Que), falando diretamente ao sistema límbico (sentimentos/confiança/tomada de decisão). As pessoas não compram o que você faz, compram o porquê você faz.",
+      "insights": [
+        "O sistema límbico controla o comportamento e a tomada de decisão, mas não a linguagem (\"sentimento visceral\").",
+        "A \"Lei da Difusão da Inovação\": para atingir a massa crítica, você precisa primeiro conquistar os inovadores que acreditam no seu \"Porquê\".",
+        "Liderança é sobre crença, não apenas estratégia."
+      ],
+      "quote": "As pessoas não compram o que você faz; elas compram o porquê você faz isso. E o que você faz simplesmente prova aquilo em que você acredita. [...] O objetivo não é fazer negócios com todo mundo que precisa do que você tem. O objetivo é fazer negócios com pessoas que acreditam no que você acredita.",
+      "permaPredominant": "Significado (Meaning).",
+      "odsPrimary": "ODS 8 - Trabalho Decente e Crescimento Econômico."
+    },
+    {
+      "id": "ted-042",
+      "title": "O quebra-cabeça da motivação",
+      "speaker": "Dan Pink",
+      "originalTitle": "The puzzle of motivation",
+      "year": 2009,
+      "url": "https://www.ted.com/talks/dan_pink_the_puzzle_of_motivation",
+      "thesis": "O analista de carreira Dan Pink demonstra, através do \"Problema da Vela\" (Duncker), que as recompensas tradicionais (cenoura e chicote) funcionam apenas para tarefas mecânicas. Para tarefas cognitivas e criativas, recompensas financeiras pioram o desempenho porque estreitam o foco. A nova ciência da motivação intrínseca baseia-se em três pilares: Autonomia (o desejo de dirigir nossas próprias vidas), Maestria (o desejo de melhorar em algo que importa) e Propósito (fazer algo maior que nós mesmos).",
+      "insights": [
+        "Há uma incompatibilidade entre o que a ciência sabe e o que as empresas fazem.",
+        "Incentivos contingentes (\"se você fizer isso, ganha aquilo\") matam a criatividade.",
+        "O futuro do trabalho depende da motivação intrínseca (fazer porque importa)."
+      ],
+      "quote": "O segredo para o alto desempenho não está em recompensas e punições, mas naquela força intrínseca invisível. A vontade de fazer as coisas por elas mesmas. A vontade de fazer as coisas porque elas têm importância.",
+      "permaPredominant": "Engajamento (Autonomia/Maestria) e Significado (Propósito).",
+      "odsPrimary": "ODS 8 - Trabalho Decente e Crescimento Econômico."
+    },
+    {
+      "id": "ted-043",
+      "title": "Esqueça a hierarquia no trabalho",
+      "speaker": "Margaret Heffernan",
+      "originalTitle": "Forget the pecking order at work",
+      "year": 2015,
+      "url": "https://www.ted.com/talks/margaret_heffernan_forget_the_pecking_order_at_work",
+      "thesis": "Margaret Heffernan usa o experimento das \"Supergalinhas\" (Superchickens) de William Muir para destruir o mito de que o sucesso vem de reunir os maiores talentos individuais e fazê-los competir. O bando de supergalinhas se matou; o bando cooperativo prosperou. Ela mostra que o \"Capital Social\" (a confiança e ajuda mútua entre colegas) é o que realmente gera inovação e resiliência. O tempo gasto conversando na máquina de café não é desperdício, é a argamassa que segura a empresa.",
+      "insights": [
+        "A ajuda mútua é mais preditiva de sucesso do que a inteligência individual.",
+        "Nenhuma ideia nasce pronta; ela precisa de generosidade social para crescer.",
+        "Empresas sem \"ordem de bicada\" (hierarquia rígida) são mais produtivas."
+      ],
+      "quote": "O que importa é a argamassa, não apenas os tijolos. [...] Capital social é o que dá às empresas ímpeto e o que faz com que sejam robustas. [...] O que isso significa? Significa que o tempo é tudo, porque o capital social constrói-se com o tempo.",
+      "permaPredominant": "Relacionamentos (Relationships).",
+      "odsPrimary": "ODS 17 - Parcerias e Meios de Implementação (Colaboração)."
+    },
+    {
+      "id": "ted-044",
+      "title": "O segredo feliz para trabalhar melhor",
+      "speaker": "Shawn Achor",
+      "originalTitle": "The happy secret to better work",
+      "year": 2011,
+      "url": "https://www.ted.com/talks/shawn_achor_the_happy_secret_to_better_work",
+      "thesis": "O psicólogo positivo Shawn Achor argumenta que temos a fórmula do sucesso invertida. A sociedade diz: \"Se eu trabalhar muito, terei sucesso, e se tiver sucesso, serei feliz\". Mas o cérebro funciona ao contrário: a felicidade (dopamina) liga os centros de aprendizagem. Quando estamos positivos, nosso cérebro tem uma \"Vantagem da Felicidade\" (Happiness Advantage), performando 31% melhor do que quando negativo, neutro ou estressado.",
+      "insights": [
+        "90% da felicidade a longo prazo é prevista pela maneira como seu cérebro processa o mundo, não pelo mundo externo.",
+        "Apenas 25% do sucesso profissional é previsto pelo QI; 75% é otimismo, conexão social e gestão de estresse.",
+        "Podemos treinar o cérebro para o otimismo em 21 dias (gratidão, diário, exercício)."
+      ],
+      "quote": "Se a felicidade estiver do lado oposto do sucesso, o seu cérebro nunca chega lá. [...] Mas se elevarmos o nível de positividade de alguém no presente, o cérebro experimenta o que chamamos de vantagem da felicidade.",
+      "permaPredominant": "Emoções Positivas (Positive Emotions) e Realização.",
+      "odsPrimary": "ODS 3 - Saúde e Bem-estar e ODS 8."
+    },
+    {
+      "id": "ted-045",
+      "title": "O que nos faz sentir bem com nosso trabalho?",
+      "speaker": "Dan Ariely",
+      "originalTitle": "What makes us feel good about our work?",
+      "year": 2012,
+      "url": "https://www.ted.com/talks/dan_ariely_what_makes_us_feel_good_about_our_work",
+      "thesis": "Dan Ariely apresenta experimentos engenhosos (como a construção de Legos Bionicles) para provar que a motivação no trabalho não é apenas dinheiro ou alegria, mas \"Significado\". Quando o trabalho de uma pessoa é destruído na frente dela (Condição de Sísifo), a motivação colapsa, mesmo pagando o mesmo. Ele mostra que o reconhecimento e a sensação de progresso são essenciais. Ignorar o desempenho de alguém é quase tão ruim quanto triturar seu trabalho.",
+      "insights": [
+        "A \"Desvalorização do trabalho\" mata a motivação instantaneamente.",
+        "O \"Efeito IKEA\": amamos mais aquilo em que colocamos esforço e trabalho duro.",
+        "Significado é barato de dar (reconhecimento), mas muito caro de tirar (desmotivação)."
+      ],
+      "quote": "Quando pensamos em trabalho, geralmente pensamos em motivação e pagamento como a mesma coisa, mas a realidade é que provavelmente deveríamos adicionar todo tipo de coisas: significado, criação, desafios, propriedade, identidade, orgulho.",
+      "permaPredominant": "Significado (Meaning) e Realização.",
+      "odsPrimary": "ODS 8 - Trabalho Decente e Crescimento Econômico."
+    }
+  ]
+}
