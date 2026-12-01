@@ -157,6 +157,27 @@ async function main() {
   await waitFor(cdp, hasRe("acesso restrito ao seu papel"), "recusa da síntese para colaborador");
   check("C1", "colaborador · síntese recusada com a mensagem do shell", true);
 
+  // ── Devolutiva coletiva recebida pelo colaborador (C2): projeção fechada, sem dado de pessoa ──
+  await go("/diario");
+  await waitFor(
+    cdp,
+    has("O que a organização está fazendo"),
+    "devolutiva coletiva no Diário",
+    60000,
+  );
+  await waitFor(cdp, hasRe("Equipe alfa"), "ações da organização na devolutiva", 60000);
+  const feedback = await cdp.eval<string>(
+    "document.getElementById('member-feedback-title')?.closest('section')?.innerText || ''",
+  );
+  check(
+    "D1",
+    "colaborador recebe a devolutiva coletiva: ações, recorte e estado, sem responsável nem descrição",
+    /Equipe alfa/.test(feedback) &&
+      /Bem-Estar/.test(feedback) &&
+      !/Liderança da equipe|Ação sintética|accountable|evidência de execução/i.test(feedback),
+    feedback.replace(/\s+/g, " ").slice(0, 140),
+  );
+
   await go("/academia/ciencia?estudo=radar-atencao");
   await waitFor(cdp, has("Examinar o caso"), "abertura do Radar");
   await clickText("Por que isso importa?");
