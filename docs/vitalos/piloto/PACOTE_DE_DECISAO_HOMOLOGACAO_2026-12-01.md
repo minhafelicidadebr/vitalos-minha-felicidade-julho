@@ -12,7 +12,7 @@ Complementa `RUNBOOK_HOMOLOGACAO_D04.md` e `MATRIZ_PRONTIDAO_HOMOLOGACAO_2026-12
 | D-05 | Quem responde o Q2 nas organizações de teste | **Script sintético** com carimbo de teste, só contra o ambiente de homologação; pessoas reais só com consentimento por escrito e autorização explícita | Não há como chegar a 5 respostas |
 | D-06 | Retenção dos dados de teste | **No máximo 14 dias** depois do último teste, ou antes se o roteiro terminar | Dados de teste sem prazo |
 | D-07 | Pouso do operador depois do login | Manter `/onboarding`; alternativa: consulta de servidor no callback (toca autenticação; revisão própria). **Não alterado nesta onda** | Permanece `/onboarding` |
-| D-08 | Ordem de fusão da pilha, migration `20261128120000` e **procedimento de remoção** (ver §5, achados R-A e R-B) | Decidir **depois** da homologação; o procedimento de remoção precisa de decisão própria | Nada é fundido; remoção só parcial |
+| D-08 | Ordem de fusão da pilha, migration `20261128120000` e **procedimento de remoção** (ver §5) | Decidir **depois** da homologação; o procedimento de remoção precisa de decisão própria | Nada é fundido; remoção só parcial |
 
 ## 2. Paridade de schema (pré-condição, só leitura)
 
@@ -46,26 +46,55 @@ Quem responde o Q2 **não precisa de conta** (link anônimo): 5 envios na Alfa (
 | --- | --- | --- | --- |
 | Organizações de teste | 3 | Isolamento e primeiro convite | até 14 dias após o último teste |
 | Contas e vínculos | 9 | Papéis do roteiro | idem |
-| Convites (primeiro RH e de membros) | cerca de 8 | Percurso de convite e recusas | idem; **ver R-A (linhas imutáveis)** |
+| Convites (primeiro RH e de membros) | cerca de 8 | Percurso de convite e recusas | idem; **ver §5 (linhas imutáveis)** |
 | Ondas, setores, links anônimos | 2 ondas (uma por organização com coleta) | Coleta e publicação | idem |
 | Respostas anônimas do Q2 | 9 envios (5 Alfa, 4 Beta), 32 itens cada | Limiar de publicação e proteção | idem; sintéticas (D-05) |
 | Preparação e revisão do Q1, plano, ações, evidências | dezenas de registros | Ciclo de ponta a ponta | idem |
-| Registro operacional (`ops_events`) | dezenas | Rastro de recusas | idem; **ver R-B** |
+| Registro operacional (`ops_events`) | dezenas | Rastro de recusas | idem; **ver §5** |
 
 Só no navegador de quem testa (não vai ao banco): progresso da Academia e o diário.
 
-## 5. Remoção: o que a prova local mostrou (pilha descartável; `removal-journey`, 11 verificações)
+## 5. Remoção: privilegiada × aposentadoria (comparação; nenhuma das duas será executada em homologação sem decisão)
 
-A remoção **não** é um único comando. Achados observados:
+### 5.1 O que a prova local mostrou (pilha descartável; `removal-journey`, 16 verificações)
 
-- **R-A · A exclusão direta da organização é recusada.** 15 chaves estrangeiras apontam para ela sem cascata (perfis, convites, ondas, setores, módulos, tabelas do Q1). O banco recusa e não apaga nada pela metade.
-- **R-A · Convites do primeiro administrador são imutáveis por desenho** (gatilho de auditoria `first_admin_immutable`). Na ordem correta de remoção, **sem privilégio**, a transação é recusada e desfeita. Com o **procedimento privilegiado** (suspender os gatilhos de usuário só nas tabelas da ordem, dentro da mesma transação, reativando antes do commit; as chaves estrangeiras continuam valendo) a remoção completa foi aceita e, depois, **nenhuma tabela manteve linha** da organização, nenhum perfil e nenhuma conta de login restaram, nenhum gatilho ficou desativado e a organização irmã (Alfa) ficou intacta.
-- **R-B · `ops_events` não tem chave estrangeira** e mantém linhas da organização após a exclusão. A prova local só zerou os resíduos com uma **varredura explícita** das tabelas com `org_id`/`wave_id` sem chave estrangeira.
-- **Ordem:** a jornada deriva do catálogo 21 tabelas, dos dependentes para a organização (perfis, respostas, planos, ondas, setores, convites, módulos, eventos do Q1…). Contas de login só saem **depois** dos perfis.
+- **A exclusão direta da organização é recusada.** 15 chaves estrangeiras apontam para ela sem cascata (perfis, convites, ondas, setores, módulos, tabelas do Q1). Nada é apagado pela metade.
+- **Os convites do primeiro administrador são imutáveis por desenho** (gatilho de auditoria `first_admin_immutable`): a remoção na ordem correta, sem privilégio, é recusada e desfeita.
+- **`ops_events` não tem chave estrangeira** e mantém linhas depois da exclusão; só uma varredura explícita as remove.
+- **29 chaves sem cascata apontam para as contas de login** (`auth.users`), inclusive `issued_by`, `accepted_by` e `revoked_by` do convite imutável. Uma conta só sai depois de todas as linhas que a citam.
+- A ordem de remoção é derivada do catálogo (21 tabelas, dos dependentes para a organização); contas de login só saem depois dos perfis.
 
-**Consequência para a decisão D-08:** em homologação a remoção exige (a) o roteiro ordenado acima, (b) a decisão sobre o procedimento privilegiado, que é uma alteração de banco do ambiente (**exige autorização própria**) ou, alternativamente, (c) **aposentar** a organização de teste sem excluí-la: apagar respostas, ondas, perfis e contas e manter só a organização e os convites imutáveis, identificados pelo prefixo `TESTE-HML-`. A opção (c) deixa resíduos **por escolha**, não por falha. **Não aplicar nada disso sem decisão.**
+### 5.2 Comparação
 
-Prova de ausência de resíduos (a repetir em homologação, só leitura): contagem por tabela com `org_id` e `wave_id` = 0; `profiles` = 0; consulta ao serviço de autenticação sem os e-mails de teste; organizações sem o prefixo = contagem de antes; Alfa/Beta (outra organização de teste) com as mesmas contagens.
+| Critério | **A · Remoção privilegiada** | **B · Aposentadoria** |
+| --- | --- | --- |
+| O que é | Ordem derivada + suspender os gatilhos de usuário nas 21 tabelas **dentro de uma transação**, apagar tudo, reativar os gatilhos antes do `commit` | Mesma ordem, **sem** apagar a organização nem os convites imutáveis; nenhum gatilho é tocado |
+| O que sobra (provado local) | **Nada**: 0 linhas nas 28 tabelas com `org_id` e nas 7 com `wave_id`; 0 perfis; 0 contas de login da organização; 0 gatilhos desativados; organização irmã intacta | A **organização** (nome e identificador), o **convite imutável** e a **conta de login do primeiro administrador** (o convite a referencia; a remoção da conta é recusada pelo banco). Todo o resto: 0. Organização irmã intacta |
+| Exige alteração do banco do ambiente | **Sim**, transitória: papel proprietário/superusuário e suspensão de gatilhos de auditoria. **Autorização própria** | **Não** (só `delete` comuns na ordem derivada) |
+| Dado pessoal remanescente | Nenhum | O e-mail de **uma** conta por organização aposentada (alias do proponente, se D-05/§3 forem seguidos) |
+| Risco principal | Erro de escopo apaga trilha de auditoria de **outra** organização (as tabelas de eventos do Q1 estão na ordem); a suspensão de gatilhos bloqueia escritas concorrentes; superusuário em ambiente compartilhado | "Organização zumbi" misturada às reais: o schema **não tem** sinal de estado, só o nome; identificador e nome ficam ocupados; acúmulo a cada rodada de teste |
+| Recuperação se falhar no meio | Transação única: o servidor desfaz tudo, inclusive se a conexão cair; gatilhos voltam ao estado anterior. Falha **fora** de transação deixa gatilhos desligados: por isso a conferência de gatilhos (abaixo) é obrigatória | Transação única: o servidor desfaz tudo. Sem gatilhos a restaurar |
+| Reversibilidade | **Nenhuma** (dados apagados; refazer só recriando a massa) | Nenhuma para os dados apagados; a organização e o convite permanecem e podem ser **reutilizados** na rodada seguinte |
+| Esforço de prova de limpeza | Maior: conferir todas as tabelas, perfis, contas, gatilhos e irmãs | Menor, com resíduo **esperado e listado** |
+| Atende a retenção de 14 dias (D-06) | Totalmente | **Parcialmente**: dados de teste saem, mas organização, convite e uma conta ficam; decidir se isso é aceitável |
+
+### 5.3 Prova de limpeza (só leitura, a repetir no ambiente após a execução autorizada)
+
+| Verificação | A · privilegiada | B · aposentadoria |
+| --- | --- | --- |
+| Contagem por tabela com `org_id`/`wave_id` | **0** em todas | **0**, exceto `first_admin_invites` (esperado) |
+| `profiles` da organização | 0 | 0 |
+| Contas de login com os e-mails de teste | 0 | Só a do primeiro administrador (listar e conferir que é alias) |
+| Gatilhos de usuário desativados (`tgenabled = 'D'`) nas 21 tabelas | **0** (obrigatória) | n/a (não tocados) |
+| Organizações sem o prefixo `TESTE-HML-` | Mesma contagem de antes | Mesma contagem de antes |
+| Outras organizações de teste (ex.: Alfa/Beta) | Mesmas contagens | Mesmas contagens |
+| `ops_events` da organização | 0 (varredura explícita) | 0 (varredura explícita) |
+
+### 5.4 Recomendação
+
+**B (aposentadoria) como padrão**, com as mesmas 3 organizações **reutilizadas** entre rodadas (evita o acúmulo), porque não suspende nenhuma trilha de auditoria nem exige privilégio elevado. Adotar **A** só se o founder exigir remoção total das contas **e** autorizar, em separado, a suspensão transitória de gatilhos no ambiente (com janela sem outros usuários e a conferência de gatilhos acima). Em qualquer caso: executar primeiro um ensaio com contagem (`select count`) das linhas a apagar, em transação com `rollback`, antes do `commit`.
+
+**Decisão D-08 (remoção):** A, B ou B agora e A depois. **Nada foi executado em homologação.**
 
 ## 6. Roteiro, resultado esperado, recuperação e responsável
 
@@ -98,7 +127,7 @@ Prova de ausência de resíduos (a repetir em homologação, só leitura): conta
 
 - [ ] Leitura do ambiente escolhido (manifesto de migrations; passo 2.2).
 - [ ] Aplicar a migration `20261128120000` **somente** no ambiente de homologação.
-- [ ] Criar as 3 organizações e as 9 contas e removê-las/aposentá-las ao fim (inclui a decisão R-A: procedimento privilegiado **ou** aposentadoria).
+- [ ] Criar as 3 organizações e as 9 contas e removê-las/aposentá-las ao fim (inclui a escolha do §5: privilegiada **ou** aposentadoria).
 - [ ] Gravar as 9 respostas sintéticas (D-05), ou autorizar pessoas reais com consentimento.
 - [ ] Abrir uma prévia do commit candidato apontando para o ambiente de homologação.
 
