@@ -541,6 +541,8 @@ async function main() {
   const sstBack = await cdp.eval<string | null>("(() => { const a = [...document.querySelectorAll('a')].find(x => /Voltar ao painel/.test(x.textContent)); return a ? a.getAttribute('href') : null; })()");
   check("S0b", "SST · \"Voltar\" da preparação leva de volta a /sst (não ao /painel)", sstBack === "/sst", String(sstBack));
   check("S0c", "SST · a página não exibe o aviso antigo de revisão indisponível", !(await body()).includes("ainda não está disponível nesta área"));
+  await waitFor(cdp, "document.body.innerText.includes('Detalhar o indicador e a periodicidade da medida antes da coleta.')", "devolutiva do SST designado na página de revisão", 60000);
+  check("S0d", "SST designado · a revisão do Q1 abre pelo atalho e mostra o que ele mesmo devolveu (com a justificativa)", true);
   await go("/ivo-integral/sintese");
   await waitFor(cdp, hasRe("acesso restrito ao seu papel"), "recusa da síntese para SST");
   check("S1", "SST · síntese recusada", true);
