@@ -1,0 +1,141 @@
+<title>Roteiro VitalOS 60 s</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* Conceito: pauta de direção, verde profundo e dourado da marca, leitura em cartões de linha do tempo */
+:root{--bg:#F8F7F4;--panel:#FFFFFF;--ink:#1C2A24;--muted:#5C6B64;--line:#DAD8CF;--green:#0B3D2E;--green-soft:#DCEBE3;--gold:#C9A227;--gold-ink:#6E5710;--ok:#1E7A4F;--warn:#9A6B00;--no:#A33A2B;--serif:"Source Serif 4",Georgia,serif;--sans:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1D18;--panel:#162720;--ink:#F1EFE8;--muted:#A9B8B0;--line:#2C4036;--green:#DCEBE3;--green-soft:#1F3A2E;--gold:#D8B440;--gold-ink:#E8CD6C;--ok:#5BC48F;--warn:#E0B24A;--no:#E58C7D;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1D18;--panel:#162720;--ink:#F1EFE8;--muted:#A9B8B0;--line:#2C4036;--green:#DCEBE3;--green-soft:#1F3A2E;--gold:#D8B440;--gold-ink:#E8CD6C;--ok:#5BC48F;--warn:#E0B24A;--no:#E58C7D;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-family:var(--serif);font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h2{font-family:var(--serif);font-size:22px;margin:28px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px;max-width:62ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0 8px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-family:var(--serif);font-size:28px;color:var(--green)}
+.kpi span{font-size:12px;color:var(--muted)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 6px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5}
+nav button{font:600 13px var(--sans);padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+nav button[aria-selected=true]{background:var(--green);color:var(--bg);border-color:var(--green)}
+nav button:focus-visible,.seg:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section[hidden]{display:none}
+.tl{display:flex;height:54px;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:10px 0}
+.seg{border:0;border-right:1px solid var(--bg);cursor:pointer;font:600 11px var(--sans);color:#fff;padding:0 2px;min-width:0;overflow:hidden}
+.seg[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:-3px}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
+.card h3{margin:0 0 6px;font-size:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:14px}
+dt{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+dd{margin:0;min-width:0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.win td{background:var(--green-soft);font-weight:600}
+tr.cut td{color:var(--muted)}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--gold);vertical-align:middle;margin-left:8px}
+.pill{display:inline-block;font:700 11px var(--sans);padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.F{color:var(--ok)}.C{color:var(--warn)}.X{color:var(--no)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.chk input{margin-top:4px;width:18px;height:18px;accent-color:var(--green)}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+svg text{fill:var(--muted);font:11px var(--sans)}
+@media (prefers-reduced-motion:no-preference){.seg{transition:filter .15s}.seg:hover{filter:brightness(1.12)}}
+</style>
+<div class="wrap">
+<h1>O vão entre ouvir e agir</h1>
+<p class="sub">Roteiro de 60 s da VitalOS™ para empresários, pelo Instituto Felicidade Para Todos. Direção, som, conformidade e pendências em um só lugar. Roteiro e direção: nada foi produzido nem publicado.</p>
+<div class="kpis" id="kpis"></div>
+<nav role="tablist" id="tabs"></nav>
+
+<section id="t-linha"><h2>Linha do tempo</h2>
+<p class="sub">Toque em um trecho para ver o plano. As cores mostram a etapa narrativa.</p>
+<div class="tl" id="tl" role="group" aria-label="Planos do vídeo"></div>
+<div class="axis"><span>0:00</span><span>0:15</span><span>0:30</span><span>0:45</span><span>1:00</span></div>
+<div class="card" id="det" aria-live="polite"></div></section>
+
+<section id="t-arvore" hidden><h2>Árvore de pensamentos</h2>
+<p class="sub">Nota = F×4 + G×2 + E×3 + C×3 + O×2 + V×1 (cada critério de 0 a 3; máximo 45). Linha destacada = ramo escolhido.</p>
+<div id="arv"></div></section>
+
+<section id="t-som" hidden><h2>Som e música</h2>
+<p class="sub">Música original com um motivo de 4 notas: uma por tábua da ponte. O gráfico é o desenho do arco de intensidade, sem unidade.</p>
+<div class="card"><svg id="arc" viewBox="0 0 640 220" width="100%" role="img" aria-label="Arco de intensidade musical de 0 a 60 segundos"></svg></div>
+<div class="grid2"><div class="card"><h3>Música</h3><p style="margin:0;font-size:14px">Ré maior, 72 BPM. Piano de feltro, violoncelo, harpa e glockenspiel esparsos. Assinatura sonora de 1,2 s e silêncio final de 0,3 s.</p></div>
+<div class="card"><h3>Voz e mixagem</h3><p style="margin:0;font-size:14px">Calorosa e calma, 0,9×, pausa de 0,4 s antes de "E agora?". Voz 10–12 dB acima da trilha, −14 LUFS, pico ≤ −1 dBTP. Licença de trilha e voz com contrato.</p></div></div></section>
+
+<section id="t-conf" hidden><h2>Auditoria de conformidade</h2>
+<p class="sub"><span class="pill F">F</span> fato ou método permitido · <span class="pill C">C</span> condicionado e neutralizado · <span class="pill X">X</span> removido.</p>
+<div class="tw"><table><thead><tr><th>Afirmação</th><th>Marca</th><th>Observação</th></tr></thead><tbody id="conf"></tbody></table></div></section>
+
+<section id="t-pend" hidden><h2>Pendências do fundador</h2>
+<p class="sub">Marque o que já foi resolvido. A marcação fica só neste navegador.</p>
+<div id="pend"></div></section>
+</div>
+<script>
+var KPIS=[["60 s","duração do master"],["11","planos"],["4","etapas = 4 tábuas"],["23/26","rubrica (autoavaliação)"],["6","pendências"]];
+var COL={g:"#0B3D2E",m:"#2F8A67",d:"#9A7B14",s:"#5C6B64"};
+var PL=[
+["1","0:00","0:02,5","Preto; linha de luz sobe no piso","Murmúrio e drone grave","\"Sua equipe respondeu.\"","\"Sua equipe respondeu.\"","Gancho: reconhecimento","s"],
+["2","0:02,5","0:04","Close, silhueta de costas na borda de uma passarela de vidro (50 mm)","Silêncio de 0,4 s e eco","\"E agora?\"","\"E agora?\"","Pergunta que o ouvinte responde \"ainda não\"","s"],
+["3","0:04","0:08","Geral do átrio (24 mm), push-in; o vão luminoso no piso","Acordes suspensos, sem batida","\"Entre ouvir e agir…\"","\"Entre ouvir e agir, existe um vão.\"","Revela a metáfora","s"],
+["4","0:08","0:12","Plongée sobre o vão; uma nota adesiva vacila na borda","Cordas graves, tensão leve","\"…existe um vão.\"","\"É onde boas ideias podem ficar sem dono, sem prazo e sem volta.\"","Contraste sem acusar","s"],
+["5","0:12","0:18","Grua; o primeiro fio dourado cruza o vão","Entra o motivo (nota 1)","VitalOS™ · Instituto Felicidade Para Todos · Do ouvir ao agir.","\"A VitalOS, plataforma do Instituto Felicidade Para Todos, ajuda a organizar o que vem depois. O Instituto conduz o método.\"","Marca e papéis","g"],
+["6","0:18","0:26","Mesa redonda; as notas viram pontos que se fundem em uma nuvem","Motivo (nota 2)","1 · Ouvir — Só em conjunto. Nunca ranking de pessoas.","\"Primeiro, ouvir, com respeito: resultados só em conjunto, nunca ranking de pessoas.\"","Etapa 1 · tábua 1","m"],
+["7","0:26","0:34","Quatro orbes de luz se alinham sobre a mesa","Motivo (nota 3), harpa leve","2 · Priorizar — Eu · Nós · Liderança · Organização · Leitura experimental","\"Depois, priorizar, em quatro olhares: Eu, Nós, Liderança e Organização. Uma leitura experimental, que diz o que é.\"","Etapa 2 · tábua 2","m"],
+["8","0:34","0:41","Detalhe das mãos (85 mm): cartão com Responsável e Prazo","Pulso suave, papel","3 · Agir — Responsável e prazo","\"Então, agir: cada ação com responsável e prazo.\"","Etapa 3 · tábua 3","m"],
+["9","0:41","0:47","A quarta tábua fecha a ponte; a silhueta do plano 2 atravessa","Motivo completo resolve em ré maior","4 · Devolver — De volta à equipe · Do ouvir ao agir.","\"E devolver à equipe o que foi decidido e o que foi feito. Do ouvir ao agir.\"","Etapa 4 · payoff","m"],
+["10","0:47","0:53","Close em painel de cartões: Registrado e um tracejado A avaliar","Só piano","Tudo registrado. Efeito: ainda não avaliado.","\"Tudo registrado. E com franqueza: registrar o que foi feito não é provar o efeito. Dizemos o que ainda não dá para afirmar.\"","Honestidade que gera confiança","d"],
+["11","0:53","1:00","Fundo verde liso, grão leve","Assinatura sonora, silêncio de 0,3 s","Logo VitalOS™ · Qual seria o primeiro passo na sua empresa? · Agende uma conversa com o Instituto · [CANAL DE AGENDAMENTO]","\"Qual seria o primeiro passo na sua empresa? Agende uma conversa com o Instituto Felicidade Para Todos.\"","CTA único","d"]];
+var SEC=[2.5,1.5,4,4,6,8,8,7,6,6,7];
+var ARV=[
+["N1 · Grande ideia",[["A. A Mesa",36,0,"podado: já usado no vídeo 1"],["B. O Eco",36,0,"vira gancho sonoro"],["C. O Prisma",34,0,"vira detalhe da etapa 2"],["D. A Ponte",42,1,"escolhido"],["E. O Jardim",23,0,"podado: clichê"]]],
+["N2 · Arquitetura",[["1. Reconhecimento → convite",39,0,"aproveitado no início"],["2. Jornada do herói",36,0,"exige rosto ou ator"],["3. Quatro perguntas, quatro tábuas",43,1,"escolhida"],["4. Exemplo fictício",28,0,"podado"]]],
+["N4 · Gancho",[["H1 Sua equipe respondeu. E agora?",null,1,"escolhido (eco)"],["H2 Entre ouvir e agir existe um vão",null,0,"segundo 4"],["H3 Ouvir é fácil. O difícil vem depois",null,0,"soa a julgamento"],["H4 Quantas respostas viraram ação?",null,0,"sugere diagnóstico"]]]];
+var CONF=[
+["A VitalOS é plataforma do Instituto Felicidade Para Todos","F","Marca e proposta"],
+["Ajuda a organizar o que vem depois (escuta, prioridade, ação, devolutiva, registro)","F","Tese permitida"],
+["O Instituto conduz o método","F","Papel do Instituto"],
+["Quatro olhares, leitura experimental","C","IVO é experimental: selo e nenhum número"],
+["Cada ação com responsável e prazo","C","Apresentado como método conduzido (P2)"],
+["Resultados só em conjunto, nunca ranking","C","Simplifica claim aprovado; registrar superfície (P3)"],
+["Registrar não é provar o efeito","F","Espelha o registro do produto, como ilustração"],
+["Coleta de risco, relatório ESG, forças","X","Não citados"],
+["Números, preços, estudos, clientes, selos, depoimentos","X","Nenhum"],
+["NR-1, PGR, conformidade, ROI, cérebro, neurogênese","X","Nenhum"]];
+var PEND=[
+["P1","Canal e página de agendamento reais (hoje: [CANAL DE AGENDAMENTO])"],
+["P2","Confirmar que \"responsável e prazo\" aparece como método conduzido (piloto não está pronto para operação)"],
+["P3","Registrar a superfície do vídeo no registro de claims antes de publicar"],
+["P4","Definir a grafia: \"Felicidade Para Todos\" (app) ou \"para\" (proposta)"],
+["P5","Decidir se preço e modelo de contratação aparecem em material de apoio (nunca no vídeo)"],
+["P6","Escolher compositor ou biblioteca e locutor(a); consentimento escrito de voz e imagem"]];
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+var k=document.getElementById("kpis");KPIS.forEach(function(x){k.appendChild(el("div","kpi","<b>"+x[0]+"</b><span>"+x[1]+"</span>"))});
+var TABS=[["linha","Linha do tempo"],["arvore","Árvore"],["som","Som"],["conf","Conformidade"],["pend","Pendências"]];
+var tb=document.getElementById("tabs");
+TABS.forEach(function(t,i){var b=el("button","",t[1]);b.setAttribute("role","tab");b.setAttribute("aria-selected",i===0);b.onclick=function(){TABS.forEach(function(u,j){document.getElementById("t-"+u[0]).hidden=j!==i;tb.children[j].setAttribute("aria-selected",j===i)})};tb.appendChild(b)});
+var tl=document.getElementById("tl"),det=document.getElementById("det");
+function show(i){var p=PL[i];Array.prototype.forEach.call(tl.children,function(s,j){s.setAttribute("aria-pressed",j===i)});
+det.innerHTML="<h3>Plano "+p[0]+" · "+p[1]+"–"+p[2]+"</h3><dl><dt>Imagem</dt><dd>"+p[3]+"</dd><dt>Som</dt><dd>"+p[4]+"</dd><dt>Texto em tela</dt><dd>"+p[5]+"</dd><dt>Locução</dt><dd>"+p[6]+"</dd><dt>Intenção</dt><dd>"+p[7]+"</dd></dl>"}
+PL.forEach(function(p,i){var b=el("button","seg",p[0]);b.style.flex=String(SEC[i]);b.style.background=COL[p[8]];b.setAttribute("aria-label","Plano "+p[0]+", "+p[1]+" a "+p[2]);b.onclick=function(){show(i)};tl.appendChild(b)});show(4);
+var arv=document.getElementById("arv");
+ARV.forEach(function(n){var h="<div class='tw' style='margin-bottom:12px'><table><thead><tr><th>"+n[0]+"</th><th class='n'>Nota</th><th>Decisão</th></tr></thead><tbody>";
+n[1].forEach(function(r){h+="<tr class='"+(r[2]?"win":"cut")+"'><td>"+r[0]+"</td><td class='n'>"+(r[1]==null?"—":r[1]+"<span class='bar' style='width:"+Math.round(r[1]*1.6)+"px'></span>")+"</td><td>"+r[3]+"</td></tr>"});arv.insertAdjacentHTML("beforeend",h+"</tbody></table></div>")});
+var cf=document.getElementById("conf");CONF.forEach(function(r){cf.insertAdjacentHTML("beforeend","<tr><td>"+r[0]+"</td><td><span class='pill "+r[1]+"'>"+r[1]+"</span></td><td>"+r[2]+"</td></tr>")});
+var pd=document.getElementById("pend");
+function ld(){try{return JSON.parse(localStorage.getItem("vitalos-60s-pend")||"{}")}catch(e){return {}}}
+function sv(o){try{localStorage.setItem("vitalos-60s-pend",JSON.stringify(o))}catch(e){}}
+var st=ld();PEND.forEach(function(r){var l=el("label","chk","<input type='checkbox' id='c-"+r[0]+"'><span><b>"+r[0]+"</b> · "+r[1]+"</span>");var c=l.querySelector("input");c.checked=!!st[r[0]];c.onchange=function(){st[r[0]]=c.checked;sv(st)};pd.appendChild(l)});
+(function(){var P=[[0,.1],[4,.1],[12,.3],[18,.45],[26,.55],[34,.65],[41,.8],[44,.95],[47,.6],[53,.3],[57,.5],[60,.05]];
+var X=function(t){return 40+t/60*580},Y=function(v){return 190-v*160};
+var d=P.map(function(p,i){return(i?"L":"M")+X(p[0])+","+Y(p[1])}).join(" ");var s="";
+[0,15,30,45,60].forEach(function(t){s+="<line x1='"+X(t)+"' x2='"+X(t)+"' y1='30' y2='190' stroke='currentColor' opacity='.12'/><text x='"+X(t)+"' y='208' text-anchor='middle'>"+t+" s</text>"});
+s+="<path d='"+d+"' fill='none' stroke='#C9A227' stroke-width='3' stroke-linejoin='round'/>";
+[[12,"nota 1"],[18,"nota 2"],[26,"nota 3"],[41,"nota 4"]].forEach(function(n){var v=P.filter(function(p){return p[0]===n[0]})[0][1];s+="<circle cx='"+X(n[0])+"' cy='"+Y(v)+"' r='4.5' fill='#C9A227'/><text x='"+X(n[0])+"' y='"+(Y(v)-10)+"' text-anchor='middle'>"+n[1]+"</text>"});
+document.getElementById("arc").innerHTML=s})();
+</script>
