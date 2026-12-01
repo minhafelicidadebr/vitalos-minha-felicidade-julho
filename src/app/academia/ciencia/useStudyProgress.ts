@@ -2,9 +2,8 @@
 // O escopo vem da sessão (conta + papel institucional) ou da persona de demonstração.
 // Enquanto a sessão carrega, nada é lido nem gravado (não mistura conta e demonstração).
 import { useCallback, useEffect, useState } from "react";
-import { usePersona } from "@/app/identity/persona-store";
+import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
 import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
-import { resolveRoleContext } from "@/engine/rbac/rbac";
 import {
   EMPTY_PROGRESS,
   parseProgress,
@@ -32,10 +31,14 @@ export function toStudyRole(roleId: string | null | undefined): StudyRole | null
 }
 
 export function useStudyScope(): StudyScope {
-  const { roleId: demoRoleId } = usePersona();
+  const ctx = useEffectiveRole();
   const { status, org } = useRealOrgSession();
-  const ctx = resolveRoleContext(status, org?.role, demoRoleId);
-  if (ctx.source === "pending")
+  // Duas leituras da sessão podem chegar em momentos diferentes: só segue quando concordam.
+  const pending =
+    ctx.source === "pending" ||
+    status === "loading" ||
+    (ctx.source === "session") !== (status === "ready" && !!org);
+  if (pending)
     return { ready: false, scope: null, institutional: false, role: null, orgName: null };
   const institutional = ctx.source === "session" && !!org;
   return {
