@@ -533,6 +533,14 @@ async function main() {
 
   // ── SST: síntese recusada, item fora do menu ──
   await loginLanding("sst.alfa@integ.test", "/sst", "P4");
+  await waitFor(cdp, "!!document.querySelector('[data-testid=sst-q1-review-shortcut]')", "atalho do SST para a revisão do Q1", 60000);
+  check("S0", "SST · /sst oferece o atalho para a revisão técnica do Q1", true);
+  await clickSel("[data-testid=sst-q1-review-shortcut] a");
+  await waitFor(cdp, "location.pathname === '/ivo-integral/preparar-q1'", "abertura da preparação do Q1 pelo SST", 30000);
+  await waitFor(cdp, "/Revisão técnica|Preparar avaliação Q1/.test(document.body.innerText)", "página de preparação do Q1", 30000);
+  const sstBack = await cdp.eval<string | null>("(() => { const a = [...document.querySelectorAll('a')].find(x => /Voltar ao painel/.test(x.textContent)); return a ? a.getAttribute('href') : null; })()");
+  check("S0b", "SST · \"Voltar\" da preparação leva de volta a /sst (não ao /painel)", sstBack === "/sst", String(sstBack));
+  check("S0c", "SST · a página não exibe o aviso antigo de revisão indisponível", !(await body()).includes("ainda não está disponível nesta área"));
   await go("/ivo-integral/sintese");
   await waitFor(cdp, hasRe("acesso restrito ao seu papel"), "recusa da síntese para SST");
   check("S1", "SST · síntese recusada", true);
@@ -545,6 +553,28 @@ async function main() {
       "[...document.querySelectorAll('a')].some(a => a.getAttribute('href') === '/ivo-integral/sintese' && a.offsetParent !== null)",
     )),
   );
+
+  // ── Beta (setor com 4 respostas, sem SST): fronteira e estado protegido no navegador ──
+  await loginLanding("rh.beta@integ.test", "/rh", "B0");
+  await go("/ivo-integral/q2");
+  await waitFor(cdp, "document.body.innerText.length > 200 && !/Conferindo/.test(document.body.innerText)", "leitura Q2 da Beta", 60000);
+  await Bun.sleep(1500);
+  const betaQ2 = await body();
+  check("B1", "RH Beta · a leitura do Q2 não mostra nome nem dados da organização Alfa", !/Alfa/.test(betaQ2), JSON.stringify(betaQ2.slice(0, 500)));
+  check("B2", "RH Beta · a página da Beta traz texto de limiar ou de leitura protegida (indicativo; a prova forte é X3, no servidor)", /prote|ainda n[aã]o|aguard|m[ií]nimo|n[aã]o publicad|sem leitura/i.test(betaQ2), "");
+  await go("/ivo-integral/acoes");
+  await Bun.sleep(2500);
+  const betaAcoes = await body();
+  check("B3", "RH Beta · ações não listam o plano da Alfa", !/Alfa/.test(betaAcoes), JSON.stringify(betaAcoes.slice(0, 300)));
+
+  // ── Operador da plataforma: observação do pouso (não afirma o destino; registra o que acontece) ──
+  const opLanding = await login("platform@integ.test");
+  console.log(`INFO O1 · operador da plataforma pousa em ${opLanding} (o login só resolve papéis com vínculo; ver matriz G10)`);
+  await go("/plataforma");
+  await waitFor(cdp, "document.body.innerText.length > 200", "página da plataforma", 60000);
+  await Bun.sleep(2000);
+  const opPage = await body();
+  check("O2", "operador · /plataforma abre com as funções de ativação e convite", /Primeiro administrador|Habilitar|M[óo]dulos|convite/i.test(opPage), opPage.replace(/s+/g, " ").slice(0, 120));
 }
 
 try {

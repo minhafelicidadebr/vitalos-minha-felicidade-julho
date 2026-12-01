@@ -52,6 +52,6 @@ Dirige um Edge headless por CDP (sem dependência nova), só em loopback, e cobr
 bun run e2e:integ:full
 ```
 
-`run-all.ts` recria a pilha (`reset.sh`), inicia o app sem `.env` em 127.0.0.1:8094, roda as jornadas na ordem `onboarding`, `mo2`, `q1-review`, `invite-revoke`, `ondas-authz` e `browser`, e **sempre** derruba a pilha e remove `.env.integ` ao final, mesmo com falha. Primeira execução completa (01/12/2026): 155 verificações, cerca de 5 minutos, saída 0. Com falha, a saída é 1 e a limpeza continua total.
+`run-all.ts` recria a pilha (`reset.sh`), inicia o app sem `.env` em 127.0.0.1:8094, roda as jornadas na ordem `onboarding`, `mo2`, `q1-review`, `invite-revoke`, `ondas-authz`, `respondent` (colaborador responde ao Q2 pelo link anônimo, no navegador) e `browser`, e **sempre** derruba a pilha e remove `.env.integ` ao final, mesmo com falha. Primeira execução completa (01/12/2026): 155 verificações, cerca de 5 minutos, saída 0 (antes do `respondent` e das verificações de SST, Beta e operador no `browser`). A jornada `respondent` abre uma onda própria (rótulo `RESP-…`), pois o plano Piloto limita as ondas por mês; repetida na mesma pilha, reaproveita a onda e revoga o link anterior. Com falha, a saída é 1 e a limpeza continua total.
 
 Opções: `--keep` (mantém pilha e app para depurar; derrube depois) e `--only=mo2,browser` (só algumas jornadas; as que dependem do `mo2` falham sem ele). Exige Docker em execução e `sh` no PATH.

@@ -28,6 +28,7 @@ const JOURNEYS = [
   "q1-review",
   "invite-revoke",
   "ondas-authz",
+  "respondent",
   "browser",
 ] as const;
 const file = (j: string) => join(here, j === "browser" ? "browser-journey.ts" : `${j}-journey.ts`);
