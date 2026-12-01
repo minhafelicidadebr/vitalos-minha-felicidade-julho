@@ -16,6 +16,8 @@ export interface StudySource {
   observed: string;
   limits: string;
   verified: string;
+  /** Resumo lido numa fonte aberta? Se falso, nenhum efeito ou direção é afirmado (limite ao que o título sustenta). */
+  abstractChecked: boolean;
 }
 
 export interface Choice {
@@ -64,12 +66,14 @@ export const KILLINGSWORTH_2010: StudySource = {
     "Matthew A. Killingsworth e Daniel T. Gilbert, 2010 · Science, 330(6006), 932 · amostragem de experiências por aplicativo",
   url: "https://doi.org/10.1126/science.1192439",
   investigated:
-    "Com que frequência a mente das pessoas se afasta da atividade em curso e como isso se relaciona com o bem-estar relatado no mesmo momento, por meio de perguntas enviadas ao celular ao longo do dia.",
+    "Com que frequência as pessoas pensam no que não está acontecendo e como isso se relaciona com o que sentem, usando uma tecnologia de celular que amostra pensamentos, sentimentos e ações ao longo do dia.",
   observed:
-    "A divagação da mente foi frequente durante atividades variadas, e os momentos de divagação estiveram associados a relatos de menor bem-estar.",
+    "Pensar no que não estava acontecendo foi quase tão frequente quanto pensar no que estava acontecendo, e isso esteve tipicamente associado a se sentir pior.",
   limits:
-    "É um estudo de associação com voluntários que usaram um aplicativo. Não estudou interrupções no trabalho, desempenho, notificações nem condições organizacionais, e não testou nenhuma das ações deste caso.",
-  verified: "Metadados conferidos no Crossref em 30/11/2026.",
+    "Os dados vêm de relatos amostrados pelo celular. O estudo não tratou de interrupções no trabalho, desempenho, notificações nem condições organizacionais, e não testou nenhuma das ações deste caso.",
+  verified:
+    "Metadados conferidos no Crossref e resumo conferido no Europe PMC em 30/11/2026. O texto completo não foi lido.",
+  abstractChecked: true,
 };
 
 export const GOLLWITZER_SHEERAN_2006: StudySource = {
@@ -78,12 +82,14 @@ export const GOLLWITZER_SHEERAN_2006: StudySource = {
     "Peter M. Gollwitzer e Paschal Sheeran, 2006 · Advances in Experimental Social Psychology, 38, 69–119 · meta-análise",
   url: "https://doi.org/10.1016/S0065-2601(06)38002-1",
   investigated:
-    "Se formular intenções de implementação, planos no formato “se a situação X acontecer, então farei Y”, se relaciona com alcançar metas, reunindo resultados de muitos estudos.",
+    "Os efeitos e os processos das intenções de implementação, planos no formato “se a situação X acontecer, então farei Y”, na realização de metas, reunidos numa meta-análise (escopo conforme o título).",
   observed:
-    "Na média dos estudos reunidos, quem formulou planos se–então alcançou mais as metas do que quem só declarou a intenção, com variação entre contextos.",
+    "Resultado ainda não conferido: o resumo não pôde ser lido nesta fase, então a VitalOS não afirma direção nem tamanho de efeito.",
   limits:
-    "Os estudos tratam sobretudo de metas individuais em contextos de pesquisa, saúde e estudo. A meta-análise não testou acordos de equipe, revisões de prioridade no trabalho nem o formato WOOP usado neste exercício.",
-  verified: "Metadados conferidos no Crossref em 30/11/2026.",
+    "Trata de metas individuais; não é um estudo de acordos de equipe, de revisões de prioridade no trabalho nem do formato WOOP usado neste exercício. Os detalhes de amostra e contexto dependem da leitura do texto.",
+  verified:
+    "Metadados conferidos no Crossref em 30/11/2026. Resumo não conferido: Crossref, Europe PMC e OpenAlex não o trazem e a página do editor exige acesso.",
+  abstractChecked: false,
 };
 
 export const CATALOG: readonly CatalogRecord[] = [
@@ -99,7 +105,7 @@ export const CATALOG: readonly CatalogRecord[] = [
     theme: "organizar-foco",
     sources: [KILLINGSWORTH_2010],
     supportedClaims: [
-      "A divagação da mente é frequente e, no estudo, esteve associada a menor bem-estar relatado no momento.",
+      "Pensar no que não está acontecendo foi quase tão frequente quanto pensar no que estava e, no estudo, esteve tipicamente associado a se sentir pior.",
     ],
     hypotheses: [
       "Interrupções por vários canais e prioridades sobrepostas podem dificultar o foco da equipe: hipótese a investigar no Q1, não conclusão do estudo.",
@@ -123,7 +129,7 @@ export const CATALOG: readonly CatalogRecord[] = [
     theme: "tirar-prioridade-do-papel",
     sources: [GOLLWITZER_SHEERAN_2006],
     supportedClaims: [
-      "Planos no formato se–então estiveram associados, em média, a maior alcance de metas do que só declarar a intenção.",
+      "A fonte é uma meta-análise sobre efeitos e processos de planos se–então na realização de metas; o resultado ainda precisa ser conferido no texto antes de aprovar qualquer afirmação de efeito.",
     ],
     hypotheses: [
       "Um acordo de equipe no formato se–então, com responsável e revisão, pode tornar a decisão sobre urgências mais previsível: hipótese pedagógica inspirada em WOOP, não testada pela fonte.",
@@ -351,7 +357,7 @@ export const SE_ENTAO = {
       "Passar de um combinado vago para um acordo que diz quem faz o quê, em que situação, e quando revisar.",
     q2: "Na passagem do Q2 para a ação, ajuda a escrever ações com responsável e indicador de execução.",
     allows:
-      "A fonte sustenta planos se–então para metas individuais. Aplicar o formato a acordos de equipe é adaptação didática.",
+      "A fonte é uma meta-análise sobre planos se–então e realização de metas individuais; o resultado ainda será conferido no texto. Aplicar o formato a acordos de equipe é adaptação didática.",
   },
   wishes: [
     {

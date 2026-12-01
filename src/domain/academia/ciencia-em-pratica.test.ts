@@ -16,6 +16,16 @@ describe("catálogo Ciência em prática", () => {
       expect(THEMES.some((t) => t.id === c.theme)).toBe(true);
     }
   });
+  test("fonte sem resumo conferido não afirma direção nem tamanho de efeito", () => {
+    for (const c of CATALOG)
+      for (const s of c.sources) {
+        if (s.abstractChecked) continue;
+        const text = [s.observed, ...c.supportedClaims].join(" ");
+        expect(text).not.toMatch(/alcanç(ou|aram) mais|associad|aument|reduz|melhor(a|ou)/i);
+        expect(s.observed).toMatch(/não conferido/i);
+      }
+    expect(CATALOG.some((c) => c.sources.some((s) => !s.abstractChecked))).toBe(true);
+  });
   test("sem afirmação de efeito garantido, percentual ou conclusão clínica", () => {
     const text = JSON.stringify({ CATALOG, RADAR, SE_ENTAO });
     expect(text).not.toMatch(/garante|comprovad[oa] que|cientificamente provado|\d+\s?%/i);

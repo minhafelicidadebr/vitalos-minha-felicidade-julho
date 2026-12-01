@@ -156,6 +156,13 @@ export function EvidenceDialog({
           ))}
         </ul>
       </div>
+      {!s.abstractChecked && (
+        <p role="note" className="rounded-xl border border-amber-500/50 bg-amber-500/5 p-3 text-sm">
+          <strong>Ficha pendente de conferência científica.</strong> O resumo desta fonte ainda não
+          foi lido, por isso nenhum efeito é afirmado aqui. Use o exercício como prática, não como
+          prova.
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">
         {s.verified} Versão da ficha {record.version}.
       </p>
