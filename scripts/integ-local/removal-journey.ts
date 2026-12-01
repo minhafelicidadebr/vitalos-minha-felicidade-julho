@@ -158,5 +158,53 @@ check("R7", "nenhuma conta de login da Beta restou no serviço de autenticação
 const alfaAfter = counts(alfa, alfaWaves);
 check("R8", "a Alfa permaneceu intacta (mesmas contagens antes e depois)", JSON.stringify(alfaBefore) === JSON.stringify(alfaAfter), `${sum(alfaAfter)} registros`);
 
+// ── Aposentadoria: a organização de teste (Gama, que aceitou um primeiro convite) fica; tudo o que é removível sai ──
+const gama = (q("select id from organizations where slug like 'gama-%' order by created_at desc limit 1;")[0] ?? "").trim();
+if (!UUID.test(gama)) throw new Error("organização Gama ausente: execute first-rh antes");
+const gamaWaves = waveIdsOf(gama);
+const gamaUsers = q(`select id from profiles where org_id = '${gama}';`);
+const gamaBefore = counts(gama, gamaWaves);
+const alfaBefore2 = counts(alfa, alfaWaves);
+console.log(`INFO A0 · Gama antes: ${Object.entries(gamaBefore).filter(([, n]) => n > 0).map(([k, n]) => k + "=" + n).join(", ")}`);
+const KEEP = new Set(["first_admin_invites"]);
+const retirePlan: string[] = [];
+const retireTables: string[] = [];
+const retireSeen = new Set<string>();
+function walkKeep(table: string, where: string, depth = 0) {
+  if (KEEP.has(table)) return;
+  const key = `${table}|${where}`;
+  if (retireSeen.has(key) || depth > 8) return;
+  retireSeen.add(key);
+  for (const f of fkChildren(table)) if (f.n === 1) walkKeep(f.child, `${f.col} in (select ${f.parentCol} from ${table} where ${where})`, depth + 1);
+  retirePlan.push(`delete from ${table} where ${where};`);
+  if (!retireTables.includes(table)) retireTables.push(table);
+}
+for (const f of fkChildren("organizations")) if (f.n === 1) walkKeep(f.child, `${f.col} in (select ${f.parentCol} from organizations where id = '${gama}')`, 1);
+const gamaWaveList = gamaWaves.map((w) => `'${w}'`).join(",");
+for (const t of [...new Set([...orgTables, ...waveTables])].filter((t) => !retireTables.includes(t) && !KEEP.has(t))) {
+  const conds: string[] = [];
+  if (orgTables.includes(t)) conds.push(`org_id = '${gama}'`);
+  if (waveTables.includes(t) && gamaWaves.length) conds.push(`wave_id in (${gamaWaveList})`);
+  if (conds.length) retirePlan.push(`delete from public."${t}" where ${conds.join(" or ")};`);
+}
+const retire = sql(`begin; ${retirePlan.join(" ")} commit;`);
+check("A1", "aposentadoria: a remoção de tudo, menos a organização e os convites imutáveis, é aceita sem privilégio, numa transação", retire.ok, retire.ok ? "" : retire.out.replace(/s+/g, " ").slice(0, 300));
+const gamaErrs: string[] = [];
+for (const id of gamaUsers) {
+  const r = await admin.auth.admin.deleteUser(id);
+  if (r.error) gamaErrs.push(r.error.message.slice(0, 80));
+}
+const authRefs = q("select count(*) from pg_constraint where contype = 'f' and confrelid = 'auth.users'::regclass and confdeltype in ('a', 'r');")[0];
+const gamaAuthLeft = (await Promise.all(gamaUsers.map(async (id) => !!(await admin.auth.admin.getUserById(id)).data?.user))).filter(Boolean).length;
+console.log(`INFO A2b · chaves sem cascata que apontam para auth.users: ${authRefs} (inclui issued_by e accepted_by do convite imutável)`);
+check("A2", "aposentadoria: a conta de login do primeiro administrador NÃO sai (o convite imutável a referencia): resíduo esperado e identificável", gamaErrs.length === gamaUsers.length && gamaAuthLeft === gamaUsers.length, `contas que permaneceram: ${gamaAuthLeft}/${gamaUsers.length}; erro: ${gamaErrs[0] ?? "nenhum"}`);
+const gamaAfter = counts(gama, gamaWaves);
+const kept = Object.entries(gamaAfter).filter(([, n]) => n > 0).map(([k, n]) => `${k}=${n}`);
+check("A3", "aposentadoria: o que resta da organização é só o convite imutável (e a própria organização)", kept.length === 1 && kept[0].startsWith("first_admin_invites.org_id="), kept.join(", "));
+check("A4", "aposentadoria: a organização continua existindo, sem perfis", q(`select count(*) from organizations where id = '${gama}';`)[0] === "1" && Number(q(`select count(*) from profiles where org_id = '${gama}';`)[0]) === 0);
+const gamaReuse = q(`select count(*) from first_admin_invites where org_id = '${gama}' and accepted_at is not null;`)[0];
+console.log(`INFO A5 · convite aceito preservado: ${gamaReuse}; a organização aposentada mantém o nome e o identificador (sem sinal de estado no schema)`);
+check("A6", "aposentadoria: a Alfa permaneceu intacta", JSON.stringify(alfaBefore2) === JSON.stringify(counts(alfa, alfaWaves)));
+
 console.log(failures ? `\nRemoção: ${failures} falha(s).` : "\nRemoção: todas as verificações passaram.");
 process.exit(failures ? 1 : 0);
