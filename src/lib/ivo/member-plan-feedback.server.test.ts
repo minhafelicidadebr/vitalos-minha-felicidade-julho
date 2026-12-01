@@ -81,6 +81,35 @@ describe("C2 · devolutiva coletiva para membros", () => {
     }
   });
 
+  test("todo membro recebe 'o que foi observado' e 'o que ainda precisa ser avaliado', sem execução nem evidência", async () => {
+    for (const t of ["t-colab", "t-lider", "t-embaixador", "t-rh"]) {
+      const r = await loadMemberPlanFeedback({ accessToken: t }, deps());
+      expect(r.ok).toBe(true);
+      if (!r.ok) continue;
+      expect(r.followUp).toMatchObject({
+        cycle: "2026-T4",
+        observed: { title: "O que foi observado", rows: [] },
+        toEvaluate: { title: "O que ainda precisa ser avaliado", rows: [] },
+      });
+      expect(r.followUp!.observed.message).toContain("Ainda não há comparação");
+      expect(r.followUp!.toEvaluate.message).toContain("não que algo melhorou");
+      const text = JSON.stringify(r.followUp);
+      for (const forbidden of ["evidência(s)", "em execução", "Fulana", "Encontros", "u-lider", "Título", "Operações"]) {
+        expect(text).not.toContain(forbidden);
+      }
+    }
+  });
+
+  test("sem plano ativo ou encerrado visível, não há devolutiva a complementar (followUp nulo)", async () => {
+    const d = deps();
+    const base = d.ledger as unknown as { loadFibtLedger: (o: string) => Promise<FibtLedgerSnapshot> };
+    const only = {
+      loadFibtLedger: async (o: string) => ({ ...(await base.loadFibtLedger(o)), plans: [], items: [] }),
+    } as unknown as FibtActionLedgerStore;
+    const r = await loadMemberPlanFeedback({ accessToken: "t-colab" }, { ...d, ledger: only });
+    expect(r).toMatchObject({ ok: true, plans: [], followUp: null });
+  });
+
   test("outra empresa sem módulo e sessão inválida não leem nada", async () => {
     expect(await loadMemberPlanFeedback({ accessToken: "t-beta" }, deps())).toMatchObject({ ok: false, category: "module_disabled" });
     expect(await loadMemberPlanFeedback({ accessToken: "t-invalido-qualquer" }, deps())).toMatchObject({ ok: false, category: "unauthenticated" });

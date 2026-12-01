@@ -177,6 +177,15 @@ async function main() {
       !/Liderança da equipe|Ação sintética|accountable|evidência de execução/i.test(feedback),
     feedback.replace(/\s+/g, " ").slice(0, 140),
   );
+  check(
+    "D2",
+    "a devolutiva traz 'O que foi observado' e 'O que ainda precisa ser avaliado', sem execução nem evidência",
+    /O que foi observado/.test(feedback) &&
+      /O que ainda precisa ser avaliado/.test(feedback) &&
+      /Ainda não há comparação/.test(feedback) &&
+      /não que algo melhorou/.test(feedback) &&
+      !/evidência\(s\)|Plano de ação do ciclo ativado/i.test(feedback),
+  );
 
   await go("/academia/ciencia?estudo=radar-atencao");
   await waitFor(cdp, has("Examinar o caso"), "abertura do Radar");
@@ -360,7 +369,12 @@ async function main() {
   // ── Larguras: sem rolagem horizontal ──
   for (const w of [320, 375, 768, 1440]) {
     await viewport(cdp, w, 900, w < 768);
-    for (const path of ["/academia/ciencia", "/academia/ciencia?estudo=plano-se-entao", "/lider"]) {
+    for (const path of [
+      "/academia/ciencia",
+      "/academia/ciencia?estudo=plano-se-entao",
+      "/lider",
+      "/diario",
+    ]) {
       await go(path);
       await Bun.sleep(1200);
       check(`W${w}`, `${path} sem rolagem horizontal`, !(await overflow()));
