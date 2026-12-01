@@ -67,7 +67,7 @@ async function pressEscape() {
   });
 }
 
-async function login(email: string) {
+async function login(email: string): Promise<string> {
   const r = await admin.auth.admin.generateLink({
     type: "magiclink",
     email,
@@ -82,7 +82,9 @@ async function login(email: string) {
     `sessão de ${email}`,
     60000,
   );
+  await waitFor(cdp, "location.pathname !== '/auth/callback'", `pouso de ${email}`, 60000);
   await Bun.sleep(800);
+  return cdp.eval<string>("location.pathname");
 }
 
 /** Grava um progresso sintético no escopo da sessão atual (só para chegar a uma tela sem repetir todo o fluxo). */
@@ -135,6 +137,12 @@ const stageLinks = () =>
     "[...document.querySelectorAll('nav[aria-label^=\"Onde isso entra\"] a')].map(a => a.textContent.trim()).join(' | ')",
   );
 
+/** Login pelo link mágico e conferência do destino de pouso do papel (resolveAuthDestination). */
+async function loginLanding(email: string, expected: string, id: string) {
+  const landed = await login(email);
+  check(id, `login pousa em ${expected} (${email.split("@")[0]})`, landed === expected, landed);
+}
+
 async function go(path: string) {
   await navigate(cdp, `${APP}${path}`);
 }
@@ -144,7 +152,7 @@ async function main() {
   await viewport(cdp, 1280, 900, false);
 
   // ── Colaborador: recusa da síntese, Radar de Atenção, retomada, diálogo, armazenamento ──
-  await login("colab.alfa@integ.test");
+  await loginLanding("colab.alfa@integ.test", "/colaborador", "P1");
   await go("/ivo-integral/sintese");
   await waitFor(cdp, hasRe("acesso restrito ao seu papel"), "recusa da síntese para colaborador");
   check("C1", "colaborador · síntese recusada com a mensagem do shell", true);
@@ -277,7 +285,7 @@ async function main() {
   );
 
   // ── Liderança: painel, ordem, ausência de demonstração, progresso isolado, menu mobile ──
-  await login("lider.alfa@integ.test");
+  await loginLanding("lider.alfa@integ.test", "/lider", "P2");
   const seen = new Set<string>();
   await cdp.send("Page.navigate", { url: `${APP}/lider` });
   const t0 = Date.now();
@@ -420,7 +428,7 @@ async function main() {
   await cdp.eval("localStorage.setItem('vita.theme', 'dark')");
 
   // ── RH: elo com a preparação do Q1 ──
-  await login("rh.alfa@integ.test");
+  await loginLanding("rh.alfa@integ.test", "/rh", "P3");
   await seedProgress("RH_ADMIN", "radar-atencao", 5, true);
   await go("/academia/ciencia?estudo=radar-atencao");
   await waitFor(cdp, has("Estudo concluído."), "painel de conclusão do Radar para RH");
@@ -433,7 +441,7 @@ async function main() {
   );
 
   // ── SST: síntese recusada, item fora do menu ──
-  await login("sst.alfa@integ.test");
+  await loginLanding("sst.alfa@integ.test", "/sst", "P4");
   await go("/ivo-integral/sintese");
   await waitFor(cdp, hasRe("acesso restrito ao seu papel"), "recusa da síntese para SST");
   check("S1", "SST · síntese recusada", true);

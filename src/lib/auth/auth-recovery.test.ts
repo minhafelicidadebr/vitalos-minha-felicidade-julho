@@ -1,5 +1,6 @@
 import { expect, mock, test } from "bun:test";
-import { resolveAuthDestination, withAuthDeadline } from "./auth-recovery";
+import { ROLE_HOME } from "@/app/shell/AppShell";
+import { ENTERPRISE_LOGIN_HOME, resolveAuthDestination, withAuthDeadline } from "./auth-recovery";
 
 const session = async () => ({ user: { id: "synthetic-user" } });
 test("erro retornado na consulta não vira ausência de perfil nem onboarding", async () => {
@@ -52,6 +53,38 @@ for (const role of ["RH_ADMIN", "DIRETOR", "SST", "COLABORADOR", "UNKNOWN"])
       to: ["RH_ADMIN", "DIRETOR", "SST"].includes(role) ? "/rh" : "/colaborador",
     });
   });
+for (const [role, to] of Object.entries({
+  LIDER_EQUIPE: "/lider",
+  SST_PROFISSIONAL: "/sst",
+  CIPA_MEMBRO: "/sst",
+  CHRO: "/rh",
+  C_LEVEL: "/clevel",
+  HOLDING_ADMIN: "/holding",
+  EMBAIXADOR: "/embaixador",
+}))
+  test(`login pousa na casa do papel empresarial ${role}`, async () => {
+    expect(
+      await resolveAuthDestination({
+        session,
+        profile: async () => ({ data: { role }, error: null }),
+      }),
+    ).toEqual({ kind: "ready", to });
+  });
+test("o pouso do login espelha ROLE_HOME para todo papel empresarial listado", () => {
+  for (const [role, to] of Object.entries(ENTERPRISE_LOGIN_HOME)) {
+    expect({ role, to }).toEqual({ role, to: ROLE_HOME[role] });
+  }
+});
+test("papel herdado de protótipo não pega atalho por nome de propriedade do objeto", async () => {
+  for (const role of ["constructor", "__proto__", "toString"]) {
+    expect(
+      await resolveAuthDestination({
+        session,
+        profile: async () => ({ data: { role }, error: null }),
+      }),
+    ).toEqual({ kind: "ready", to: "/colaborador" });
+  }
+});
 test("retorno legítimo conserva query; retorno externo nunca é destino", async () => {
   const profile = async () => ({ data: { role: "RH_ADMIN" }, error: null });
   expect(await resolveAuthDestination({ session, profile }, "/rh/convites?token=ficticio")).toEqual(
