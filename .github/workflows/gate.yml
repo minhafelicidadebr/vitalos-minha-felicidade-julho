@@ -32,11 +32,13 @@
 
 name: gate
 
+# pull_request SEM filtro de base: PRs empilhados (base != main, como #84 -> #85 -> #86) também
+# precisam do gate. Com `branches: [main]` eles ficavam sem nenhum check (achado de 30/11/2026).
+# O job é inerte (sem secrets, URLs .invalid), então rodar em qualquer PR não amplia acesso.
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 env:
   # Contrato de ambiente — a única combinação que o CI pode assumir.
