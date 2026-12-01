@@ -56,6 +56,7 @@ export function CienciaHub({
 
   return (
     <section
+      data-ciencia
       aria-labelledby="ciencia-titulo"
       className="space-y-4 rounded-3xl border border-primary/25 bg-card p-5 shadow-sm sm:p-7"
     >

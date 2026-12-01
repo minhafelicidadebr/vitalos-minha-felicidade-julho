@@ -5,6 +5,7 @@ import { GraduationCap } from "lucide-react";
 import { useLiveEconomy } from "@/app/gamification/use-live-economy";
 import { useRecognition } from "@/app/gamification/use-recognition";
 import { useRealOrgSession, type RealOrgSession } from "@/app/identity/useRealOrgSession";
+import { MeuAprendizadoCard } from "@/app/academia/ciencia/MeuAprendizadoCard";
 import { useParticipationSync } from "@/app/identity/useParticipationSync";
 import { useParticipationLedger } from "@/engine/gamification/participation-store";
 import {
@@ -89,6 +90,9 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
               <ContextualHelp entry={HELP_COLABORADOR_ACADEMIA} roleId={org.role} size="sm" />
             </div>
           </div>
+          <div className="mb-4">
+            <MeuAprendizadoCard />
+          </div>
           <div className="flex flex-wrap gap-3">
             <StatChip label="Práticas registradas" value={`${summary.eventCount}`} />
             <StatChip label="Conquistas" value={`${earnedBadges}/${summary.badges.length}`} />
@@ -98,12 +102,6 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
             className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
           >
             Continuar na Academia →
-          </Link>
-          <Link
-            to="/academia/ciencia"
-            className="ml-1 mt-4 inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-medium text-primary underline underline-offset-4"
-          >
-            Ciência em prática: meu aprendizado
           </Link>
         </motion.div>
       ) : (
