@@ -28,6 +28,7 @@ import {
 import { AppShell } from "@/app/shell/AppShell";
 import { usePack } from "@/engine/pack";
 import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
+import { supabase } from "@/integrations/supabase/client";
 import {
   listPackWaveLifecycles,
   transitionWave,
@@ -123,11 +124,19 @@ const SEAL_OUTCOME_COPY: Record<string, { text: string; tone: "good" | "warn" }>
 type LoadState =
   | { state: "loading" }
   | { state: "error" }
-  | { state: "ready"; waves: WaveLifecycleSummary[] };
+  | { state: "denied"; reason: string }
+  | { state: "ready"; waves: WaveLifecycleSummary[]; canOperate: boolean; mode: "session" | "demo" };
+
+// O servidor decide quem é e o que pode fazer a partir da SESSÃO (P0-04): a tela só manda o token,
+// nunca papel nem organização. Sem sessão, o painel é a demonstração em leitura.
+async function getAccessToken(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token ?? null;
+}
 
 function OndasPage() {
   const { packId, t } = usePack();
-  const { roleId } = useEffectiveRole();
+  const { source } = useEffectiveRole();
   const [load, setLoad] = useState<LoadState>({ state: "loading" });
   const [pendingWave, setPendingWave] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ waveId: string; msg: string; ok: boolean } | null>(
@@ -135,11 +144,20 @@ function OndasPage() {
   );
 
   const refresh = useCallback(() => {
+    // Enquanto a sessão não respondeu, não decide nada (a persona salva não vale como autoridade).
+    if (source === "pending") return;
     setLoad({ state: "loading" });
-    void listPackWaveLifecycles({ data: { packId } })
-      .then((waves) => setLoad({ state: "ready", waves: waves ?? [] }))
+    void (async () => {
+      const accessToken = source === "session" ? ((await getAccessToken()) ?? undefined) : undefined;
+      return listPackWaveLifecycles({ data: { packId, accessToken } });
+    })()
+      .then((res) =>
+        res?.ok
+          ? setLoad({ state: "ready", waves: res.waves ?? [], canOperate: res.canOperate, mode: res.mode })
+          : setLoad({ state: "denied", reason: res?.reason ?? "Acesso não autorizado." }),
+      )
       .catch(() => setLoad({ state: "error" }));
-  }, [packId]);
+  }, [packId, source]);
 
   useEffect(() => {
     refresh();
@@ -147,11 +165,15 @@ function OndasPage() {
 
   const handleAction = useCallback(
     (waveId: string, action: WaveLifecycleAction) => {
-      // Sem papel resolvido não há autoria para registrar na transição.
-      if (!roleId) return;
+      // A autoria da transição é a da sessão, resolvida no servidor; sem sessão não há o que registrar.
+      if (source !== "session") return;
       setPendingWave(waveId);
       setFeedback(null);
-      void transitionWave({ data: { waveId, action, actorRole: roleId } })
+      void (async () => {
+        const accessToken = await getAccessToken();
+        if (!accessToken) throw new Error("sem_sessao");
+        return transitionWave({ data: { waveId, action, accessToken } });
+      })()
         .then((result) => {
           if (result?.ok) {
             setFeedback({
@@ -171,7 +193,7 @@ function OndasPage() {
         .catch(() => setFeedback({ waveId, msg: "Falha ao aplicar a ação.", ok: false }))
         .finally(() => setPendingWave(null));
     },
-    [roleId, refresh],
+    [source, refresh],
   );
 
   const indexLabel = t("index", "IVO");
@@ -249,6 +271,16 @@ function OndasPage() {
           </div>
         )}
 
+        {load.state === "denied" && (
+          <div
+            role="alert"
+            className="rounded-xl border border-amber-400/40 bg-amber-50 px-5 py-6 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200"
+          >
+            <p className="font-medium">Este painel não está disponível para a sua conta.</p>
+            <p className="mt-1 text-sm">{load.reason}</p>
+          </div>
+        )}
+
         {load.state === "ready" && load.waves.length === 0 && (
           <div className="rounded-xl border border-border/50 bg-card/40 px-5 py-10 text-center text-muted-foreground">
             <Radio className="mx-auto h-8 w-8 opacity-40" aria-hidden />
@@ -267,6 +299,18 @@ function OndasPage() {
 
         {load.state === "ready" && load.waves.length > 0 && (
           <>
+            <p
+              className="rounded-lg border border-border/50 bg-secondary/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground"
+              data-testid="ondas-notice"
+            >
+              <ShieldCheck className="mr-1 inline h-3.5 w-3.5 align-text-bottom" aria-hidden />
+              Estado de exemplo: as ondas abaixo ilustram o ciclo e as ações não são gravadas.{" "}
+              {load.mode === "demo"
+                ? "Você está na demonstração, em leitura. Entre com a conta de RH da sua organização para operar."
+                : load.canOperate
+                  ? "Seu papel opera o ciclo; cada ação registra o seu papel, vindo da sessão."
+                  : "Seu papel consulta o painel; operar o ciclo é com o RH da organização."}
+            </p>
             <WaveSummaryStrip waves={load.waves} />
             <div className="grid items-start gap-5 lg:grid-cols-2">
               {load.waves.map((wave, i) => (
@@ -276,6 +320,7 @@ function OndasPage() {
                   index={i}
                   indexLabel={indexLabel}
                   pending={pendingWave === wave.waveId}
+                  canOperate={load.canOperate}
                   feedback={feedback?.waveId === wave.waveId ? feedback : null}
                   onAction={handleAction}
                 />
@@ -341,6 +386,7 @@ function WaveCard({
   index,
   indexLabel,
   pending,
+  canOperate,
   feedback,
   onAction,
 }: {
@@ -348,6 +394,7 @@ function WaveCard({
   index: number;
   indexLabel: string;
   pending: boolean;
+  canOperate: boolean;
   feedback: { msg: string; ok: boolean } | null;
   onAction: (waveId: string, action: WaveLifecycleAction) => void;
 }) {
@@ -430,7 +477,7 @@ function WaveCard({
       )}
 
       {/* Ações do gestor */}
-      {wave.availableActions.length > 0 && (
+      {canOperate && wave.availableActions.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2">
           {wave.availableActions.map((action) => {
             const am = ACTION_META[action];

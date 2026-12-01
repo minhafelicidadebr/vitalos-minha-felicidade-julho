@@ -23,7 +23,8 @@ import { usePersona } from "@/app/identity/persona-store";
 import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
 import { supabase } from "@/integrations/supabase/client";
 import { usePack } from "@/engine/pack";
-import { navForRole, resolveEffectiveRoleId } from "@/engine/rbac/rbac";
+import { navForRole, resolveEffectiveRoleId, type NavItemDef } from "@/engine/rbac/rbac";
+import { routeGuardNavId } from "@/engine/rbac/route-policy";
 import { useA11y } from "./A11yProvider";
 import {
   DropdownMenu,
@@ -73,6 +74,7 @@ const NAV_ROUTES: Record<string, string> = {
   cycle_close: "/fechamento",
   cycle_book: "/livro-do-ciclo",
   action_plan: "/plano-acao",
+  synthesis: "/ivo-integral/sintese",
   lab: "/lab",
   impact: "/impacto",
   experiments: "/experimentos",
@@ -192,6 +194,7 @@ const NAV_GROUPS: NavGroupDef[] = [
       "priorities",
       "forecast",
       "action_plan",
+      "synthesis",
       "copilot",
       "missions",
       "recognition",
@@ -326,7 +329,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [personaOpen, setPersonaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const guardedNavId = DEMO_ROUTE_POLICIES[pathname];
+  // 0.3b: a política vem do `roles` de cada item do pack (route-policy). As duas rotas fixas continuam
+  // valendo para qualquer pack (falha fechada quando o pack não tem o item).
+  const guardedNavId =
+    DEMO_ROUTE_POLICIES[pathname] ??
+    routeGuardNavId(pack?.navigation as unknown as NavItemDef[] | undefined, NAV_ROUTES, pathname);
 
   // Portão de demonstração — fronteira única entre a landing pública e o app
   // de showcase. Até a sessão HttpOnly ser conferida no servidor, o acesso

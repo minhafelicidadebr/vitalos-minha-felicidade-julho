@@ -1,7 +1,7 @@
 {
   "generatedFor": "supabase/migrations",
-  "migrationCount": 74,
-  "rollupSha256": "1c41ac999f06ebfe805500150147342c77b02e6ebb75ca51cc898f30fee84fab",
+  "migrationCount": 75,
+  "rollupSha256": "784deed8cfc740a8601fc362ba0a2e4230cc36b651cb6803a974ada5dce0b787",
   "migrations": [
     {
       "order": 1,
@@ -446,6 +446,12 @@
       "name": "20261121120000_reserve_member_invite_atomic.sql",
       "sha256": "348b064cea520cbcc3663dac11ef4e57fcdee3992549cea01a4a2c6491f4fb7f",
       "bytes": 5929
+    },
+    {
+      "order": 75,
+      "name": "20261128120000_member_invite_revoke_reissue.sql",
+      "sha256": "66c6e53855a78c5eebe72671f434a2aa881a21548668af1867322f15b62e78ac",
+      "bytes": 15752
     }
   ]
 }

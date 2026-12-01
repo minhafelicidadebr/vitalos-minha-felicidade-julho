@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { HomeBoundaryNotice } from "@/app/identity/HomeBoundaryNotice";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Waves, ArrowRight, ShieldCheck, BookOpen, ClipboardList } from "lucide-react";
@@ -56,6 +57,8 @@ function RealRHDashboard({ org }: { org: { orgId: string; orgName: string; role:
         <h1 className="mt-1 break-words font-serif text-2xl text-foreground">{org.orgName}</h1>
         <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground"><ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />Ambiente institucional da sua organização. Habilitação do módulo, coleta e publicação são etapas distintas.</p>
       </motion.div>
+
+      <HomeBoundaryNotice role={org.role} here="/rh" panelOwner="do RH" />
 
       {/* Estado institucional e publicação Q2 vêm do contrato autorizado por módulo. */}
       <InstitutionalModules key={org.orgId} />

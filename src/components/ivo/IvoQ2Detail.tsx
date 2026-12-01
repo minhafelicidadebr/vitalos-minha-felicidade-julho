@@ -1,6 +1,9 @@
 import type { IvoQ2Sector, IvoQ2SectorGroup, IvoQ2View } from "@/lib/ivo/ivo-views";
 import { FIBT_MANAGER_PANEL_ROUTE } from "@/domain/ivo/lens-catalog";
 import { Fingerprint, Shield, Info } from "lucide-react";
+import { employeeVoiceEvidence } from "@/app/academia/decision-lab-evidence";
+import { perspectiveForRole } from "@/domain/guide/guide-role";
+import { Q2_ORIENTATION } from "@/domain/guide/q2-orientation";
 
 // Detalhe da lente Q2 (FIB-T) — spec docs/vitalos/specs/fibt-q2-integration.md.
 // Mostra o resultado NATIVO da FIB-T (fatores 0–4, escore bruto 0–12) somente
@@ -41,8 +44,9 @@ export function formatDateBR(iso: string | null): string {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 }
 
-function SectorCard({ sector, waveId }: { sector: IvoQ2Sector; waveId: string }) {
+function SectorCard({ sector, waveId, roleId }: { sector: IvoQ2Sector; waveId: string; roleId?: string | null }) {
   const headingId = `setor-${sector.key}`;
+  const perspective = roleId ? Q2_ORIENTATION.perspectives[perspectiveForRole(roleId)] : null;
   return (
     <article aria-labelledby={headingId} className={`min-w-0 space-y-3 break-words rounded-xl border bg-background p-4 sm:p-5 ${GROUP_TONE[sector.group]}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -94,6 +98,23 @@ function SectorCard({ sector, waveId }: { sector: IvoQ2Sector; waveId: string })
             </tbody>
           </table>
           </div>
+          {sector.publishedAt && sector.factors.some(({ id }) => id === "satisfacao_empresa") && (
+            <details className="rounded-xl border border-primary/25 bg-primary/5 text-sm">
+              <summary className="min-h-11 cursor-pointer rounded-xl px-4 py-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                Academia · Da escuta à devolutiva
+              </summary>
+              <div className="space-y-3 px-4 pb-4 leading-relaxed">
+                <p>O fator publicado “Satisfação com a empresa” inclui aspectos de comunicação interna. Use a escuta da equipe para verificar se há sugestões sem retorno antes de escolher uma ação. A média do fator não identifica esse problema por conta própria.</p>
+                {perspective && <p><strong>No seu papel:</strong> {perspective.who}</p>}
+                <p><strong>Para discutir com a equipe:</strong> quem recebe a contribuição, quem decide e quando haverá retorno?</p>
+                <p className="text-muted-foreground">{employeeVoiceEvidence.limits}</p>
+                <div className="flex flex-wrap gap-x-4">
+                  <a href={employeeVoiceEvidence.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-primary underline">Consultar o estudo sobre canais de escuta</a>
+                  <a href="/academia" className="inline-flex min-h-11 items-center text-primary underline">Abrir Academia</a>
+                </div>
+              </div>
+            </details>
+          )}
           {sector.rawScore !== null ? (
             <p className="rounded-lg border border-border bg-muted/20 p-3 text-sm leading-relaxed text-muted-foreground">
               Escore bruto publicado: <span className="tabular-nums text-foreground">{formatMean(sector.rawScore)}</span> (escala de 0 a 12)
@@ -107,7 +128,7 @@ function SectorCard({ sector, waveId }: { sector: IvoQ2Sector; waveId: string })
   );
 }
 
-export function IvoQ2Detail({ view }: { view: IvoQ2View }) {
+export function IvoQ2Detail({ view, roleId }: { view: IvoQ2View; roleId?: string | null }) {
   const m = view.methodology;
   return (
     <div className="min-w-0 space-y-6">
@@ -141,7 +162,7 @@ export function IvoQ2Detail({ view }: { view: IvoQ2View }) {
         </p>
         <div className="grid min-w-0 gap-4 xl:grid-cols-2">
           {view.sectors.map((sector) => (
-            <SectorCard key={sector.cohortId} sector={sector} waveId={view.wave.id} />
+            <SectorCard key={sector.cohortId} sector={sector} waveId={view.wave.id} roleId={roleId} />
           ))}
         </div>
         <p className="text-xs text-muted-foreground">

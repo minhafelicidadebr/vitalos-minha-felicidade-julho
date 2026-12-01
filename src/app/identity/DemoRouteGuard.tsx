@@ -5,10 +5,25 @@ import { useEffectiveRole } from "./useEffectiveRole";
 import { usePack } from "@/engine/pack";
 import { canSeeNavItem, type NavItemDef } from "@/engine/rbac/rbac";
 
+/** Texto do bloqueio: conta real não está em "modo demonstração"; não finge que está. */
+export function guardCopy(source: "session" | "demo" | "pending") {
+  return source === "session"
+    ? {
+        eyebrow: "Acesso restrito ao seu papel",
+        body: "Esta área é destinada a outros papéis da organização. Se você precisa dela, fale com a pessoa administradora da sua organização.",
+        cta: "Voltar à visão geral",
+      }
+    : {
+        eyebrow: "Acesso negado no modo demonstração",
+        body: "O guard canário impede acesso direto à rota mesmo quando a URL é digitada manualmente. Ele demonstra a política, mas ainda não substitui autenticação, sessão e RLS no servidor.",
+        cta: "Entender a fronteira",
+      };
+}
+
 export function DemoRouteGuard({ navId, children }: { navId: string; children: ReactNode }) {
   const { pack, status } = usePack();
   // Papel institucional vence a persona salva; enquanto a sessão responde, aguarda.
-  const { roleId } = useEffectiveRole();
+  const { roleId, source } = useEffectiveRole();
 
   if (status.state === "idle" || status.state === "loading" || roleId === null) {
     return (
@@ -35,23 +50,24 @@ export function DemoRouteGuard({ navId, children }: { navId: string; children: R
           <ShieldAlert className="h-6 w-6" />
         </span>
         <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-amber-700 dark:text-amber-300">
-          Acesso negado no modo demonstração
+          {guardCopy(source).eyebrow}
         </p>
         <h1 className="mt-2 font-serif text-3xl leading-tight text-foreground">
           Este recurso não pertence ao escopo de {roleLabel}.
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          O guard canário impede acesso direto à rota mesmo quando a URL é digitada manualmente. Ele
-          demonstra a política, mas ainda não substitui autenticação, sessão e RLS no servidor.
+          {guardCopy(source).body}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            to="/acesso"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground"
-          >
-            <LockKeyhole className="h-4 w-4" aria-hidden />
-            Entender a fronteira
-          </Link>
+          {source !== "session" && (
+            <Link
+              to="/acesso"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground"
+            >
+              <LockKeyhole className="h-4 w-4" aria-hidden />
+              Entender a fronteira
+            </Link>
+          )}
           <Link
             to="/"
             className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted/40"
