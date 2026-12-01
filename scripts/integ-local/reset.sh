@@ -14,8 +14,13 @@ until [ "$(docker exec vitalos-q1q2-integ-db psql -U supabase_admin -d postgres 
   i=$((i+1)); [ $i -gt 60 ] && { echo "banco não inicializou"; exit 1; }; sleep 3
 done
 PW=$(grep '^POSTGRES_PASSWORD=' "$E" | cut -d= -f2-)
-printf "ALTER ROLE authenticator WITH PASSWORD '%s';\nALTER ROLE supabase_auth_admin WITH PASSWORD '%s';\nALTER ROLE postgres WITH PASSWORD '%s';\n" "$PW" "$PW" "$PW" \
-  | docker exec -i vitalos-q1q2-integ-db psql -U supabase_admin -d postgres -q -X -v ON_ERROR_STOP=1
+# A imagem reinicia o Postgres uma vez depois da inicialização ("the database system is shutting down"): o ALTER ROLE é
+# idempotente, então repete por até ~1 min em vez de falhar na janela do reinício.
+j=0
+until printf "ALTER ROLE authenticator WITH PASSWORD '%s';\nALTER ROLE supabase_auth_admin WITH PASSWORD '%s';\nALTER ROLE postgres WITH PASSWORD '%s';\n" "$PW" "$PW" "$PW" \
+  | docker exec -i vitalos-q1q2-integ-db psql -U supabase_admin -d postgres -q -X -v ON_ERROR_STOP=1 >/dev/null 2>&1; do
+  j=$((j+1)); [ $j -gt 20 ] && { echo "banco não aceitou a definição das senhas"; exit 1; }; sleep 3
+done
 unset PW
 dc up -d >/dev/null
 sleep 10
