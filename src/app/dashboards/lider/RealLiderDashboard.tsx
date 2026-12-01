@@ -9,6 +9,8 @@ import { buildLeaderWork, type LeaderActionItem, type LeaderWork } from "@/lib/i
 import { todayInSaoPaulo } from "@/lib/ivo/local-date";
 import type { LoadFibtActionLoopOutcome } from "@/lib/ivo/ivo-views";
 import type { RealOrgSession } from "@/app/identity/useRealOrgSession";
+import { MeteMapCard } from "@/app/dashboards/MeteMapCard";
+import type { CycleProgress } from "@/engine/season/mete-map";
 
 // Entrada da liderança com conta institucional. Só ações atribuídas a esta pessoa (o servidor filtra),
 // o que registrar, o que acompanhar e o caminho da síntese. Nenhum dado de demonstração, nenhum IVO da
@@ -58,6 +60,12 @@ function ActionCard({ item, emphasis }: { item: LeaderActionItem; emphasis?: boo
       </dl>
     </li>
   );
+}
+
+/** Progresso do ciclo a partir do que a liderança já vê (as ações atribuídas a ela). */
+function leaderProgress(work: LeaderWork): CycleProgress {
+  if (work.total === 0) return "none";
+  return work.attention.length + work.following.length > 0 ? "open" : "done";
 }
 
 export function LeaderWorkPanel({
@@ -118,6 +126,8 @@ export function LeaderWorkPanel({
         Sua responsabilidade aqui: acompanhar as ações que o RH atribuiu a você e registrar o que
         foi feito. Esta tela não mostra pontuação de pessoas nem compara equipes.
       </p>
+
+      <MeteMapCard role="lideranca" progress={leaderProgress(work)} />
 
       {work.attention.length > 0 && (
         <section aria-labelledby="lw-att" className="space-y-2">

@@ -59,7 +59,8 @@ describe("LeaderWorkPanel", () => {
     expect(screen.getByText("Pede atenção")).toBeTruthy();
     expect(screen.getByText("20/11/2026")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Rafael|645|IVO da equipe/);
-    expect(screen.getByRole("link", { name: /Ver a síntese do ciclo/ })).toBeTruthy();
+    // O painel e o mapa Mensurar · Educar · Transformar · Evoluir levam à síntese: pelo menos dois caminhos.
+    expect(screen.getAllByRole("link", { name: /Ver a síntese do ciclo/ }).length).toBeGreaterThanOrEqual(2);
     const next = screen.getByText("Próximo passo");
     const duty = screen.getByText(/Sua responsabilidade aqui/);
     expect(next.compareDocumentPosition(duty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

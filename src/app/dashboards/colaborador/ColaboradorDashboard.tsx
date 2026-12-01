@@ -6,6 +6,7 @@ import { useLiveEconomy } from "@/app/gamification/use-live-economy";
 import { useRecognition } from "@/app/gamification/use-recognition";
 import { useRealOrgSession, type RealOrgSession } from "@/app/identity/useRealOrgSession";
 import { MeuAprendizadoCard } from "@/app/academia/ciencia/MeuAprendizadoCard";
+import { MeteMapCard } from "@/app/dashboards/MeteMapCard";
 import { useParticipationSync } from "@/app/identity/useParticipationSync";
 import { useParticipationLedger } from "@/engine/gamification/participation-store";
 import {
@@ -116,6 +117,8 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
           </p>
         </motion.div>
       )}
+
+      <MeteMapCard role="colaborador" progress="unknown" />
     </div>
   );
 }

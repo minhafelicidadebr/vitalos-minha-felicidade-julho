@@ -143,6 +143,21 @@ async function loginLanding(email: string, expected: string, id: string) {
   check(id, `login pousa em ${expected} (${email.split("@")[0]})`, landed === expected, landed);
 }
 
+/** Estado do mapa Mensurar · Educar · Transformar · Evoluir da visão geral. */
+const meteState = () =>
+  cdp.eval<{ steps: string[]; current: string | null; next: string | null }>(`(() => {
+    const root = document.querySelector('[data-testid=mete-map]');
+    if (!root) return { steps: [], current: null, next: null };
+    const items = [...root.querySelectorAll('ol > li')];
+    const cur = items.find((li) => li.getAttribute('aria-current') === 'step');
+    const nextLink = [...root.querySelectorAll('p a')][0];
+    return {
+      steps: items.map((li) => (li.textContent || '').replace(/^\\d+\\.\\s*/, '').split(/Agora|Conclu|Dispon/)[0].trim()),
+      current: cur ? (cur.textContent || '').replace(/^\\d+\\.\\s*/, '').split(/Agora|Conclu|Dispon/)[0].trim() : null,
+      next: nextLink ? nextLink.getAttribute('href') : null,
+    };
+  })()`);
+
 async function go(path: string) {
   await navigate(cdp, `${APP}${path}`);
 }
@@ -153,6 +168,21 @@ async function main() {
 
   // ── Colaborador: recusa da síntese, Radar de Atenção, retomada, diálogo, armazenamento ──
   await loginLanding("colab.alfa@integ.test", "/colaborador", "P1");
+  await waitFor(
+    cdp,
+    "!!document.querySelector('[data-testid=mete-map]')",
+    "mapa na visão do colaborador",
+    60000,
+  );
+  const mapColab = await meteState();
+  check(
+    "M1",
+    "colaborador · mapa Mensurar, Educar, Transformar, Evoluir com Meu aprendizado como entrada",
+    mapColab.steps.join("|") === "Mensurar|Educar|Transformar|Evoluir" &&
+      mapColab.current === "Educar" &&
+      mapColab.next === "/academia/ciencia",
+    JSON.stringify(mapColab),
+  );
   await go("/ivo-integral/sintese");
   await waitFor(cdp, hasRe("acesso restrito ao seu papel"), "recusa da síntese para colaborador");
   check("C1", "colaborador · síntese recusada com a mensagem do shell", true);
@@ -344,6 +374,19 @@ async function main() {
       "!!document.querySelector('a[href=\"/ivo-integral/acoes\"]') && !!document.querySelector('a[href=\"/ivo-integral/sintese\"]')",
     ),
   );
+  await waitFor(
+    cdp,
+    "!!document.querySelector('[data-testid=mete-map]')",
+    "mapa na visão da liderança",
+    30000,
+  );
+  const mapLead = await meteState();
+  check(
+    "M2",
+    "liderança · mapa em Transformar, com a próxima tarefa de registrar nas ações",
+    mapLead.current === "Transformar" && mapLead.next === "/ivo-integral/acoes",
+    JSON.stringify(mapLead),
+  );
 
   await go("/academia/ciencia");
   await waitFor(cdp, has("Meu aprendizado"), "hub da liderança");
@@ -464,6 +507,19 @@ async function main() {
 
   // ── RH: elo com a preparação do Q1 ──
   await loginLanding("rh.alfa@integ.test", "/rh", "P3");
+  await waitFor(
+    cdp,
+    "!!document.querySelector('[data-testid=mete-map] [aria-current=step]')",
+    "mapa do RH com o passo atual",
+    60000,
+  );
+  const mapRh = await meteState();
+  check(
+    "M3",
+    "RH · mapa em Transformar (há ações em aberto), com a próxima tarefa de priorizar e registrar ações",
+    mapRh.current === "Transformar" && mapRh.next === "/ivo-integral/acoes",
+    JSON.stringify(mapRh),
+  );
   await seedProgress("RH_ADMIN", "radar-atencao", 5, true);
   await go("/academia/ciencia?estudo=radar-atencao");
   await waitFor(cdp, has("Estudo concluído."), "painel de conclusão do Radar para RH");

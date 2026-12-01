@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { HomeBoundaryNotice } from "@/app/identity/HomeBoundaryNotice";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Waves, ArrowRight, ShieldCheck, BookOpen, ClipboardList } from "lucide-react";
+import { Waves, ArrowRight, ShieldCheck } from "lucide-react";
 import { calculateIVO, K_ANONYMITY_MIN } from "@/engine/index/ivo-engine";
 import { usePack } from "@/engine/pack";
 import { ivoCurrentCycle, ivoPreviousCycle } from "@/mocks/ivo-mock";
@@ -26,6 +26,8 @@ import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
 import { ContextualHelp } from "@/features/help/ContextualHelp";
 import { HELP_RH_JORNADA } from "@/domain/help/pilot-help";
 import { InstitutionalModules } from "@/components/identity/EnterpriseModules";
+import { MeteMapCard } from "@/app/dashboards/MeteMapCard";
+import { useCycleProgress } from "@/app/dashboards/useCycleProgress";
 
 export function RHDashboard() {
   const { org: realOrg } = useRealOrgSession();
@@ -41,6 +43,12 @@ export function RHDashboard() {
 }
 
 // ─── Visão real (organização provisionada) ────────────────────────────────────
+
+/** Mapa Mensurar · Educar · Transformar · Evoluir do RH: a próxima tarefa vem do estado real das ações. */
+function RhMeteMap() {
+  const progress = useCycleProgress();
+  return <MeteMapCard role="rh" progress={progress} heading={false} />;
+}
 
 function RealRHDashboard({ org }: { org: { orgId: string; orgName: string; role: string } }) {
   return (
@@ -67,11 +75,7 @@ function RealRHDashboard({ org }: { org: { orgId: string; orgName: string; role:
           <h2 className="min-w-0 font-serif text-xl text-foreground">Da leitura à aplicação</h2>
           <ContextualHelp entry={HELP_RH_JORNADA} roleId={org.role} />
         </div>
-        <ol className="grid gap-3 text-sm leading-relaxed sm:grid-cols-3 [&>li]:min-w-0 [&>li]:rounded-lg [&>li]:border [&>li]:border-border [&>li]:p-3">
-          <li><Waves aria-hidden="true" className="mb-2 size-5 text-primary" /><strong>1. Mensurar</strong><p className="mt-1 text-muted-foreground">Confira o estado dos módulos acima. Coleta não significa resultado publicado.</p></li>
-          <li><BookOpen aria-hidden="true" className="mb-2 size-5 text-primary" /><strong>2. Compreender</strong><p className="mt-1 text-muted-foreground">Consulte a origem, a escala e os limites da leitura disponível.</p></li>
-          <li><ClipboardList aria-hidden="true" className="mb-2 size-5 text-primary" /><strong>3. Aplicar e revisar</strong><p className="mt-1 text-muted-foreground">Prepare ações e acompanhe execução e aprendizagem separadamente. Isso não comprova eficácia.</p></li>
-        </ol>
+        <RhMeteMap />
       </section>
 
       <motion.div
