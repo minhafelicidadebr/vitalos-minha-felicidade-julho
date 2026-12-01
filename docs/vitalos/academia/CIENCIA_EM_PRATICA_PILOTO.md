@@ -41,6 +41,19 @@ ID estável, versão, competência, público, etapa Q, tema, fontes (investigou,
 Só por teste: armazenamento indisponível, registro de versão antiga, contrato de sinal autorizado, devolutiva oculta antes da resposta, plano genérico, revisão de transferência do Se–Então.
 Não verificado: tema claro, leitor de tela real, movimento reduzido, visitante de demonstração (portão de senha), visão do colaborador com o novo link (código, sem navegador).
 
+## Conferência científica das fontes (30/11/2026, 2ª rodada)
+| Fonte | O que foi conferido | Estado da ficha |
+| --- | --- | --- |
+| Killingsworth & Gilbert (2010) | Metadados (Crossref) e **resumo** (Europe PMC). Afirmações reescritas para o que o resumo diz: pensar no que não está acontecendo foi quase tão frequente quanto pensar no que estava, e isso esteve tipicamente associado a se sentir pior. Texto completo não lido | Conferida (resumo) |
+| Gollwitzer & Sheeran (2006) | Só metadados (Crossref). Resumo não existe no Crossref, no Europe PMC nem no OpenAlex, e a página do editor responde 403 | **Pendente**: a ficha não afirma direção nem tamanho de efeito e mostra o aviso "Ficha pendente de conferência científica". Aprovar exige ler o resumo ou o texto com acesso |
+WOOP segue como inspiração da adaptação didática, sem fonte própria nesta fase. O campo `abstractChecked` por fonte e um teste impedem que uma ficha sem resumo conferido afirme efeito.
+
+## Elos com o ciclo e visão do colaborador
+Cada estudo aponta para a etapa de origem: o guia por perspectiva do exercício e, pelo papel REAL da sessão, a preparação do Q1 (RH e SST) ou as ações do ciclo (RH e liderança). A visão do colaborador institucional traz o cartão Meu aprendizado com a ação principal.
+
+## Acessibilidade (jornada automatizada, `bun run e2e:integ`)
+Teclado (Tab até o CTA, foco visível em todo controle do bloco, Enter abre a etapa), tema claro e escuro, movimento reduzido e contraste AA calculado na página, só nos blocos do piloto. A jornada revelou dois defeitos do shell, corrigidos em commit próprio na branch `chore/assertividade-dev-ci-e2e` para revisão do Lovable: o tema claro se perdia ao recarregar (duas instâncias do seletor sobrescreviam a preferência) e o movimento reduzido do sistema só valia na primeira visita. Leitor de tela real não foi verificado.
+
 ## Ocorrência
 Um `bun run dev` no worktree carregou o `.env` do projeto, que aponta para o Supabase de produção. O servidor foi parado em seguida; a rede do navegador não registrou nenhuma requisição ao projeto de produção. A prova seguiu só na pilha descartável (`bun --no-env-file scripts/integ-local/app.ts`).
 
