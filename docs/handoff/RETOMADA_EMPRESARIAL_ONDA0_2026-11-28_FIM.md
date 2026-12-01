@@ -16,7 +16,7 @@ descartável, produção, SQL de escrita em dado real, editar `AppShell`/`admin.
 | Gate | Verde no commit de código `8ff580d`: saída 0; 4887 testes em 419 arquivos, 0 falhas; paridade de schema ok; tsc limpo; varredura de segredos sem achados (sem artefato de build para varrer) |
 | Commit para o Lovable | `ef3e3bb8b92737872f41f24d9a8bfe0b51ed5b42` (AppShell + `/admin`, 2 arquivos, +20/−2), isolado, sem mudança desde então. Dependências: `route-policy.ts` e `MemberInvitesAdmin` já estão neste branch. |
 | `/ondas` servidor | Feito e provado local (18 testes + jornada HTTP 13/13 + navegador). Ver matriz §6.1. |
-| Identidade do aceite | TS travado por teste; SQL descrito e provado, correção aguardando autorização (matriz §6.2). |
+| Identidade do aceite | TS travado por teste; **SQL corrigido LOCALMENTE em 01/12** (autorização "só local"), provado em pilha descartável e **não aplicado em lugar nenhum**; falta homologação e a decisão sobre o merge (matriz §6.2). |
 | 0.2 revogar/reenviar convite | Migration `20261128120000` escrita, provada no banco local descartável (SQL) e ponta a ponta pelas server functions (12/12, `invite-revoke-journey.ts`). Painel `MemberInvitesPanel` + contêiner `MemberInvitesAdmin` prontos e testados, NÃO ligados ao `/admin`. **Migration NÃO autorizada para a `main`: o founder confirmou em 29/11 que ainda não autoriza o merge que a aplicaria; revisada contra as definições vigentes (ver matriz). Ordem proposta #84 → #85 → #86; nada executado.** |
 | 0.3b | Política de rota adotada no `AppShell` em `ef3e3bb` (para revisão do Lovable) e provada em navegador local: colaborador real negado nas rotas de RH, RH real abre as dele. Casca das casas por papel (`/rh`, `/lider`, `/clevel`) segue aberta (decisão 6). Liderança e SST só por teste. |
 | 0.3c | Ícones de ajuda por papel efetivo feitos; `AppShell` sem piscar menu de demo é do Lovable. |
@@ -32,7 +32,7 @@ descartável, produção, SQL de escrita em dado real, editar `AppShell`/`admin.
 4. `/ondas`: **servidor endurecido em 29/11** (papel e organização da sessão; pack da organização; transição só de admin). A leitura de demonstração segue aberta e somente leitura, atrás do portão de senha da demonstração. Decidir apenas se a leitura de demonstração deve fechar também (uma linha).
 5. Registrar quem ativou o plano (migration) e definir o que são as "oito transições".
 6. Dashboards-casa (`/rh`, `/lider`, `/clevel`): restringir a casca por papel ou não.
-7. **Correção SQL de `accept_member_invite` (e `provision_organization_from_invite`) sem claims JWT:** uma linha, provada em transação local descartável, NÃO escrita. Pede autorização antes de qualquer arquivo de migration ou edição da `20261128120000`. Proposta em `PROPOSTA_CORRECAO_ACCEPT_MEMBER_INVITE_SEM_CLAIMS_2026-11-29.md`.
+7. **Correção SQL de `accept_member_invite` e `provision_organization_from_invite` sem claims JWT: ESCRITA em 01/12 só localmente** (branch `fix/accept-invite-identidade-local`, `COALESCE` na `20261128120000`), provada em transação e com `supabase/tests/01` e `02` e 155 PASS nas jornadas locais. **Segue exigindo** autorização específica para aplicar em qualquer banco, para o merge que leve a migration ao ambiente publicado e para push.
 
 ## Merge: decisão devolvida ao founder
 Ordem proposta **#84 → #85 → #86**. A migration `20261128120000` **continua sem autorização para chegar à `main`** (o founder disse que ainda não autoriza o merge que a aplicaria; o Lovable aplica migrations ao sincronizar a `main`). Nada foi enviado, mesclado ou publicado.

@@ -239,7 +239,10 @@ $$;
 -- ── accept_member_invite: revogado não aceita ───────────────────────────────
 -- Corpo idêntico ao VIGENTE (20260901120000_current_production_definer_surface_security_closure),
 -- que já inclui o fechamento de identidade (unauthenticated / identity_mismatch fora do service_role).
--- Única mudança: razão 'revoked' depois de 'already_used'. NUNCA copiar o corpo de 20260714120000:
+-- Mudanças: (1) razão 'revoked' depois de 'already_used'; (2) falha fechada sem claims JWT:
+-- `auth.role() = 'service_role'` é NULL (não FALSE) quando não há claims, e `IF NOT NULL` não entra no bloco,
+-- o que PULAVA a checagem de identidade em conexão direta ao banco. COALESCE(..., FALSE) faz o caso sem claims
+-- cair em `v_caller IS NULL` -> 'unauthenticated'. NUNCA copiar o corpo de 20260714120000:
 -- ele é anterior ao endurecimento de identidade e o desfaria em produção.
 CREATE OR REPLACE FUNCTION public.accept_member_invite(
   p_invite_token TEXT,
@@ -252,7 +255,7 @@ DECLARE
   v_user_email TEXT;
   v_existing   public.profiles%ROWTYPE;
   v_caller     UUID := auth.uid();
-  v_is_service BOOLEAN := (auth.role() = 'service_role');
+  v_is_service BOOLEAN := COALESCE(auth.role() = 'service_role', FALSE);
 BEGIN
   IF NOT v_is_service THEN
     IF v_caller IS NULL THEN
@@ -361,4 +364,89 @@ BEGIN
     RAISE EXCEPTION 'accept_member_invite: service_role sem EXECUTE';
   END IF;
 END
+$$;
+
+-- ───────────────────────────────────────────────────────────────────────────
+-- provision_organization_from_invite: mesma falha fechada sem claims JWT.
+-- Corpo IDÊNTICO ao vigente (20260726120000_bind_org_provisioning_to_authenticated_user.sql); a ÚNICA linha
+-- diferente é `v_is_service`, agora com COALESCE(..., FALSE). Sem isso, em conexão direta ao banco (sem claims)
+-- `auth.role() = 'service_role'` é NULL, `IF NOT NULL` não entra no bloco e a checagem de identidade é PULADA.
+-- Assinatura inalterada: CREATE OR REPLACE preserva os GRANT/REVOKE já definidos (nenhum privilégio é tocado).
+-- Um teste de guarda (member-invite-migration.test.ts) confere que as duas definições só diferem nessa linha.
+-- ───────────────────────────────────────────────────────────────────────────
+CREATE OR REPLACE FUNCTION public.provision_organization_from_invite(
+  p_invite_token   TEXT,
+  p_user_id        UUID,
+  p_org_name       TEXT,
+  p_org_slug       TEXT,
+  p_pack_id        TEXT,
+  p_role           TEXT,
+  p_cnpj           TEXT,
+  p_team_size_band TEXT,
+  p_phone          TEXT,
+  p_address        TEXT DEFAULT NULL,
+  p_segment        TEXT DEFAULT NULL
+)
+RETURNS TABLE(org_id UUID, profile_id UUID, plan TEXT, error TEXT)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_invite     public.org_invites%ROWTYPE;
+  v_user_email TEXT;
+  v_org_id     UUID;
+  v_caller     UUID := auth.uid();
+  v_is_service BOOLEAN := COALESCE(auth.role() = 'service_role', FALSE);
+BEGIN
+  -- Portao de identidade (P0-SEC).
+  -- Roda ANTES de ler o convite e antes de qualquer escrita: falha aqui nao
+  -- deixa organizacao, profile ou convite consumido para tras.
+  IF NOT v_is_service THEN
+    -- Sem sessao (anon) nao provisiona nada. Fecha o cenario 2 do achado.
+    IF v_caller IS NULL THEN
+      RETURN QUERY SELECT NULL::UUID, NULL::UUID, NULL::TEXT, 'not_authenticated'::TEXT;
+      RETURN;
+    END IF;
+    -- p_user_id so pode ser o proprio chamador. Fecha o cenario 1 do achado.
+    IF p_user_id IS DISTINCT FROM v_caller THEN
+      RETURN QUERY SELECT NULL::UUID, NULL::UUID, NULL::TEXT, 'identity_mismatch'::TEXT;
+      RETURN;
+    END IF;
+  END IF;
+
+  SELECT * INTO v_invite FROM public.org_invites WHERE token = p_invite_token FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, NULL::TEXT, 'invalid_token'::TEXT;
+    RETURN;
+  END IF;
+  IF v_invite.used_at IS NOT NULL THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, NULL::TEXT, 'already_used'::TEXT;
+    RETURN;
+  END IF;
+  IF v_invite.expires_at IS NOT NULL AND v_invite.expires_at < NOW() THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, NULL::TEXT, 'expired'::TEXT;
+    RETURN;
+  END IF;
+  IF v_invite.email IS NOT NULL THEN
+    SELECT email INTO v_user_email FROM auth.users WHERE id = p_user_id;
+    IF v_user_email IS NULL OR lower(v_user_email) <> lower(v_invite.email) THEN
+      RETURN QUERY SELECT NULL::UUID, NULL::UUID, NULL::TEXT, 'email_mismatch'::TEXT;
+      RETURN;
+    END IF;
+  END IF;
+  BEGIN
+    INSERT INTO public.organizations (slug, name, pack_id, plan, cnpj, team_size_band, phone, address, segment)
+    VALUES (
+      p_org_slug, p_org_name, p_pack_id, COALESCE(v_invite.plan, 'pilot'),
+      p_cnpj, p_team_size_band, p_phone, p_address, p_segment
+    )
+    RETURNING id INTO v_org_id;
+  EXCEPTION
+    WHEN unique_violation THEN
+      RETURN QUERY SELECT NULL::UUID, NULL::UUID, NULL::TEXT, 'slug_taken'::TEXT;
+      RETURN;
+  END;
+  INSERT INTO public.profiles (id, org_id, role, display_name)
+  VALUES (p_user_id, v_org_id, p_role, p_org_name);
+  UPDATE public.org_invites SET used_at = NOW(), used_by_org_id = v_org_id WHERE token = p_invite_token;
+  RETURN QUERY SELECT v_org_id, p_user_id, COALESCE(v_invite.plan, 'pilot'), NULL::TEXT;
+END;
 $$;

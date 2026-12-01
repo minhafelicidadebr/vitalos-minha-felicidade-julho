@@ -36,6 +36,23 @@ describe("migrations que redefinem accept_member_invite", () => {
     expect(body).toContain("'revoked'");
   });
 
+  test("sem claims JWT falha fechada: a última definição usa COALESCE(auth.role() = 'service_role', FALSE)", () => {
+    const body = functionBody(read("20261128120000_member_invite_revoke_reissue.sql"), "accept_member_invite")!;
+    // Sem claims, `auth.role() = 'service_role'` é NULL; sem COALESCE, `IF NOT NULL` pula a checagem de identidade.
+    expect(body).toContain("v_is_service BOOLEAN := COALESCE(auth.role() = 'service_role', FALSE);");
+    expect(body).not.toMatch(/v_is_service BOOLEAN := \(auth\.role\(\) = 'service_role'\);/);
+  });
+
+  test("provision_organization_from_invite: mesma falha fechada, corpo idêntico ao vigente salvo a linha do COALESCE", () => {
+    const cur = functionBody(read("20260726120000_bind_org_provisioning_to_authenticated_user.sql"), "provision_organization_from_invite")!;
+    const next = functionBody(read("20261128120000_member_invite_revoke_reissue.sql"), "provision_organization_from_invite")!;
+    expect(cur).toContain("v_is_service BOOLEAN := (auth.role() = 'service_role');");
+    expect(next).toContain("v_is_service BOOLEAN := COALESCE(auth.role() = 'service_role', FALSE);");
+    expect(next).toBe(
+      cur.replace("v_is_service BOOLEAN := (auth.role() = 'service_role');", "v_is_service BOOLEAN := COALESCE(auth.role() = 'service_role', FALSE);"),
+    );
+  });
+
   test("reserve_member_invite só ignora revogados: mesma proteção de plano e assento", () => {
     const body = functionBody(read("20261128120000_member_invite_revoke_reissue.sql"), "reserve_member_invite")!;
     expect(body).toContain("revoked_at IS NULL");
