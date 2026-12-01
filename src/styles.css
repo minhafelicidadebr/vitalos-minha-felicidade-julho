@@ -226,6 +226,20 @@
   scroll-behavior: auto !important;
 }
 
+/* A preferência do sistema vale sempre. O A11yProvider só a usa como padrão na PRIMEIRA visita
+   (depois a escolha salva vence), então sem esta regra quem ativa "reduzir movimento" no sistema
+   operacional depois da primeira visita continuava recebendo animações. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
