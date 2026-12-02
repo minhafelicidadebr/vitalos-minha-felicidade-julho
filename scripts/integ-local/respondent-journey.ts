@@ -217,7 +217,7 @@ try {
     await waitFor(cdp, "!!document.querySelector('h1') && !/Verificando/.test(document.body.innerText)", "tela do link", 30000);
     await Bun.sleep(500);
     const text = await body();
-    check(id, label, want.test(text) && !(await cdp.eval("!!document.querySelector('[role=radiogroup]')")), text.replace(/s+/g, " ").slice(0, 110));
+    check(id, label, want.test(text) && !(await cdp.eval("!!document.querySelector('[role=radiogroup]')")), text.replace(/\s+/g," ").slice(0, 110));
   };
   await admin.from("sector_links").update({ status: "revoked", revoked_at: new Date().toISOString() }).eq("wave_id", waveId).eq("status", "active");
   await stateOf(token!, /foi desativado/i, "Q11", "link revogado mostra \"Este link foi desativado\" e nenhum questionário");

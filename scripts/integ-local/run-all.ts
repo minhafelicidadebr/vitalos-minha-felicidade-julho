@@ -7,7 +7,7 @@
 //       bun scripts/integ-local/run-all.ts --only=mo2,q1-review,browser
 //
 // Pré-requisitos: Docker em execução, `sh` no PATH (como nos demais scripts desta pasta) e as imagens da pilha.
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -21,7 +21,8 @@ const only = process.argv
   ?.slice(7)
   .split(",");
 
-// Ordem importa: mo2 cria Alfa/Beta e as contas; as demais dependem dele; o navegador vai por último.
+// Ordem importa: mo2 cria Alfa/Beta e as contas; as demais dependem dele (`isolation` também precisa da onda
+// aberta por `respondent`); o navegador vai perto do fim e `removal` por último.
 const JOURNEYS = [
   "onboarding",
   "mo2",
@@ -30,9 +31,20 @@ const JOURNEYS = [
   "ondas-authz",
   "respondent",
   "first-rh",
+  "isolation",
   "browser",
   "removal",
 ] as const;
+
+// Saída COMPLETA de cada jornada, preservada fora do repositório (a primeira falha não se perde numa repetição).
+// Só dados sintéticos da pilha descartável. Pasta escolhível por VITALOS_E2E_LOG_DIR.
+const sha = Bun.spawnSync(["git", "rev-parse", "--short", "HEAD"], { cwd: repo })
+  .stdout.toString()
+  .trim();
+const logDir =
+  process.env.VITALOS_E2E_LOG_DIR ??
+  join(tmpdir(), `vitalos-e2e-${sha || "sem-git"}-${Date.now()}`);
+mkdirSync(logDir, { recursive: true });
 const file = (j: string) => join(here, j === "browser" ? "browser-journey.ts" : `${j}-journey.ts`);
 
 type Result = { step: string; ok: boolean; seconds: number; detail: string };
@@ -128,6 +140,7 @@ async function main() {
     if (only && !only.includes(j)) continue;
     await step(`jornada ${j}`, () => {
       const r = sh(["bun", "--no-env-file", file(j)], { quiet: true });
+      writeFileSync(join(logDir, `${j}.log`), r.out);
       const lines = r.out.split(/\r?\n/);
       const pass = lines.filter((l) => /^PASS/.test(l)).length;
       const fail = lines.filter((l) => /^FAIL/.test(l));
@@ -176,6 +189,7 @@ try {
 }
 
 console.log("\n──────── resumo ────────");
+console.log(`SHA ${sha} · saídas completas por jornada em ${logDir}`);
 for (const r of results)
   console.log(
     `${r.ok ? "PASS" : "FAIL"} · ${r.step}${r.detail ? ` · ${r.detail}` : ""} · ${r.seconds}s`,

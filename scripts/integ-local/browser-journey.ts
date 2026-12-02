@@ -578,7 +578,7 @@ async function main() {
   await waitFor(cdp, "document.body.innerText.length > 200", "página da plataforma", 60000);
   await Bun.sleep(2000);
   const opPage = await body();
-  check("O2", "operador · /plataforma abre com as funções de ativação e convite", /Primeiro administrador|Habilitar|M[óo]dulos|convite/i.test(opPage), opPage.replace(/s+/g, " ").slice(0, 120));
+  check("O2", "operador · /plataforma abre com as funções de ativação e convite", /Primeiro administrador|Habilitar|M[óo]dulos|convite/i.test(opPage), opPage.replace(/\s+/g," ").slice(0, 120));
 }
 
 try {

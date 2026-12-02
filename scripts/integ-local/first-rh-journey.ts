@@ -143,10 +143,12 @@ try {
   // ── O mesmo link não vale para um segundo aceite por outra conta ──
   await login("rh.alfa@integ.test");
   await navigate(cdp, link);
-  await Bun.sleep(4000);
-  const reuse = await body();
+  // Espera o estado RESOLVIDO (como em F4): com a tela ainda carregando, "não há botão" passaria por engano.
+  await waitFor(cdp, "/Acesso institucional · primeiro administrador/.test(document.body.innerText) && !/Verificando identidade/.test(document.body.innerText) && !!(document.querySelector('[role=alert]') || {}).textContent", "tela do convite usado, com aviso", 60000);
+  await Bun.sleep(600);
+  const reuseAlert = (await cdp.eval("(document.querySelector('[role=alert]') || {}).textContent || ''")) as string;
   const reuseBtn = await cdp.eval("!![...document.querySelectorAll('button')].find(b => /Aceitar convite e acessar organização|Acessar organização/.test(b.textContent))");
-  check("F9", "o RH da Alfa não consegue usar o convite da empresa nova", !reuseBtn, reuse.replace(/\s+/g, " ").slice(0, 160));
+  check("F9", "o RH da Alfa não consegue usar o convite da empresa nova (aviso em role=alert, sem botão de aceite)", !reuseBtn && reuseAlert.length > 0, reuseAlert.replace(/\s+/g, " ").slice(0, 160));
 } catch (e) {
   failures++;
   console.log(`FAIL erro · ${(e as Error).message}`);

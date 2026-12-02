@@ -87,7 +87,7 @@ console.log(`INFO R2 · chaves para organizations: ${rules.length}; sem cascata 
 // 1) A exclusão direta da organização é recusada pelo banco: nada é apagado pela metade.
 const direct = sql(`delete from organizations where id = '${beta}';`);
 const stillAfterDirect = q(`select count(*) from organizations where id = '${beta}';`)[0] === "1";
-check("R3", "a exclusão direta da organização é recusada por chaves sem cascata e não apaga nada", !direct.ok && /foreign key/i.test(direct.out) && stillAfterDirect, direct.out.replace(/s+/g, " ").slice(0, 150));
+check("R3", "a exclusão direta da organização é recusada por chaves sem cascata e não apaga nada", !direct.ok && /foreign key/i.test(direct.out) && stillAfterDirect, direct.out.replace(/\s+/g," ").slice(0, 150));
 
 // 2) Ordem de remoção derivada do catálogo: cada tabela só é apagada depois das que dependem dela.
 const fkChildren = (table: string) =>
@@ -128,12 +128,12 @@ console.log(`INFO R3h · tabelas sem chave estrangeira varridas explicitamente: 
 const plain = sql(`begin; ${plan.join(" ")} commit;`);
 const orgStill = q(`select count(*) from organizations where id = '${beta}';`)[0] === "1";
 const afterPlain = counts(beta, betaWaves);
-check("R3d", "a remoção na ordem derivada, sem privilégio, é recusada pela guarda de imutabilidade e nada fica pela metade", !plain.ok && /first_admin_immutable/.test(plain.out) && orgStill && JSON.stringify(afterPlain) === JSON.stringify(betaBefore), plain.out.replace(/s+/g, " ").slice(0, 120));
+check("R3d", "a remoção na ordem derivada, sem privilégio, é recusada pela guarda de imutabilidade e nada fica pela metade", !plain.ok && /first_admin_immutable/.test(plain.out) && orgStill && JSON.stringify(afterPlain) === JSON.stringify(betaBefore), plain.out.replace(/\s+/g," ").slice(0, 120));
 // 2b) Procedimento privilegiado (somente com autorização): suspender os gatilhos de usuário só nas tabelas da ordem, dentro da mesma
 // transação, e reativá-los antes do commit. As chaves estrangeiras (gatilhos internos) continuam valendo.
 const quote = (t: string) => t;
 const priv = sql(`begin; ${order.map((t) => `alter table ${quote(t)} disable trigger user;`).join(" ")} ${plan.join(" ")} ${order.map((t) => `alter table ${quote(t)} enable trigger user;`).join(" ")} commit;`);
-check("R3f", "com o procedimento privilegiado, em uma transação, o banco aceita a remoção completa", priv.ok, priv.ok ? "" : priv.out.replace(/s+/g, " ").slice(0, 330));
+check("R3f", "com o procedimento privilegiado, em uma transação, o banco aceita a remoção completa", priv.ok, priv.ok ? "" : priv.out.replace(/\s+/g," ").slice(0, 330));
 const trgLeft = q(`select count(*) from pg_trigger t join pg_class c on c.oid = t.tgrelid where not t.tgisinternal and t.tgenabled = 'D' and c.relname = any ('{${order.map((o) => o.split(".").pop()).join(",")}}'::text[]);`)[0];
 check("R3g", "nenhum gatilho de usuário ficou desativado depois do procedimento", trgLeft === "0", `desativados: ${trgLeft}`);
 
@@ -189,7 +189,7 @@ for (const t of [...new Set([...orgTables, ...waveTables])].filter((t) => !retir
   if (conds.length) retirePlan.push(`delete from public."${t}" where ${conds.join(" or ")};`);
 }
 const retire = sql(`begin; ${retirePlan.join(" ")} commit;`);
-check("A1", "aposentadoria: a remoção de tudo, menos a organização e os convites imutáveis, é aceita sem privilégio, numa transação", retire.ok, retire.ok ? "" : retire.out.replace(/s+/g, " ").slice(0, 300));
+check("A1", "aposentadoria: a remoção de tudo, menos a organização e os convites imutáveis, é aceita sem privilégio, numa transação", retire.ok, retire.ok ? "" : retire.out.replace(/\s+/g," ").slice(0, 300));
 const gamaErrs: string[] = [];
 for (const id of gamaUsers) {
   const r = await admin.auth.admin.deleteUser(id);
