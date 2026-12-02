@@ -10,20 +10,45 @@ const serif = loadSerif("normal", { weights: ["600"], subsets: ["latin"] }).font
 const GREEN = "#0B3D2E", GOLD = "#C9A227", IVORY = "#F8F7F4", SOFT = "#9CC5B0";
 const FPS = 24;
 
-type Shot = { src: string; from: number; len: number; start?: number; rate?: number; fx: number; grade: string; stage?: string; vo: string; vol?: number };
-// fx = foco horizontal (0..1) para o recorte vertical
+type Shot = { src: string; from: number; len: number; start?: number; rate?: number; fx: number; grade: string; stage?: string; stageFrom?: number; vo: string; vol?: number };
+// fx = foco horizontal (0..1) para o recorte vertical. Cortes retemporizados para a locução.
 export const SHOTS: Shot[] = [
-  { src: "film/p1.mp4", from: 0, len: 168, fx: 0.6, grade: "saturate(0.78) contrast(1.06) brightness(0.94) hue-rotate(-6deg)", vo: "Cuidar dos riscos é onde tudo começa." },
-  { src: "film/p2.mp4", from: 168, len: 190, fx: 0.66, grade: "saturate(0.8) contrast(1.06) brightness(0.95) hue-rotate(-6deg)", vo: "Mas indicador guardado na gaveta não transforma ninguém." },
-  { src: "film/p3.mp4", from: 358, len: 190, fx: 0.62, grade: "saturate(0.98) contrast(1.04)", stage: "Mensurar", vo: "O VitalOS mensura a vitalidade da organização: no eu, no nós, na liderança e na organização." },
-  { src: "film/p4.mp4", from: 548, len: 190, fx: 0.66, grade: "saturate(1) contrast(1.04)", stage: "Educar", vo: "Educa, para que líderes e equipes entendam o que os dados dizem." },
-  { src: "film/p5.mp4", from: 738, len: 168, fx: 0.5, grade: "saturate(1.02) contrast(1.04)", stage: "Transformar", vo: "Transforma resultados em planos de ação, com responsáveis e prazos." },
-  { src: "film/p6.mp4", from: 906, len: 190, fx: 0.52, grade: "saturate(1.05) contrast(1.05) brightness(1.02)", stage: "Evoluir", vo: "E acompanha a evolução, ciclo após ciclo." },
-  // plano 7: os 3,6 s iniciais têm texto gravado pelo gerador — usamos só o trecho limpo, em câmera lenta leve
-  { src: "film/p7.mp4", from: 1096, len: 102, start: 87, rate: 0.8, fx: 0.48, grade: "saturate(1.06) contrast(1.05) brightness(1.03)", vo: "Da prevenção ao florescimento. Pessoas, equipes, organização." },
-  { src: "film/p8.mp4", from: 1198, len: 168, fx: 0.42, grade: "saturate(1.05) contrast(1.05)", vo: "" },
+  { src: "film/p1.mp4", from: 0, len: 192, rate: 0.875, fx: 0.6, grade: "saturate(0.78) contrast(1.06) brightness(0.94) hue-rotate(-6deg)", vo: "" },
+  { src: "film/p2.mp4", from: 192, len: 182, fx: 0.66, grade: "saturate(0.8) contrast(1.06) brightness(0.95) hue-rotate(-6deg)", vo: "" },
+  { src: "film/p3.mp4", from: 374, len: 216, rate: 0.88, fx: 0.62, grade: "saturate(0.98) contrast(1.04)", stage: "Mensurar", stageFrom: 10, vo: "" },
+  { src: "film/p4.mp4", from: 590, len: 188, fx: 0.66, grade: "saturate(1) contrast(1.04)", stage: "Educar", stageFrom: 48, vo: "" },
+  { src: "film/p5.mp4", from: 778, len: 144, fx: 0.5, grade: "saturate(1.02) contrast(1.04)", stage: "Transformar", vo: "" },
+  { src: "film/p6.mp4", from: 922, len: 182, fx: 0.52, grade: "saturate(1.05) contrast(1.05) brightness(1.02)", stage: "Evoluir", vo: "" },
+  // plano 7: os 3,5 s iniciais têm texto gravado pelo gerador — usamos só o trecho limpo, em câmera lenta leve
+  { src: "film/p7.mp4", from: 1104, len: 102, start: 85, rate: 0.8, fx: 0.48, grade: "saturate(1.06) contrast(1.05) brightness(1.03)", vo: "" },
+  { src: "film/p8.mp4", from: 1206, len: 168, fx: 0.42, grade: "saturate(1.05) contrast(1.05)", vo: "" },
 ];
-export const END_FROM = 1290, TOTAL = 1440;
+export const END_FROM = 1320, TOTAL = 1440;
+
+// Locução (voz gerada no Google AI Studio): trechos do arquivo único, posicionados no filme (frames a 24 fps)
+const VO = [
+  { at: 12, a: 0, b: 210 }, { at: 225, a: 216, b: 374 }, { at: 379, a: 374, b: 624 }, { at: 634, a: 624, b: 766 },
+  { at: 785, a: 766, b: 878 }, { at: 928, a: 878, b: 953 }, { at: 1106, a: 953, b: 1087 }, { at: 1252, a: 1087, b: 1174 },
+];
+// Legendas sincronizadas à fala [início, fim, texto]
+const SUBS: [number, number, string][] = [
+  [12, 219, "Cuidar dos riscos é onde tudo começa."],
+  [228, 378, "Mas indicador guardado na gaveta não transforma ninguém."],
+  [384, 478, "O VitalOS mensura a vitalidade da organização:"],
+  [489, 625, "no eu, no nós, na liderança e na organização."],
+  [638, 771, "Educa, para que líderes e equipes entendam o que os dados dizem."],
+  [790, 894, "Transforma resultados em planos de ação, com responsáveis e prazos."],
+  [936, 995, "E acompanha a evolução, ciclo após ciclo."],
+  [1114, 1185, "Da prevenção ao florescimento."],
+  [1196, 1237, "Pessoas, equipes, organização."],
+  [1255, 1332, "VitalOS. Desenvolvimento da Vitalidade Organizacional."],
+];
+// trilha abaixa sob a voz (ducking com rampas de 12 frames)
+const musicVol = (f: number) => {
+  let d = 0;
+  for (const [s, e] of SUBS) d = Math.max(d, interpolate(f, [s - 14, s - 2, e + 4, e + 16], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  return 0.95 - 0.55 * d;
+};
 
 const ease = Easing.bezier(0.22, 1, 0.36, 1);
 
@@ -37,7 +62,7 @@ const Clip: React.FC<{ s: Shot; portrait: boolean }> = ({ s, portrait }) => {
     : { position: "absolute", width: W, height: H, objectFit: "cover" };
   return (
     <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: portrait ? `${s.fx * 100}% 50%` : "50% 50%", filter: s.grade }}>
-      <OffthreadVideo src={staticFile(s.src)} startFrom={s.start ?? 0} playbackRate={s.rate ?? 1} volume={s.vol ?? 0.55} style={style} />
+      <OffthreadVideo src={staticFile(s.src)} startFrom={s.start ?? 0} playbackRate={s.rate ?? 1} volume={s.vol ?? 0.3} style={style} />
     </AbsoluteFill>
   );
 };
@@ -46,8 +71,8 @@ const Caption: React.FC<{ text: string; len: number; portrait: boolean; bar: num
   const f = useCurrentFrame();
   const { width: W, height: H } = useVideoConfig();
   if (!text) return null;
-  const o = interpolate(f, [8, 18, len - 14, len - 4], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const y = interpolate(f, [8, 22], [10, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+  const o = interpolate(f, [2, 10, len - 10, len - 2], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const y = interpolate(f, [2, 16], [10, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
   return (
     <div style={{
       position: "absolute", left: portrait ? 70 : 0, right: portrait ? 70 : 0,
@@ -60,8 +85,9 @@ const Caption: React.FC<{ text: string; len: number; portrait: boolean; bar: num
   );
 };
 
-const Stage: React.FC<{ label?: string; len: number; portrait: boolean; bar: number }> = ({ label, len, portrait, bar }) => {
-  const f = useCurrentFrame();
+const Stage: React.FC<{ label?: string; len: number; portrait: boolean; bar: number; at?: number }> = ({ label, len, portrait, bar, at = 0 }) => {
+  const f = useCurrentFrame() - at;
+  len -= at;
   const { height: H } = useVideoConfig();
   if (!label) return null;
   const o = interpolate(f, [4, 16, len - 10, len], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -135,18 +161,24 @@ export const FilmVitalos: React.FC = () => {
       </>}
       {SHOTS.map((s, i) => (
         <Sequence key={"t" + i} from={s.from} durationInFrames={s.len}>
-          <Stage label={s.stage} len={s.len} portrait={portrait} bar={bar} />
-          <Caption text={s.vo} len={s.len} portrait={portrait} bar={bar} />
+          <Stage label={s.stage} len={s.len} portrait={portrait} bar={bar} at={s.stageFrom ?? 0} />
         </Sequence>
       ))}
-      <Sequence from={1198} durationInFrames={92}>
-        <Caption text="VitalOS. Desenvolvimento da Vitalidade Organizacional." len={92} portrait={portrait} bar={bar} />
-      </Sequence>
+      {SUBS.map(([a, b, t], i) => (
+        <Sequence key={"s" + i} from={a - 6} durationInFrames={b - a + 18}>
+          <Caption text={t} len={b - a + 18} portrait={portrait} bar={bar} />
+        </Sequence>
+      ))}
       <Sequence from={END_FROM} durationInFrames={TOTAL - END_FROM}>
         <EndCard portrait={portrait} />
       </Sequence>
       <AbsoluteFill style={{ background: "#000", opacity: fadeIn, pointerEvents: "none" }} />
-      <Audio src={staticFile("musicfilm.wav")} volume={0.9} />
+      <Audio src={staticFile("musicfilm.wav")} volume={musicVol} />
+      {VO.map((v, i) => (
+        <Sequence key={"v" + i} from={v.at} durationInFrames={v.b - v.a}>
+          <Audio src={staticFile("vo/voz.wav")} startFrom={v.a} endAt={v.b} volume={1} />
+        </Sequence>
+      ))}
     </AbsoluteFill>
   );
 };
