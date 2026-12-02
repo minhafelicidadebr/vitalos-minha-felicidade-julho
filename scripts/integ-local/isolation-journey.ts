@@ -458,16 +458,23 @@ const secD = await call("sector-operations", "adminListWaveSectorOperations", {
   accessToken: rhD.accessToken,
   waveId: openWave,
 });
+// Setor próprio desta jornada: `equipe` já tem link ativo (deixado por `respondent`) e o servidor recusa outro.
+const sector = await call("sector-operations", "adminCreateWaveSector", {
+  accessToken: rhA.accessToken,
+  waveId: openWave,
+  key: "isolamento",
+  label: "Isolamento",
+});
 const linkD = await call("sector-operations", "adminIssueWaveSectorLink", {
   accessToken: rhD.accessToken,
   waveId: openWave,
-  cohortKey: "equipe",
+  cohortKey: "isolamento",
   expiresInDays: 1,
 });
 const linkA = await call("sector-operations", "adminIssueWaveSectorLink", {
   accessToken: rhA.accessToken,
   waveId: openWave,
-  cohortKey: "equipe",
+  cohortKey: "isolamento",
   expiresInDays: 1,
 });
 check(
@@ -479,7 +486,8 @@ check(
     wave: !!openWave,
     ok: secA?.ok,
     link: !!linkA?.token,
-    error: secA?.error ?? linkA?.error,
+    sector: sector?.created,
+    error: secA?.error ?? sector?.error ?? linkA?.error,
   }),
 );
 check(

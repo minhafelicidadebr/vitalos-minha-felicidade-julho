@@ -22,6 +22,15 @@ const MEMBERS: Record<string, MembershipResult> = {
 const deps: FibtActionLoopDeps = {
   profile: () => ({ kind: "institutional" }) as never,
   capability: () => ({ enabled: true }) as never,
+  // Injetados para o teste não depender de `mock.module` deixado por outros arquivos da suíte.
+  boundary: () => ({ hmlDeclared: false, attested: false, code: "HML_NOT_ENABLED" }),
+  identity: () => ({
+    requestedMode: "cloud",
+    state: "cloud",
+    realAuthentication: true,
+    serverEnforced: true,
+    reason: "cloud_ready",
+  }),
   requireAdmin: async (token) => MEMBERS[token] ?? { ok: false, reason: "invalid_session" },
   resolveMember: async (token) => MEMBERS[token] ?? { ok: false, reason: "invalid_session" },
   moduleAccess: async (orgId) =>
