@@ -14,7 +14,7 @@ Três estados de prova usados aqui: **local** (esta máquina, pilha descartável
 | Branch I, contrato da Academia | `dc74e36` | **Não está no topo da pilha** (I e J são irmãs sobre H). Sem este merge o candidato não teria o contrato |
 | Acréscimos desta rodada | `2ce04c2`, `00612f6`, `3a155ae` | Validação da proposta da Academia; jornada de isolamento e correções do roteiro; correção do teste e do controle C6 |
 
-**SHA de código do candidato: `3a155aee` (curto `3a155ae`).** O commit que traz este documento vem depois e muda só documentação; as provas abaixo não foram repetidas sobre ele.
+**SHA de código do candidato: `3a155aeaf8a5e687a4e4757a319a77f8b52e9db6` (curto `3a155ae`).** O commit que traz este documento vem depois e muda só documentação; as provas abaixo não foram repetidas sobre ele.
 
 Fora do candidato: os 9 commits de `codex/academia-hero-ux` (`69935f0`) que não estão no topo da pilha (parte deles tem conteúdo equivalente a commits da pilha, e três não têm equivalente exato: `be911a4`, dos cartões de revisão, e `7ac46bd` e `69935f0`, da Bem-Estar TV) e o trabalho sem commit nesse checkout; `origin/claude/bem-estar-tv-motor` (`8aab193`) e `origin/claude/cool-planck-x67rmk` (`1bee4c9`), que partem da `main` e são conteúdo da Bem-Estar TV; os rascunhos antigos #65, #74, #81 e #82.
 
