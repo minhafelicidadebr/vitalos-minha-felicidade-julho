@@ -12,7 +12,7 @@ Complementa `RUNBOOK_HOMOLOGACAO_D04.md` e `MATRIZ_PRONTIDAO_HOMOLOGACAO_2026-12
 | D-05 | Quem responde o Q2 nas organizações de teste | **Script sintético** com carimbo de teste, só contra o ambiente de homologação; pessoas reais só com consentimento por escrito e autorização explícita | Não há como chegar a 5 respostas |
 | D-06 | Retenção dos dados de teste | **No máximo 14 dias** depois do último teste, ou antes se o roteiro terminar | Dados de teste sem prazo |
 | D-07 | Pouso do operador depois do login | Manter `/onboarding`; alternativa: consulta de servidor no callback (toca autenticação; revisão própria). **Não alterado nesta onda** | Permanece `/onboarding` |
-| D-08 | Ordem de fusão da pilha, migration `20261128120000` e **procedimento de remoção** (ver §5) | Decidir **depois** da homologação; o procedimento de remoção precisa de decisão própria | Nada é fundido; remoção só parcial |
+| D-08 | Ordem de fusão da pilha, migration `20261128120000` e **procedimento de remoção** (ver §5 e §11) | Decidir a fusão **depois** da homologação, **revisando #86 e D juntos**: o #86 não entra sozinho (§11). O procedimento de remoção precisa de decisão própria | Nada é fundido; remoção só parcial |
 
 ## 2. Paridade de schema (pré-condição, só leitura)
 
@@ -70,9 +70,9 @@ Só no navegador de quem testa (não vai ao banco): progresso da Academia e o di
 | --- | --- | --- |
 | O que é | Ordem derivada + suspender os gatilhos de usuário nas 21 tabelas **dentro de uma transação**, apagar tudo, reativar os gatilhos antes do `commit` | Mesma ordem, **sem** apagar a organização nem os convites imutáveis; nenhum gatilho é tocado |
 | O que sobra (provado local) | **Nada**: 0 linhas nas 28 tabelas com `org_id` e nas 7 com `wave_id`; 0 perfis; 0 contas de login da organização; 0 gatilhos desativados; organização irmã intacta | A **organização** (nome e identificador), o **convite imutável** e a **conta de login do primeiro administrador** (o convite a referencia; a remoção da conta é recusada pelo banco). Todo o resto: 0. Organização irmã intacta |
-| Exige alteração do banco do ambiente | **Sim**, transitória: papel proprietário/superusuário e suspensão de gatilhos de auditoria. **Autorização própria** | **Não** (só `delete` comuns na ordem derivada) |
+| Exige alteração do banco do ambiente | **Sim**, transitória. Exige ser **dono das tabelas** (ou membro desse papel) para `ALTER TABLE … DISABLE TRIGGER USER`; superusuário não é necessário para isso. No Supabase o dono costuma ser `postgres` (**conferir no ambiente**). Remover contas de login exige ainda a chave de serviço. **Autorização própria** | **Não** (só `delete` comuns na ordem derivada) |
 | Dado pessoal remanescente | Nenhum | O e-mail de **uma** conta por organização aposentada (alias do proponente, se D-05/§3 forem seguidos) |
-| Risco principal | Erro de escopo apaga trilha de auditoria de **outra** organização (as tabelas de eventos do Q1 estão na ordem); a suspensão de gatilhos bloqueia escritas concorrentes; superusuário em ambiente compartilhado | "Organização zumbi" misturada às reais: o schema **não tem** sinal de estado, só o nome; identificador e nome ficam ocupados; acúmulo a cada rodada de teste |
+| Risco principal | Erro de escopo apaga trilha de auditoria de **outra** organização (as tabelas de eventos do Q1 estão na ordem); a suspensão de gatilhos trava escritas concorrentes nas tabelas; uso de papel dono e chave de serviço em ambiente compartilhado | "Organização zumbi" misturada às reais: o schema **não tem** sinal de estado, só o nome; identificador e nome ficam ocupados; acúmulo a cada rodada de teste |
 | Recuperação se falhar no meio | Transação única: o servidor desfaz tudo, inclusive se a conexão cair; gatilhos voltam ao estado anterior. Falha **fora** de transação deixa gatilhos desligados: por isso a conferência de gatilhos (abaixo) é obrigatória | Transação única: o servidor desfaz tudo. Sem gatilhos a restaurar |
 | Reversibilidade | **Nenhuma** (dados apagados; refazer só recriando a massa) | Nenhuma para os dados apagados; a organização e o convite permanecem e podem ser **reutilizados** na rodada seguinte |
 | Esforço de prova de limpeza | Maior: conferir todas as tabelas, perfis, contas, gatilhos e irmãs | Menor, com resíduo **esperado e listado** |
@@ -128,15 +128,36 @@ A organização aposentada pode ser **reutilizada** com um novo primeiro adminis
 ## 8. Autorizações a pedir (cada uma separada, nenhuma implícita)
 
 - [ ] Leitura do ambiente escolhido (manifesto de migrations; passo 2.2).
-- [ ] Aplicar a migration `20261128120000` **somente** no ambiente de homologação.
+- [ ] Aplicar a migration `20261128120000`, **na versão final (com a correção de D; §11)**, **somente** no ambiente de homologação.
 - [ ] Criar as 3 organizações e as 9 contas e removê-las/aposentá-las ao fim (inclui a escolha do §5: privilegiada **ou** aposentadoria).
 - [ ] Gravar as 9 respostas sintéticas (D-05), ou autorizar pessoas reais com consentimento.
 - [ ] Abrir uma prévia do commit candidato apontando para o ambiente de homologação.
 
 ## 9. Fora do escopo e pendências
 
-Aplicação do COPSOQ (externa); publicação formal da devolutiva pelo RH e comparação de leituras; ficha científica do Plano Se–Então; alteração do pouso do operador (D-07); CI remota verde (os PRs empilhados sobre bases diferentes da `main` não disparam o gate: ver matriz §2).
+Aplicação do COPSOQ (externa); publicação formal da devolutiva pelo RH e comparação de leituras; ficha científica do Plano Se–Então; alteração do pouso do operador (D-07); CI remota do candidato (nenhuma: #85, #86 e o primeiro ramo seguinte não disparam o gate; do segundo (B) em diante o disparo é esperado e nunca foi observado; ver `CANDIDATO_INTEGRADO_2026-12-02.md` §2).
 
 ## 10. Parar se
 
 A paridade de schema falhar; aparecer dado real no ambiente; um passo exigir produção; qualquer recusa de isolamento (passos 2, 11) não ocorrer; a limpeza não puder ser confirmada por leitura.
+
+## 11. D-08: revisar #86 e D juntos
+
+**O fato (conferido no repositório local):** o #86 cria `20261128120000`; o ramo D (`2998c67`), mais acima na pilha, **edita o mesmo arquivo** para que `accept_member_invite` e `provision_organization_from_invite` recusem a chamada quando não há claims JWT. O candidato leva a versão de D (mesmo blob, `sha256 499161d5…`, 20186 bytes, iguais ao manifesto).
+
+**O risco:** com o #86 fundido antes de D, a versão pode ser registrada como aplicada pelo nome e a edição de D **não ser reaplicada**. Repositório e manifesto diriam que a correção existe; o banco não a teria. Isso descreve o histórico padrão do Supabase; **o comportamento da sincronização do Lovable não foi verificado**.
+
+**Recomendação:** revisar o #86 e o diff da migration em D como uma só mudança de banco, e integrar de uma vez um candidato que já contenha D. A antiga ordem "#84 → #85 → #86" fundidos um a um fica **retirada**. Se a fusão precisar ser por etapas, a mudança de D vira antes uma migration nova (exige autorização para escrevê-la).
+
+**A verificar antes de integrar** (tudo pendente; as leituras remotas precisam de autorização própria):
+
+| # | Verificação | Como | Parar se |
+| --- | --- | --- | --- |
+| 1 | A versão `20261128120000` já consta no histórico de algum ambiente (produção, staging, prévia)? | Leitura de `supabase_migrations.schema_migrations` | Constar: a edição de D não chegará; escrever migration nova |
+| 2 | Como o Lovable decide o que aplicar (versão, nome ou conteúdo) e onde registra | Documentação ou suporte do Lovable; histórico de uma aplicação anterior deste projeto | Sem resposta: não integrar por etapas |
+| 3 | Quando o Lovable aplica (no merge, na sincronização ou por ação manual) e em qual banco; se ramo ou prévia também aplica | Idem; configuração do projeto, só leitura | Aplicar fora do momento autorizado |
+| 4 | O histórico remoto e o manifesto do commit a integrar coincidem no restante | Passo 2.2 | Qualquer diferença |
+| 5 | O arquivo no commit a integrar é a versão final | `git rev-parse <sha>:supabase/migrations/20261128120000_*.sql` igual ao de D; `bun run parity` | Blob diferente |
+| 6 | Depois de aplicada (somente no ambiente autorizado), as duas funções vigentes contêm a recusa sem claims | Leitura da definição das funções | Recusa ausente |
+
+A fusão na `main` com migration equivale a **aplicação remota**: autorizar a fusão é autorizar a migration, e as duas decisões continuam separadas e **não tomadas**.

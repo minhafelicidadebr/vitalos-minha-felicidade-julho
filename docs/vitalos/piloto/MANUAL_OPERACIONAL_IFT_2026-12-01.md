@@ -1,6 +1,6 @@
 # Manual operacional · VitalOS Empresarial para o Instituto Felicidade para Todos (IFT)
 
-Versão de 01/12/2026, escrita como se o IFT fosse o cliente. **Estado: material de preparação; o IFT ainda não pode testar** (nenhum ambiente nem versão foi homologado; ver `MATRIZ_PRONTIDAO_HOMOLOGACAO_2026-12-01.md`). Os textos de tela, botões e destinos abaixo foram **capturados na pilha local descartável** (contas sintéticas, 1 de dezembro de 2026) e podem mudar até a homologação.
+Versão de 01/12/2026, escrita como se o IFT fosse o cliente. **Estado: material de preparação; o IFT ainda não pode testar** (nenhum ambiente nem versão foi homologado; ver `MATRIZ_PRONTIDAO_HOMOLOGACAO_2026-12-01.md`). Os textos de tela, botões e destinos abaixo foram **capturados na pilha local descartável** (contas sintéticas, 1 de dezembro de 2026) e podem mudar até a homologação. **02/12/2026:** os percursos foram repetidos no candidato integrado por jornadas automatizadas (navegador sem janela; ninguém conferiu as telas visualmente nessa rodada); SHA e resultado em `CANDIDATO_INTEGRADO_2026-12-02.md`.
 
 ## Como ler a coluna "Prova"
 
@@ -46,7 +46,7 @@ Mapa do ciclo que aparece na visão geral de RH, liderança e colaborador: **Men
 | **Resultado esperado** | Convite listado só da própria organização; a pessoa aceita e pousa na casa do papel: colaborador em `/colaborador`, liderança em `/lider`, RH em `/rh`, SST em `/sst`                                                                                                            |
 | **Prova**              | **Fluxo provado:** convites, reenvio, cancelamento, isolamento entre duas organizações (`invite-revoke-journey`, 12) e pouso por papel (passos P1 a P4 da jornada de navegador). Menu e acesso direto por papel observados em 30/11. **Homologação:** pendente                   |
 | **Se falhar**          | "Acesso restrito ao seu papel": a rota não é do papel; use **Voltar à visão geral**. Teto de assentos administrativos do plano: o convite administrativo é recusado com mensagem de upgrade; convite de colaborador continua permitido                                           |
-| **Atenção**            | A revogação e o reenvio dependem da migration `20261128120000`, **não aplicada** fora da pilha local. Sem ela, essas duas ações não existem em ambiente real                                                                                                                     |
+| **Atenção**            | A revogação e o reenvio dependem da migration `20261128120000`, **não aplicada** fora da pilha local. Sem ela, essas duas ações não existem em ambiente real. Ela deve chegar na versão final, com o #86 e a correção posterior juntos (pacote de decisão §11)                    |
 
 ## 4. Q1: RH e SST preparam a coleta
 
@@ -70,7 +70,7 @@ Mapa do ciclo que aparece na visão geral de RH, liderança e colaborador: **Men
 | **Cliques**            | Em "FIB-T · Felicidade Interna Bruta": **Abrir coleta** → no centro de controle FIB-T, gerar e compartilhar o link de coleta com a equipe → ao fim, **Encerrar e selar**. Depois abrir `/ivo-integral/q2` e conferir "Leitura por setor"        |
 | **Resultado esperado** | Setores com participação suficiente (mínimo 5 pessoas) aparecem como publicados; os demais aparecem como protegidos e **não mostram número**                                                                                                    |
 | **Prova**              | **Fluxo provado:** `mo2-journey` (54; setor da Alfa publicado, o da Beta protegido com 4 respostas), `ondas-authz-journey` (13) e `respondent-journey` (14, em navegador local: a pessoa abre o link, aceita o consentimento, responde os 32 itens e envia; o envio só habilita com todos os itens respondidos; a confirmação não mostra responsáveis, evidências, contagens nem e-mails; link inválido, **revogado** ("Este link foi desativado") e **expirado** ("Este link expirou") mostram aviso sem questionário). **Não percorrido:** resposta com pessoas reais e em ambiente remoto. **Homologação:** pendente |
-| **Se falhar**          | Setor "Protegido": faltam respostas; não há como contornar o mínimo. SST e liderança só **consultam** as ondas (sem botões); a liderança não acessa `/ondas`                                                                                    |
+| **Se falhar**          | Setor "Protegido": faltam respostas; não há como contornar o mínimo. SST e liderança só **consultam** as ondas (sem botões); a liderança não acessa `/ondas`. Na mesma página `/ondas`, o bloco de ciclo marcado como "Estado de exemplo" é demonstração e **não é gravado**                    |
 
 ## 6. Agir: priorizar, pactuar, registrar
 
@@ -106,7 +106,7 @@ Mapa do ciclo que aparece na visão geral de RH, liderança e colaborador: **Men
 | **Cliques**            | Escolher um tema ("Organizar meu foco" ou "Tirar uma prioridade do papel") ou abrir o estudo sugerido; percorrer o caso fictício; voltar depois à revisão                                                                       |
 | **Resultado esperado** | A pessoa vê o motivo da sugestão e a fonte; o progresso fica **salvo neste navegador**, separado por conta e papel; praticar **não** altera índice, XP nem avaliação                                                            |
 | **Prova**              | **Fluxo provado:** estudo completo, retomada, bloqueio de ação fora do papel e isolamento do progresso (jornada de navegador). **Homologação:** pendente. A ficha do Plano Se–Então está **pendente de conferência científica** |
-| **Futuro**             | Recomendação por contexto da organização e encaminhamento de minuta ao plano: só existe o contrato (`CONTRATO_CONTEXTO_EMPRESARIAL_ACADEMIA.md`); não há tela. Bem-Estar TV é entrega do Codex                                  |
+| **Futuro**             | Recomendação por contexto da organização e encaminhamento de minuta ao plano: existem o contrato (`CONTRATO_CONTEXTO_EMPRESARIAL_ACADEMIA.md`) e a conferência de uma minuta no servidor, que **não grava nada**; não há tela que os use. A composição com o pacote educacional do Codex é etapa própria. Bem-Estar TV é entrega do Codex                                  |
 
 ## 9. Recuperação de falhas comuns
 
