@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AuthCallbackStatus, MagicLinkForm } from "./InstitutionalAuth";
 
 afterEach(cleanup);
@@ -21,12 +21,13 @@ test("envio pendente bloqueia submissões repetidas e edição; sucesso orienta 
   expect(input.disabled).toBe(true);
   expect(screen.getByRole("button", { name: "Enviando…" }).getAttribute("aria-busy")).toBe("true");
   act(() => finish());
-  await new Promise((resolve) => setTimeout(resolve, 30));
-  expect(screen.getByRole("status").textContent).toContain("Se o acesso estiver disponível");
-  expect(document.activeElement?.textContent).toBe("Verifique seu e-mail");
+  // Esperas por CONDIÇÃO, não por tempo fixo: sob carga o foco e o status chegam depois de 30–40 ms.
+  await waitFor(() =>
+    expect(screen.getByRole("status").textContent).toContain("Se o acesso estiver disponível"),
+  );
+  await waitFor(() => expect(document.activeElement?.textContent).toBe("Verifique seu e-mail"));
   fireEvent.click(screen.getByRole("button", { name: "Usar outro e-mail ou solicitar novo link" }));
-  await new Promise((resolve) => setTimeout(resolve, 40));
-  expect(document.activeElement?.id).toBe("institutional-email");
+  await waitFor(() => expect(document.activeElement?.id).toBe("institutional-email"));
   expect(send).toHaveBeenCalledTimes(1);
 });
 test("erro não revela diagnóstico do provedor e permite retry explícito", async () => {
@@ -37,12 +38,12 @@ test("erro não revela diagnóstico do provedor e permite retry explícito", asy
   const input = screen.getByLabelText("E-mail corporativo");
   fireEvent.change(input, { target: { value: "wrong@institutional.test" } });
   fireEvent.submit(input.closest("form")!);
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await waitFor(() => expect(screen.getByRole("alert")).toBeTruthy());
   expect(screen.getByRole("alert").textContent).not.toContain("secret-provider");
-  expect(document.activeElement?.getAttribute("role")).toBe("alert");
+  await waitFor(() => expect(document.activeElement?.getAttribute("role")).toBe("alert"));
   fireEvent.submit(input.closest("form")!);
   expect(send).toHaveBeenCalledTimes(2);
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await waitFor(() => expect(screen.getByRole("alert")).toBeTruthy());
 });
 test("callback inválido oferece novo link, falha de perfil oferece retry sem onboarding", () => {
   const retry = mock();
