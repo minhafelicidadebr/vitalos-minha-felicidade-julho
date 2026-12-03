@@ -90,11 +90,11 @@ export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academi
     },
     {
       title: "E se a equipe tiver receio de se expor?",
-      context: "Em outra equipe fictícia, o canal recebe poucas contribuições. As pessoas relatam medo de serem identificadas ao levantar um problema.",
+      context: "Em outra equipe fictícia, as pessoas evitam o canal por medo de serem identificadas. A liderança imediata recebe as sugestões, mas precisa do apoio do RH para mudar como elas são encaminhadas.",
       question: "Como você ajustaria sua decisão?",
       options: [
         { id: "prazo", text: "Repetir o acordo de prazo de resposta da equipe anterior.", result: "O prazo ajuda depois que a contribuição chega. O receio de exposição continua sendo uma barreira para participar." },
-        { id: "escuta", text: profile.transfer, result: "A decisão trata da barreira apresentada e preserva a escolha de participar. A forma de encaminhar precisa ser explicada antes da contribuição." },
+        { id: "escuta", text: profile.transfer, result: "A decisão trata do receio de exposição e preserva a escolha de participar. Combine com o RH quem recebe a contribuição, quem pode agir e quais limites precisam ser explicados antes da escuta." },
       ],
       reasons: ["A principal barreira é o receio de exposição.", "A principal barreira continua sendo o prazo de resposta."],
       best: "escuta", bestReason: "0",

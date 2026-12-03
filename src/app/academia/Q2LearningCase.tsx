@@ -13,7 +13,8 @@ import { Q5SynthesisCase, type Q5PracticeFollowUp } from "./Q5SynthesisCase";
 import { DecisionLab, type LabLens, type LabRole } from "./DecisionLab";
 import { Q1LearningMatrix } from "./Q1LearningMatrix";
 import { AcademyLearningHero } from "./DecisionLabIntro";
-import { DemoAgirDraft, LabRecommendation, type RecommendationAvailability } from "./LabRecommendation";
+import { DemoAgirDraft, LabRecommendation, practiceOriginLabel, type PracticeOrigin, type RecommendationAvailability } from "./LabRecommendation";
+import { PlaybookDriverCatalog } from "./PlaybookDriverCatalog";
 import { employeeVoiceEvidence, nr1Guidance, workloadInterventionEvidence } from "./decision-lab-evidence";
 import { PrivatePracticeCase, type PracticeCase } from "../../components/ivo/PrivatePracticeCase";
 
@@ -696,7 +697,7 @@ function PracticeFollowUp({ lens, role }: { lens: CaseLens; role: LabRole }) {
   );
 }
 
-export function AcademyLearningCases({ recommendationAvailability = "available", defaultRole }: { recommendationAvailability?: RecommendationAvailability; defaultRole?: LabRole } = {}) {
+export function AcademyLearningCases({ recommendationAvailability = "available", defaultRole, showDriverCatalog = false }: { recommendationAvailability?: RecommendationAvailability; defaultRole?: LabRole; showDriverCatalog?: boolean } = {}) {
   const nextCycleTitle = useId();
   const [lens, setLens] = useState<TrailStage>("q1");
   const [practiced, setPracticed] = useState<TrailStage[]>([]);
@@ -708,6 +709,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
   const [guidedRoles, setGuidedRoles] = useState<Record<LabLens, LabRole>>({ q1: defaultRole ?? "rh", q2: defaultRole === "sst" ? "rh" : defaultRole ?? "lideranca" });
   const [labLens, setLabLens] = useState<LabLens | null>(null);
   const [labRole, setLabRole] = useState<LabRole>(defaultRole ?? "rh");
+  const [labOrigin, setLabOrigin] = useState<PracticeOrigin>("curated");
   const labContainer = useRef<HTMLElement>(null);
   const labTrigger = useRef<HTMLElement | null>(null);
   const [draftReview, setDraftReview] = useState<string | null>(null);
@@ -727,10 +729,11 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
     requestAnimationFrame(() => draftTrigger.current?.focus());
   }
 
-  function openLab(target: LabLens, trigger: HTMLButtonElement, role: LabRole = practiceRole) {
+  function openLab(target: LabLens, trigger: HTMLButtonElement, role: LabRole = practiceRole, origin: "curated" | "self-selected" = "curated") {
     labTrigger.current = trigger;
     setLabRole(role);
     setLabLens(target);
+    setLabOrigin(origin);
     requestAnimationFrame(() => labContainer.current?.focus());
   }
 
@@ -769,6 +772,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
     setDraftReview(null);
     if (labLens === "q1") {
       if (labRole === "sst") setLabRole(guidedRoles.q2);
+      setLabOrigin("trail");
       setLabLens("q2");
       requestAnimationFrame(() => labContainer.current?.focus());
       return;
@@ -848,6 +852,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
             </div>
           </div>
         )} />
+        {showDriverCatalog && <PlaybookDriverCatalog onPractice={(target, trigger) => openLab(target, trigger, guidedRoles[target], "self-selected")} />}
         {reviews.length > 0 && (
           <section aria-label="Minhas revisões" className="space-y-3 rounded-2xl border border-primary/25 bg-card p-4 sm:p-5">
             <div>
@@ -917,7 +922,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
             </section>
           )}
           {guidedLens && <LabRecommendation lens={guidedLens} role={guidedRole} availability={recommendationAvailability} />}
-          {(lens === "q1" || lens === "q2") && <button type="button" className={actionClass + " mb-3"} onClick={(event) => openLab(lens, event.currentTarget)}>Abrir Laboratório de Decisões <ArrowRight aria-hidden="true" className="size-4" /></button>}
+          {(lens === "q1" || lens === "q2") && <button type="button" className={actionClass + " mb-3"} onClick={(event) => openLab(lens, event.currentTarget, practiceRole, "self-selected")}>Abrir Laboratório de Decisões <ArrowRight aria-hidden="true" className="size-4" /></button>}
           {lens === "q5" ? (
             <Q5SynthesisCase onComplete={completeCase} onNextCycle={(followUp) => {
               setNextCyclePractice(followUp);
@@ -951,7 +956,8 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
               <option value="colaborador">Colaborador</option>
             </select>
           </label>
-          {recommendationAvailability === "available" && <LabRecommendation lens={labLens} role={labRole} />}
+          {recommendationAvailability === "available" && <LabRecommendation lens={labLens} role={labRole} origin={labOrigin} />}
+          {recommendationAvailability !== "available" && labOrigin !== "curated" && <p className="text-sm text-muted-foreground">{practiceOriginLabel[labOrigin]}</p>}
           {labLens === "q1" && <Q1LearningMatrix />}
           <DecisionLab key={labLens + ":" + labRole} lens={labLens} role={labRole} onBack={closeLab} backLabel={active ? "Voltar ao cartão de revisão" : undefined}
             evidence={<>
@@ -977,7 +983,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
       )}
       {draftReview && labLens && (
         <div hidden={!reviewingDraft} ref={draftContainer} tabIndex={-1} className="rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-          <DemoAgirDraft key={labLens + ":" + draftReview} lens={labLens} review={draftReview} onBack={returnToMission} />
+          <DemoAgirDraft key={labLens + ":" + draftReview} lens={labLens} review={draftReview} onBack={returnToMission} studioRole={showDriverCatalog ? labRole : undefined} origin={labOrigin} />
         </div>
       )}
       {active && (

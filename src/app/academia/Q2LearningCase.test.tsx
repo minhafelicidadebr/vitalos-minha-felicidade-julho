@@ -3,6 +3,12 @@ import { afterEach, expect, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { AcademyLearningCases, Q2LearningCase } from "./Q2LearningCase";
 import { Q5SynthesisCase } from "./Q5SynthesisCase";
+import { DemoAgirDraft } from "./LabRecommendation";
+
+test("a minuta preserva a escolha voluntária como origem", () => {
+  render(<DemoAgirDraft lens="q2" review="Na próxima reunião" onBack={() => {}} origin="self-selected" />);
+  expect(screen.getByText(/Escolhido por você · Caso fictício/)).toBeTruthy();
+});
 
 afterEach(() => {
   cleanup();
@@ -235,8 +241,26 @@ test("Q1 e Q2 preservam a prática geral quando a recomendação fica suspensa",
   expect(screen.queryByRole("button", { name: "Por que recebi esta recomendação?" })).toBeNull();
 });
 
+test("a biblioteca preserva os 18 drivers e permite praticar quando a leitura é insuficiente", () => {
+  render(<AcademyLearningCases showDriverCatalog recommendationAvailability="insufficient-reading" />);
+  expect(screen.getByText("18 de 18 drivers")).toBeTruthy();
+  expect(screen.getAllByText("Exercício sugerido")).toHaveLength(18);
+  expect(screen.getAllByText("Hipótese para investigar")).toHaveLength(18);
+  expect(screen.getAllByText(/a hipótese ainda aguarda revisão de evidência específica/i)).toHaveLength(15);
+  fireEvent.change(screen.getByLabelText("Buscar driver"), { target: { value: "remuneracao" } });
+  expect(screen.getByText("1 de 18 drivers")).toBeTruthy();
+  expect(screen.getByText("Sem driver operacional específico")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Buscar driver"), { target: { value: "employee voice" } });
+  const entry = screen.getByText("Voz dos trabalhadores").closest("details")!;
+  entry.setAttribute("open", "");
+  expect(within(entry).getByRole("link", { name: /Gestão e voz dos trabalhadores/ })).toBeTruthy();
+  fireEvent.click(within(entry).getByRole("button", { name: "Praticar no caso fictício Q2" }));
+  expect(screen.getByRole("heading", { name: "A equipe foi ouvida. O que acontece agora?" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Por que recebi esta recomendação?" })).toBeNull();
+});
+
 test("RH leva a prática Q1 ao Agir e retoma a missão", () => {
-  render(<AcademyLearningCases />);
+  render(<AcademyLearningCases showDriverCatalog />);
   fireEvent.click(screen.getByRole("button", { name: "Começar prática" }));
 
   function respond(choice: RegExp, reason: number) {
@@ -257,11 +281,18 @@ test("RH leva a prática Q1 ao Agir e retoma a missão", () => {
   fireEvent.click(screen.getByRole("button", { name: "Revisar minuta no Agir" }));
 
   expect(screen.getByText(/Q1 · Demandas no trabalho/)).toBeTruthy();
+  expect(screen.getByText(/Comparar ajuste de prioridade/)).toBeTruthy();
+  expect(screen.getByText("Preparar uma intervenção no Estúdio")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Consultar orientação do MTE" })).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Quem acompanha?"), { target: { value: "Liderança da equipe" } });
   expect(screen.getByText(/Liderança da equipe acompanha/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Voltar à missão" }));
-  expect(screen.getByRole("button", { name: "Revisar minuta no Agir" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Revisar minuta no Agir" }));
+  expect(screen.getByRole("region", { name: "Agir · Revisar minuta fictícia" })).toBeTruthy();
+  expect(screen.getByText(/Liderança da equipe acompanha/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Voltar à missão" }));
+  fireEvent.click(screen.getByRole("button", { name: "Continuar para o Q2" }));
+  expect(screen.getByText("Continuação da trilha · Caso fictício")).toBeTruthy();
 });
 
 test("a recomendação Q2 liga a fonte, a missão e a minuta fictícia", () => {

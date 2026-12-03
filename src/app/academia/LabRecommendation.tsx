@@ -3,6 +3,9 @@ import { BookOpen, ClipboardList, Compass, X } from "lucide-react";
 import { findFibtItem, getFibtManifest } from "../../domain/instruments/fibt/fibt-instrument";
 import { employeeVoiceEvidence, jobDesignEvidence, nr1Guidance } from "./decision-lab-evidence";
 import { q1LearningMatrix } from "./q1-learning-matrix";
+import { driverJourney, playbookDrivers } from "./playbook-drivers";
+import { CodesignStudioCard } from "../../features/learning/components/CodesignStudioCard";
+import { getAdverseEffectsWatchlist, getInterventionPatterns, getPlan90dPhases, getRequiredFieldKeys } from "../../domain/evidence/intervention-patterns";
 import type { LabLens, LabRole } from "./DecisionLab";
 
 const secondaryClass = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 py-2 text-left text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
@@ -11,6 +14,8 @@ const sourceClass = "inline-flex min-h-11 items-center text-sm underline underli
 const q2Item = findFibtItem("q20");
 const fibtCitation = getFibtManifest().citation_reference;
 const q1Dimension = q1LearningMatrix.find(({ id }) => id === "demands_at_work");
+const driverTitles = (lens: LabLens) => driverJourney[lens].drivers
+  .map((id) => playbookDrivers.find((driver) => driver.id === id)?.title).filter(Boolean).join(" · ");
 
 const recommendations = {
   q1: {
@@ -50,6 +55,13 @@ const recommendations = {
 } satisfies Record<LabLens, { byRole: Record<LabRole, string>; [key: string]: unknown }>;
 
 export type RecommendationAvailability = "available" | "insufficient-reading" | "source-unavailable" | "under-review";
+export type PracticeOrigin = "curated" | "self-selected" | "trail";
+
+export const practiceOriginLabel: Record<PracticeOrigin, string> = {
+  curated: "Recomendado para seu perfil · Leitura fictícia",
+  "self-selected": "Escolhido por você · Caso fictício",
+  trail: "Continuação da trilha · Caso fictício",
+};
 
 const fallbackCopy = {
   "insufficient-reading": {
@@ -66,7 +78,14 @@ const fallbackCopy = {
   },
 };
 
-export function LabRecommendation({ lens, role, availability = "available" }: { lens: LabLens; role: LabRole; availability?: RecommendationAvailability }) {
+export function LabRecommendation({ lens, role, availability = "available", origin = "curated" }: {
+  lens: LabLens;
+  role: LabRole;
+  availability?: RecommendationAvailability;
+  origin?: PracticeOrigin;
+}) {
+  const curated = origin === "curated";
+  const explanationTitle = curated ? "Por que recebi esta recomendação?" : "Como esta prática se liga ao driver?";
   const recommendation = recommendations[lens];
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -85,19 +104,20 @@ export function LabRecommendation({ lens, role, availability = "available" }: { 
 
   return (
     <section aria-label="Recomendação de aprendizagem" className="mb-4 space-y-3 rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 to-card p-4 sm:p-5">
-      <p className="flex items-center gap-2 text-sm font-semibold text-primary"><Compass aria-hidden="true" className="size-5 shrink-0" /> Recomendado para seu perfil · Leitura fictícia</p>
+      <p className="flex items-center gap-2 text-sm font-semibold text-primary"><Compass aria-hidden="true" className="size-5 shrink-0" /> {practiceOriginLabel[origin]}</p>
       <h3 className="font-serif text-xl sm:text-2xl">{recommendation.title}</h3>
       <p className="text-sm leading-relaxed">{recommendation.byRole[role]}</p>
       <div className="flex flex-wrap gap-2">
-        <button ref={trigger} type="button" aria-haspopup="dialog" className={secondaryClass} onClick={() => dialog.current?.showModal()}>Por que recebi esta recomendação?</button>
+        <button ref={trigger} type="button" aria-haspopup="dialog" className={secondaryClass} onClick={() => dialog.current?.showModal()}>{explanationTitle}</button>
       </div>
       <dialog ref={dialog} aria-labelledby={id} onClose={() => trigger.current?.focus()} className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/60">
         <div className="sticky top-0 flex items-center justify-between gap-3 border-b border-border bg-card p-4">
-          <h3 id={id} className="font-serif text-xl">Por que recebi esta recomendação?</h3>
+          <h3 id={id} className="font-serif text-xl">{explanationTitle}</h3>
           <form method="dialog"><button type="submit" className="grid size-11 shrink-0 place-items-center rounded-full border border-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" aria-label="Fechar recomendação"><X aria-hidden="true" className="size-5" /></button></form>
         </div>
         <div className="grid gap-3 p-4 sm:grid-cols-2 [&>section]:min-w-0 [&>section]:rounded-xl [&>section]:border [&>section]:border-border [&>section]:p-3">
-          <section><h4 className="font-semibold">Sinal da leitura</h4><p className="mt-1 text-sm">{recommendation.signal}</p></section>
+          <section className="sm:col-span-2"><h4 className="font-semibold">Drivers do Playbook 2.0</h4><p className="mt-1 text-sm">{driverTitles(lens)}</p><p className="mt-1 text-sm text-muted-foreground">{practiceOriginLabel[origin]}. A ligação ao instrumento é temática.</p></section>
+          <section><h4 className="font-semibold">{curated ? "Sinal da leitura" : "Contexto do caso fictício"}</h4><p className="mt-1 text-sm">{recommendation.signal}</p></section>
           <section><h4 className="font-semibold">Origem no instrumento</h4><p className="mt-1 text-sm">{recommendation.origin ?? "Referência do instrumento indisponível."}</p>{lens === "q2" && <p className="mt-1 text-xs text-muted-foreground">{fibtCitation}</p>}<p className="mt-2 text-sm text-muted-foreground">{recommendation.distinction}</p>{recommendation.instrumentUrl && <a className={sourceClass} href={recommendation.instrumentUrl} target="_blank" rel="noreferrer">{recommendation.instrumentLabel}</a>}</section>
           <section><h4 className="flex items-center gap-2 font-semibold"><BookOpen aria-hidden="true" className="size-4 text-primary" /> Fundamento científico</h4><p className="mt-1 text-sm font-medium">{recommendation.evidence.title}</p><p className="mt-1 text-sm">{recommendation.mechanism}</p><p className="mt-2 text-sm text-muted-foreground">{recommendation.evidence.limits}</p><a className={sourceClass} href={recommendation.evidence.url} target="_blank" rel="noreferrer">Consultar estudo original</a></section>
           <section><h4 className="font-semibold">{lens === "q1" ? "Relação com a NR-1" : "O que verificar depois"}</h4><p className="mt-1 text-sm">{lens === "q1" ? "A leitura orienta o que investigar na atividade real e com os trabalhadores. A organização integra os resultados ao gerenciamento dos riscos e acompanha as medidas." : "Verifique se a devolutiva ocorreu e se as pessoas passaram a entender o destino das sugestões. A indicação orienta uma hipótese de ação."}</p>{lens === "q1" && <a className={sourceClass} href={nr1Guidance.url} target="_blank" rel="noreferrer">Consultar orientação do MTE</a>}</section>
@@ -107,7 +127,7 @@ export function LabRecommendation({ lens, role, availability = "available" }: { 
   );
 }
 
-export function DemoAgirDraft({ lens, review, onBack }: { lens: LabLens; review: string; onBack: () => void }) {
+export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "curated" }: { lens: LabLens; review: string; onBack: () => void; studioRole?: LabRole; origin?: PracticeOrigin }) {
   const id = useId();
   const isQ1 = lens === "q1";
   const owners = isQ1 ? ["RH com apoio de SST", "Liderança da equipe"] : ["Liderança da equipe", "RH"];
@@ -120,10 +140,12 @@ export function DemoAgirDraft({ lens, review, onBack }: { lens: LabLens; review:
       <h2 id={id} className="flex items-center gap-2 font-serif text-2xl"><ClipboardList aria-hidden="true" className="size-5 text-primary" /> Agir · Revisar minuta fictícia</h2>
       <p className="text-sm text-muted-foreground">Experimente ajustar o responsável e o ponto de revisão desta simulação.</p>
       <dl className="grid gap-2 text-sm sm:grid-cols-2 [&>div]:rounded-xl [&>div]:border [&>div]:border-border [&>div]:p-3 [&_dt]:font-semibold">
-        <div><dt>Medida proposta</dt><dd className="mt-1">{isQ1 ? "Rever com a equipe e SST as entregas que coincidem e pactuar um ajuste de prioridade ou capacidade." : "Pactuar um responsável e um prazo de devolutiva sobre sugestões pendentes."}</dd></div>
+        <div><dt>Condição a mudar</dt><dd className="mt-1">{driverJourney[lens].condition}</dd></div>
+        <div><dt>Alternativas a considerar</dt><dd className="mt-1">{driverJourney[lens].alternatives}</dd></div>
+        <div><dt>Medida proposta</dt><dd className="mt-1">{driverJourney[lens].trial}</dd></div>
         <div><dt>Indicador de execução</dt><dd className="mt-1">{isQ1 ? "Registro da revisão de prazos e da medida pactuada com a equipe." : "Proporção de encaminhamentos com devolutiva no prazo combinado."}</dd></div>
         <div><dt>Resultado a observar</dt><dd className="mt-1">{isQ1 ? "Se diminuem os conflitos de prazo sem transferir a sobrecarga para outro turno." : "Se as pessoas conseguem identificar quem decide e o destino das sugestões."}</dd></div>
-        <div><dt>Origem</dt><dd className="mt-1">{isQ1 ? "Q1 · Demandas no trabalho. " : "Q2 · Satisfação com a empresa. "}{recommendations[lens].origin}</dd></div>
+        <div><dt>Origem demonstrativa</dt><dd className="mt-1">{origin === "curated" ? `${isQ1 ? "Q1 · Demandas no trabalho." : "Q2 · Satisfação com a empresa."} ${recommendations[lens].origin}` : practiceOriginLabel[origin]} · {driverTitles(lens)}</dd></div>
       </dl>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1 text-sm font-semibold"><span>Quem acompanha?</span><select value={owner} onChange={(event) => setOwner(event.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-background px-2 text-foreground">{owners.map((option) => <option key={option}>{option}</option>)}</select></label>
@@ -134,6 +156,16 @@ export function DemoAgirDraft({ lens, review, onBack }: { lens: LabLens; review:
         <a href={recommendations[lens].evidence.url} target="_blank" rel="noreferrer" className={sourceClass}>{isQ1 ? "Consultar o estudo sobre desenho do trabalho" : "Consultar o estudo sobre canais de escuta"}</a>
         {isQ1 && <a href={nr1Guidance.url} target="_blank" rel="noreferrer" className={sourceClass}>Consultar orientação do MTE</a>}
       </div>
+      {studioRole && <details className="space-y-3 rounded-xl border border-border bg-background p-3">
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold text-primary">Preparar uma intervenção no Estúdio</summary>
+        <p className="text-sm text-muted-foreground">Use a minuta acima como referência para compor um plano didático e revisar a versão exportável.</p>
+        <CodesignStudioCard
+          patterns={getInterventionPatterns()} requiredFieldKeys={getRequiredFieldKeys()}
+          adverseEffectsWatchlist={getAdverseEffectsWatchlist()} plan90dPhases={getPlan90dPhases()}
+          ownerRoleOptions={owners.map((label) => ({ id: label, label }))}
+          reviewerRole={studioRole}
+        />
+      </details>}
     </section>
   );
 }

@@ -1,0 +1,72 @@
+import { useId, useState } from "react";
+import { ArrowRight, BookOpen } from "lucide-react";
+import { NR1_CROSSWALK } from "../../mocks/nr1-crosswalk-mock";
+import { driverJourney, driverPracticeNotes, playbookDrivers, playbookEdition, playbookFamilies } from "./playbook-drivers";
+
+const relationshipLabel = {
+  direto: "Correspondência temática direta",
+  parcial: "Correspondência temática parcial",
+  lacuna: "Sem driver operacional específico",
+};
+const labels = new Map(NR1_CROSSWALK.drivers.map(({ id, label }) => [id, label]));
+const field = "min-h-11 w-full rounded-xl border border-border bg-background px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
+const normalize = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+export function PlaybookDriverCatalog({ onPractice }: {
+  onPractice?: (lens: "q1" | "q2", trigger: HTMLButtonElement) => void;
+}) {
+  const heading = useId();
+  const [family, setFamily] = useState("");
+  const [query, setQuery] = useState("");
+  const drivers = playbookDrivers.filter((driver) =>
+    (!family || driver.family === family)
+    && normalize(`${driver.title} ${driver.original}`).includes(normalize(query.trim())));
+
+  return <section aria-labelledby={heading} className="space-y-4 rounded-3xl border border-primary/25 bg-card p-4 sm:p-6">
+    <div>
+      <h2 id={heading} className="flex items-center gap-2 font-serif text-2xl"><BookOpen aria-hidden="true" className="size-5 shrink-0 text-primary" /> Drivers do bem-estar no trabalho</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Explore o Playbook 2.0 e os vínculos editoriais com o Q1 e o Q2. Os vínculos ajudam a formular perguntas para investigar.</p>
+      <a href={playbookEdition.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">{playbookEdition.label}</a>
+    </div>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className="grid gap-1 text-sm">Buscar driver<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} className={field} /></label>
+      <label className="grid gap-1 text-sm">Família do Playbook<select value={family} onChange={(event) => setFamily(event.target.value)} className={field}>
+        <option value="">Todas as famílias</option>
+        {Object.entries(playbookFamilies).map(([id, title]) => <option key={id} value={id}>{title}</option>)}
+      </select></label>
+    </div>
+    <p role="status" className="text-sm text-muted-foreground">{drivers.length} de {playbookDrivers.length} drivers</p>
+    {drivers.length === 0 && <p className="text-sm">Nenhum driver corresponde à busca. Tente outro termo ou escolha todas as famílias.</p>}
+    <ul className="grid gap-2 sm:grid-cols-2">
+      {drivers.map((driver) => {
+        const notes = driverPracticeNotes[driver.id];
+        const evidence = driver.next ? driverJourney[driver.next].evidence : undefined;
+        return <li key={driver.id} className="min-w-0">
+        <details className="rounded-xl border border-border bg-background px-3">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{driver.title}</summary>
+          <div className="space-y-2 pb-3 text-sm">
+            <p className="text-muted-foreground">{driver.original} · {playbookFamilies[driver.family]}</p>
+            <p><strong>{relationshipLabel[driver.relationship]}</strong>{driver.operational.length > 0 && ` · ${driver.operational.map((id) => labels.get(id) ?? id).join(", ")}`}</p>
+            <dl className="grid gap-2">
+              <div><dt className="font-semibold">Q1 · Tema candidato</dt><dd>{driver.q1 ?? "Sem vínculo editorial específico."}</dd></div>
+              <div><dt className="font-semibold">Q2 · Tema candidato</dt><dd>{driver.q2 ?? "Sem vínculo editorial específico."}</dd></div>
+              {notes && <>
+                <div><dt className="font-semibold">Exercício sugerido</dt><dd>{notes.practice}</dd></div>
+                <div><dt className="font-semibold">Hipótese para investigar</dt><dd>{notes.hypothesis}</dd></div>
+              </>}
+              <div><dt className="font-semibold">Estudo e limites</dt><dd>{evidence ? <>
+                <a href={evidence.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-primary underline">{evidence.label}</a>
+                <p>{evidence.limit}</p>
+              </> : "Driver localizado no Playbook 2.0. A hipótese ainda aguarda revisão de evidência específica."}</dd></div>
+            </dl>
+            {driver.next && onPractice ? <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-primary/40 px-3 font-semibold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              onClick={(event) => { if (driver.next) onPractice(driver.next, event.currentTarget); }}>
+              Praticar no caso fictício {driver.next.toUpperCase()} <ArrowRight aria-hidden="true" className="size-4" />
+            </button> : <p className="text-muted-foreground">{driver.next ? "Percurso demonstrativo identificado." : "Prática específica ainda em curadoria."}</p>}
+          </div>
+        </details>
+      </li>;
+      })}
+    </ul>
+  </section>;
+}
