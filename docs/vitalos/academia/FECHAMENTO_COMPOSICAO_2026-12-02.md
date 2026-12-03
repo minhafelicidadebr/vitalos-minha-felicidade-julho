@@ -53,7 +53,7 @@ Nada disso foi alterado.
 | `ready` | `context` (`origem`, `referenciaDaLeitura`, `fatorOuDimensaoPublicavel`, `acaoPermitida`, `etapa`, `motivo`), `suggestion`, `syntheticLink`, `validate(minuta)` | `suggestion` nulo = não afirmar origem institucional |
 | `AcademyLearningCases` | `recommendationAvailability`, `defaultRole`, `showDriverCatalog`, `institution` | |
 | `DemoAgirDraft` | `lens`, `review`, `onBack`, `studioRole`, `origin`, `edits`, `onEdit`, `institution`, `reading` | `reading` só entra na minuta no Q2 com `origin="curated"` |
-| Minuta guardada na visita | `{ review, origin, role, edits, reading }` | a retomada da etapa precisa preservar `reading` |
+| Minuta guardada na visita | `{ review, origin, role, edits, reading }` | a retomada usa os mesmos campos; `DecisionLab` recebe `resumeReview` |
 
 ### Arquivos compartilhados que exigem coordenação
 
@@ -62,7 +62,7 @@ A árvore do Codex (sem commit) mudou depois do transporte de `9daeb59` e **não
 | Arquivo | Codex | Candidato | Cuidado |
 | --- | --- | --- | --- |
 | `Q2LearningCase.tsx` (+ teste) | ensaio de voz, benefícios, "Meu aprendizado", âncoras | `defaultRole`, `institution`, `reading`, minutas da visita | conflito certo: manter os dois |
-| `DecisionLab.tsx` | `rehearsal`, `showRecognition`, reconhecimentos | transporte anterior | a retomada da etapa mora aqui |
+| `DecisionLab.tsx` | `rehearsal`, `showRecognition`, reconhecimentos | transporte anterior | `resumeReview` já está no candidato; manter |
 | `routes/academia.tsx` | link da Bem-Estar TV e ajustes | hook institucional | manter `key={sessionKey}` |
 | `LabRecommendation.tsx` | igual ao transportado | ganhou `institution`, edições e `reading` | partir da versão do candidato |
 
@@ -71,7 +71,7 @@ Arquivos novos do Codex (`VoiceRehearsal.tsx`, `BenefitOfferPilot.tsx`, `Floresc
 ### Provas que dependem da entrega do Codex
 
 1. **Textos de origem:** em sessão institucional a missão ainda diz "Leitura fictícia" e "minuta fictícia".
-2. **Retomada da etapa:** a minuta volta com texto e referência; a missão recomeça do início.
+2. **Retomada da etapa:** resolvida em `161e2d8` (seção 6).
 3. **Referência visível na edição:** hoje aparece na conferência ("Leitura que motivou"), não ao lado dos campos.
 4. **Revisão da interface:** visual, celular e leitor de tela do conjunto composto.
 5. Teclado, foco e jornadas precisam ser repetidos depois de compor os componentes novos.
