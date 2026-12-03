@@ -128,3 +128,32 @@ Decisão tomada: opção A da seção 3. Substitui a dependência de SST daquela
 | `academia` (também com janela visível) | 34 | 44 |
 
 S1 a S11: menu e URL direta; SST designado abre a preparação técnica; leitura da Alfa só para explorar; Q1 e Q2 sem confirmação mesmo com papel didático; retomada e reabertura preservam a minuta; SST de uma segunda organização (sintético, não designado) vê "Sem leitura elegível" e nada da Alfa. Vínculo fator–tema sintético; sem CI remota nem homologação.
+
+## 8. Encaixe visual e origem por trechos (código verificado: `4be6bc2`)
+
+Origem: árvore **sem commit** do Codex (guia `INTEGRACAO_DRIVERS_Q1_Q2.md`, seção "Encaixe visual e origem no candidato"); referência de comportamento: `ccd60a4`.
+
+**Transportados sem alteração:** `practice-provenance.ts`, `Q1LearningMatrix.tsx`, `PlaybookDriverCatalog.tsx`, os 11 JPEGs de `src/assets/academia/q1-themes`, `aprendizado-editorial.jpg`, `drivers-editorial.jpg`.
+
+**Adaptados:** `AcademyEditorialHeader.tsx` (sem a faixa familiar e sua foto; textos sem diploma); `LabRecommendation.tsx` (apresentação da origem; confirmação, edições, referência e retomada preservadas); `Q2LearningCase.tsx` ("Meu aprendizado" com os botões de retomada; origem capturada no início da prática); `routes/academia.tsx` (abertura no pack empresarial; sem Bem-Estar TV).
+
+**Fora:** `FlorescerBenefits`, `BenefitOfferPilot` (a Academia do candidato não oferece a Vitrine demonstrativa), diplomas, ensaio de voz, TV, `initialOwner`/`onSelectionChange` (o candidato já guarda essas edições).
+
+| Origem exibida | Quando |
+| --- | --- |
+| "Recomendado para seu perfil · Leitura fictícia" | prévia sem sessão |
+| "Curadoria por perfil · Caso fictício" | sessão institucional, mesmo com leitura no painel |
+| "Prática aberta a partir de leitura publicada" + referência | aberta pelo vínculo validado |
+| "Prática aberta a partir de um vínculo sintético de teste" + referência | aberta pelo vínculo de teste |
+| escolha livre / continuação da trilha | prevalecem sobre a leitura |
+
+| Prova local | `ccd60a4` | `4be6bc2` |
+| --- | --- | --- |
+| `build:ci`, `tsc`, varredura de segredos | ok | ok |
+| gate | 5048 pass | 5048 pass, 0 fail |
+| orquestrador completo | 299 | 305 verificações, todas as etapas |
+| `academia` (também com janela visível) | 44 | 50 |
+
+Novas: V1 abertura; V2 e V3 ajudas por teclado com retorno de foco e destino; V4 nomes na árvore de acessibilidade; V5 matriz a 390 px (11 temas, 11 fotos, sem rolagem horizontal); R6 momento de revisão e origem na retomada.
+
+**Pendente:** leitor de tela (V4 não o substitui); rótulo de leitura publicada só tem teste unitário, porque a tabela de vínculos de produção está vazia; revisão visual humana do conjunto; CI remota e homologação. CIPA, trilhas do SST e vínculos de produção não mudaram.
