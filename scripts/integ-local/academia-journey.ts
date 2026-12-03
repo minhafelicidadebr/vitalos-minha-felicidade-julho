@@ -105,7 +105,7 @@ async function academy() {
   await navigate(cdp, `${APP}/academia`);
   await waitFor(
     cdp,
-    `(${has("Destino das suas minutas")}) || (${has("Contexto da organização indisponível")})`,
+    `(${has("Destino das suas minutas")}) || (${has("Contexto da organização indisponível")}) || (${has("Q2 ainda não habilitado")})`,
     "leitura institucional resolvida",
     60000,
   );
@@ -192,6 +192,113 @@ async function ensureExplorer(email: string) {
     .upsert({ id, org_id: org, role: "C_LEVEL", display_name: "Direção sintética" });
   if (error) throw new Error(`perfil sintético C_LEVEL: ${error.message}`);
 }
+
+// ── Somente teclado: nenhum click() nem focus() por script no caminho ──
+const KEYS = { Tab: 9, Enter: 13, Space: 32, ArrowDown: 40 } as const;
+async function key(name: keyof typeof KEYS) {
+  const base = {
+    key: name === "Space" ? " " : name,
+    code: name,
+    windowsVirtualKeyCode: KEYS[name],
+  };
+  const text = name === "Enter" ? "\r" : name === "Space" ? " " : undefined;
+  await cdp.send("Input.dispatchKeyEvent", { type: "keyDown", ...base, ...(text ? { text } : {}) });
+  await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
+  await Bun.sleep(40);
+}
+async function tabTo(test: string, label: string) {
+  for (let i = 0; i < 250; i++) {
+    const here = "(() => { const e = document.activeElement; return !!e && (" + test + "); })()";
+    if (await cdp.eval<boolean>(here)) return;
+    await key("Tab");
+  }
+  throw new Error("Tab não alcançou: " + label);
+}
+async function enterOn(text: string) {
+  await waitFor(cdp, "!!(" + visible("button", text) + ")", "botão " + text, 20000);
+  await tabTo(
+    "e.tagName === 'BUTTON' && e.textContent.trim().includes(" + JSON.stringify(text) + ")",
+    text,
+  );
+  await key("Enter");
+  await Bun.sleep(450);
+}
+/** Mesma missão de mission(), operada só por Tab, Enter, Espaço e setas. */
+async function keyboardMission() {
+  let tries = 0;
+  for (let turn = 0; turn < 80; turn++) {
+    if (await cdp.eval<boolean>("!!(" + visible("button", "Revisar minuta no Agir") + ")")) return;
+    const step = await cdp.eval<{
+      kind: string;
+      text?: string;
+      names?: string[];
+      sizes?: number[];
+    }>(
+      "(() => {" +
+        "const shown = (x) => x && x.offsetParent !== null && !x.disabled;" +
+        "const has = (t) => [...document.querySelectorAll('button')].some(b => b.textContent.includes(t) && shown(b));" +
+        "for (const t of ['Resolver outro caso', 'Abrir Arena de Evidências', 'Abrir Estúdio de Intervenções', 'Ouvir a equipe e revisar a medida']) if (has(t)) return { kind: 'button', text: t };" +
+        "const when = [...document.querySelectorAll('label')].find(l => l.textContent.includes('Quando você revisaria'))?.querySelector('select');" +
+        "if (shown(when) && !when.value) return { kind: 'select' };" +
+        "for (const t of ['Conferir minuta', 'Tentar outra decisão']) if (has(t)) return { kind: 'button', text: t };" +
+        "const radios = [...document.querySelectorAll('input[type=radio]')].filter(shown);" +
+        "const names = [...new Set(radios.map(r => r.name))];" +
+        "if (!names.length) return { kind: 'wait' };" +
+        "return { kind: 'radio', names, sizes: names.map(n => radios.filter(r => r.name === n).length) };" +
+        "})()",
+    );
+    if (step.kind === "button") await enterOn(step.text!);
+    else if (step.kind === "select") {
+      await tabTo(
+        "e.tagName === 'SELECT' && !!e.closest('label')?.textContent.includes('Quando você revisaria')",
+        "quando revisar",
+      );
+      await key("ArrowDown");
+    } else if (step.kind === "radio") {
+      let n = ++tries;
+      for (let g = 0; g < Math.min(step.names!.length, 2); g++) {
+        await tabTo("e.type === 'radio' && e.name === " + JSON.stringify(step.names![g]), "opção");
+        await key("Space");
+        for (let i = 0; i < n % step.sizes![g]!; i++) await key("ArrowDown");
+        n = Math.floor(n / step.sizes![g]!);
+      }
+      await Bun.sleep(200);
+      if (await cdp.eval<boolean>("!!(" + visible("button", "Ver devolutiva") + ")"))
+        await enterOn("Ver devolutiva");
+    }
+    await Bun.sleep(350);
+  }
+  throw new Error("missão por teclado não chegou à minuta: " + (await body()).slice(-600));
+}
+function sql(text: string) {
+  const r = Bun.spawnSync(
+    [
+      "docker",
+      "exec",
+      "-i",
+      "vitalos-q1q2-integ-db",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-q",
+      "-tA",
+      "-v",
+      "ON_ERROR_STOP=1",
+    ],
+    { stdin: new TextEncoder().encode(text) },
+  );
+  if (r.exitCode !== 0) throw new Error("SQL falhou: " + r.stderr.toString().slice(0, 200));
+  return r.stdout.toString().trim();
+}
+const setBetaQ2 = (enabled: boolean) =>
+  sql(
+    "update public.org_module_entitlements set enabled=" +
+      enabled +
+      " where module='Q2' and org_id=(select id from public.organizations where slug='mo2-beta') returning enabled;",
+  );
 
 async function main() {
   cdp = await connectPage(PORT);
@@ -355,6 +462,22 @@ async function main() {
     leader.includes("revisar_e_vincular") && leader.includes("plano"),
     leader.replace(/\s+/g, " ").slice(-200),
   );
+  const motivated = leader.match(/Leitura que motivou: (lp-[0-9a-f]{8})/)?.[1] ?? "";
+  check(
+    "B4",
+    "a referência opaca acompanha a proposta validada no servidor",
+    !!motivated && linked.includes(motivated),
+    motivated,
+  );
+  await press("Voltar à missão");
+  await press("Voltar à Academia");
+  await press("Reabrir minha minuta · Q2");
+  const resumed = await confirm();
+  check(
+    "B5",
+    "minuta retomada mantém a referência e valida de novo",
+    !!motivated && resumed.includes("Leitura que motivou: " + motivated),
+  );
 
   await cdp.eval(`localStorage.removeItem("vitalos:academia:synthetic-link")`);
   await academy();
@@ -371,8 +494,48 @@ async function main() {
   check(
     "B3",
     "biblioteca sem vínculo: escolha livre acompanha; papel didático RH não muda o destino da liderança",
-    free.includes("escolha livre") && free.includes("revisar_e_vincular"),
+    free.includes("escolha livre") &&
+      free.includes("revisar_e_vincular") &&
+      !free.includes("Leitura que motivou"),
     free.replace(/\s+/g, " ").slice(-200),
+  );
+
+  // ── Percurso inteiro só por teclado e retorno de foco ──
+  await academy();
+  await enterOn("Começar prática");
+  await keyboardMission();
+  await enterOn("Revisar minuta no Agir");
+  await enterOn("Confirmar e validar proposta");
+  await waitFor(cdp, has("Proposta validada. Nada foi gravado."), "validação por teclado", 30000);
+  check("K1", "origem → missão → minuta → confirmação → validação só por teclado", true);
+  await enterOn("Voltar à missão");
+  await Bun.sleep(600);
+  check(
+    "K2",
+    "sair da minuta devolve o foco a quem a abriu",
+    (await focused()).includes("Revisar minuta"),
+    await focused(),
+  );
+  await enterOn("Voltar à Academia");
+  await Bun.sleep(600);
+  check(
+    "K3",
+    "sair do Laboratório devolve o foco ao início da prática",
+    (await focused()).includes("Começar prática"),
+    await focused(),
+  );
+  const reopened = (await body()).match(/Reabrir minha minuta · Q[12]/)?.[0] ?? "";
+  await enterOn(reopened || "Reabrir minha minuta");
+  await Bun.sleep(600);
+  const inside = await cdp.eval<boolean>("document.activeElement !== document.body");
+  await enterOn("Voltar à missão");
+  await enterOn("Voltar à Academia");
+  await Bun.sleep(600);
+  check(
+    "K4",
+    "minuta reaberta por teclado: foco entra nela e volta ao botão de reabrir",
+    !!reopened && inside && (await focused()).includes("Reabrir minha minuta"),
+    await focused(),
   );
 
   // ── RH, SST (explora) e outra organização ──
@@ -392,6 +555,16 @@ async function main() {
     "SST: a rota /academia não é do papel (divergência registrada; contrato previa explorar)",
     true,
   );
+  await navigate(cdp, APP + "/academia/ciencia");
+  await Bun.sleep(4000);
+  const science = await body();
+  check(
+    "C5",
+    "SST: /academia/ciencia abre (a guarda compara o caminho exato; achado registrado)",
+    !/acesso restrito ao seu papel/i.test(science) && /ci[êe]ncia/i.test(science),
+    science.replace(/\s+/g, " ").slice(0, 160),
+  );
+  await capture("08-sst-ciencia");
   await ensureExplorer("clevel.alfa@integ.test");
   await login("clevel.alfa@integ.test");
   await academy();
@@ -428,6 +601,39 @@ async function main() {
   );
   await capture("07-outra-organizacao");
 
+  // ── Empresa sem o Q2 habilitado (só no banco descartável; restaurado em seguida) ──
+  check("N0", "Q2 da Beta desligado para a prova", setBetaQ2(false) === "f");
+  try {
+    await login("rh.beta@integ.test");
+    await academy();
+    const off = await panel();
+    check(
+      "N1",
+      "Q2 ainda não habilitado: não é falha, sem repetição, sem leitura",
+      off.includes("Q2 ainda não habilitado") &&
+        !off.includes("Tentar de novo") &&
+        !/lp-[0-9a-f]{8}/.test(off) &&
+        !(await body()).includes("Contexto da organização indisponível"),
+      off.replace(/\s+/g, " ").slice(0, 200),
+    );
+    await capture("09-q2-nao-habilitado");
+    const library = (await body()).includes("Biblioteca de evidências");
+    await press("Começar prática");
+    await mission();
+    await press("Revisar minuta no Agir");
+    const draft = await confirmation();
+    check(
+      "N2",
+      "biblioteca e prática seguem acessíveis; minuta sem destino nem confirmação",
+      library &&
+        draft.includes("Q2 ainda não habilitado") &&
+        !draft.includes("Confirmar e validar proposta"),
+      draft.replace(/\s+/g, " ").slice(-160),
+    );
+  } finally {
+    check("N3", "Q2 da Beta restaurado", setBetaQ2(true) === "t");
+  }
+
   const after = await planRows();
   check(
     "Z1",
@@ -449,7 +655,7 @@ try {
   }
 } finally {
   try {
-    cdp!?.close();
+    cdp?.close();
   } catch {
     /* ignora */
   }
