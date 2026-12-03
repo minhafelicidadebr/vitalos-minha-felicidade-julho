@@ -4,6 +4,67 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { AcademyLearningCases, Q2LearningCase } from "./Q2LearningCase";
 import { Q5SynthesisCase } from "./Q5SynthesisCase";
 import { DemoAgirDraft } from "./LabRecommendation";
+import { DecisionLab } from "./DecisionLab";
+
+const reviewSelect = () =>
+  screen.getByLabelText("Quando você revisaria a proposta?") as HTMLSelectElement;
+const storage = () =>
+  JSON.stringify(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)]));
+
+test("retomada remonta no planejamento sem nova conclusão", () => {
+  let completed = 0;
+  render(
+    <DecisionLab lens="q2" role="lideranca" onBack={() => {}} evidence={null} arenaEvidence={null}
+      onComplete={() => { completed++; }} onDraft={() => {}} resumeReview="Na próxima revisão coletiva de prioridades" />,
+  );
+  expect(screen.getByText(/Etapa 4 de 4/)).toBeTruthy();
+  expect(reviewSelect().value).toBe("Na próxima revisão coletiva de prioridades");
+  expect(screen.getByRole("button", { name: "Revisar minuta no Agir" })).toBeTruthy();
+  expect(completed).toBe(0);
+});
+
+test("sair e retomar restaura etapa, papel, origem, ponto de revisão e edições", () => {
+  render(<AcademyLearningCases showDriverCatalog />);
+  fireEvent.click(screen.getByRole("button", { name: "Começar prática" }));
+  const role = () => (screen.getByLabelText("Perfil no laboratório") as HTMLSelectElement).value;
+  const chosenRole = role();
+  function respond(choice: RegExp, reason: number) {
+    fireEvent.click(screen.getByRole("radio", { name: choice }));
+    fireEvent.click(within(screen.getByRole("group", { name: "O que pesou na sua escolha?" })).getAllByRole("radio")[reason]);
+    fireEvent.click(screen.getByRole("button", { name: "Ver devolutiva" }));
+  }
+  respond(/Cruzar a leitura agregada/, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Resolver outro caso" }));
+  respond(/Examinar com SST e a equipe/, 1);
+  fireEvent.click(screen.getByRole("button", { name: "Abrir Arena de Evidências" }));
+  respond(/Acompanhar separadamente/, 1);
+  fireEvent.click(screen.getByRole("button", { name: "Abrir Estúdio de Intervenções" }));
+  const point = reviewSelect().options[2]!.value;
+  fireEvent.change(reviewSelect(), { target: { value: point } });
+  fireEvent.click(screen.getByRole("button", { name: "Conferir minuta" }));
+  fireEvent.click(screen.getByRole("button", { name: "Ouvir a equipe e revisar a medida" }));
+  fireEvent.click(screen.getByRole("button", { name: "Revisar minuta no Agir" }));
+  fireEvent.change(screen.getByLabelText("Teste proposto"), { target: { value: "Teste sintético editado." } });
+  fireEvent.click(screen.getByRole("button", { name: "Voltar à missão" }));
+  fireEvent.click(screen.getByRole("button", { name: "Voltar à Academia" }));
+
+  const before = storage();
+  for (const entry of ["Retomar planejamento Q1", "Reabrir minha minuta · Q1"]) {
+    fireEvent.click(screen.getByRole("button", { name: entry }));
+    if (entry.startsWith("Reabrir")) fireEvent.click(screen.getByRole("button", { name: "Voltar à missão" }));
+    expect(screen.getByText(/Etapa 4 de 4/)).toBeTruthy();
+    expect(role()).toBe(chosenRole);
+    expect(reviewSelect().value).toBe(point);
+    fireEvent.click(screen.getByRole("button", { name: "Revisar minuta no Agir" }));
+    expect(screen.getByDisplayValue("Teste sintético editado.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Voltar à missão" }));
+    fireEvent.click(screen.getByRole("button", { name: "Voltar à Academia" }));
+  }
+  expect(storage()).toBe(before);
+
+  fireEvent.click(screen.getByRole("button", { name: "Começar prática" }));
+  expect(screen.getByText(/Etapa 1 de 4/)).toBeTruthy();
+});
 
 test("a minuta preserva a escolha voluntária como origem", () => {
   render(<DemoAgirDraft lens="q2" review="Na próxima reunião" onBack={() => {}} origin="self-selected" />);

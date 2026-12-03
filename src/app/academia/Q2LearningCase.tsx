@@ -703,6 +703,8 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
   // Minutas da visita, por etapa: só em memória, descartadas ao sair ou ao trocar de conta.
   const [drafts, setDrafts] = useState<Partial<Record<LabLens, { review: string; origin: PracticeOrigin; role: LabRole; edits: DraftEdits; reading?: string }>>>({});
   const [labReading, setLabReading] = useState<string | undefined>(undefined);
+  const [resumeReview, setResumeReview] = useState<string>();
+  const [lastPlanned, setLastPlanned] = useState<LabLens | null>(null);
   const nextCycleTitle = useId();
   const [lens, setLens] = useState<TrailStage>("q1");
   const [practiced, setPracticed] = useState<TrailStage[]>([]);
@@ -724,7 +726,8 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
 
   function openDemoDraft(review: string, trigger: HTMLButtonElement) {
     draftTrigger.current = trigger;
-    if (labLens) setDrafts((all) => ({ ...all, [labLens]: { review: all[labLens]?.review ?? review, edits: all[labLens]?.edits ?? {}, origin: labOrigin, role: labRole, reading: labReading } }));
+    if (labLens) setDrafts((all) => ({ ...all, [labLens]: { review, edits: all[labLens]?.edits ?? {}, origin: labOrigin, role: labRole, reading: labReading } }));
+    if (labLens) setLastPlanned(labLens);
     setDraftReview(review);
     setReviewingDraft(true);
     requestAnimationFrame(() => draftContainer.current?.focus());
@@ -737,6 +740,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
 
   function openLab(target: LabLens, trigger: HTMLButtonElement, role: LabRole = practiceRole, origin: "curated" | "self-selected" = "curated", reading?: string) {
     labTrigger.current = trigger;
+    setResumeReview(undefined);
     setLabReading(reading);
     setLabRole(role);
     setLabLens(target);
@@ -744,13 +748,21 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
     requestAnimationFrame(() => labContainer.current?.focus());
   }
 
-  function reopenDraft(target: LabLens, trigger: HTMLButtonElement) {
+  /** Volta ao planejamento guardado na visita: papel didático, origem, referência e ponto de revisão. */
+  function resumePlanning(target: LabLens, trigger: HTMLButtonElement) {
     const saved = drafts[target];
     if (!saved) return;
     openLab(target, trigger, saved.role);
     setLabOrigin(saved.origin);
     setLabReading(saved.reading);
+    setResumeReview(saved.review);
     draftTrigger.current = null;
+  }
+
+  function reopenDraft(target: LabLens, trigger: HTMLButtonElement) {
+    const saved = drafts[target];
+    if (!saved) return;
+    resumePlanning(target, trigger);
     setDraftReview(saved.review);
     setReviewingDraft(true);
     requestAnimationFrame(() => draftContainer.current?.focus());
@@ -759,6 +771,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
   function closeLab() {
     setLabLens(null);
     setDraftReview(null);
+    setResumeReview(undefined);
     requestAnimationFrame(() => labTrigger.current?.focus());
   }
   const pending = allCaseChoices.find((entry) => !practiced.includes(entry.lens));
@@ -789,6 +802,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
 
   function continueFromLab() {
     setDraftReview(null);
+    setResumeReview(undefined);
     setLabReading(undefined);
     if (labLens === "q1") {
       if (labRole === "sst") setLabRole(guidedRoles.q2);
@@ -876,6 +890,9 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
         {(["q1", "q2"] as const).filter((stage) => drafts[stage]).map((stage) => (
           <button key={stage} type="button" className={actionClass} onClick={(event) => reopenDraft(stage, event.currentTarget)}>Reabrir minha minuta · {stage.toUpperCase()}</button>
         ))}
+        {lastPlanned && drafts[lastPlanned] && (
+          <button type="button" className={secondaryClass} onClick={(event) => resumePlanning(lastPlanned, event.currentTarget)}>Retomar planejamento {lastPlanned.toUpperCase()}</button>
+        )}
         {showDriverCatalog && <PlaybookDriverCatalog onPractice={(target, trigger) => openLab(target, trigger, guidedRoles[target], "self-selected")} />}
         {reviews.length > 0 && (
           <section aria-label="Minhas revisões" className="space-y-3 rounded-2xl border border-primary/25 bg-card p-4 sm:p-5">
@@ -972,6 +989,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
             <select value={labRole} onChange={(event) => {
               setLabRole(event.target.value as LabRole);
               setDraftReview(null);
+              setResumeReview(undefined);
             }} className="min-h-11 rounded-xl border border-border bg-card px-3 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
               <option value="rh">RH</option>
               {labLens === "q1" && <option value="sst">SST</option>}
@@ -983,7 +1001,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
           {recommendationAvailability === "available" && <LabRecommendation lens={labLens} role={labRole} origin={labOrigin} />}
           {recommendationAvailability !== "available" && labOrigin !== "curated" && <p className="text-sm text-muted-foreground">{practiceOriginLabel[labOrigin]}</p>}
           {labLens === "q1" && <Q1LearningMatrix />}
-          <DecisionLab key={labLens + ":" + labRole} lens={labLens} role={labRole} onBack={closeLab} backLabel={active ? "Voltar ao cartão de revisão" : undefined}
+          <DecisionLab key={labLens + ":" + labRole} lens={labLens} role={labRole} resumeReview={resumeReview} onBack={closeLab} backLabel={active ? "Voltar ao cartão de revisão" : undefined}
             evidence={<>
               <EvidenceReference lens={labLens} application={applications[labLens]} label="Ver evidência" />
               {labLens === "q1" && <EvidenceReference lens="q1" reference={nr1Guidance} guidance application="O caso ensaia como aprofundar um sinal de pressão no trabalho e discutir medidas de prevenção." label="Como isso se conecta à NR-1?" />}

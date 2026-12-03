@@ -48,7 +48,7 @@ const profiles = {
 const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:opacity-50";
 const secondary = "inline-flex min-h-11 items-center rounded-xl border border-border px-3 py-2 text-sm font-medium hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
 
-export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academia", evidence, arenaEvidence, recall, onNext, onDraft, onComplete }: {
+export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academia", evidence, arenaEvidence, recall, onNext, onDraft, onComplete, resumeReview }: {
   lens: LabLens;
   role: LabRole;
   onBack: () => void;
@@ -59,6 +59,8 @@ export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academi
   onNext?: () => void;
   onDraft?: (review: string, trigger: HTMLButtonElement) => void;
   onComplete?: () => void;
+  /** Ponto de revisão de uma missão já planejada na visita: remonta no planejamento, sem nova conclusão. */
+  resumeReview?: string;
 }) {
   const q1 = lens === "q1" ? q1Lab(role) : null;
   const profile = q1?.profile ?? profiles[role];
@@ -67,13 +69,13 @@ export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academi
   const heading = useRef<HTMLHeadingElement>(null);
   const feedbackHeading = useRef<HTMLParagraphElement>(null);
   const id = useId();
-  const [stage, setStage] = useState(0);
+  const [stage, setStage] = useState(resumeReview ? 3 : 0);
   const [choice, setChoice] = useState("");
   const [reason, setReason] = useState("");
   const [feedback, setFeedback] = useState(false);
-  const [review, setReview] = useState("");
-  const [draft, setDraft] = useState(false);
-  const [verification, setVerification] = useState<"close" | "investigate" | null>(null);
+  const [review, setReview] = useState(resumeReview ?? "");
+  const [draft, setDraft] = useState(Boolean(resumeReview));
+  const [verification, setVerification] = useState<"close" | "investigate" | null>(resumeReview ? "investigate" : null);
   const activities = q1?.activities ?? [
     {
       title: "A equipe foi ouvida. O que acontece agora?",

@@ -374,7 +374,7 @@ async function main() {
 
   // ── Continuação da trilha: Q1 → Q2 ──
   await press("Voltar à missão");
-  // A minuta reaberta volta a uma missão recomeçada: só a minuta é guardada, não o progresso da missão.
+  // A minuta reaberta volta à missão já na etapa de planejamento.
   await mission();
   await press("Continuar para o Q2");
   await mission();
@@ -536,6 +536,85 @@ async function main() {
     "minuta reaberta por teclado: foco entra nela e volta ao botão de reabrir",
     !!reopened && inside && (await focused()).includes("Reabrir minha minuta"),
     await focused(),
+  );
+
+  // ── Saída e retomada na etapa 4 de 4 ──
+  await login("lider.alfa@integ.test");
+  await academy();
+  await cdp.eval(
+    "localStorage.setItem('vitalos:academia:synthetic-link', " + JSON.stringify(name) + ")",
+  );
+  await academy();
+  await press("Praticar o caso ligado a esta leitura");
+  const labSelect =
+    "[...document.querySelectorAll('label')].find(l => l.textContent.includes('Perfil no laboratório') && l.offsetParent !== null)?.querySelector('select')";
+  await cdp.eval(
+    "(() => { const s = " +
+      labSelect +
+      "; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, 'rh'); s.dispatchEvent(new Event('change', { bubbles: true })); })()",
+  );
+  await Bun.sleep(500);
+  await mission();
+  const planning = () =>
+    cdp.eval<string>(
+      "(() => { const when = [...document.querySelectorAll('label')].find(l => l.textContent.includes('Quando você revisaria') && l.offsetParent !== null)?.querySelector('select'); return [/Etapa 4 de 4/i.test(document.body.innerText), " +
+        labSelect +
+        "?.value, when?.value].join(' | '); })()",
+    );
+  const left = await planning();
+  await press("Revisar minuta no Agir");
+  await setField("Teste proposto", "Teste sintético guardado antes de sair.");
+  const originLine = (await confirmation()).match(/Origem da prática: .*/)?.[0] ?? "";
+  await press("Voltar à missão");
+  await press("Voltar à Academia");
+  const store = () =>
+    cdp.eval<string>(
+      "JSON.stringify(Object.keys(localStorage).filter(k => !k.startsWith('sb-')).sort().map(k => [k, localStorage.getItem(k)]))",
+    );
+  const storedBefore = await store();
+  const rowsBefore = await planRows();
+  await enterOn("Retomar planejamento Q2");
+  await Bun.sleep(600);
+  const back = await planning();
+  check(
+    "R1",
+    "retomada na etapa 4 de 4 com papel didático e ponto de revisão",
+    left.startsWith("true | rh | ") && back === left,
+    back,
+  );
+  await capture("10-retomada-etapa-4");
+  await press("Revisar minuta no Agir");
+  const restored = await confirmation();
+  check(
+    "R2",
+    "edições, origem e referência da leitura preservadas",
+    (await fieldValue("Teste proposto")) === "Teste sintético guardado antes de sair." &&
+      !!originLine &&
+      restored.includes(originLine) &&
+      restored.includes("Leitura que motivou: lp-"),
+    originLine,
+  );
+  await press("Voltar à missão");
+  await press("Voltar à Academia");
+  await Bun.sleep(600);
+  check(
+    "R3",
+    "sair da missão retomada devolve o foco ao botão de retomar",
+    (await focused()).includes("Retomar planejamento Q2"),
+    await focused(),
+  );
+  await press("Reabrir minha minuta · Q2");
+  await press("Voltar à missão");
+  check(
+    "R4",
+    "pela minuta reaberta, voltar à missão também mostra a etapa 4",
+    (await planning()) === left,
+  );
+  await press("Voltar à Academia");
+  check(
+    "R5",
+    "retomar não gera conclusão, crédito nem registro",
+    (await store()) === storedBefore && (await planRows()) === rowsBefore,
   );
 
   // ── RH, SST (explora) e outra organização ──
