@@ -157,3 +157,35 @@ Origem: árvore **sem commit** do Codex (guia `INTEGRACAO_DRIVERS_Q1_Q2.md`, se�
 Novas: V1 abertura; V2 e V3 ajudas por teclado com retorno de foco e destino; V4 nomes na árvore de acessibilidade; V5 matriz a 390 px (11 temas, 11 fotos, sem rolagem horizontal); R6 momento de revisão e origem na retomada.
 
 **Pendente:** leitor de tela (V4 não o substitui); rótulo de leitura publicada só tem teste unitário, porque a tabela de vínculos de produção está vazia; revisão visual humana do conjunto; CI remota e homologação. CIPA, trilhas do SST e vínculos de produção não mudaram.
+
+## 9. Devolutiva do segundo cenário e revisão por perfil (Q1 e Q2)
+
+Código no commit `d65f9c2` (branch `integ/academia-composicao-2026-12-02`), composto por trechos
+a partir do checkout do Codex, que não foi alterado.
+
+### O que entrou
+- "O que mudou entre os casos?": aparece só depois de decisão e justificativa adequadas no
+  segundo caso; "Tentar outra decisão" segue disponível. No Q2 como liderança há uma frase sobre
+  o que está ao alcance, o que pactuar com o RH e quando dar retorno.
+- Cartões por perfil (Q1 SST e Q2 liderança) na revisão espaçada existente. Entram na segunda
+  rodada do cartão; um cartão novo começa pela pergunta que já existia. Resposta oculta até
+  "Revelar resposta"; fonte e limites em diálogo.
+- Texto de transferência da liderança no Q2 ampliado.
+- Ajustes de redação em relação ao Codex: o segundo caso é descrito como "outra equipe" e o do
+  Q1 nomeia a falta de cobertura e apoio.
+
+### Resultado local no `d65f9c2`
+- build:ci, tsc, gate e secret-scan com saída 0; 5052 testes, 0 falhas.
+- Orquestrador: todas as jornadas passaram (317 verificações; Academia com 62).
+- Repetição visível de mo2, q1-review e Academia: passou.
+- Percurso T1 (Q1, SST) e T2 (Q2, liderança): origem, decisão, segundo caso, devolutiva,
+  revisão e retomada na etapa 4; fonte aberta por teclado com retorno de foco; comparação a
+  360 px empilhada, com 14 px ou mais e sem corte.
+- A prova semeia um cartão já agendado para a segunda rodada; não espera o intervalo real.
+- Árvore de acessibilidade (evidência distinta): título e região "O que mudou entre os casos?".
+
+### Pendências
+- Leitor de tela: nenhum teste foi feito.
+- A 360 px os botões flutuantes de ajuda cobrem parte do texto até a pessoa rolar. São do
+  layout geral e não foram alterados nesta rodada.
+- Sem push, PR, merge, migração ou homologação.
