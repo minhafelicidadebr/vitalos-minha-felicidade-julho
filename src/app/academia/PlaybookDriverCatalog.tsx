@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { NR1_CROSSWALK } from "../../mocks/nr1-crosswalk-mock";
+import { AcademyEditorialHeader } from "./AcademyEditorialHeader";
 import { driverJourney, driverPracticeNotes, playbookDrivers, playbookEdition, playbookFamilies } from "./playbook-drivers";
 
 const relationshipLabel = {
@@ -16,6 +17,7 @@ export function PlaybookDriverCatalog({ onPractice }: {
   onPractice?: (lens: "q1" | "q2", trigger: HTMLButtonElement) => void;
 }) {
   const heading = useId();
+  const searchFieldId = useId();
   const [family, setFamily] = useState("");
   const [query, setQuery] = useState("");
   const drivers = playbookDrivers.filter((driver) =>
@@ -23,13 +25,10 @@ export function PlaybookDriverCatalog({ onPractice }: {
     && normalize(`${driver.title} ${driver.original}`).includes(normalize(query.trim())));
 
   return <section aria-labelledby={heading} className="space-y-4 rounded-3xl border border-primary/25 bg-card p-4 sm:p-6">
-    <div>
-      <h2 id={heading} className="flex items-center gap-2 font-serif text-2xl"><BookOpen aria-hidden="true" className="size-5 shrink-0 text-primary" /> Drivers do bem-estar no trabalho</h2>
-      <p className="mt-1 text-sm text-muted-foreground">Explore o Playbook 2.0 e os vínculos editoriais com o Q1 e o Q2. Os vínculos ajudam a formular perguntas para investigar.</p>
-      <a href={playbookEdition.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">{playbookEdition.label}</a>
-    </div>
+    <AcademyEditorialHeader section="drivers" headingId={heading} targetId={searchFieldId} actionLabel="Buscar um driver" />
+    <a href={playbookEdition.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">{playbookEdition.label}</a>
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="grid gap-1 text-sm">Buscar driver<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} className={field} /></label>
+      <label className="grid gap-1 text-sm">Buscar driver<input id={searchFieldId} type="search" value={query} onChange={(event) => setQuery(event.target.value)} className={field} /></label>
       <label className="grid gap-1 text-sm">Família do Playbook<select value={family} onChange={(event) => setFamily(event.target.value)} className={field}>
         <option value="">Todas as famílias</option>
         {Object.entries(playbookFamilies).map(([id, title]) => <option key={id} value={id}>{title}</option>)}

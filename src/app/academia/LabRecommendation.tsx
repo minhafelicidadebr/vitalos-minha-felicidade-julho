@@ -9,6 +9,8 @@ import { getAdverseEffectsWatchlist, getInterventionPatterns, getPlan90dPhases, 
 import type { LabLens, LabRole } from "./DecisionLab";
 import { ProposalConfirmation } from "./AcademiaInstitutionPanels";
 import type { AcademiaInstitution } from "./useAcademiaInstitution";
+import { describePracticeOrigin, practiceOriginLabel, type PracticeContext, type PracticeOrigin } from "./practice-provenance";
+export { practiceOriginLabel, type PracticeOrigin } from "./practice-provenance";
 
 const secondaryClass = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 py-2 text-left text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const sourceClass = "inline-flex min-h-11 items-center text-sm underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
@@ -57,22 +59,6 @@ const recommendations = {
 } satisfies Record<LabLens, { byRole: Record<LabRole, string>; [key: string]: unknown }>;
 
 export type RecommendationAvailability = "available" | "insufficient-reading" | "source-unavailable" | "under-review";
-export type PracticeOrigin = "curated" | "self-selected" | "trail";
-
-export const practiceOriginLabel: Record<PracticeOrigin, string> = {
-  curated: "Recomendado para seu perfil · Leitura fictícia",
-  "self-selected": "Escolhido por você · Caso fictício",
-  trail: "Continuação da trilha · Caso fictício",
-};
-
-/** Rótulo da origem. Com sessão institucional, o cenário continua fictício e a leitura real é nomeada à parte. */
-export function originLabel(origin: PracticeOrigin, institutional = false, reading?: string) {
-  if (!institutional || origin !== "curated") return practiceOriginLabel[origin];
-  return reading
-    ? `Aberto a partir da leitura institucional ${reading} · Cenário fictício`
-    : "Recomendado para seu perfil · Cenário fictício";
-}
-
 const fallbackCopy = {
   "insufficient-reading": {
     title: "Leitura insuficiente para recomendar uma prática",
@@ -88,15 +74,14 @@ const fallbackCopy = {
   },
 };
 
-export function LabRecommendation({ lens, role, availability = "available", origin = "curated", institutional = false, reading }: {
+export function LabRecommendation({ lens, role, availability = "available", origin = "curated", context }: {
   lens: LabLens;
   role: LabRole;
   availability?: RecommendationAvailability;
   origin?: PracticeOrigin;
-  institutional?: boolean;
-  reading?: string;
+  context?: PracticeContext;
 }) {
-  const label = originLabel(origin, institutional, reading);
+  const { label, reference } = describePracticeOrigin(origin, context);
   const curated = origin === "curated";
   const explanationTitle = curated ? "Por que recebi esta recomendação?" : "Como esta prática se liga ao driver?";
   const recommendation = recommendations[lens];
@@ -118,6 +103,7 @@ export function LabRecommendation({ lens, role, availability = "available", orig
   return (
     <section aria-label="Recomendação de aprendizagem" className="mb-4 space-y-3 rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 to-card p-4 sm:p-5">
       <p className="flex items-center gap-2 text-sm font-semibold text-primary"><Compass aria-hidden="true" className="size-5 shrink-0" /> {label}</p>
+      {reference && <p className="break-words text-xs text-muted-foreground">Referência da leitura: {reference} · Exercício com cenário fictício</p>}
       <h3 className="font-serif text-xl sm:text-2xl">{recommendation.title}</h3>
       <p className="text-sm leading-relaxed">{recommendation.byRole[role]}</p>
       <div className="flex flex-wrap gap-2">
@@ -130,7 +116,7 @@ export function LabRecommendation({ lens, role, availability = "available", orig
         </div>
         <div className="grid gap-3 p-4 sm:grid-cols-2 [&>section]:min-w-0 [&>section]:rounded-xl [&>section]:border [&>section]:border-border [&>section]:p-3">
           <section className="sm:col-span-2"><h4 className="font-semibold">Drivers do Playbook 2.0</h4><p className="mt-1 text-sm">{driverTitles(lens)}</p><p className="mt-1 text-sm text-muted-foreground">{label}. A ligação ao instrumento é temática.</p></section>
-          <section><h4 className="font-semibold">{!curated ? "Contexto do caso fictício" : institutional ? "Sinal do cenário fictício" : "Sinal da leitura"}</h4><p className="mt-1 text-sm">{recommendation.signal}</p>{institutional && <p className="mt-1 text-xs text-muted-foreground">Este relato é inventado para o exercício e não descreve a sua organização.</p>}</section>
+          <section><h4 className="font-semibold">{curated && !context ? "Sinal da leitura" : "Contexto do caso fictício"}</h4><p className="mt-1 text-sm">{recommendation.signal}</p>{context && <p className="mt-1 text-xs text-muted-foreground">Este relato é inventado para o exercício e não descreve a sua organização.</p>}</section>
           <section><h4 className="font-semibold">Origem no instrumento</h4><p className="mt-1 text-sm">{recommendation.origin ?? "Referência do instrumento indisponível."}</p>{lens === "q2" && <p className="mt-1 text-xs text-muted-foreground">{fibtCitation}</p>}<p className="mt-2 text-sm text-muted-foreground">{recommendation.distinction}</p>{recommendation.instrumentUrl && <a className={sourceClass} href={recommendation.instrumentUrl} target="_blank" rel="noreferrer">{recommendation.instrumentLabel}</a>}</section>
           <section><h4 className="flex items-center gap-2 font-semibold"><BookOpen aria-hidden="true" className="size-4 text-primary" /> Fundamento científico</h4><p className="mt-1 text-sm font-medium">{recommendation.evidence.title}</p><p className="mt-1 text-sm">{recommendation.mechanism}</p><p className="mt-2 text-sm text-muted-foreground">{recommendation.evidence.limits}</p><a className={sourceClass} href={recommendation.evidence.url} target="_blank" rel="noreferrer">Consultar estudo original</a></section>
           <section><h4 className="font-semibold">{lens === "q1" ? "Relação com a NR-1" : "O que verificar depois"}</h4><p className="mt-1 text-sm">{lens === "q1" ? "A leitura orienta o que investigar na atividade real e com os trabalhadores. A organização integra os resultados ao gerenciamento dos riscos e acompanha as medidas." : "Verifique se a devolutiva ocorreu e se as pessoas passaram a entender o destino das sugestões. A indicação orienta uma hipótese de ação."}</p>{lens === "q1" && <a className={sourceClass} href={nr1Guidance.url} target="_blank" rel="noreferrer">Consultar orientação do MTE</a>}</section>
@@ -145,7 +131,7 @@ export type DraftEdits = Partial<Record<"condicao" | "alternativas" | "teste" | 
 
 const contractOrigin = { curated: "curadoria", "self-selected": "escolha_livre", trail: "trilha" } as const;
 
-export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "curated", edits, onEdit, institution = { status: "demo" }, reading }: {
+export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "curated", edits, onEdit, institution = { status: "demo" }, context }: {
   lens: LabLens;
   review: string;
   onBack: () => void;
@@ -154,11 +140,13 @@ export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "cura
   edits?: DraftEdits;
   onEdit?: (edits: DraftEdits) => void;
   institution?: AcademiaInstitution;
-  /** Referência opaca da leitura que motivou esta prática, quando houve. */
-  reading?: string;
+  /** Origem capturada quando a prática começou; ausente na prévia demonstrativa. */
+  context?: PracticeContext;
 }) {
   const id = useId();
   const isQ1 = lens === "q1";
+  const { label, reference } = describePracticeOrigin(origin, context);
+  const reading = context && "reference" in context ? context.reference : undefined;
   const owners = isQ1 ? ["RH com apoio de SST", "Liderança da equipe"] : ["Liderança da equipe", "RH"];
   const alternativeReview = isQ1 ? "Na próxima revisão da distribuição das entregas" : "Na próxima revisão coletiva de prioridades";
   const [localEdits, setLocalEdits] = useState<DraftEdits>({});
@@ -188,7 +176,7 @@ export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "cura
   return (
     <section aria-labelledby={id} onKeyDown={(event) => { if (event.key === "Escape") onBack(); }} className="space-y-4 rounded-3xl border border-primary/30 bg-card p-4 sm:p-7">
       <button type="button" className={secondaryClass} onClick={onBack}>Voltar à missão</button>
-      <h2 id={id} className="flex items-center gap-2 font-serif text-2xl"><ClipboardList aria-hidden="true" className="size-5 text-primary" /> Agir · Revisar minuta fictícia</h2>
+      <h2 id={id} className="flex items-center gap-2 font-serif text-2xl"><ClipboardList aria-hidden="true" className="size-5 text-primary" /> {context ? "Agir · Revisar proposta de prática" : "Agir · Revisar minuta fictícia"}</h2>
       <p className="text-sm text-muted-foreground">Ajuste o texto, o responsável e o ponto de revisão. As edições ficam guardadas enquanto esta visita durar.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {textFields.map(([field, label]) => (
@@ -198,8 +186,8 @@ export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "cura
           </label>
         ))}
         <div className="rounded-xl border border-border p-3 text-sm">
-          <p className="font-semibold">{institution.status === "demo" ? "Origem demonstrativa" : "Origem do conteúdo: cenário fictício"}</p>
-          <p className="mt-1">{origin === "curated" ? `${isQ1 ? "Q1 · Demandas no trabalho." : "Q2 · Satisfação com a empresa."} ${institution.status === "demo" ? recommendations[lens].origin : originLabel(origin, true, lens === "q2" ? reading : undefined)}` : practiceOriginLabel[origin]} · {driverTitles(lens)}</p>
+          <p className="font-semibold">{context ? "Origem da prática" : "Origem demonstrativa"}</p>
+          <p className="mt-1 break-words">{origin === "curated" && !context ? `${isQ1 ? "Q1 · Demandas no trabalho." : "Q2 · Satisfação com a empresa."} ${recommendations[lens].origin}` : label} · {driverTitles(lens)}</p>{reference && <p className="mt-1 break-words text-muted-foreground">Referência da leitura: {reference}</p>}{context && <p className="mt-1 text-muted-foreground">O texto da proposta vem de um cenário fictício.</p>}
           <p className="mt-1 text-muted-foreground">O que a evidência sustenta: {driverJourney[lens].evidence.limit}</p>
         </div>
       </div>

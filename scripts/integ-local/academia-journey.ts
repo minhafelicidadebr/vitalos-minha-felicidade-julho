@@ -378,9 +378,10 @@ async function sstJourney(factor: string, reference: string) {
     check(
       "S5" + stage,
       stage + ": cenário fictício identificado; sem confirmação mesmo com papel didático",
-      /Cen[áa]rio fict[íi]cio/.test(lab) &&
+      lab.includes("Curadoria por perfil · Caso fictício") &&
         !lab.includes("Leitura fictícia") &&
-        view.includes("Origem do conteúdo: cenário fictício") &&
+        view.includes("Agir · Revisar proposta de prática") &&
+        view.includes("vem de um cenário fictício") &&
         draft.includes("Somente explorar") &&
         !draft.includes("Confirmar e validar proposta"),
     );
@@ -413,8 +414,9 @@ async function sstJourney(factor: string, reference: string) {
   check(
     "S9",
     "prática aberta pela leitura nomeia a leitura e mantém o caso como fictício",
-    linkedLab.includes("Aberto a partir da leitura institucional " + reference) &&
-      linkedLab.includes("Cenário fictício"),
+    linkedLab.includes("vínculo sintético de teste") &&
+      linkedLab.includes("Referência da leitura: " + reference) &&
+      linkedLab.includes("cenário fictício"),
     linkedLab.replace(/\s+/g, " ").slice(0, 200),
   );
   await capture("13-sst-origem");
@@ -450,6 +452,134 @@ async function sstJourney(factor: string, reference: string) {
     "SST Beta: as duas rotas por URL direta, sem a leitura da Alfa",
     direct && !(await blocked()),
   );
+}
+
+/** Abertura, microfaixas de ajuda por teclado e matriz Q1 no celular. */
+async function visualJourney() {
+  await academy();
+  const h1 = await cdp.eval<string>(
+    "[...document.querySelectorAll('h1')].map(h => h.textContent.trim()).join(' | ')",
+  );
+  check(
+    "V1",
+    "abertura da Academia com um único título principal",
+    /^Academia Viva\s*2\.0$/.test(h1),
+    h1,
+  );
+  await capture("14-abertura");
+
+  for (const [id, area, question, action, targetTest] of [
+    [
+      "V2",
+      "Meu aprendizado",
+      "Como funciona?",
+      "Ir para a trilha",
+      "e.tagName === 'H2' && e.textContent.includes('Sua trilha')",
+    ],
+    [
+      "V3",
+      "Drivers do bem-estar",
+      "Por que isso importa?",
+      "Buscar um driver",
+      "e.tagName === 'INPUT' && e.type === 'search'",
+    ],
+  ] as const) {
+    const trigger =
+      "e.tagName === 'BUTTON' && e.getAttribute('aria-haspopup') === 'dialog' && e.textContent.includes(" +
+      JSON.stringify(question) +
+      ") && e.parentElement.textContent.includes(" +
+      JSON.stringify(area) +
+      ")";
+    const state = () =>
+      cdp.eval<{ open: boolean; inside: boolean }>(
+        "(() => { const d = document.querySelector('dialog[open]'); return { open: !!d, inside: !!d && d.contains(document.activeElement) }; })()",
+      );
+    const onTrigger = () =>
+      cdp.eval<boolean>("(() => { const e = document.activeElement; return " + trigger + "; })()");
+    await tabTo(trigger, question);
+    await key("Enter");
+    await Bun.sleep(500);
+    const opened = await state();
+    await escape();
+    const returned = !(await state()).open && (await onTrigger());
+    await key("Enter");
+    await Bun.sleep(500);
+    await tabTo("e.getAttribute('aria-label') === 'Fechar explicação'", "fechar");
+    await key("Enter");
+    await Bun.sleep(500);
+    const closedByButton = !(await state()).open && (await onTrigger());
+    await key("Enter");
+    await Bun.sleep(500);
+    await enterOn(action);
+    await Bun.sleep(600);
+    const atTarget = await cdp.eval<boolean>(
+      "(() => { const e = document.activeElement; return " + targetTest + "; })()",
+    );
+    check(
+      id,
+      area + ": ajuda abre e fecha por teclado, devolve o foco e leva ao destino",
+      opened.open && opened.inside && returned && closedByButton && atTarget,
+      JSON.stringify({ opened, returned, closedByButton, atTarget }),
+    );
+  }
+
+  // Nomes expostos na árvore de acessibilidade (não é teste com leitor de tela).
+  await cdp.send("Accessibility.enable");
+  const tree = (await cdp.send("Accessibility.getFullAXTree")) as {
+    nodes: Array<{ ignored?: boolean; role?: { value?: string }; name?: { value?: string } }>;
+  };
+  const names = tree.nodes
+    .filter((n) => !n.ignored)
+    .map((n) => (n.role?.value ?? "") + ":" + (n.name?.value ?? ""));
+  check(
+    "V4",
+    "árvore de acessibilidade expõe título, ajudas, origem institucional e destino",
+    ["heading:Academia Viva", "button:Como funciona?", "region:Leitura da sua organização"].every(
+      (want) => names.some((n) => n.startsWith(want)),
+    ),
+    names
+      .filter((n) => /Academia Viva|Como funciona|Leitura da sua/.test(n))
+      .join(" | ")
+      .slice(0, 200),
+  );
+
+  await viewport(cdp, 390, 800, true);
+  await Bun.sleep(500);
+  await press("Começar prática");
+  await cdp.eval(
+    "[...document.querySelectorAll('details')].find(d => d.querySelector('summary')?.textContent.includes('Explorar temas do COPSOQ') && d.offsetParent !== null).open = true",
+  );
+  const select =
+    "[...document.querySelectorAll('label')].find(l => l.textContent.includes('Tema para investigar') && l.offsetParent !== null)?.querySelector('select')";
+  const themes = await cdp.eval<string[]>("[..." + select + ".options].map(o => o.value)");
+  const bad: string[] = [];
+  const sources = new Set<string>();
+  for (const theme of themes) {
+    await cdp.eval(
+      "(() => { const s = " +
+        select +
+        "; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, " +
+        JSON.stringify(theme) +
+        "); s.dispatchEvent(new Event('change', { bubbles: true })); })()",
+    );
+    const image = "[..." + select + ".closest('details').querySelectorAll('img')].at(-1)";
+    await cdp.eval(image + "?.scrollIntoView({ block: 'center', behavior: 'instant' })");
+    await waitFor(cdp, "!!(" + image + ")?.complete", "foto " + theme, 20000);
+    const info = await cdp.eval<{ width: number; src: string }>(
+      "({ width: " + image + ".naturalWidth, src: " + image + ".src })",
+    );
+    sources.add(info.src);
+    if (!info.width || (await overflow())) bad.push(theme);
+  }
+  check(
+    "V5",
+    "matriz Q1 no celular: 11 temas, 11 fotos carregadas e sem rolagem horizontal",
+    themes.length === 11 && sources.size === 11 && bad.length === 0,
+    themes.length + " temas · " + sources.size + " fotos · falhas: " + bad.join(","),
+  );
+  if (shots) await shot(cdp, shots, "15-matriz-q1-390", () => {});
+  await viewport(cdp, 1280, 900, false);
+  await press("Voltar à Academia");
 }
 
 async function main() {
@@ -584,6 +714,8 @@ async function main() {
   await waitFor(cdp, has("Destino das suas minutas"), "recuperação", 30000);
   check("A9", "falha vira indisponível (não 'sem leitura') e recupera ao tentar de novo", failed);
 
+  await visualJourney();
+
   // ── Q2 com vínculo sintético; escolha livre sem vínculo; liderança ──
   await login("lider.alfa@integ.test");
   await academy();
@@ -716,6 +848,13 @@ async function main() {
   const left = await planning();
   await press("Revisar minuta no Agir");
   await setField("Teste proposto", "Teste sintético guardado antes de sair.");
+  const whenInDraft =
+    "[...document.querySelectorAll('label')].find(l => l.textContent.includes('Quando revisar?') && l.offsetParent !== null)?.querySelector('select')";
+  const chosenWhen = await cdp.eval<string>(
+    "(() => { const s = " +
+      whenInDraft +
+      "; const v = s.options[s.options.length - 1].value; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, v); s.dispatchEvent(new Event('change', { bubbles: true })); return v; })()",
+  );
   const originLine = (await confirmation()).match(/Origem da prática: .*/)?.[0] ?? "";
   await press("Voltar à missão");
   await press("Voltar à Academia");
@@ -745,6 +884,14 @@ async function main() {
       restored.includes(originLine) &&
       restored.includes("Leitura que motivou: lp-"),
     originLine,
+  );
+  check(
+    "R6",
+    "momento de revisão editado e origem sintética preservados na retomada",
+    !!chosenWhen &&
+      (await cdp.eval<string>(whenInDraft + "?.value ?? ''")) === chosenWhen &&
+      (await body()).includes("vínculo sintético de teste"),
+    chosenWhen,
   );
   await press("Voltar à missão");
   await press("Voltar à Academia");

@@ -10,6 +10,7 @@ import {
   PlayCircle,
   type LucideIcon,
 } from "lucide-react";
+import { AcademyMasthead } from "@/app/academia/AcademyEditorialHeader";
 import { AcademyLearningCases } from "@/app/academia/Q2LearningCase";
 import { CienciaEntry } from "@/app/academia/ciencia/CienciaEntry";
 import { labRoleForEffectiveRole } from "@/app/academia/effective-lab-role";
@@ -159,6 +160,9 @@ function AcademiaPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+        {packId === "enterprise" ? (
+          <AcademyMasthead />
+        ) : (
         <motion.header
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -177,6 +181,7 @@ function AcademiaPage() {
               : "As trilhas são filtradas para o seu papel e para o contexto do setor."}
           </p>
         </motion.header>
+        )}
 
         <section aria-label="Origem e limites da curadoria demonstrativa" className="min-w-0 space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-4 sm:p-5">
           <h2 className="flex items-center gap-2 text-base font-semibold"><HelpCircle aria-hidden="true" className="size-5 shrink-0 text-primary" />Como interpretar esta curadoria</h2>

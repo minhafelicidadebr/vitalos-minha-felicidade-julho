@@ -10,7 +10,8 @@ import {
 } from "../../engine/learning/academia-proposal";
 import { AcademiaOriginPanel } from "./AcademiaInstitutionPanels";
 import { ACADEMIA_FACTOR_LINKS, resolveFactorLinks } from "../../engine/learning/factor-links";
-import { DemoAgirDraft, originLabel } from "./LabRecommendation";
+import { DemoAgirDraft } from "./LabRecommendation";
+import { describePracticeOrigin } from "./practice-provenance";
 import enterprisePack from "../../domain/packs/enterprise/enterprise.pack.json";
 import { navForRole, type NavItemDef } from "../../engine/rbac/rbac";
 import type { DomainPack } from "../../engine/pack/pack-types";
@@ -194,14 +195,23 @@ describe("estados do contexto e referência da leitura", () => {
 
   test("a referência acompanha só a prática motivada pela leitura", async () => {
     sent.length = 0;
-    render(draft(ready("RH_ADMIN"), { origin: "curated", reading: "lp-0123abcd" }));
+    render(
+      draft(ready("RH_ADMIN"), {
+        origin: "curated",
+        context: { kind: "published-reading", reference: "lp-0123abcd" },
+      }),
+    );
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: confirmName }));
     });
     expect(sent[0]?.referenciaDaLeitura).toBe("lp-0123abcd");
     cleanup();
     sent.length = 0;
-    render(draft(ready("RH_ADMIN"), { reading: "lp-0123abcd" }));
+    render(
+      draft(ready("RH_ADMIN"), {
+        context: { kind: "published-reading", reference: "lp-0123abcd" },
+      }),
+    );
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: confirmName }));
     });
@@ -222,12 +232,24 @@ describe("SST explora a Academia", () => {
     expect(items.find((i) => i.id === "academy")?.roles).not.toContain("CIPA_MEMBRO");
   });
 
-  test("sessão institucional não chama o cenário fictício de leitura", () => {
-    expect(originLabel("curated")).toContain("Leitura fictícia");
-    expect(originLabel("curated", true)).toBe("Recomendado para seu perfil · Cenário fictício");
-    expect(originLabel("curated", true, "lp-0000000a")).toContain(
-      "leitura institucional lp-0000000a",
+  test("cada origem tem o seu significado", () => {
+    const label = (
+      o: Parameters<typeof describePracticeOrigin>[0],
+      c?: Parameters<typeof describePracticeOrigin>[1],
+    ) => describePracticeOrigin(o, c).label;
+    expect(label("curated")).toContain("Leitura fictícia");
+    expect(label("curated", { kind: "institutional-editorial" })).toBe(
+      "Curadoria por perfil · Caso fictício",
     );
-    expect(originLabel("trail", true)).toBe("Continuação da trilha · Caso fictício");
+    expect(label("curated", { kind: "published-reading", reference: "lp-0000000a" })).toBe(
+      "Prática aberta a partir de leitura publicada",
+    );
+    expect(label("curated", { kind: "synthetic-reading", reference: "lp-0000000a" })).toContain(
+      "sintético de teste",
+    );
+    expect(
+      label("self-selected", { kind: "published-reading", reference: "lp-0000000a" }),
+    ).toContain("Escolhido por você");
+    expect(label("trail", { kind: "institutional-editorial" })).toContain("Continuação da trilha");
   });
 });
