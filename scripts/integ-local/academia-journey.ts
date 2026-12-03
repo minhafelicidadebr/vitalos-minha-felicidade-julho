@@ -575,12 +575,12 @@ async function main() {
   const rowsBefore = await planRows();
   await enterOn("Retomar planejamento Q2");
   await Bun.sleep(600);
-  const back = await planning();
+  const resumedAt = await planning();
   check(
     "R1",
     "retomada na etapa 4 de 4 com papel didático e ponto de revisão",
-    left.startsWith("true | rh | ") && back === left,
-    back,
+    left.startsWith("true | rh | ") && resumedAt === left,
+    resumedAt,
   );
   await capture("10-retomada-etapa-4");
   await press("Revisar minuta no Agir");
