@@ -454,6 +454,212 @@ async function sstJourney(factor: string, reference: string) {
   );
 }
 
+/** Fonte, decisão, segundo cenário, devolutiva, revisão por perfil e retomada na etapa 4. */
+async function transferJourney() {
+  const heading = "O que mudou entre os casos?";
+  const compared = () => cdp.eval<boolean>(has(heading));
+  const pick = async (choice: string, reason: number) => {
+    await cdp.eval(
+      "[...document.querySelectorAll('label')].find(l => l.offsetParent !== null && l.textContent.includes(" +
+        JSON.stringify(choice) +
+        ") && l.querySelector('input[type=radio]')).querySelector('input').click()",
+    );
+    await Bun.sleep(300);
+    await cdp.eval(
+      "[...document.querySelectorAll('fieldset')].find(f => f.offsetParent !== null && f.querySelector('legend')?.textContent.includes('O que pesou')).querySelectorAll('input')[" +
+        reason +
+        "].click()",
+    );
+    await Bun.sleep(300);
+    await press("Ver devolutiva");
+  };
+  const when =
+    "[...document.querySelectorAll('label')].find(l => l.textContent.includes('Quando você revisaria') && l.offsetParent !== null)?.querySelector('select')";
+
+  for (const c of [
+    {
+      id: "T1",
+      stage: "Q1",
+      email: "sst.alfa@integ.test",
+      role: "sst",
+      label: "SST",
+      first: "Observar a atividade nos horários críticos",
+      wrong: "Repetir o ajuste de prazos",
+      right: "Conferir nos horários de pico",
+      reason: 1,
+      texts: ["cobertura e apoio na troca de turno", "a carga passou para outro turno"],
+      question: "a fila diminuiu de manhã, mas aumentou na troca de turno da tarde",
+      answer: "Observe a atividade nos dois horários",
+      limit: "A distribuição da carga entre os turnos precisa ser verificada",
+    },
+    {
+      id: "T2",
+      stage: "Q2",
+      email: "lider.alfa@integ.test",
+      role: "lideranca",
+      label: "Liderança",
+      first: "Confirmar o que a equipe espera saber",
+      wrong: "Repetir o acordo de prazo",
+      right: "Oferecer, com apoio do RH",
+      reason: 0,
+      texts: [
+        "deixam de chegar por receio de exposição",
+        "pactue com o RH",
+        "diga quando você dará retorno",
+      ],
+      question: "só o RH pode mudar o canal",
+      answer: "Dê uma atualização coletiva sem identificar",
+      limit: "escolhas a testar com a equipe",
+    },
+  ]) {
+    await login(c.email);
+    const key_ = "vitalos:academia:" + c.stage.toLowerCase() + ":review:v2:" + c.role;
+    const saved = JSON.stringify({
+      dueAt: "2090-01-01T12:00:00Z",
+      schedule: { repetition: 1, easiness: 2.5, intervalDays: 1, lapses: 0 },
+      nextVariant: 1,
+    });
+    await cdp.eval(
+      "localStorage.setItem(" + JSON.stringify(key_) + ", " + JSON.stringify(saved) + ")",
+    );
+    const stored = () => cdp.eval<string>("localStorage.getItem(" + JSON.stringify(key_) + ")");
+    await academy();
+    // O cartão salvo repete o nome da etapa: o seletor da trilha é o de texto exato.
+    if (c.stage === "Q2")
+      await cdp.eval(
+        "[...document.querySelectorAll('button')].find(b => b.offsetParent !== null && b.textContent.trim() === 'Q2 · Escuta e devolutiva').click()",
+      );
+    await press("Começar prática");
+    const start = await labText();
+    check(
+      c.id + "a",
+      c.stage + " " + c.label + ": origem do caso identificada na abertura",
+      start.includes(c.stage + " · " + c.label + " · Caso fictício") &&
+        start.includes("Curadoria por perfil · Caso fictício"),
+      start.replace(/\s+/g, " ").slice(0, 160),
+    );
+    await pick(c.first, 0);
+    const early = await compared();
+    await press("Resolver outro caso");
+    await pick(c.wrong, c.reason);
+    const onWrong = await compared();
+    await press("Tentar outra decisão");
+    await pick(c.right, 1 - c.reason);
+    const onReason = await compared();
+    await press("Tentar outra decisão");
+    await pick(c.right, c.reason);
+    const text = await labText();
+    check(
+      c.id + "b",
+      c.stage + ": comparação só após decisão e justificativa adequadas, com nova tentativa",
+      !early &&
+        !onWrong &&
+        !onReason &&
+        (await compared()) &&
+        c.texts.every((t) => text.includes(t)),
+      JSON.stringify({ early, onWrong, onReason }),
+    );
+
+    await viewport(cdp, 360, 780, true);
+    await Bun.sleep(600);
+    const layout = await cdp.eval<{ cards: number; stacked: boolean; font: number; fits: boolean }>(
+      "(() => { const h = [...document.querySelectorAll('h3')].find(x => x.textContent.includes('O que mudou') && x.offsetParent !== null); h.scrollIntoView({ block: 'start', behavior: 'instant' });" +
+        " const items = [...h.parentElement.querySelectorAll('dl > div')]; const r = items.map(i => i.getBoundingClientRect());" +
+        " return { cards: items.length, stacked: r.length === 2 && r[1].top >= r[0].bottom, font: parseFloat(getComputedStyle(items[0].querySelector('dd')).fontSize), fits: [...h.parentElement.querySelectorAll('*')].every(e => e.getBoundingClientRect().right <= window.innerWidth + 1) }; })()",
+    );
+    check(
+      c.id + "c",
+      c.stage + ": comparação legível a 360 px (empilhada, 14 px ou mais, sem corte)",
+      layout.cards === 2 &&
+        layout.stacked &&
+        layout.font >= 14 &&
+        layout.fits &&
+        !(await overflow()),
+      JSON.stringify(layout),
+    );
+    if (shots) await shot(cdp, shots, "16-comparacao-360-" + c.stage, () => {});
+    await viewport(cdp, 1280, 900, false);
+    await Bun.sleep(500);
+
+    await cdp.send("Accessibility.enable");
+    const tree = (await cdp.send("Accessibility.getFullAXTree")) as {
+      nodes: Array<{ ignored?: boolean; role?: { value?: string }; name?: { value?: string } }>;
+    };
+    const names = tree.nodes
+      .filter((n) => !n.ignored)
+      .map((n) => (n.role?.value ?? "") + ":" + (n.name?.value ?? ""));
+    check(
+      c.id + "d",
+      c.stage + ": árvore de acessibilidade expõe a comparação como região nomeada",
+      names.includes("region:" + heading) && names.includes("heading:" + heading),
+      names.filter((n) => n.includes(heading)).join(" | "),
+    );
+
+    await mission();
+    const point = await cdp.eval<string>(when + "?.value ?? ''");
+    await enterOn("Revisar o que aprendi").catch(async () => {
+      await tabTo(
+        "e.tagName === 'SUMMARY' && e.textContent.includes('Revisar o que aprendi')",
+        "revisão",
+      );
+      await key("Enter");
+      await Bun.sleep(450);
+    });
+    const hidden = !(await body()).includes(c.answer);
+    const question = (await body()).includes(c.question);
+    await enterOn("Revelar resposta");
+    const revealed = (await body()).includes(c.answer);
+    await enterOn("Ver fonte e limites da revisão");
+    const dialog = await cdp.eval<{ inside: boolean; text: string }>(
+      "(() => { const d = document.querySelector('dialog[open]'); return { inside: !!d && d.contains(document.activeElement), text: d?.innerText ?? '' }; })()",
+    );
+    if (shots) await shot(cdp, shots, "17-fonte-revisao-" + c.stage, () => {});
+    await escape();
+    const returned = await cdp.eval<boolean>(
+      "!document.querySelector('dialog[open]') && !!document.activeElement?.textContent.includes('Ver fonte e limites da revisão')",
+    );
+    check(
+      c.id + "e",
+      c.stage +
+        ": cartão do perfil, resposta oculta até revelar, fonte por teclado com retorno de foco",
+      question && hidden && revealed && dialog.inside && dialog.text.includes(c.limit) && returned,
+      JSON.stringify({ question, hidden, revealed, inside: dialog.inside, returned }),
+    );
+
+    await press("Revisar minuta no Agir");
+    await setField("Teste proposto", "Minuta " + c.stage + " com revisão por perfil.");
+    await press("Voltar à missão");
+    await press("Voltar à Academia");
+    const everything = () =>
+      cdp.eval<string>(
+        "JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith('vitalos:')).sort().map(k => [k, localStorage.getItem(k)]))",
+      );
+    const before = await everything();
+    await press("Retomar planejamento " + c.stage);
+    const resumed = await labText();
+    const kept = await cdp.eval<string>(when + "?.value ?? ''");
+    await press("Revisar minuta no Agir");
+    const draft = await fieldValue("Teste proposto");
+    const view = await body();
+    check(
+      c.id + "f",
+      c.stage +
+        ": retomada na etapa 4 mantém texto, momento de revisão e origem, sem nova gravação",
+      resumed.includes("Etapa 4 de 4") &&
+        resumed.includes("Curadoria por perfil · Caso fictício") &&
+        !!point &&
+        kept === point &&
+        draft === "Minuta " + c.stage + " com revisão por perfil." &&
+        view.includes("vem de um cenário fictício") &&
+        (await stored()) === saved &&
+        (await everything()) === before,
+      JSON.stringify({ point, kept }),
+    );
+    await press("Voltar à missão");
+    await press("Voltar à Academia");
+  }
+}
+
 /** Abertura, microfaixas de ajuda por teclado e matriz Q1 no celular. */
 async function visualJourney() {
   await academy();
@@ -921,6 +1127,7 @@ async function main() {
   await academy();
   check("C1", "RH: revisar e vincular", (await panel()).includes("Revisar e vincular"));
   await sstJourney(name, reference);
+  await transferJourney();
   await ensureExplorer("clevel.alfa@integ.test");
   await login("clevel.alfa@integ.test");
   await academy();

@@ -248,13 +248,34 @@ function getReviewVariant(saved: SavedReview | null) {
   return (saved.schedule.repetition % 3 + saved.schedule.lapses % 3) % 3;
 }
 
+/** Cenários de revisão próprios de um perfil; entram na segunda rodada do cartão. */
+const roleReviewApplications: Partial<Record<CaseLens, Partial<Record<LabRole, { question: string; answer: string; source: typeof q2Evidence; limit: string }>>>> = {
+  q1: {
+    sst: {
+      question: "A escala mudou e a fila diminuiu de manhã, mas aumentou na troca de turno da tarde. Como SST verificaria se o ajuste funcionou?",
+      answer: "Observe a atividade nos dois horários e ouça quem executa as tarefas. Compare volume, cobertura e repasses antes de decidir com a equipe se o controle precisa de ajuste.",
+      source: workloadInterventionEvidence,
+      limit: "Use o estudo para discutir demandas e apoio. A distribuição da carga entre os turnos precisa ser verificada neste cenário.",
+    },
+  },
+  q2: {
+    lideranca: {
+      question: "O prazo de retorno chegou. A equipe ainda teme se expor, e só o RH pode mudar o canal. Que retorno cabe à liderança hoje?",
+      answer: "Dê uma atualização coletiva sem identificar quem falou, diga o que depende do RH e marque o próximo retorno. Antes de convidar novas contribuições, esclareça com o RH como elas serão tratadas.",
+      source: employeeVoiceEvidence,
+      limit: "O estudo ajuda a examinar como contribuições chegam a quem decide. O prazo e o formato de retorno são escolhas a testar com a equipe.",
+    },
+  },
+};
+
 function Q2RecallCard({ lens, role, onSave }: { lens: CaseLens; role: LabRole; onSave: () => void }) {
   const scenario = role === "sst" ? sstRecall : role === "gestor"
     ? managementRecall[lens === "q1" ? "q1" : "q2"]
     : (lens === "q3" || lens === "q4" ? extendedCases[lens].cases : lens === "q1" ? q1Cases : q2Cases)[role];
   const [saved, setSaved] = useState(() => readReview(lens, role));
   const [variant] = useState(() => getReviewVariant(saved));
-  const application = reviewApplications[lens][variant - 1];
+  const roleApplication = variant === 1 ? roleReviewApplications[lens]?.[role] : undefined;
+  const application = roleApplication ?? reviewApplications[lens][variant - 1];
   const [showAnswer, setShowAnswer] = useState(false);
   const [message, setMessage] = useState("");
   const due = saved ? new Date(saved.dueAt) : null;
@@ -289,7 +310,7 @@ function Q2RecallCard({ lens, role, onSave }: { lens: CaseLens; role: LabRole; o
       {showAnswer && (
         <div className="space-y-2 rounded-xl bg-primary/5 p-3 text-sm">
           <p role="status">{application?.answer ?? scenario.reviewNote}</p>
-          <EvidenceReference lens={lens} reference={application?.source} application={"Competência praticada: " + reviewCompetencies[lens] + ". " + applications[lens]} label="Ver fonte e limites da revisão" />
+          <EvidenceReference lens={lens} reference={application?.source} application={roleApplication?.limit ?? "Competência praticada: " + reviewCompetencies[lens] + ". " + applications[lens]} label="Ver fonte e limites da revisão" />
         </div>
       )}
       {showAnswer && canSchedule && (

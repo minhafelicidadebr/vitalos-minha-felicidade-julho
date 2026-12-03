@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, BookOpen, ClipboardList, Compass, Scale } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardList, Compass, GitCompareArrows, Scale } from "lucide-react";
 
 import { q1Lab } from "./q1-decision-lab-content";
 import { AcademyLearningHero } from "./DecisionLabIntro";
@@ -32,7 +32,7 @@ const profiles = {
   lideranca: {
     label: "Liderança",
     decision: "Confirmar o que a equipe espera saber, esclarecer quem decide e combinar quando dará retorno.",
-    transfer: "Oferecer, com apoio do RH, uma forma de contribuição que reduza a exposição e explicar seus limites.",
+    transfer: "Oferecer, com apoio do RH, uma forma de contribuição que reduza a exposição e explicar seus limites. Pactuar com quem pode mudar o encaminhamento e combinar quando você dará retorno.",
     owner: "Liderança da equipe, com apoio do RH",
     indicator: "Retornos coletivos realizados nas datas combinadas",
   },
@@ -44,6 +44,21 @@ const profiles = {
     indicator: "Confirmação de que existe um encaminhamento claro para a sugestão",
   },
 } satisfies Record<LabRole, { label: string; decision: string; transfer: string; owner: string; indicator: string }>;
+
+/** Contraste entre os dois primeiros casos, exibido após decisão e justificativa adequadas ao segundo. */
+const transferComparison = {
+  q1: {
+    first: "Duas entregas disputavam o mesmo horário. Investigar prazos, tarefas e capacidade ajudava a localizar o conflito.",
+    second: "Em outra equipe, os prazos eram razoáveis, mas faltavam cobertura e apoio na troca de turno. Observe os repasses nesse intervalo.",
+    principle: "Investigue a condição de trabalho que produz a pressão naquele contexto. Depois, verifique quem se beneficia do ajuste e se a carga passou para outro turno.",
+  },
+  q2: {
+    first: "As sugestões chegavam e ficavam sem resposta. O acordo precisava definir quem respondia e quando.",
+    second: "Em outra equipe, as sugestões deixam de chegar por receio de exposição. A liderança recebe o relato, mas quem administra o canal precisa participar do ajuste.",
+    principle: "Dê retorno pelo que cabe ao seu papel. Antes de convidar a equipe a participar, esclareça quem pode decidir, como a contribuição será tratada e quando haverá atualização.",
+  },
+};
+const leadershipTransfer = "Como liderança, explique à equipe o que está ao seu alcance, pactue com o RH como o canal vai tratar as contribuições e diga quando você dará retorno.";
 
 const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:opacity-50";
 const secondary = "inline-flex min-h-11 items-center rounded-xl border border-border px-3 py-2 text-sm font-medium hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
@@ -183,6 +198,17 @@ export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academi
                   <div className="rounded-xl border border-border bg-background p-4 md:col-span-2"><h3 className="flex gap-2 font-semibold"><Scale aria-hidden="true" className="size-5 shrink-0 text-primary" /> O que ainda precisa ser verificado</h3><p className="mt-2 text-sm leading-relaxed">{activity.limit}</p></div>
                 </div>
               </div>
+              {stage === 1 && supported && (
+                <section aria-labelledby={id + "-comparison"} className="space-y-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+                  <h3 id={id + "-comparison"} className="flex items-center gap-2 font-serif text-lg"><GitCompareArrows aria-hidden="true" className="size-5 shrink-0 text-primary" /> O que mudou entre os casos?</h3>
+                  <dl className="grid gap-2 text-sm sm:grid-cols-2">
+                    <div className="rounded-xl border border-border bg-card p-3"><dt className="font-semibold">Primeiro caso</dt><dd className="mt-1 leading-relaxed">{transferComparison[lens].first}</dd></div>
+                    <div className="rounded-xl border border-border bg-card p-3"><dt className="font-semibold">Segundo caso</dt><dd className="mt-1 leading-relaxed">{transferComparison[lens].second}</dd></div>
+                  </dl>
+                  <p className="text-sm leading-relaxed"><strong>Para levar a outro contexto.</strong> {transferComparison[lens].principle}</p>
+                  {lens === "q2" && role === "lideranca" && <p className="text-sm leading-relaxed">{leadershipTransfer}</p>}
+                </section>
+              )}
               {stage !== 2 && evidence}
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={secondary} onClick={() => move(stage)}>Tentar outra decisão</button>
