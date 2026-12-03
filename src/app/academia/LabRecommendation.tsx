@@ -134,7 +134,7 @@ export type DraftEdits = Partial<Record<"condicao" | "alternativas" | "teste" | 
 
 const contractOrigin = { curated: "curadoria", "self-selected": "escolha_livre", trail: "trilha" } as const;
 
-export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "curated", edits, onEdit, institution = { status: "demo" } }: {
+export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "curated", edits, onEdit, institution = { status: "demo" }, reading }: {
   lens: LabLens;
   review: string;
   onBack: () => void;
@@ -143,6 +143,8 @@ export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "cura
   edits?: DraftEdits;
   onEdit?: (edits: DraftEdits) => void;
   institution?: AcademiaInstitution;
+  /** Referência opaca da leitura que motivou esta prática, quando houve. */
+  reading?: string;
 }) {
   const id = useId();
   const isQ1 = lens === "q1";
@@ -170,6 +172,7 @@ export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "cura
     ...values,
     referenciaPublica: recommendations[lens].evidence.url,
     origemDaPratica: contractOrigin[origin],
+    ...(reading && lens === "q2" && origin === "curated" ? { referenciaDaLeitura: reading } : {}),
   };
   return (
     <section aria-labelledby={id} onKeyDown={(event) => { if (event.key === "Escape") onBack(); }} className="space-y-4 rounded-3xl border border-primary/30 bg-card p-4 sm:p-7">

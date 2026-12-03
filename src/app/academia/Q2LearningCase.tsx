@@ -701,7 +701,8 @@ function PracticeFollowUp({ lens, role }: { lens: CaseLens; role: LabRole }) {
 
 export function AcademyLearningCases({ recommendationAvailability = "available", defaultRole, showDriverCatalog = false, institution = { status: "demo" } }: { recommendationAvailability?: RecommendationAvailability; defaultRole?: LabRole; showDriverCatalog?: boolean; institution?: AcademiaInstitution } = {}) {
   // Minutas da visita, por etapa: só em memória, descartadas ao sair ou ao trocar de conta.
-  const [drafts, setDrafts] = useState<Partial<Record<LabLens, { review: string; origin: PracticeOrigin; role: LabRole; edits: DraftEdits }>>>({});
+  const [drafts, setDrafts] = useState<Partial<Record<LabLens, { review: string; origin: PracticeOrigin; role: LabRole; edits: DraftEdits; reading?: string }>>>({});
+  const [labReading, setLabReading] = useState<string | undefined>(undefined);
   const nextCycleTitle = useId();
   const [lens, setLens] = useState<TrailStage>("q1");
   const [practiced, setPracticed] = useState<TrailStage[]>([]);
@@ -723,7 +724,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
 
   function openDemoDraft(review: string, trigger: HTMLButtonElement) {
     draftTrigger.current = trigger;
-    if (labLens) setDrafts((all) => ({ ...all, [labLens]: { review: all[labLens]?.review ?? review, edits: all[labLens]?.edits ?? {}, origin: labOrigin, role: labRole } }));
+    if (labLens) setDrafts((all) => ({ ...all, [labLens]: { review: all[labLens]?.review ?? review, edits: all[labLens]?.edits ?? {}, origin: labOrigin, role: labRole, reading: labReading } }));
     setDraftReview(review);
     setReviewingDraft(true);
     requestAnimationFrame(() => draftContainer.current?.focus());
@@ -734,8 +735,9 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
     requestAnimationFrame(() => (draftTrigger.current ?? labContainer.current)?.focus());
   }
 
-  function openLab(target: LabLens, trigger: HTMLButtonElement, role: LabRole = practiceRole, origin: "curated" | "self-selected" = "curated") {
+  function openLab(target: LabLens, trigger: HTMLButtonElement, role: LabRole = practiceRole, origin: "curated" | "self-selected" = "curated", reading?: string) {
     labTrigger.current = trigger;
+    setLabReading(reading);
     setLabRole(role);
     setLabLens(target);
     setLabOrigin(origin);
@@ -747,6 +749,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
     if (!saved) return;
     openLab(target, trigger, saved.role);
     setLabOrigin(saved.origin);
+    setLabReading(saved.reading);
     draftTrigger.current = null;
     setDraftReview(saved.review);
     setReviewingDraft(true);
@@ -786,6 +789,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
 
   function continueFromLab() {
     setDraftReview(null);
+    setLabReading(undefined);
     if (labLens === "q1") {
       if (labRole === "sst") setLabRole(guidedRoles.q2);
       setLabOrigin("trail");
@@ -868,7 +872,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
             </div>
           </div>
         )} />
-        <AcademiaOriginPanel institution={institution} onPracticeFromReading={(trigger) => openLab("q2", trigger, guidedRoles.q2)} />
+        <AcademiaOriginPanel institution={institution} onPracticeFromReading={(trigger) => openLab("q2", trigger, guidedRoles.q2, "curated", institution.status === "ready" ? (institution.context.referenciaDaLeitura ?? undefined) : undefined)} />
         {(["q1", "q2"] as const).filter((stage) => drafts[stage]).map((stage) => (
           <button key={stage} type="button" className={actionClass} onClick={(event) => reopenDraft(stage, event.currentTarget)}>Reabrir minha minuta · {stage.toUpperCase()}</button>
         ))}
@@ -1003,7 +1007,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
       )}
       {draftReview && labLens && (
         <div hidden={!reviewingDraft} ref={draftContainer} tabIndex={-1} className="rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-          <DemoAgirDraft key={labLens + ":" + draftReview} lens={labLens} review={draftReview} onBack={returnToMission} studioRole={showDriverCatalog && labRole !== "colaborador" ? labRole : undefined} origin={labOrigin} institution={institution} edits={drafts[labLens]?.edits ?? {}} onEdit={(edits) => setDrafts((all) => ({ ...all, [labLens]: { review: draftReview, origin: labOrigin, role: labRole, ...all[labLens], edits } }))} />
+          <DemoAgirDraft key={labLens + ":" + draftReview} lens={labLens} review={draftReview} onBack={returnToMission} studioRole={showDriverCatalog && labRole !== "colaborador" ? labRole : undefined} origin={labOrigin} institution={institution} reading={labReading} edits={drafts[labLens]?.edits ?? {}} onEdit={(edits) => setDrafts((all) => ({ ...all, [labLens]: { review: draftReview, origin: labOrigin, role: labRole, ...all[labLens], edits } }))} />
         </div>
       )}
       {active && (

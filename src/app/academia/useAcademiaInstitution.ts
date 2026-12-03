@@ -9,11 +9,13 @@ import { signalFromContext, type AcademiaContext } from "../../engine/learning/a
 import type { AcademiaCandidate } from "../../engine/learning/academia-proposal";
 import type { AuthorizedSignal } from "../../engine/learning/study-progress";
 import type { AcademiaProposalOutcome } from "../../lib/ivo/academia-proposal.server";
-import { resolveFactorLinks, SYNTHETIC_LINK_KEY } from "./factor-links";
+import { resolveFactorLinks, SYNTHETIC_LINK_KEY } from "../../engine/learning/factor-links";
 
 export type AcademiaInstitution =
   | { status: "demo" }
   | { status: "loading" }
+  /** Q2 não contratado/habilitado para a empresa: não é falha e não adianta repetir. */
+  | { status: "not_enabled" }
   | { status: "unavailable"; message: string; retry: () => void }
   | {
       status: "ready";
@@ -72,7 +74,11 @@ export function useAcademiaInstitution(institutional: boolean, roleId: string | 
       try {
         const accessToken = await currentIvoAccessToken();
         const outcome = await loadAcademiaContextFn({ data: { accessToken } });
-        if (!outcome.ok) return unavailable(outcome.error);
+        if (!outcome.ok) {
+          if (outcome.category !== "module_disabled") return unavailable(outcome.error);
+          if (active) setState({ status: "not_enabled" });
+          return;
+        }
         const { links, synthetic } = resolveFactorLinks({
           dev: Boolean(import.meta.env?.DEV),
           hostname: window.location.hostname,

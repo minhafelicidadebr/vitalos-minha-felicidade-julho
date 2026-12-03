@@ -41,7 +41,7 @@ export interface PlanProposal {
   title: string;
   description: string;
   /** Rótulo de origem para a revisão; não é evidência de execução nem de aprendizagem. */
-  source: { kind: "academia"; estudoId: string };
+  source: { kind: "academia"; estudoId: string; referenciaDaLeitura?: string };
   countsAsEvidence: false;
 }
 

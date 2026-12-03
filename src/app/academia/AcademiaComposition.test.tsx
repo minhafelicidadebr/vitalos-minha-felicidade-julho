@@ -9,7 +9,7 @@ import {
   type AcademiaCandidate,
 } from "../../engine/learning/academia-proposal";
 import { AcademiaOriginPanel } from "./AcademiaInstitutionPanels";
-import { ACADEMIA_FACTOR_LINKS, resolveFactorLinks } from "./factor-links";
+import { ACADEMIA_FACTOR_LINKS, resolveFactorLinks } from "../../engine/learning/factor-links";
 import { DemoAgirDraft } from "./LabRecommendation";
 import type { AcademiaInstitution } from "./useAcademiaInstitution";
 
@@ -166,5 +166,42 @@ describe("minuta, confirmação e destino", () => {
     render(draft({ status: "demo" }, { onBack: () => back++ }));
     fireEvent.keyDown(screen.getByLabelText("Teste proposto"), { key: "Escape" });
     expect(back).toBe(1);
+  });
+});
+
+describe("estados do contexto e referência da leitura", () => {
+  const panel = (institution: AcademiaInstitution) =>
+    render(<AcademiaOriginPanel institution={institution} onPracticeFromReading={() => {}} />);
+
+  test("Q2 sem habilitação, sem leitura, publicada e sintética são estados diferentes", () => {
+    panel({ status: "not_enabled" });
+    expect(screen.getByText("Q2 ainda não habilitado")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
+    cleanup();
+    const empty = ready("RH_ADMIN") as Extract<AcademiaInstitution, { status: "ready" }>;
+    panel({ ...empty, context: deriveAcademiaContext({ role: "RH_ADMIN", plans: [] }) });
+    expect(screen.getByText("Sem leitura elegível")).toBeTruthy();
+    cleanup();
+    panel(ready("RH_ADMIN"));
+    expect(screen.getByText("Leitura institucional autorizada")).toBeTruthy();
+    cleanup();
+    panel(ready("RH_ADMIN", { link: true }));
+    expect(screen.getByText("Contexto sintético de teste")).toBeTruthy();
+  });
+
+  test("a referência acompanha só a prática motivada pela leitura", async () => {
+    sent.length = 0;
+    render(draft(ready("RH_ADMIN"), { origin: "curated", reading: "lp-0123abcd" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: confirmName }));
+    });
+    expect(sent[0]?.referenciaDaLeitura).toBe("lp-0123abcd");
+    cleanup();
+    sent.length = 0;
+    render(draft(ready("RH_ADMIN"), { reading: "lp-0123abcd" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: confirmName }));
+    });
+    expect(sent[0]).not.toHaveProperty("referenciaDaLeitura");
   });
 });

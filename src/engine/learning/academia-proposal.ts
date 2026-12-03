@@ -29,6 +29,11 @@ export const academiaCandidateSchema = z
     referenciaPublica: z.string().url().startsWith("https://").max(200),
     /** Como a pessoa chegou à prática. Não é leitura institucional e não autoriza inferir risco. */
     origemDaPratica: z.enum(["curadoria", "escolha_livre", "trilha"]),
+    /** Referência opaca da leitura que motivou a prática. O SERVIDOR a confere na sessão antes de aceitar. */
+    referenciaDaLeitura: z
+      .string()
+      .regex(/^lp-[0-9a-f]{8}$/)
+      .optional(),
   })
   .strict();
 
@@ -55,10 +60,20 @@ export function candidateToProposal(candidate: AcademiaCandidate): PlanProposal 
       `Sinal a observar: ${candidate.sinalAObservar}`,
       `Referência: ${candidate.referenciaPublica}`,
       `Origem da prática: ${PRACTICE_ORIGIN[candidate.origemDaPratica]}`,
+      ...(candidate.referenciaDaLeitura
+        ? [`Leitura que motivou: ${candidate.referenciaDaLeitura} (associação editorial)`]
+        : []),
     ].join("\n"),
     origem: "escolha_da_pessoa",
   });
-  return draft.success ? handoffToPlanProposal(draft.data) : null;
+  if (!draft.success) return null;
+  const proposal = handoffToPlanProposal(draft.data);
+  return candidate.referenciaDaLeitura
+    ? {
+        ...proposal,
+        source: { ...proposal.source, referenciaDaLeitura: candidate.referenciaDaLeitura },
+      }
+    : proposal;
 }
 
 export type ProposalDestination = "encaminhar_para_revisao" | "revisar_e_vincular";

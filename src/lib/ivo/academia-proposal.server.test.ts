@@ -4,6 +4,7 @@ import type { MembershipResult } from "@/lib/auth/authorize.server";
 import { academiaProposalSchema } from "@/lib/api/academia-proposal.functions";
 import { deriveAcademiaContext, readingReference } from "@/engine/learning/academia-context";
 import { academiaCandidateSchema, candidateToProposal } from "@/engine/learning/academia-proposal";
+import { serverFactorLinks } from "@/engine/learning/factor-links";
 import type { FibtActionLoopDeps } from "./fibt-action-loop.server";
 import { validateAcademiaProposal } from "./academia-proposal.server";
 import examples from "../../../docs/vitalos/academia/exemplos-integracao.json";
@@ -95,6 +96,74 @@ describe("validação da proposta da Academia", () => {
         momentoDeRevisao: long(100),
       }),
     ).toBeNull();
+  });
+});
+
+describe("referência da leitura que motivou a prática", () => {
+  const action = {
+    id: "a1",
+    rank: 1,
+    status: "em_execucao" as const,
+    dueOn: null,
+    source: { waveId: "w1", cohortId: "c1", factorId: "f1", factorName: "Fator sintético" },
+  };
+  const reference = readingReference(action.source);
+  const links = serverFactorLinks({
+    VITALOS_RUNTIME_ENV: "local",
+    VITALOS_DB_TARGET: "local",
+    VITALOS_ACADEMIA_SYNTHETIC_FACTOR: "Fator sintético",
+  });
+  const loaded: string[] = [];
+  const withReading = {
+    ...deps,
+    factorLinks: links,
+    ledger: {
+      loadFibtLedger: async (orgId: string) => {
+        loaded.push(orgId);
+        return { plans: [], items: [], evidence: [], events: [], cohortLabels: {} };
+      },
+    } as never,
+  };
+  const send = (extra: object, override: object = {}) =>
+    validateAcademiaProposal(
+      {
+        accessToken: "t-colab",
+        confirmadaPelaPessoa: true,
+        minuta: { ...minuta, origemDaPratica: "curadoria", ...extra },
+      },
+      { ...withReading, ...override },
+    );
+
+  test("referência que a sessão não recebe é recusada, sempre lida na organização da sessão", async () => {
+    expect(await send({ referenciaDaLeitura: reference })).toMatchObject({
+      ok: false,
+      category: "reading_reference",
+    });
+    expect(new Set(loaded)).toEqual(new Set(["org-alfa"]));
+  });
+
+  test("formato livre é recusado; sem referência o livro de ações nem é lido", async () => {
+    expect(
+      academiaCandidateSchema.safeParse({ ...minuta, referenciaDaLeitura: "w1|c1|f1" }).success,
+    ).toBe(false);
+    loaded.length = 0;
+    expect(await send({})).toMatchObject({ ok: true });
+    expect(loaded).toEqual([]);
+  });
+
+  test("o vínculo sintético não existe fora de runtime e banco locais", () => {
+    for (const env of [
+      { VITALOS_RUNTIME_ENV: "production", VITALOS_DB_TARGET: "local" },
+      { VITALOS_RUNTIME_ENV: "local", VITALOS_DB_TARGET: "remote" },
+    ])
+      expect(serverFactorLinks({ ...env, VITALOS_ACADEMIA_SYNTHETIC_FACTOR: "x" })).toEqual({});
+  });
+
+  test("a proposta aceita carrega a referência sem virar evidência", () => {
+    const proposta = candidateToProposal({ ...minuta, referenciaDaLeitura: reference });
+    expect(proposta?.source.referenciaDaLeitura).toBe(reference);
+    expect(proposta?.description).toContain("associação editorial");
+    expect(proposta?.countsAsEvidence).toBe(false);
   });
 });
 

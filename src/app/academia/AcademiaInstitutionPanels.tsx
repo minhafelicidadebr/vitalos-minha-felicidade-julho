@@ -32,6 +32,16 @@ export function AcademiaOriginPanel({
         Consultando a leitura da sua organização…
       </p>
     );
+  if (institution.status === "not_enabled")
+    return (
+      <section aria-label="Leitura da sua organização" className={box}>
+        <h3 className="font-semibold">Q2 ainda não habilitado</h3>
+        <p>
+          Sua organização não tem o Q2 habilitado, então não há leitura nem destino de plano. A
+          biblioteca, os casos e as fontes continuam disponíveis.
+        </p>
+      </section>
+    );
   if (institution.status === "unavailable")
     return (
       <div role="alert" className={box}>
@@ -51,7 +61,11 @@ export function AcademiaOriginPanel({
   return (
     <section aria-label="Leitura da sua organização" className={box}>
       <h3 className="font-semibold">
-        {published ? "Leitura institucional autorizada" : "Exploração geral"}
+        {syntheticLink
+          ? "Contexto sintético de teste"
+          : published
+            ? "Leitura institucional autorizada"
+            : "Sem leitura elegível"}
       </h3>
       <p>{context.motivo}</p>
       {published && (
@@ -119,11 +133,14 @@ export function ProposalConfirmation({
   const ready = institution.status === "ready" ? institution : null;
   const allowed = ready && ready.context.acaoPermitida !== "explorar";
 
-  async function confirm() {
+  async function confirm(withReading = true) {
     if (!ready || !parsed.success) return;
     const sent = signature;
     setSending(true);
-    const result = await ready.validate(parsed.data);
+    const { referenciaDaLeitura, ...semLeitura } = parsed.data;
+    const result = await ready.validate(
+      withReading && referenciaDaLeitura ? { ...semLeitura, referenciaDaLeitura } : semLeitura,
+    );
     setSending(false);
     if (current.current === sent) setOutcome(result);
   }
@@ -149,14 +166,26 @@ export function ProposalConfirmation({
           ? destinationLabel[ready.context.acaoPermitida]
           : institution.status === "demo"
             ? "nenhum. Sem sessão institucional, esta é uma minuta didática."
-            : "ainda não resolvido (contexto indisponível ou carregando)."}
+            : institution.status === "not_enabled"
+              ? "nenhum: Q2 ainda não habilitado para a sua organização."
+              : "ainda não resolvido (contexto indisponível ou carregando)."}
       </p>
       {allowed && (
-        <button type="button" className={button} disabled={!proposal || sending} onClick={confirm}>
+        <button
+          type="button"
+          className={button}
+          disabled={!proposal || sending}
+          onClick={() => confirm()}
+        >
           {sending ? "Validando…" : "Confirmar e validar proposta"}
         </button>
       )}
       {outcome && !outcome.ok && <p role="alert">{outcome.error}</p>}
+      {outcome && !outcome.ok && outcome.category === "reading_reference" && (
+        <button type="button" className={button} disabled={sending} onClick={() => confirm(false)}>
+          Validar como curadoria, sem a referência da leitura
+        </button>
+      )}
       {outcome?.ok && (
         <div
           role="status"
