@@ -32,5 +32,5 @@ Exemplos sintéticos, conferidos por teste: `exemplos-integracao.json`.
 1. O contexto só produz as etapas `Q2` e `Q5`. A lente `q1` dos casos não tem origem institucional: no Q1 vale a curadoria editorial, até existir leitura Q1 publicável.
 2. `fatorOuDimensaoPublicavel` traz o rótulo do fator FIB-T, não o ID de driver do Playbook. Não há conversão automática.
 3. A validação da proposta exige o módulo Q2 (Agir). Empresa só com Q1 recebe `module_disabled`.
-4. Não há tela de revisão nem gravação da proposta: decisão de produto, e uma gravação exigiria migration (autorização própria).
+4. A revisão e a confirmação existem na composição (ver `ENTREGA_COMPOSICAO_2026-12-02.md`); a gravação continua inexistente: decisão de produto, e persistir exigiria migration (autorização própria).
 5. O pacote educacional do Codex está sem commit (árvore sobre `69935f0`, base comum com a pilha em `6e9c8aa`). Antes de compor: commits na ordem do guia dele, depois conferência de `LabRecommendation`, `Q2LearningCase`, `academia.tsx`, dashboards e `routeTree.gen.ts`, que os dois lados tocam.
