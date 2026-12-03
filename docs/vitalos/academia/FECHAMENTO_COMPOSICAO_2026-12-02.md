@@ -108,3 +108,23 @@ Integrado a partir do `resumeReview` da árvore sem commit do Codex (só o neces
 | `academia` (também com janela visível) | 29 | 34 (R1 a R5: etapa 4 de 4; armazenamento local e plano iguais antes e depois) |
 
 O candidato não credita FT no Laboratório; a ausência de novo crédito foi provada pelo armazenamento local inalterado. O orquestrador de `b0d7fb9` falhou na etapa `academia` por uma variável declarada duas vezes no roteiro; corrigido em `161e2d8`.
+
+## 7. SST explora a Academia (03/12/2026, código verificado: `ccd60a4`)
+
+Decisão tomada: opção A da seção 3. Substitui a dependência de SST daquela seção.
+
+- `enterprise.pack.json`: `SST_PROFISSIONAL` entra em `academy` (nome no menu do SST: "Academia Viva", por `roleLabels`); novo item `q1_technical` ("Preparação técnica do Q1") só para SST.
+- O atalho não restringe `/ivo-integral/preparar-q1`: RH e CHRO continuam usando a página; autorização é da página e do servidor.
+- `/academia/ciencia` passa a seguir a permissão de `/academia`. **Efeito:** quem não tem a Academia (inclusive CIPA) perde também a subrota, que antes abria.
+- CIPA continua fora. O servidor não mudou: contexto `explorar`, proposta recusada.
+- Origem na sessão institucional: "Cenário fictício"; prática aberta pela leitura mostra "Aberto a partir da leitura institucional lp-…". A sessão demonstrativa não mudou. Mexe em `LabRecommendation.tsx`, arquivo a coordenar com o Codex.
+- O teste que proibia SST na Academia foi atualizado conforme a decisão.
+
+| Prova local | `161e2d8` | `ccd60a4` |
+| --- | --- | --- |
+| `build:ci`, `tsc`, varredura de segredos | ok | ok |
+| gate | 5046 pass | 5048 pass, 0 fail |
+| orquestrador completo | 289 | 299 verificações, todas as etapas |
+| `academia` (também com janela visível) | 34 | 44 |
+
+S1 a S11: menu e URL direta; SST designado abre a preparação técnica; leitura da Alfa só para explorar; Q1 e Q2 sem confirmação mesmo com papel didático; retomada e reabertura preservam a minuta; SST de uma segunda organização (sintético, não designado) vê "Sem leitura elegível" e nada da Alfa. Vínculo fator–tema sintético; sem CI remota nem homologação.
