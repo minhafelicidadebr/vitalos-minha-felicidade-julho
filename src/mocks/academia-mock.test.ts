@@ -69,10 +69,11 @@ describe("academia-mock — catálogo por pack", () => {
     expect(allTargets).not.toContain("ambiente_seguro");
   });
 
-  test("Academia empresarial não mistura papéis exclusivos do Domínio B", () => {
+  // Decisão de 03/12/2026: SST explora (o servidor recusa proposta). CIPA segue fora.
+  test("Academia empresarial: SST explora; CIPA fica fora", () => {
     const academyNav = enterprisePack.navigation.find((item) => item.id === "academy");
     expect(Array.isArray(academyNav?.roles)).toBe(true);
-    expect(academyNav?.roles).not.toContain("SST_PROFISSIONAL");
+    expect(academyNav?.roles).toContain("SST_PROFISSIONAL");
     expect(academyNav?.roles).not.toContain("CIPA_MEMBRO");
     expect(
       getLearningPaths("enterprise").every((path) => !path.roles.includes("CIPA_MEMBRO")),

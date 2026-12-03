@@ -10,7 +10,10 @@ import {
 } from "../../engine/learning/academia-proposal";
 import { AcademiaOriginPanel } from "./AcademiaInstitutionPanels";
 import { ACADEMIA_FACTOR_LINKS, resolveFactorLinks } from "../../engine/learning/factor-links";
-import { DemoAgirDraft } from "./LabRecommendation";
+import { DemoAgirDraft, originLabel } from "./LabRecommendation";
+import enterprisePack from "../../domain/packs/enterprise/enterprise.pack.json";
+import { navForRole, type NavItemDef } from "../../engine/rbac/rbac";
+import type { DomainPack } from "../../engine/pack/pack-types";
 import type { AcademiaInstitution } from "./useAcademiaInstitution";
 
 afterEach(cleanup);
@@ -203,5 +206,28 @@ describe("estados do contexto e referência da leitura", () => {
       fireEvent.click(screen.getByRole("button", { name: confirmName }));
     });
     expect(sent[0]).not.toHaveProperty("referenciaDaLeitura");
+  });
+});
+
+describe("SST explora a Academia", () => {
+  const items = enterprisePack.navigation as unknown as NavItemDef[];
+  const menu = (role: string) =>
+    navForRole(enterprisePack as unknown as DomainPack, role).map((i) => [i.id, i.label]);
+
+  test("menu do SST: Academia Viva e Preparação técnica do Q1; outros papéis sem mudança", () => {
+    expect(menu("SST_PROFISSIONAL")).toContainEqual(["academy", "Academia Viva"]);
+    expect(menu("SST_PROFISSIONAL")).toContainEqual(["q1_technical", "Preparação técnica do Q1"]);
+    expect(menu("RH_ADMIN")).toContainEqual(["academy", "Academia do Florescimento"]);
+    expect(menu("RH_ADMIN").map(([id]) => id)).not.toContain("q1_technical");
+    expect(items.find((i) => i.id === "academy")?.roles).not.toContain("CIPA_MEMBRO");
+  });
+
+  test("sessão institucional não chama o cenário fictício de leitura", () => {
+    expect(originLabel("curated")).toContain("Leitura fictícia");
+    expect(originLabel("curated", true)).toBe("Recomendado para seu perfil · Cenário fictício");
+    expect(originLabel("curated", true, "lp-0000000a")).toContain(
+      "leitura institucional lp-0000000a",
+    );
+    expect(originLabel("trail", true)).toBe("Continuação da trilha · Caso fictício");
   });
 });

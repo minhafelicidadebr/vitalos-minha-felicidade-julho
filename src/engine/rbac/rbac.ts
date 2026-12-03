@@ -4,6 +4,8 @@ import type { DomainPack } from "../pack/pack-types";
 export interface NavItemDef {
   id: string;
   label: string;
+  /** Nome do item no menu de um papel específico. */
+  roleLabels?: Record<string, string>;
   roles: string[] | "all";
   domain?: string;
 }
@@ -17,7 +19,12 @@ export function canSeeNavItem(item: NavItemDef, roleId: string): boolean {
 /** Nav items from the pack filtered for a role, preserving pack order. */
 export function navForRole(pack: DomainPack, roleId: string): NavItemDef[] {
   const items = (pack.navigation ?? []) as unknown as NavItemDef[];
-  return items.filter((item) => canSeeNavItem(item, roleId));
+  return items
+    .filter((item) => canSeeNavItem(item, roleId))
+    .map((item) => {
+      const label = item.roleLabels?.[roleId];
+      return label ? { ...item, label } : item;
+    });
 }
 
 /**

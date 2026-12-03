@@ -333,6 +333,7 @@
     {
       "id": "academy",
       "label": "Academia do Florescimento",
+      "roleLabels": { "SST_PROFISSIONAL": "Academia Viva" },
       "roles": [
         "COLABORADOR",
         "EMBAIXADOR",
@@ -341,8 +342,15 @@
         "CHRO",
         "C_LEVEL",
         "HOLDING_ADMIN",
-        "GESTOR_CARTEIRA"
+        "GESTOR_CARTEIRA",
+        "SST_PROFISSIONAL"
       ],
+      "group": "gestao"
+    },
+    {
+      "id": "q1_technical",
+      "label": "Preparação técnica do Q1",
+      "roles": ["SST_PROFISSIONAL"],
       "group": "gestao"
     },
     {

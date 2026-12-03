@@ -103,6 +103,17 @@ const NAV_ROUTES: Record<string, string> = {
   esg: "/esg",
 };
 
+// Atalhos de menu: levam a uma página compartilhada, sem restringir a rota aos papéis do item
+// (quem autoriza é a própria página e o servidor).
+const NAV_SHORTCUT_ROUTES: Record<string, string> = {
+  q1_technical: "/ivo-integral/preparar-q1",
+};
+
+// Subrotas que seguem a permissão de uma rota do menu.
+const GUARD_ALIASES: Record<string, string> = {
+  "/academia/ciencia": "/academia",
+};
+
 // Exportado: usado por rotas fora do shell que precisam saber onde uma
 // sessão real deve pousar por papel (ex.: aceitar-convite.$token.tsx, após
 // aceitar um convite de membro — mesmo princípio de resolveOrgOverviewRoute
@@ -231,6 +242,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     hint: "Pessoas, forças e cultura",
     items: [
       "academy",
+      "q1_technical",
       "review",
       "practice_journal",
       "weekly_loop",
@@ -333,7 +345,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // valendo para qualquer pack (falha fechada quando o pack não tem o item).
   const guardedNavId =
     DEMO_ROUTE_POLICIES[pathname] ??
-    routeGuardNavId(pack?.navigation as unknown as NavItemDef[] | undefined, NAV_ROUTES, pathname);
+    routeGuardNavId(pack?.navigation as unknown as NavItemDef[] | undefined, NAV_ROUTES, GUARD_ALIASES[pathname] ?? pathname);
 
   // Portão de demonstração — fronteira única entre a landing pública e o app
   // de showcase. Até a sessão HttpOnly ser conferida no servidor, o acesso
@@ -382,7 +394,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     ? navForRole(pack, effectiveRoleId)
         .map((item) => ({
           ...item,
-          to: item.id === "overview" ? roleHome : NAV_ROUTES[item.id],
+          to:
+            item.id === "overview"
+              ? roleHome
+              : (NAV_ROUTES[item.id] ?? NAV_SHORTCUT_ROUTES[item.id]),
         }))
         .filter((item) => Boolean(item.to))
     : [];

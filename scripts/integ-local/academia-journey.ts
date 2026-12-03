@@ -300,6 +300,158 @@ const setBetaQ2 = (enabled: boolean) =>
       " where module='Q2' and org_id=(select id from public.organizations where slug='mo2-beta') returning enabled;",
   );
 
+/** Abre a gaveta do menu (390 px) e segue o item pelo nome. */
+async function openFromMenu(label: string) {
+  await viewport(cdp, 390, 800, true);
+  await Bun.sleep(500);
+  await cdp.eval("document.querySelector('[aria-label=\"Abrir menu\"]').click()");
+  await waitFor(cdp, "!!(" + visible("a", label) + ")", "item " + label, 20000);
+  if (shots && label === "Academia Viva") await shot(cdp, shots, "11-sst-menu", () => {});
+  await click(label);
+  await Bun.sleep(2500);
+  await viewport(cdp, 1280, 900, false);
+  await Bun.sleep(500);
+}
+const path = () => cdp.eval<string>("location.pathname");
+const blocked = async () => /acesso restrito ao seu papel/i.test(await body());
+const labText = () =>
+  cdp.eval<string>(
+    "document.querySelector('[aria-label=\"Missão do Laboratório de Decisões\"]')?.innerText ?? ''",
+  );
+
+async function ensureSst(email: string, slug: string) {
+  const org = (await admin.from("organizations").select("id").eq("slug", slug).single()).data?.id;
+  const created = await admin.auth.admin.createUser({ email, email_confirm: true });
+  const id = created.data.user?.id;
+  if (!id) return;
+  const { error } = await admin
+    .from("profiles")
+    .upsert({ id, org_id: org, role: "SST_PROFISSIONAL", display_name: "SST sintético" });
+  if (error) throw new Error("perfil sintético SST: " + error.message);
+}
+
+async function sstJourney(factor: string, reference: string) {
+  // ── SST designado na Alfa (designação feita pela jornada q1-review) ──
+  await login("sst.alfa@integ.test");
+  await navigate(cdp, APP + "/sst");
+  await Bun.sleep(3000);
+  await openFromMenu("Academia Viva");
+  await waitFor(cdp, has("Destino das suas minutas"), "Academia pelo menu", 60000);
+  check("S1", "SST: Academia Viva pelo menu", (await path()) === "/academia" && !(await blocked()));
+  await openFromMenu("Preparação técnica do Q1");
+  await waitFor(cdp, has("Revisão técnica do ciclo"), "revisão técnica", 60000);
+  await Bun.sleep(2000);
+  const prep = await body();
+  check(
+    "S2",
+    "SST designado: entrada direta do menu abre a preparação técnica do Q1",
+    (await path()) === "/ivo-integral/preparar-q1" && !(await blocked()),
+    prep.slice(prep.indexOf("Revisão técnica do ciclo")).replace(/\s+/g, " ").slice(0, 200),
+  );
+  await capture("12-sst-preparacao");
+  await navigate(cdp, APP + "/academia/ciencia");
+  await Bun.sleep(3500);
+  check(
+    "S3",
+    "SST: /academia/ciencia por URL direta",
+    !(await blocked()) && /ci[êe]ncia em pr[áa]tica/i.test(await body()),
+  );
+  await academy();
+  const own = await panel();
+  check(
+    "S4",
+    "SST: /academia por URL direta mostra a leitura autorizada da Alfa, só para explorar",
+    !!reference && own.includes(reference) && own.includes("Somente explorar"),
+    own.replace(/\s+/g, " ").slice(0, 200),
+  );
+
+  // Q1 e Q2 didáticos: o papel do exercício não muda o destino da sessão.
+  for (const stage of ["Q1", "Q2"] as const) {
+    if (stage === "Q2") await press("Q2 · Escuta e devolutiva");
+    await press("Começar prática");
+    await mission();
+    const lab = await labText();
+    await press("Revisar minuta no Agir");
+    await setField("Teste proposto", "Minuta " + stage + " guardada pelo SST.");
+    const draft = await confirmation();
+    const view = await body();
+    check(
+      "S5" + stage,
+      stage + ": cenário fictício identificado; sem confirmação mesmo com papel didático",
+      /Cen[áa]rio fict[íi]cio/.test(lab) &&
+        !lab.includes("Leitura fictícia") &&
+        view.includes("Origem do conteúdo: cenário fictício") &&
+        draft.includes("Somente explorar") &&
+        !draft.includes("Confirmar e validar proposta"),
+    );
+    await press("Voltar à missão");
+    await press("Voltar à Academia");
+  }
+  for (const [id, entry, stage] of [
+    ["S6", "Retomar planejamento Q2", "Q2"],
+    ["S7", "Reabrir minha minuta · Q1", "Q1"],
+    ["S8", "Reabrir minha minuta · Q2", "Q2"],
+  ] as const) {
+    await press(entry);
+    if (id === "S6") await press("Revisar minuta no Agir");
+    check(
+      id,
+      entry + " preserva a minuta",
+      (await fieldValue("Teste proposto")) === "Minuta " + stage + " guardada pelo SST.",
+    );
+    await press("Voltar à missão");
+    await press("Voltar à Academia");
+  }
+
+  // Prática aberta pela leitura (vínculo sintético): a origem institucional é nomeada.
+  await cdp.eval(
+    "localStorage.setItem('vitalos:academia:synthetic-link', " + JSON.stringify(factor) + ")",
+  );
+  await academy();
+  await press("Praticar o caso ligado a esta leitura");
+  const linkedLab = await labText();
+  check(
+    "S9",
+    "prática aberta pela leitura nomeia a leitura e mantém o caso como fictício",
+    linkedLab.includes("Aberto a partir da leitura institucional " + reference) &&
+      linkedLab.includes("Cenário fictício"),
+    linkedLab.replace(/\s+/g, " ").slice(0, 200),
+  );
+  await capture("13-sst-origem");
+
+  // ── SST de outra organização ──
+  await ensureSst("sst.beta@integ.test", "mo2-beta");
+  await login("sst.beta@integ.test");
+  await cdp.eval(
+    "localStorage.setItem('vitalos:academia:synthetic-link', " + JSON.stringify(factor) + ")",
+  );
+  await navigate(cdp, APP + "/sst");
+  await Bun.sleep(3000);
+  await openFromMenu("Academia Viva");
+  await waitFor(cdp, has("Destino das suas minutas"), "Academia pelo menu (Beta)", 60000);
+  const other = await panel();
+  const whole = await body();
+  check(
+    "S10",
+    "SST Beta: pelo menu, sem leitura elegível e sem nada da Alfa",
+    other.includes("Sem leitura elegível") &&
+      other.includes("Somente explorar") &&
+      !whole.includes(reference) &&
+      !whole.includes("Praticar o caso ligado") &&
+      !whole.includes("Reabrir minha minuta"),
+    other.replace(/\s+/g, " ").slice(0, 160),
+  );
+  await academy();
+  const direct = !(await blocked()) && !(await body()).includes(reference);
+  await navigate(cdp, APP + "/academia/ciencia");
+  await Bun.sleep(3500);
+  check(
+    "S11",
+    "SST Beta: as duas rotas por URL direta, sem a leitura da Alfa",
+    direct && !(await blocked()),
+  );
+}
+
 async function main() {
   cdp = await connectPage(PORT);
   await viewport(cdp, 1280, 900, false);
@@ -621,29 +773,7 @@ async function main() {
   await login("rh.alfa@integ.test");
   await academy();
   check("C1", "RH: revisar e vincular", (await panel()).includes("Revisar e vincular"));
-  await login("sst.alfa@integ.test");
-  await navigate(cdp, `${APP}/academia`);
-  await waitFor(
-    cdp,
-    `/acesso restrito ao seu papel/i.test(document.body.innerText)`,
-    "recusa do SST",
-    60000,
-  );
-  check(
-    "C2",
-    "SST: a rota /academia não é do papel (divergência registrada; contrato previa explorar)",
-    true,
-  );
-  await navigate(cdp, APP + "/academia/ciencia");
-  await Bun.sleep(4000);
-  const science = await body();
-  check(
-    "C5",
-    "SST: /academia/ciencia abre (a guarda compara o caminho exato; achado registrado)",
-    !/acesso restrito ao seu papel/i.test(science) && /ci[êe]ncia/i.test(science),
-    science.replace(/\s+/g, " ").slice(0, 160),
-  );
-  await capture("08-sst-ciencia");
+  await sstJourney(name, reference);
   await ensureExplorer("clevel.alfa@integ.test");
   await login("clevel.alfa@integ.test");
   await academy();

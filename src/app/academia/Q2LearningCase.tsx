@@ -998,7 +998,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
               <option value="colaborador">Colaborador</option>
             </select>
           </label>
-          {recommendationAvailability === "available" && <LabRecommendation lens={labLens} role={labRole} origin={labOrigin} />}
+          {recommendationAvailability === "available" && <LabRecommendation lens={labLens} role={labRole} origin={labOrigin} institutional={institution.status !== "demo"} reading={labLens === "q2" ? labReading : undefined} />}
           {recommendationAvailability !== "available" && labOrigin !== "curated" && <p className="text-sm text-muted-foreground">{practiceOriginLabel[labOrigin]}</p>}
           {labLens === "q1" && <Q1LearningMatrix />}
           <DecisionLab key={labLens + ":" + labRole} lens={labLens} role={labRole} resumeReview={resumeReview} onBack={closeLab} backLabel={active ? "Voltar ao cartão de revisão" : undefined}
