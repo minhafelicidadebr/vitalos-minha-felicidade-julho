@@ -88,3 +88,23 @@ Arquivos novos do Codex (`VoiceRehearsal.tsx`, `BenefitOfferPilot.tsx`, `Floresc
 | `academia` (também com janela visível) | 18 | 29 |
 
 Navegador: Q2 não habilitado (N0 a N3), referência e retomada da minuta (B4, B5), percurso só por teclado e retorno de foco (K1 a K4), acesso do SST (C2, C5). Sem CI remota e sem homologação.
+
+## 6. Retomar planejamento Q1/Q2 (código verificado: `161e2d8`)
+
+Integrado a partir do `resumeReview` da árvore sem commit do Codex (só o necessário da retomada; ensaio de voz, reconhecimento e FT não vieram).
+
+- "Retomar planejamento Q1/Q2" (última missão que chegou à minuta) e "Reabrir minha minuta" voltam à etapa 4 de 4 com papel didático, origem, referência da leitura e momento de revisão. As edições da minuta continuam.
+- A retomada não chama a conclusão. Nova prática, troca de papel, fechar e continuar a trilha limpam o ponto retomado.
+- Correção: a minuta guardada mantinha o primeiro momento de revisão mesmo depois de a missão escolher outro.
+- Se a pessoa mudar "Quando revisar?" na própria minuta, a minuta mantém a edição e a missão mostra o ponto escolhido nela.
+- Isso resolve a dependência 2 da seção 4 (retomada da etapa).
+- Tudo vive na memória da página: recarregar, sair da rota ou trocar de conta descarta.
+
+| Prova local | `4090207` | `161e2d8` |
+| --- | --- | --- |
+| `build:ci`, `tsc`, varredura de segredos | ok | ok |
+| gate | 5044 pass | 5046 pass, 0 fail |
+| orquestrador completo | 284 | 289 verificações, todas as etapas |
+| `academia` (também com janela visível) | 29 | 34 (R1 a R5: etapa 4 de 4; armazenamento local e plano iguais antes e depois) |
+
+O candidato não credita FT no Laboratório; a ausência de novo crédito foi provada pelo armazenamento local inalterado. O orquestrador de `b0d7fb9` falhou na etapa `academia` por uma variável declarada duas vezes no roteiro; corrigido em `161e2d8`.
