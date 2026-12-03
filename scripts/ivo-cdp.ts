@@ -88,7 +88,7 @@ export function spawnEdge(port: number, profile: string) {
   const proc = Bun.spawn(
     [
       EDGE,
-      "--headless=new",
+      ...(process.env.VITALOS_E2E_HEADED ? [] : ["--headless=new"]),
       `--remote-debugging-port=${port}`,
       `--user-data-dir=${profile}`,
       "--lang=pt-BR",

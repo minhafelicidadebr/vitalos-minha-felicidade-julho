@@ -13,6 +13,7 @@ import {
 import { AcademyLearningCases } from "@/app/academia/Q2LearningCase";
 import { CienciaEntry } from "@/app/academia/ciencia/CienciaEntry";
 import { labRoleForEffectiveRole } from "@/app/academia/effective-lab-role";
+import { useAcademiaInstitution } from "@/app/academia/useAcademiaInstitution";
 import { AppShell } from "@/app/shell/AppShell";
 import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
 import { usePack } from "@/engine/pack";
@@ -62,6 +63,7 @@ function AcademiaPage() {
   // Enquanto a sessão responde, nenhuma curadoria é calculada para um papel presumido.
   const roleId = roleContext.roleId ?? "";
   const institutional = roleContext.source === "session";
+  const { institution, sessionKey } = useAcademiaInstitution(institutional, roleContext.roleId);
   const { index, packId, status, t, reload } = usePack();
   const academyName = t("academy", "Academia do Florescimento");
   const indexLabel = t("index", packId === "school" ? "IEV" : "IVO");
@@ -187,7 +189,12 @@ function AcademiaPage() {
         {packId === "enterprise" && <CienciaEntry />}
 
         {packId === "enterprise" && (
-          <AcademyLearningCases defaultRole={labRoleForEffectiveRole(roleContext.roleId) ?? undefined} />
+          <AcademyLearningCases
+            key={sessionKey}
+            defaultRole={labRoleForEffectiveRole(roleContext.roleId) ?? undefined}
+            institution={institution}
+            showDriverCatalog
+          />
         )}
 
         <RecommendationBasis

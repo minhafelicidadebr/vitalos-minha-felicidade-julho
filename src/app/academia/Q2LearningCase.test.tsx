@@ -281,7 +281,7 @@ test("RH leva a prática Q1 ao Agir e retoma a missão", () => {
   fireEvent.click(screen.getByRole("button", { name: "Revisar minuta no Agir" }));
 
   expect(screen.getByText(/Q1 · Demandas no trabalho/)).toBeTruthy();
-  expect(screen.getByText(/Comparar ajuste de prioridade/)).toBeTruthy();
+  expect(screen.getByDisplayValue(/Comparar ajuste de prioridade/)).toBeTruthy();
   expect(screen.getByText("Preparar uma intervenção no Estúdio")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Consultar orientação do MTE" })).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Quem acompanha?"), { target: { value: "Liderança da equipe" } });

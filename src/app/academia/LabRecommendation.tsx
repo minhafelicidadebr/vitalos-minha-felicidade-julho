@@ -7,6 +7,8 @@ import { driverJourney, playbookDrivers } from "./playbook-drivers";
 import { CodesignStudioCard } from "../../features/learning/components/CodesignStudioCard";
 import { getAdverseEffectsWatchlist, getInterventionPatterns, getPlan90dPhases, getRequiredFieldKeys } from "../../domain/evidence/intervention-patterns";
 import type { LabLens, LabRole } from "./DecisionLab";
+import { ProposalConfirmation } from "./AcademiaInstitutionPanels";
+import type { AcademiaInstitution } from "./useAcademiaInstitution";
 
 const secondaryClass = "inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 py-2 text-left text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const sourceClass = "inline-flex min-h-11 items-center text-sm underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
@@ -127,35 +129,76 @@ export function LabRecommendation({ lens, role, availability = "available", orig
   );
 }
 
-export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "curated" }: { lens: LabLens; review: string; onBack: () => void; studioRole?: LabRole; origin?: PracticeOrigin }) {
+/** Campos que a pessoa edita na minuta; guardados por quem hospeda para sobreviver à visita. */
+export type DraftEdits = Partial<Record<"condicao" | "alternativas" | "teste" | "responsavel" | "momentoDeRevisao" | "indicadorDeExecucao" | "sinalAObservar", string>>;
+
+const contractOrigin = { curated: "curadoria", "self-selected": "escolha_livre", trail: "trilha" } as const;
+
+export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "curated", edits, onEdit, institution = { status: "demo" } }: {
+  lens: LabLens;
+  review: string;
+  onBack: () => void;
+  studioRole?: LabRole;
+  origin?: PracticeOrigin;
+  edits?: DraftEdits;
+  onEdit?: (edits: DraftEdits) => void;
+  institution?: AcademiaInstitution;
+}) {
   const id = useId();
   const isQ1 = lens === "q1";
   const owners = isQ1 ? ["RH com apoio de SST", "Liderança da equipe"] : ["Liderança da equipe", "RH"];
   const alternativeReview = isQ1 ? "Na próxima revisão da distribuição das entregas" : "Na próxima revisão coletiva de prioridades";
-  const [owner, setOwner] = useState(owners[0]);
-  const [reviewPoint, setReviewPoint] = useState(review);
+  const [localEdits, setLocalEdits] = useState<DraftEdits>({});
+  const current = edits ?? localEdits;
+  const values = {
+    condicao: driverJourney[lens].condition as string,
+    alternativas: driverJourney[lens].alternatives as string,
+    teste: driverJourney[lens].trial as string,
+    responsavel: owners[0],
+    momentoDeRevisao: review,
+    indicadorDeExecucao: isQ1 ? "Registro da revisão de prazos e da medida pactuada com a equipe." : "Proporção de encaminhamentos com devolutiva no prazo combinado.",
+    sinalAObservar: isQ1 ? "Se diminuem os conflitos de prazo sem transferir a sobrecarga para outro turno." : "Se as pessoas conseguem identificar quem decide e o destino das sugestões.",
+    ...current,
+  };
+  const set = (field: keyof DraftEdits, value: string) => (onEdit ?? setLocalEdits)({ ...current, [field]: value });
+  const owner = values.responsavel;
+  const reviewPoint = values.momentoDeRevisao;
+  const textFields = [["condicao", "Condição a mudar"], ["alternativas", "Alternativas a considerar"], ["teste", "Teste proposto"], ["indicadorDeExecucao", "Indicador de execução"], ["sinalAObservar", "Resultado a observar"]] as const;
+  const minuta = {
+    estudoId: driverJourney[lens].studyId,
+    titulo: recommendations[lens].title,
+    ...values,
+    referenciaPublica: recommendations[lens].evidence.url,
+    origemDaPratica: contractOrigin[origin],
+  };
   return (
-    <section aria-labelledby={id} className="space-y-4 rounded-3xl border border-primary/30 bg-card p-4 sm:p-7">
+    <section aria-labelledby={id} onKeyDown={(event) => { if (event.key === "Escape") onBack(); }} className="space-y-4 rounded-3xl border border-primary/30 bg-card p-4 sm:p-7">
       <button type="button" className={secondaryClass} onClick={onBack}>Voltar à missão</button>
       <h2 id={id} className="flex items-center gap-2 font-serif text-2xl"><ClipboardList aria-hidden="true" className="size-5 text-primary" /> Agir · Revisar minuta fictícia</h2>
-      <p className="text-sm text-muted-foreground">Experimente ajustar o responsável e o ponto de revisão desta simulação.</p>
-      <dl className="grid gap-2 text-sm sm:grid-cols-2 [&>div]:rounded-xl [&>div]:border [&>div]:border-border [&>div]:p-3 [&_dt]:font-semibold">
-        <div><dt>Condição a mudar</dt><dd className="mt-1">{driverJourney[lens].condition}</dd></div>
-        <div><dt>Alternativas a considerar</dt><dd className="mt-1">{driverJourney[lens].alternatives}</dd></div>
-        <div><dt>Medida proposta</dt><dd className="mt-1">{driverJourney[lens].trial}</dd></div>
-        <div><dt>Indicador de execução</dt><dd className="mt-1">{isQ1 ? "Registro da revisão de prazos e da medida pactuada com a equipe." : "Proporção de encaminhamentos com devolutiva no prazo combinado."}</dd></div>
-        <div><dt>Resultado a observar</dt><dd className="mt-1">{isQ1 ? "Se diminuem os conflitos de prazo sem transferir a sobrecarga para outro turno." : "Se as pessoas conseguem identificar quem decide e o destino das sugestões."}</dd></div>
-        <div><dt>Origem demonstrativa</dt><dd className="mt-1">{origin === "curated" ? `${isQ1 ? "Q1 · Demandas no trabalho." : "Q2 · Satisfação com a empresa."} ${recommendations[lens].origin}` : practiceOriginLabel[origin]} · {driverTitles(lens)}</dd></div>
-      </dl>
+      <p className="text-sm text-muted-foreground">Ajuste o texto, o responsável e o ponto de revisão. As edições ficam guardadas enquanto esta visita durar.</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="space-y-1 text-sm font-semibold"><span>Quem acompanha?</span><select value={owner} onChange={(event) => setOwner(event.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-background px-2 text-foreground">{owners.map((option) => <option key={option}>{option}</option>)}</select></label>
-        <label className="space-y-1 text-sm font-semibold"><span>Quando revisar?</span><select value={reviewPoint} onChange={(event) => setReviewPoint(event.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-background px-2 text-foreground">{Array.from(new Set(isQ1 ? [review, "Após a primeira semana de teste da medida", alternativeReview] : [review, "Após a primeira devolutiva combinada", alternativeReview])).map((option) => <option key={option}>{option}</option>)}</select></label>
+        {textFields.map(([field, label]) => (
+          <label key={field} className="space-y-1 text-sm font-semibold">
+            <span>{label}</span>
+            <textarea rows={3} value={values[field]} onChange={(event) => set(field, event.target.value)} className="w-full rounded-xl border border-border bg-background p-2 font-normal text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" />
+          </label>
+        ))}
+        <div className="rounded-xl border border-border p-3 text-sm">
+          <p className="font-semibold">Origem demonstrativa</p>
+          <p className="mt-1">{origin === "curated" ? `${isQ1 ? "Q1 · Demandas no trabalho." : "Q2 · Satisfação com a empresa."} ${recommendations[lens].origin}` : practiceOriginLabel[origin]} · {driverTitles(lens)}</p>
+          <p className="mt-1 text-muted-foreground">O que a evidência sustenta: {driverJourney[lens].evidence.limit}</p>
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="space-y-1 text-sm font-semibold"><span>Quem acompanha?</span><select value={owner} onChange={(event) => set("responsavel", event.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-background px-2 text-foreground">{owners.map((option) => <option key={option}>{option}</option>)}</select></label>
+        <label className="space-y-1 text-sm font-semibold"><span>Quando revisar?</span><select value={reviewPoint} onChange={(event) => set("momentoDeRevisao", event.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-background px-2 text-foreground">{Array.from(new Set(isQ1 ? [review, "Após a primeira semana de teste da medida", alternativeReview] : [review, "Após a primeira devolutiva combinada", alternativeReview])).map((option) => <option key={option}>{option}</option>)}</select></label>
       </div>
       <p aria-live="polite" className="rounded-xl bg-primary/5 p-3 text-sm"><strong>Minuta:</strong> {owner} acompanha. Revisão {reviewPoint.toLocaleLowerCase("pt-BR")}.</p>
       <div className="flex flex-wrap gap-x-4">
         <a href={recommendations[lens].evidence.url} target="_blank" rel="noreferrer" className={sourceClass}>{isQ1 ? "Consultar o estudo sobre desenho do trabalho" : "Consultar o estudo sobre canais de escuta"}</a>
         {isQ1 && <a href={nr1Guidance.url} target="_blank" rel="noreferrer" className={sourceClass}>Consultar orientação do MTE</a>}
       </div>
+      <ProposalConfirmation minuta={minuta} institution={institution} />
       {studioRole && <details className="space-y-3 rounded-xl border border-border bg-background p-3">
         <summary className="min-h-11 cursor-pointer py-2 font-semibold text-primary">Preparar uma intervenção no Estúdio</summary>
         <p className="text-sm text-muted-foreground">Use a minuta acima como referência para compor um plano didático e revisar a versão exportável.</p>

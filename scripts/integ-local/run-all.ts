@@ -33,6 +33,7 @@ const JOURNEYS = [
   "first-rh",
   "isolation",
   "browser",
+  "academia",
   "removal",
 ] as const;
 

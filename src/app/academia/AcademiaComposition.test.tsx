@@ -1,0 +1,170 @@
+/** @jsxImportSource react */
+// Composição Academia × eixo empresarial: origem, minuta, confirmação e destino. Dados sintéticos.
+import { afterEach, describe, expect, test } from "bun:test";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { deriveAcademiaContext, signalFromContext } from "../../engine/learning/academia-context";
+import {
+  candidateToProposal,
+  proposalDestination,
+  type AcademiaCandidate,
+} from "../../engine/learning/academia-proposal";
+import { AcademiaOriginPanel } from "./AcademiaInstitutionPanels";
+import { ACADEMIA_FACTOR_LINKS, resolveFactorLinks } from "./factor-links";
+import { DemoAgirDraft } from "./LabRecommendation";
+import type { AcademiaInstitution } from "./useAcademiaInstitution";
+
+afterEach(cleanup);
+
+const FACTOR = "Fator sintético de teste";
+const plans = [
+  {
+    status: "active" as const,
+    actions: [
+      {
+        id: "a1",
+        rank: 1,
+        status: "em_execucao" as const,
+        dueOn: "2026-12-20",
+        source: { waveId: "w1", cohortId: "c1", factorId: "f1", factorName: FACTOR },
+      },
+    ],
+  },
+];
+
+const sent: AcademiaCandidate[] = [];
+function ready(role: string, options: { link?: boolean; fail?: string } = {}): AcademiaInstitution {
+  const context = deriveAcademiaContext({ role, plans });
+  const { links, synthetic } = resolveFactorLinks({
+    dev: true,
+    hostname: "localhost",
+    syntheticFactor: options.link ? FACTOR : undefined,
+  });
+  return {
+    status: "ready",
+    context,
+    suggestion: signalFromContext(context, role, links),
+    syntheticLink: synthetic,
+    validate: async (minuta) => {
+      sent.push(minuta);
+      if (options.fail) return { ok: false, category: "role", error: options.fail };
+      return {
+        ok: true,
+        persisted: false,
+        destino: proposalDestination(role)!,
+        proposta: candidateToProposal(minuta)!,
+      };
+    },
+  };
+}
+
+const draft = (institution: AcademiaInstitution, extra = {}) => (
+  <DemoAgirDraft
+    lens="q2"
+    review="Após a primeira devolutiva combinada"
+    onBack={() => {}}
+    origin="self-selected"
+    institution={institution}
+    {...extra}
+  />
+);
+const confirmName = "Confirmar e validar proposta";
+
+describe("vínculo fator–tema", () => {
+  test("produção vazia; o sintético só vale em desenvolvimento e localhost", () => {
+    expect(ACADEMIA_FACTOR_LINKS).toEqual({});
+    for (const env of [
+      { dev: false, hostname: "localhost", syntheticFactor: FACTOR },
+      { dev: true, hostname: "app.exemplo.com", syntheticFactor: FACTOR },
+      { dev: true, hostname: "localhost" },
+    ])
+      expect(resolveFactorLinks(env)).toEqual({ links: {}, synthetic: false });
+  });
+
+  test("com vínculo a origem aparece marcada como sintética; sem vínculo não há recomendação", () => {
+    render(
+      <AcademiaOriginPanel
+        institution={ready("RH_ADMIN", { link: true })}
+        onPracticeFromReading={() => {}}
+      />,
+    );
+    expect(screen.getByText(/VÍNCULO SINTÉTICO DE TESTE/)).toBeTruthy();
+    expect(screen.getByText(/Origem: lp-/)).toBeTruthy();
+    cleanup();
+    render(
+      <AcademiaOriginPanel institution={ready("RH_ADMIN")} onPracticeFromReading={() => {}} />,
+    );
+    expect(screen.getByText(/Não há vínculo validado/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Praticar o caso ligado/ })).toBeNull();
+  });
+
+  test("falha de leitura não vira ausência de leitura e permite tentar de novo", () => {
+    let retries = 0;
+    render(
+      <AcademiaOriginPanel
+        institution={{ status: "unavailable", message: "Falhou.", retry: () => retries++ }}
+        onPracticeFromReading={() => {}}
+      />,
+    );
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Isso não significa que não exista leitura",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(retries).toBe(1);
+  });
+});
+
+describe("minuta, confirmação e destino", () => {
+  test("o papel da sessão define o destino e a origem acompanha a minuta", async () => {
+    for (const [role, label, destino] of [
+      ["COLABORADOR", /Encaminhar para revisão/, "encaminhar_para_revisao"],
+      ["LIDER_EQUIPE", /Revisar e vincular/, "revisar_e_vincular"],
+    ] as const) {
+      sent.length = 0;
+      render(draft(ready(role), { studioRole: "rh" }));
+      expect(screen.getByText(label)).toBeTruthy();
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: confirmName }));
+      });
+      expect(screen.getByRole("status").textContent).toContain(destino);
+      expect(screen.getByRole("status").textContent).toContain("Nada foi gravado");
+      expect(sent[0]).toMatchObject({
+        origemDaPratica: "escolha_livre",
+        estudoId: "plano-se-entao",
+      });
+      cleanup();
+    }
+  });
+
+  test("SST e sessão demonstrativa não confirmam", () => {
+    render(draft(ready("SST_PROFISSIONAL")));
+    expect(screen.queryByRole("button", { name: confirmName })).toBeNull();
+    expect(screen.getByText(/Somente explorar/)).toBeTruthy();
+    cleanup();
+    render(draft({ status: "demo" }));
+    expect(screen.queryByRole("button", { name: confirmName })).toBeNull();
+    expect(screen.getByText(/minuta didática/)).toBeTruthy();
+  });
+
+  test("rejeição e campo inválido mantêm a minuta editável; editar apaga o resultado", async () => {
+    render(draft(ready("RH_ADMIN", { fail: "Recusado pelo servidor." })));
+    const field = screen.getByLabelText("Teste proposto") as HTMLTextAreaElement;
+    fireEvent.change(field, { target: { value: "Teste editado pela pessoa." } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: confirmName }));
+    });
+    expect(screen.getByRole("alert").textContent).toBe("Recusado pelo servidor.");
+    expect(field.value).toBe("Teste editado pela pessoa.");
+    fireEvent.change(field, { target: { value: "" } });
+    expect(screen.getByRole("alert").textContent).toContain("teste proposto");
+    expect((screen.getByRole("button", { name: confirmName }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+  });
+
+  test("Escape volta à missão", () => {
+    let back = 0;
+    render(draft({ status: "demo" }, { onBack: () => back++ }));
+    fireEvent.keyDown(screen.getByLabelText("Teste proposto"), { key: "Escape" });
+    expect(back).toBe(1);
+  });
+});
