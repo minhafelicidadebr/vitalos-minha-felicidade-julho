@@ -1,0 +1,90 @@
+# Academia Viva · fechamento da composição empresarial (02/12/2026)
+
+Branch local `integ/academia-composicao-2026-12-02`, sobre `1972d78`. Nada enviado, mesclado, aplicado em banco remoto nem homologado. Sem gravação no Agir e sem mudança de permissão. Dados sintéticos, pilha descartável. Os SHAs e os resultados estão na seção 5.
+
+## 1. Estados do contexto
+
+| Estado | Quando | Título na tela | Repetir? |
+| --- | --- | --- | --- |
+| Q2 não habilitado | servidor responde `module_disabled` | "Q2 ainda não habilitado" | não |
+| Sem leitura elegível | contexto resolvido sem leitura publicada utilizável | "Sem leitura elegível" | não |
+| Leitura publicada | `origem: leitura_publicada` | "Leitura institucional autorizada" | não |
+| Contexto sintético | há vínculo de teste (só local) | "Contexto sintético de teste" | não |
+| Indisponível | falha de leitura, rede ou servidor | "Contexto da organização indisponível" | sim |
+
+Em todos, biblioteca, casos e fontes seguem acessíveis. A prática só se apresenta como motivada pela leitura quando há leitura autorizada **e** vínculo com o tema. A tabela de vínculos de produção está vazia.
+
+## 2. Rastreabilidade da referência
+
+A referência opaca (`lp-` + 8 hexadecimais) entra na minuta quando a prática é aberta por "Praticar o caso ligado a esta leitura", no Q2 e com origem de curadoria. No servidor, a organização e o papel vêm da sessão; a leitura é recarregada e a proposta só passa se a referência for a atual daquela organização e papel, o fator tiver vínculo com o estudo da minuta e a origem for curadoria. Caso contrário: `reading_reference`, e a pessoa pode validar como curadoria, sem a referência.
+
+Biblioteca, catálogo, escolha livre e continuação da trilha não levam referência. Nada é persistido. **A prova termina na validação da proposta.**
+
+## 3. Acesso do SST (para decisão conjunta)
+
+| Camada | Hoje |
+| --- | --- |
+| Contrato de contexto | SST resolve contexto como `explorar` |
+| Validação de proposta | SST é recusado (`role`) |
+| `enterprise.pack.json`, item `academy` | não inclui `SST_PROFISSIONAL` nem `CIPA` |
+| `/academia` | bloqueada para SST (C2) |
+| `/academia/ciencia` | **abre** para SST (C5), e a página já tem texto próprio para o papel |
+
+O bloqueio compara o caminho exato (`src/engine/rbac/route-policy.ts`), então a subrota fica fora dele. Isso é fronteira de experiência; dado real segue protegido no servidor.
+
+O que a experiência prevista exige: **leitura** (casos, biblioteca, fontes, contexto `explorar`). Não exige propor, registrar nem ver dado novo.
+
+Decisão a tomar em conjunto (produto, SST e eixo institucional):
+
+- **A. SST explora a Academia.** Acrescentar os papéis ao item `academy`. Efeitos a conferir antes: o item passa a aparecer no menu desses papéis; os textos "para o seu perfil" precisam cobrir SST/CIPA; decidir se CIPA entra junto. O servidor continua recusando a proposta.
+- **B. SST não usa a Academia.** Corrigir o contrato e estender o bloqueio à subrota (a guarda passaria a considerar caminhos filhos, o que alcança outras rotas e pede teste próprio).
+
+Nada disso foi alterado.
+
+## 4. Encaixe com o Codex
+
+### Propriedades que a interface consome
+
+| Origem | Propriedade | Uso |
+| --- | --- | --- |
+| `useAcademiaInstitution(institutional, roleId)` | `{ institution, sessionKey }` | usado em `routes/academia.tsx`; `key={sessionKey}` descarta minutas ao trocar de conta |
+| `institution.status` | `demo`, `loading`, `not_enabled`, `unavailable`, `ready` | textos de origem |
+| `unavailable` | `message`, `retry()` | |
+| `ready` | `context` (`origem`, `referenciaDaLeitura`, `fatorOuDimensaoPublicavel`, `acaoPermitida`, `etapa`, `motivo`), `suggestion`, `syntheticLink`, `validate(minuta)` | `suggestion` nulo = não afirmar origem institucional |
+| `AcademyLearningCases` | `recommendationAvailability`, `defaultRole`, `showDriverCatalog`, `institution` | |
+| `DemoAgirDraft` | `lens`, `review`, `onBack`, `studioRole`, `origin`, `edits`, `onEdit`, `institution`, `reading` | `reading` só entra na minuta no Q2 com `origin="curated"` |
+| Minuta guardada na visita | `{ review, origin, role, edits, reading }` | a retomada da etapa precisa preservar `reading` |
+
+### Arquivos compartilhados que exigem coordenação
+
+A árvore do Codex (sem commit) mudou depois do transporte de `9daeb59` e **não foi trazida nesta rodada**.
+
+| Arquivo | Codex | Candidato | Cuidado |
+| --- | --- | --- | --- |
+| `Q2LearningCase.tsx` (+ teste) | ensaio de voz, benefícios, "Meu aprendizado", âncoras | `defaultRole`, `institution`, `reading`, minutas da visita | conflito certo: manter os dois |
+| `DecisionLab.tsx` | `rehearsal`, `showRecognition`, reconhecimentos | transporte anterior | a retomada da etapa mora aqui |
+| `routes/academia.tsx` | link da Bem-Estar TV e ajustes | hook institucional | manter `key={sessionKey}` |
+| `LabRecommendation.tsx` | igual ao transportado | ganhou `institution`, edições e `reading` | partir da versão do candidato |
+
+Arquivos novos do Codex (`VoiceRehearsal.tsx`, `BenefitOfferPilot.tsx`, `Florescer*`, `FlowActivities.tsx`, `WorkIdeas.tsx`) ficam para o transporte seguinte.
+
+### Provas que dependem da entrega do Codex
+
+1. **Textos de origem:** em sessão institucional a missão ainda diz "Leitura fictícia" e "minuta fictícia".
+2. **Retomada da etapa:** a minuta volta com texto e referência; a missão recomeça do início.
+3. **Referência visível na edição:** hoje aparece na conferência ("Leitura que motivou"), não ao lado dos campos.
+4. **Revisão da interface:** visual, celular e leitor de tela do conjunto composto.
+5. Teclado, foco e jornadas precisam ser repetidos depois de compor os componentes novos.
+
+## 5. Provas
+
+### SHA `4090207` (itens 1 a 5 da macro-onda)
+
+| Prova local | Linha de base `1972d78` | `4090207` |
+| --- | --- | --- |
+| `build:ci`, `tsc`, varredura de segredos | ok | ok |
+| gate | 5038 pass, 0 fail | 5044 pass, 0 fail |
+| orquestrador completo | 273 verificações | 284 verificações, todas as etapas |
+| `academia` (também com janela visível) | 18 | 29 |
+
+Navegador: Q2 não habilitado (N0 a N3), referência e retomada da minuta (B4, B5), percurso só por teclado e retorno de foco (K1 a K4), acesso do SST (C2, C5). Sem CI remota e sem homologação.
