@@ -11,6 +11,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AcademyMasthead } from "@/app/academia/AcademyEditorialHeader";
+import { RadarFelicidade } from "@/app/game/RadarFelicidade";
+import { offersForMission } from "@/engine/game/game-radar";
+import { offers as lojinhaOffers } from "@/app/academia/lojinha-offers";
+import { gameCampaignDemo } from "@/mocks/game-campaign-demo";
 import { AcademyLearningCases } from "@/app/academia/Q2LearningCase";
 import { CienciaEntry } from "@/app/academia/ciencia/CienciaEntry";
 import { labRoleForEffectiveRole } from "@/app/academia/effective-lab-role";
@@ -161,7 +165,14 @@ function AcademiaPage() {
     <AppShell>
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
         {packId === "enterprise" ? (
-          <AcademyMasthead />
+          <>
+            <AcademyMasthead />
+            <RadarFelicidade
+              state={{ kind: "ready", reading: gameCampaignDemo }}
+              benefitCount={offersForMission(lojinhaOffers, gameCampaignDemo.missionId).length}
+              from="academia"
+            />
+          </>
         ) : (
         <motion.header
           initial={{ opacity: 0, y: 12 }}
