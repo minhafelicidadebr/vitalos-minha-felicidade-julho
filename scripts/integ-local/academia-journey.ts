@@ -660,6 +660,157 @@ async function transferJourney() {
   }
 }
 
+/** Atalho de revisões e percurso driver, fonte, prática, revisão, proposta e retomada. */
+async function libraryJourney() {
+  for (const c of [
+    {
+      id: "L1",
+      stage: "Q2",
+      driver: "Voz dos trabalhadores",
+      email: "lider.alfa@integ.test",
+      role: "lideranca",
+      label: "Liderança",
+      explorer: false,
+    },
+    {
+      id: "L2",
+      stage: "Q1",
+      driver: "Desenho operacional",
+      email: "sst.alfa@integ.test",
+      role: "sst",
+      label: "SST",
+      explorer: true,
+    },
+  ]) {
+    await login(c.email);
+    const key_ = "vitalos:academia:" + c.stage.toLowerCase() + ":review:v2:" + c.role;
+    const saved = JSON.stringify({
+      dueAt: "2020-01-01T12:00:00Z",
+      schedule: { repetition: 1, easiness: 2.5, intervalDays: 1, lapses: 0 },
+    });
+    await cdp.eval(
+      "localStorage.setItem(" + JSON.stringify(key_) + ", " + JSON.stringify(saved) + ")",
+    );
+    await academy();
+    const rows = await planRows();
+
+    await tabTo(
+      "e.tagName === 'A' && e.textContent.includes('Ver revisões disponíveis')",
+      "atalho",
+    );
+    await key("Enter");
+    await Bun.sleep(800);
+    const opened = await cdp.eval<{ filter: string; focus: string; cards: number; top: number }>(
+      "(() => { const s = document.querySelector('[aria-label=\"Minhas revisões\"]'); return { filter: s.querySelector('select').value, focus: document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName ?? '', cards: s.querySelectorAll('li button').length, top: Math.round(s.getBoundingClientRect().top) }; })()",
+    );
+    check(
+      c.id + "a",
+      c.label + ": atalho por teclado abre os cartões disponíveis, com foco na seção",
+      opened.filter === "due" &&
+        opened.focus === "Minhas revisões" &&
+        opened.cards === 1 &&
+        opened.top >= 0 &&
+        opened.top < 500,
+      JSON.stringify(opened),
+    );
+    if (shots) await shot(cdp, shots, "18-atalho-revisoes-" + c.stage, () => {});
+
+    await academy();
+    await tabTo(
+      "e.type === 'checkbox' && !!e.closest('label')?.textContent.includes('prática guiada')",
+      "filtro",
+    );
+    await key("Space");
+    await Bun.sleep(500);
+    const filtered = await cdp.eval<number>(
+      "[...document.querySelectorAll('button')].filter(b => b.textContent.includes('Praticar no caso fictício') && b.closest('details')).length",
+    );
+    check(
+      c.id + "b",
+      "filtro oferece os três drivers com prática guiada",
+      filtered === 3 && (await body()).includes("3 de 18 drivers"),
+      String(filtered),
+    );
+
+    await tabTo(
+      "e.tagName === 'SUMMARY' && e.textContent.trim() === " + JSON.stringify(c.driver),
+      c.driver,
+    );
+    await key("Enter");
+    await Bun.sleep(500);
+    const source = await cdp.eval<string>(
+      "document.activeElement.closest('details').querySelector('a[href^=\"https://\"]')?.href ?? ''",
+    );
+    await enterOn("Praticar no caso fictício " + c.stage);
+    const start = await labText();
+    check(
+      c.id + "c",
+      c.label + ": ficha mostra a fonte e a prática aberta pela biblioteca registra a escolha",
+      !!source &&
+        start.includes("Escolhido por você · Caso fictício") &&
+        start.includes(c.stage + " · " + c.label),
+      source,
+    );
+
+    await mission();
+    await enterOn("Revisar o que aprendi").catch(async () => {
+      await tabTo(
+        "e.tagName === 'SUMMARY' && e.textContent.includes('Revisar o que aprendi')",
+        "revisão",
+      );
+      await key("Enter");
+    });
+    await enterOn("Revelar resposta");
+    const reviewed = (await body()).includes("Ver fonte e limites da revisão");
+
+    await press("Revisar minuta no Agir");
+    await tabTo(
+      "e.tagName === 'SUMMARY' && e.textContent.includes('Como acompanhar a proposta?')",
+      "acompanhar",
+    );
+    await key("Enter");
+    await Bun.sleep(400);
+    const follow = await body();
+    await setField("Teste proposto", "Proposta aberta pela biblioteca " + c.stage + ".");
+    let confirmation_ = await confirmation();
+    const hasButton = confirmation_.includes("Confirmar e validar proposta");
+    if (!c.explorer && hasButton) confirmation_ = await confirm();
+    check(
+      c.id + "d",
+      c.explorer
+        ? "SST: proposta em exploração, sem confirmação"
+        : c.label + ": proposta validada sem gravação no Agir",
+      reviewed &&
+        follow.includes("Resultado observado") &&
+        follow.includes("Escolhido por você") &&
+        (c.explorer
+          ? !hasButton && confirmation_.includes("Somente explorar")
+          : confirmation_.includes("Proposta validada. Nada foi gravado.")) &&
+        (await planRows()) === rows,
+      rows,
+    );
+    if (shots) await shot(cdp, shots, "19-proposta-biblioteca-" + c.stage, () => {});
+
+    await press("Voltar à missão");
+    await press("Voltar à Academia");
+    await press("Retomar planejamento " + c.stage);
+    const resumed = await labText();
+    await press("Revisar minuta no Agir");
+    check(
+      c.id + "e",
+      c.label + ": retomada na etapa 4 mantém a origem da biblioteca e a edição",
+      resumed.includes("Etapa 4 de 4") &&
+        resumed.includes("Escolhido por você · Caso fictício") &&
+        (await fieldValue("Teste proposto")) ===
+          "Proposta aberta pela biblioteca " + c.stage + "." &&
+        (await body()).includes("Escolhido por você") &&
+        (await planRows()) === rows,
+    );
+    await press("Voltar à missão");
+    await press("Voltar à Academia");
+  }
+}
+
 /** Abertura, microfaixas de ajuda por teclado e matriz Q1 no celular. */
 async function visualJourney() {
   await academy();
@@ -1128,6 +1279,7 @@ async function main() {
   check("C1", "RH: revisar e vincular", (await panel()).includes("Revisar e vincular"));
   await sstJourney(name, reference);
   await transferJourney();
+  await libraryJourney();
   await ensureExplorer("clevel.alfa@integ.test");
   await login("clevel.alfa@integ.test");
   await academy();

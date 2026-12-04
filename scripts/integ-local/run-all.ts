@@ -34,6 +34,7 @@ const JOURNEYS = [
   "isolation",
   "browser",
   "academia",
+  "cycle",
   "removal",
 ] as const;
 

@@ -149,6 +149,57 @@ try {
   const reuseAlert = (await cdp.eval("(document.querySelector('[role=alert]') || {}).textContent || ''")) as string;
   const reuseBtn = await cdp.eval("!![...document.querySelectorAll('button')].find(b => /Aceitar convite e acessar organização|Acessar organização/.test(b.textContent))");
   check("F9", "o RH da Alfa não consegue usar o convite da empresa nova (aviso em role=alert, sem botão de aceite)", !reuseBtn && reuseAlert.length > 0, reuseAlert.replace(/\s+/g, " ").slice(0, 160));
+
+  // ── O RH novo convida liderança, SST e colaborador pela tela, e cada um aceita ──
+  for (const [id, roleLabel, role, home] of [
+    ["F10", "Líder de Equipe", "LIDER_EQUIPE", "/lider"],
+    ["F11", "Profissional SST", "SST_PROFISSIONAL", "/sst"],
+    ["F12", "Colaborador", "COLABORADOR", "/colaborador"],
+  ] as const) {
+    const email = `${role.toLowerCase().split("_")[0]}.gama.${RUN}@integ.test`;
+    const made = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
+    if (made.error) throw new Error("conta sintética não criada: " + made.error.message);
+    await login(RH_EMAIL);
+    await navigate(cdp, `${APP}/admin`);
+    await waitFor(
+      cdp,
+      `[...document.querySelectorAll('button')].some(b => b.textContent.trim() === ${JSON.stringify(roleLabel)}) && ${hydrated('input[type="email"][placeholder="pessoa@empresa.com"]')}`,
+      "formulário de convite",
+      90000,
+    );
+    await cdp.eval(`(() => {
+      const i = document.querySelector('input[placeholder="pessoa@empresa.com"]');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, ${JSON.stringify(email)});
+      i.dispatchEvent(new Event('input', { bubbles: true }));
+      [...document.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(roleLabel)}).click();
+    })()`);
+    await Bun.sleep(400);
+    await cdp.eval(
+      `[...document.querySelectorAll('button')].find(b => /Gerar link de convite/.test(b.textContent)).click()`,
+    );
+    const found = `[...document.querySelectorAll('span.font-mono')].map(s => s.textContent.trim()).find(t => t.includes('/aceitar-convite/'))`;
+    await waitFor(cdp, `!!(${found})`, "link de integrante", 60000);
+    const invite = (await cdp.eval(found)) as string;
+    await login(email);
+    await navigate(cdp, invite);
+    const accept = `[...document.querySelectorAll('button')].find(b => /Aceitar convite|Aceitar e entrar|Acessar organização/.test(b.textContent) && !b.disabled)`;
+    await waitFor(cdp, `!!(${accept})`, "aceite do integrante", 60000);
+    await cdp.eval(`(${accept}).click()`);
+    await waitFor(cdp, "!location.pathname.startsWith('/aceitar-convite')", "pouso do integrante", 60000);
+    await Bun.sleep(5000);
+    const landed = (await cdp.eval("location.pathname")) as string;
+    const page = await body();
+    const next = (await cdp.eval(
+      "(() => { const a = document.querySelector('[data-testid=mete-map] p a'); return a ? a.textContent.trim() + ' → ' + a.getAttribute('href') : ''; })()",
+    )) as string;
+    const row = await admin.from("profiles").select("role").eq("org_id", orgId).eq("role", role);
+    check(
+      id,
+      `${roleLabel}: convite emitido na tela, aceito e pouso em ${home}`,
+      landed === home && row.data?.length === 1 && !/acesso restrito ao seu papel/i.test(page),
+      `pousou em ${landed} · próxima ação: ${next || "sem mapa do ciclo nesta tela"}`,
+    );
+  }
 } catch (e) {
   failures++;
   console.log(`FAIL erro · ${(e as Error).message}`);
