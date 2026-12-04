@@ -749,6 +749,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
   const [lastPlanned, setLastPlanned] = useState<LabLens | null>(null);
   const nextCycleTitle = useId();
   const trailHeadingId = useId();
+  const reviewsId = useId();
   const [lens, setLens] = useState<TrailStage>("q1");
   const [practiced, setPracticed] = useState<TrailStage[]>([]);
   const [currentComplete, setCurrentComplete] = useState(false);
@@ -944,13 +945,17 @@ export function AcademyLearningCases({ recommendationAvailability = "available",
         {showDriverCatalog && (
           <section aria-label="Meu aprendizado" className="space-y-3 rounded-2xl border border-primary/25 bg-card p-4 sm:p-5">
             <AcademyEditorialHeader section="learning" targetId={trailHeadingId} actionLabel="Ir para a trilha" />
+            {dueCount > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
+              <p className="text-sm"><strong>{dueCount === 1 ? "Uma revisão está disponível" : `${dueCount} revisões estão disponíveis`}</strong><br />Tente lembrar a decisão antes de revelar a resposta.</p>
+              <a className={actionClass} href={`#${reviewsId}`} onClick={() => setReviewFilter("due")}>Ver revisões disponíveis</a>
+            </div>}
             {draftShortcuts}
           </section>
         )}
         {!showDriverCatalog && draftShortcuts}
         {showDriverCatalog && <PlaybookDriverCatalog onPractice={(target, trigger) => openLab(target, trigger, guidedRoles[target], "self-selected")} />}
         {reviews.length > 0 && (
-          <section aria-label="Minhas revisões" className="space-y-3 rounded-2xl border border-primary/25 bg-card p-4 sm:p-5">
+          <section id={reviewsId} tabIndex={-1} aria-label="Minhas revisões" className="scroll-mt-4 space-y-3 rounded-2xl border border-primary/25 bg-card p-4 sm:p-5">
             <div>
               <h2 className="flex items-center gap-2 font-serif text-xl"><BookOpen aria-hidden="true" className="size-5 shrink-0 text-primary" /> Minhas revisões</h2>
               <p className="mt-1 text-sm text-muted-foreground">

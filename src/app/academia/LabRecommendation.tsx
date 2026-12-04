@@ -196,6 +196,14 @@ export function DemoAgirDraft({ lens, review, onBack, studioRole, origin = "cura
         <label className="space-y-1 text-sm font-semibold"><span>Quando revisar?</span><select value={reviewPoint} onChange={(event) => set("momentoDeRevisao", event.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-background px-2 text-foreground">{Array.from(new Set(isQ1 ? [review, "Após a primeira semana de teste da medida", alternativeReview] : [review, "Após a primeira devolutiva combinada", alternativeReview])).map((option) => <option key={option}>{option}</option>)}</select></label>
       </div>
       <p aria-live="polite" className="rounded-xl bg-primary/5 p-3 text-sm"><strong>Minuta:</strong> {owner} acompanha. Revisão {reviewPoint.toLocaleLowerCase("pt-BR")}.</p>
+      <details className="rounded-xl border border-border bg-background px-3 text-sm">
+        <summary className="min-h-11 cursor-pointer py-2.5 font-semibold text-primary">Como acompanhar a proposta?</summary>
+        <dl className="space-y-2 pb-3">
+          <div><dt className="font-semibold">Prática concluída</dt><dd>Registra que você percorreu o exercício da Academia.</dd></div>
+          <div><dt className="font-semibold">Proposta revisada</dt><dd>Descreve a mudança a testar, quem acompanha e quando rever.</dd></div>
+          <div><dt className="font-semibold">Resultado observado</dt><dd>Depende de acompanhar a execução e ouvir as pessoas envolvidas após o teste.</dd></div>
+        </dl>
+      </details>
       <div className="flex flex-wrap gap-x-4">
         <a href={recommendations[lens].evidence.url} target="_blank" rel="noreferrer" className={sourceClass}>{isQ1 ? "Consultar o estudo sobre desenho do trabalho" : "Consultar o estudo sobre canais de escuta"}</a>
         {isQ1 && <a href={nr1Guidance.url} target="_blank" rel="noreferrer" className={sourceClass}>Consultar orientação do MTE</a>}

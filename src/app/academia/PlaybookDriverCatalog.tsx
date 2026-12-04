@@ -20,8 +20,10 @@ export function PlaybookDriverCatalog({ onPractice }: {
   const searchFieldId = useId();
   const [family, setFamily] = useState("");
   const [query, setQuery] = useState("");
+  const [practiceOnly, setPracticeOnly] = useState(false);
   const drivers = playbookDrivers.filter((driver) =>
     (!family || driver.family === family)
+    && (!practiceOnly || Boolean(driver.next))
     && normalize(`${driver.title} ${driver.original}`).includes(normalize(query.trim())));
 
   return <section aria-labelledby={heading} className="space-y-4 rounded-3xl border border-primary/25 bg-card p-4 sm:p-6">
@@ -34,8 +36,12 @@ export function PlaybookDriverCatalog({ onPractice }: {
         {Object.entries(playbookFamilies).map(([id, title]) => <option key={id} value={id}>{title}</option>)}
       </select></label>
     </div>
+    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 text-sm">
+      <input type="checkbox" className="accent-primary" checked={practiceOnly} onChange={(event) => setPracticeOnly(event.target.checked)} />
+      Mostrar só drivers com prática guiada
+    </label>
     <p role="status" className="text-sm text-muted-foreground">{drivers.length} de {playbookDrivers.length} drivers</p>
-    {drivers.length === 0 && <p className="text-sm">Nenhum driver corresponde à busca. Tente outro termo ou escolha todas as famílias.</p>}
+    {drivers.length === 0 && <p className="text-sm">Nenhum driver corresponde aos filtros. Ajuste a busca, a família ou a opção de prática guiada.</p>}
     <ul className="grid gap-2 sm:grid-cols-2">
       {drivers.map((driver) => {
         const notes = driverPracticeNotes[driver.id];
