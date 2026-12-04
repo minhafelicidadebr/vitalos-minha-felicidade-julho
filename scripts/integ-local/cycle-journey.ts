@@ -37,6 +37,7 @@ const admin = createClient(API, keys.SERVICE_ROLE_KEY, {
 const PORT = 9336;
 const profile = mkdtempSync(join(tmpdir(), "vitalos-cycle-"));
 const edge = spawnEdge(PORT, profile);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- cliente CDP sem tipos (mesmo padrão de first-rh)
 let cdp: any;
 const body = () => cdp.eval("document.body ? document.body.innerText : ''") as Promise<string>;
 async function login(email: string): Promise<string> {
@@ -137,7 +138,9 @@ try {
     await Bun.sleep(2500);
   }
   const statuses =
-    (await admin.from("action_items").select("status")).data?.map((r: any) => r.status) ?? [];
+    (await admin.from("action_items").select("status")).data?.map(
+      (r: { status: string }) => r.status,
+    ) ?? [];
   check(
     "Y4",
     "RH conclui as ações sintéticas pela tela de ações, passando por Em execução",
