@@ -1,6 +1,6 @@
 # Manual operacional · VitalOS Empresarial para o Instituto Felicidade para Todos (IFT)
 
-Versão de 01/12/2026, escrita como se o IFT fosse o cliente. **Estado: material de preparação; o IFT ainda não pode testar** (nenhum ambiente nem versão foi homologado; ver `MATRIZ_PRONTIDAO_HOMOLOGACAO_2026-12-01.md`). Os textos de tela, botões e destinos abaixo foram **capturados na pilha local descartável** (contas sintéticas, 1 de dezembro de 2026) e podem mudar até a homologação. **02/12/2026:** os percursos foram repetidos no candidato integrado por jornadas automatizadas (navegador sem janela; ninguém conferiu as telas visualmente nessa rodada); SHA e resultado em `CANDIDATO_INTEGRADO_2026-12-02.md`.
+Versão de 01/12/2026, escrita como se o IFT fosse o cliente. **Estado: material de preparação; o IFT ainda não pode testar** (nenhum ambiente nem versão foi homologado; ver `MATRIZ_PRONTIDAO_HOMOLOGACAO_2026-12-01.md`). Os textos de tela, botões e destinos abaixo foram **capturados na pilha local descartável** (contas sintéticas, 1 de dezembro de 2026) e podem mudar até a homologação. **02/12/2026:** os percursos foram repetidos no candidato integrado por jornadas automatizadas (navegador sem janela; ninguém conferiu as telas visualmente nessa rodada); SHA e resultado em `CANDIDATO_INTEGRADO_2026-12-02.md`. **04/12/2026:** roteiro do piloto refeito no candidato `integ/academia-composicao-2026-12-02` (código `3ed2abf`), com as jornadas `first-rh` (convites do RH novo para liderança, SST e colaborador), `academia` (origem, proposta e retomada) e `cycle` (revisão do ciclo Q5). Ver a seção **0** e, para a passagem ao Agir, `PASSAGEM_ACADEMIA_AGIR_2026-12-04.md`.
 
 ## Como ler a coluna "Prova"
 
@@ -12,6 +12,32 @@ Versão de 01/12/2026, escrita como se o IFT fosse o cliente. **Estado: material
 | **Homologação**    | Nada disto foi provado em ambiente de homologação ou com contas reais                             |
 
 Mapa do ciclo que aparece na visão geral de RH, liderança e colaborador: **Mensurar · Educar · Transformar · Evoluir**. Em cada papel, "Sua próxima tarefa" leva ao próximo destino. O destaque some quando o estado do ciclo ainda não carregou (nada é inventado).
+
+## 0. Roteiro do piloto para reprodução (04/12/2026)
+
+Empresa fictícia, duas organizações sintéticas (Alfa com SST designado e setor publicado; Beta com setor protegido) e uma terceira criada na hora (Gama) para a ativação. Tudo na pilha local descartável: `bun run e2e:integ:full` recria a pilha, roda as jornadas e a derruba no fim. "Provado" = jornada automatizada em navegador local ou servidor local; nada disso é homologação.
+
+| # | Papel | Entrada | Ação | Resultado esperado | Evidência local (jornada · verificação) | Se falhar |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Operador | `/plataforma` | Escolher a empresa sem administrador, informar o e-mail do RH, **Emitir convite de primeiro administrador** | Link `/aceitar-convite/<código>` na tela; convite pendente listado | first-rh · F1–F3 | Empresa ausente: já tem administrador. O link é entregue por canal seguro, **a tela não envia e-mail** |
+| 2 | RH | Link do convite (com login do e-mail convidado) | Conferir empresa e papel → **Aceitar convite e acessar organização** | Pouso em `/rh` da empresa nova, sem Alfa nem Beta | first-rh · F5–F8; recusas F4 e F9 | Conta errada: aviso, sem botão. Usado, cancelado ou expirado: pedir novo convite |
+| 3 | RH | `/admin` · Convidar pessoa | E-mail + papel (Líder de Equipe, Profissional SST, Colaborador) → **Gerar link de convite** | Link de uso único exibido uma vez | first-rh · F10–F12 | Assentos administrativos esgotados: mensagem de upgrade |
+| 4 | Liderança, SST, colaborador | Link do convite | **Aceitar e entrar** | Pouso em `/lider`, `/sst`, `/colaborador`. Próxima ação: colaborador vê **Abrir Meu aprendizado** (`/academia/ciencia`); liderança e SST de empresa recém-criada não veem o mapa do ciclo (ainda não há plano) | first-rh · F10–F12 | "Acesso restrito ao seu papel": **Voltar à visão geral** |
+| 5 | RH e SST designado | `/ivo-integral/preparar-q1`; SST por `/sst` → **Abrir a revisão do Q1** | Preparar comunicado, controles e reuniões; encaminhar a revisão técnica; SST devolve | Preparação salva e retomável; devolutiva do SST visível ao RH | q1-review · 16; academia · S1–S2 (menu do SST) | Sem SST designado: encaminhamento bloqueado |
+| 6 | Fora do produto | — | **Aplicação do COPSOQ** (instrumento licenciado, aplicada externamente por profissional habilitado) | O produto prepara antes (comunicado, controles, revisão técnica) e, depois, apoia a investigação na Academia e no Agir. Nenhum percurso provado importa os resultados da aplicação externa | — | Pendência externa de licenciamento |
+| 7 | RH | `/ondas` e centro de controle FIB-T | Abrir coleta, emitir link, encerrar e selar | Setor com 5+ respostas publicado; abaixo disso protegido, sem número | mo2 · 54 (Alfa publicado, Beta protegido com 4); ondas-authz · 13 | Setor protegido: aguardar respostas; não há contorno |
+| 8 | Colaborador | Link anônimo de coleta | Consentir, responder os 32 itens, enviar | Agradecimento sem dados de terceiros | respondent · 14 | Link revogado: "Este link foi desativado"; expirado: "Este link expirou"; inválido: aviso sem questionário |
+| 9 | RH, liderança | `/ivo-integral/q2` | Conferir a leitura pelos papéis autorizados e nas duas organizações | RH Beta não lê a Alfa; SST sem acesso ao ledger Q2 | mo2 · X1–X3; isolation · 36 | — |
+| 10 | Todos | `/academia` | Praticar por **curadoria** (Começar prática), **escolha livre** (Drivers · Praticar no caso fictício) ou **vínculo sintético** (Praticar o caso ligado a esta leitura) | Origem nomeada: "Curadoria por perfil", "Escolhido por você", "vínculo sintético de teste" com a referência da leitura. Uma leitura no painel, sozinha, não muda a indicação editorial | academia · A*, C*, L1c/L2c, S9 | Contexto indisponível, Q2 não habilitado e sem leitura elegível aparecem no painel "Leitura da sua organização" |
+| 11 | Liderança, RH, colaborador | Etapa 4 → **Revisar minuta no Agir** | Editar, **Confirmar e validar proposta**, voltar, **Retomar planejamento** | "Proposta validada. Nada foi gravado." com destino pelo papel da sessão; texto, responsável, momento de revisão e origem preservados na retomada; trocar o papel didático não muda o destino | academia · R1–R6, C1/C3, S5 (papel didático), L1d–L1e; tabelas do plano sem mudança | Referência não confere: validar como curadoria. SST: só explora (L2d) |
+| 12 | RH, liderança | `/ivo-integral/acoes` | Priorizar, atribuir, ativar, registrar execução e concluir | Ação com responsável, prazo e indicador; liderança só vê as suas | mo2 · J*, X8; cycle · Y4 | Liderança sem ações: aguardar atribuição |
+| 13 | RH, liderança | `/ivo-integral/sintese` | Ler a síntese antes e depois de concluir | Execução, mudança observada ("Sem comparação disponível") e efeito ("Ainda não avaliado") separados; proposta manter → encerrar; pergunta do novo ciclo; consultar não grava | cycle · Y1–Y6 | SST e colaborador: "Acesso restrito ao seu papel" (browser) |
+| 14 | RH | `/academia` depois do ciclo | Ver o contexto | Etapa Q5: "a próxima conversa é sobre o que observar e o que ainda precisa ser avaliado" | cycle · Y7 | — |
+| 15 | Colaborador | `/diario` | Ler a devolutiva coletiva | Ações, recorte e estado, sem responsável nem descrição | browser · D1–D2 | Sem plano ativo: "ainda não há ações" |
+
+**Decisões no Q5.** *Consultáveis:* manter, ajustar ou encerrar (proposta derivada do estado de cada ação), responsável, revisão e o que observar, e a pergunta do próximo ciclo. *Registráveis hoje:* só o estado de cada ação, a execução e a aprendizagem em `/ivo-integral/acoes`. A decisão de manter, ajustar ou encerrar **não tem gravação** (a própria tela avisa).
+
+**Publicado de fato × demonstração.** Publicado pelo servidor: a leitura por setor acima do limiar, o contexto da Academia (etapa, referência opaca, ação permitida) e a devolutiva coletiva no Diário. Só demonstração: o bloco "Estado de exemplo" em `/ondas`, os casos fictícios da Academia, o vínculo sintético de teste e a validação de proposta (não grava).
 
 ## 1. Ativação da organização (operador do IFT)
 
@@ -106,7 +132,7 @@ Mapa do ciclo que aparece na visão geral de RH, liderança e colaborador: **Men
 | **Cliques**            | Escolher um tema ("Organizar meu foco" ou "Tirar uma prioridade do papel") ou abrir o estudo sugerido; percorrer o caso fictício; voltar depois à revisão                                                                       |
 | **Resultado esperado** | A pessoa vê o motivo da sugestão e a fonte; o progresso fica **salvo neste navegador**, separado por conta e papel; praticar **não** altera índice, XP nem avaliação                                                            |
 | **Prova**              | **Fluxo provado:** estudo completo, retomada, bloqueio de ação fora do papel e isolamento do progresso (jornada de navegador). **Homologação:** pendente. A ficha do Plano Se–Então está **pendente de conferência científica** |
-| **Futuro**             | Recomendação por contexto da organização e encaminhamento de minuta ao plano: existem o contrato (`CONTRATO_CONTEXTO_EMPRESARIAL_ACADEMIA.md`) e a conferência de uma minuta no servidor, que **não grava nada**; não há tela que os use. A composição com o pacote educacional do Codex é etapa própria. Bem-Estar TV é entrega do Codex                                  |
+| **Atualização 04/12**  | A Academia composta (`/academia`) já usa o contexto da organização e a conferência da minuta no servidor: ver a seção 0, linhas 10 e 11. A gravação no Agir continua inexistente (`PASSAGEM_ACADEMIA_AGIR_2026-12-04.md`). Bem-Estar TV é entrega do Codex |
 
 ## 9. Recuperação de falhas comuns
 
@@ -118,6 +144,9 @@ Mapa do ciclo que aparece na visão geral de RH, liderança e colaborador: **Men
 | Setor "Protegido"                           | Faltam respostas para o mínimo de 5; aguardar a coleta                                                                                                  |
 | Mapa do ciclo sem passo destacado           | O estado das ações não carregou ou a conta não tem permissão de leitura; atualizar a página                                                             |
 | Progresso da Academia sumiu                 | O armazenamento do navegador foi limpo ou outro navegador/conta foi usado; o estudo recomeça do início e a tela avisa                                   |
+| "Contexto da organização indisponível" na Academia | Falha ao ler o contexto: a prática continua como exploração; tentar de novo mais tarde, sem tratar como "sem leitura" |
+| "Q2 ainda não habilitado" na Academia       | O módulo Q2 da organização está desligado: só exploração educativa                                                         |
+| Referência da leitura não confere           | A leitura publicada mudou desde a abertura da prática: **Validar como curadoria, sem a referência da leitura**              |
 | Erro de "função não encontrada" no servidor | Pedir a recarga do esquema da API a quem opera o ambiente; não repetir a ação                                                                           |
 
 ## 10. O que este manual não cobre

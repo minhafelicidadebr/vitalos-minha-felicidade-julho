@@ -189,3 +189,40 @@ a partir do checkout do Codex, que não foi alterado.
 - A 360 px os botões flutuantes de ajuda cobrem parte do texto até a pessoa rolar. São do
   layout geral e não foram alterados nesta rodada.
 - Sem push, PR, merge, migração ou homologação.
+
+## 10. Três refinamentos da Academia e jornada empresarial piloto (04/12/2026)
+
+Código final `3ed2abf` (branch `integ/academia-composicao-2026-12-02`). Commits da rodada: `cce671c` (filtro de drivers com prática guiada, atalho "Ver revisões disponíveis", "Como acompanhar a proposta?"), `b9e5d21` e `d05006b` (jornadas novas) e `3ed2abf` (ajuste da prova de remoção).
+
+### Resultado local no `3ed2abf`
+- build:ci, tsc, gate e secret-scan com saída 0; 5055 testes, 0 falhas.
+- Orquestrador completo: todas as jornadas passaram (339 verificações). Repetição visível de mo2, q1-review e Academia: passou.
+- A execução anterior no `d05006b` teve uma falha em `removal` (A2): a prova supunha que a organização Gama só tinha o primeiro administrador, mas a `first-rh` passou a criar mais três integrantes. A verificação agora exige que só a conta do primeiro administrador permaneça. Repetida (mo2, first-rh, removal) e depois no orquestrador completo do `3ed2abf`.
+
+### Provas novas
+- **Academia (L1/L2):** atalho de revisões por teclado com foco na seção; filtro com os três drivers de prática guiada; ficha com fonte; prática aberta pela biblioteca como "Escolhido por você"; revisão; "Como acompanhar a proposta?"; liderança valida sem gravar (tabelas do plano iguais) e SST fica em exploração; retomada na etapa 4 com origem e edição.
+- **Ativação (F10–F12):** o RH recém-aceito convida liderança, SST e colaborador por `/admin`; cada um aceita ("Aceitar e entrar") e pousa na sua casa. O colaborador vê "Abrir Meu aprendizado"; liderança e SST da empresa nova não veem o mapa do ciclo (sem plano ainda).
+- **Evoluir (Y1–Y7):** síntese do RH e da liderança separa execução, mudança observada e efeito; consultar não grava; depois de concluir as ações pela tela, a proposta passa de manter a encerrar e a Academia mostra a etapa Q5.
+
+### Por eixo
+| Eixo | Estado | Evidência |
+| --- | --- | --- |
+| Ativação (operador → RH → três papéis) | Provado localmente | first-rh · F1–F12 |
+| Q1 (preparação e revisão técnica) | Provado localmente até a aplicação | q1-review · 16; a aplicação do COPSOQ é externa e nenhum percurso importa seus resultados |
+| Q2 (link, resposta, leitura publicada e protegida, duas organizações) | Provado localmente | mo2 · 54, respondent · 14, ondas-authz · 13, isolation · 36 |
+| Educar (curadoria, escolha livre, vínculo sintético, papel didático) | Provado localmente | academia · 72 |
+| Transformar (proposta validada) | Parcial | Valida no servidor sem gravar; a passagem ao Agir está em `docs/vitalos/piloto/PASSAGEM_ACADEMIA_AGIR_2026-12-04.md` |
+| Evoluir (síntese e próxima escuta) | Parcial | cycle · Y1–Y7; manter, ajustar ou encerrar é só leitura |
+| Leitor de tela | Pendente | Nenhum teste feito; só árvore de acessibilidade |
+
+Manual atualizado: `docs/vitalos/piloto/MANUAL_OPERACIONAL_IFT_2026-12-01.md`, seção 0 (roteiro de 15 passos para reprodução).
+
+### Decisões que ainda impedem homologar
+1. Ambiente, contas e dados de teste da homologação, com retenção e descarte.
+2. Aplicação da migration `20261128120000` (revogar e reenviar convite) na ordem de integração registrada.
+3. Gravação da proposta no Agir: modelo de armazenamento, tela de revisão e migration.
+4. Gravação da decisão de manter, ajustar ou encerrar no Q5.
+5. Licença e operação da aplicação do COPSOQ.
+6. Teste com leitor de tela nos fluxos críticos.
+
+Sem push, PR, merge, migração ou homologação.
