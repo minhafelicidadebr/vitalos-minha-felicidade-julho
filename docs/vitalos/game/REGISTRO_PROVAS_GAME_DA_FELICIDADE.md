@@ -132,11 +132,20 @@ Nenhuma falha do Game apareceu na suíte. O typecheck encerrou sem erro. A compo
 
 ### Delta e encaixe
 
-O delta do Game nesta branch permanece: commits `5e8e790`, `cdcc6ff`, `c20ef3c`, `fe7d7b1` e
-`16aa0ae` (radar e Lojinha; correção de foco/ponteiro e microcopy; registro de coordenação).
+O delta do Game nesta branch permanece: commits `5e8e790`, `cdcc6ff`, `c20ef3c`, `fe7d7b1`,
+`16aa0ae` e `60836d2` (radar e Lojinha; correção de foco/ponteiro e microcopy; registros de
+coordenação e aceite local).
 Os pontos de encaixe são `src/routes/academia.tsx`, `src/routes/vitrine.tsx`,
 `src/app/academia/VitrineEditorial.tsx` e `src/app/academia/family-campaign-demo.ts`; pertencem
-à rodada conjunta do CriativaMENTE e não foram integrados nesta branch. O checkout dessa frente
-continua com alterações locais, conforme a última coordenação. A integração deve ocorrer após
-concluir a composição e registrar ambos os diffs, tomando `cce671c` como ancestral comum e
-avaliando `bf53a2e` na branch `integ/academia-composicao-2026-12-02` como base candidata.
+à rodada conjunta do CriativaMENTE. Esta branch já contém a primeira composição do Game nesses
+arquivos, derivada dos três commits originais; ela ainda não foi reconciliada com as alterações
+locais da outra frente. A integração deve ocorrer após concluir a composição e registrar ambos
+os diffs, tomando `cce671c` como ancestral comum e avaliando `bf53a2e` na branch
+`integ/academia-composicao-2026-12-02` como base candidata.
+
+Na devolutiva após esta onda, a sessão do CriativaMENTE confirmou o fechamento do Game em
+`60836d2` e refinou os critérios de encaixe: a Academia preserva as entradas das jornadas Q1/Q2;
+a Lojinha mantém o fluxo de rascunho de benefício do CriativaMENTE junto com o radar, os filtros
+por missão e a campanha do Game. Os quatro arquivos continuam com alterações locais no checkout
+do CriativaMENTE; nenhum merge foi feito. A validação no navegador da jornada Q1/Q2 dessa frente
+segue pendente, assim como a composição conjunta dos dois diffs.
