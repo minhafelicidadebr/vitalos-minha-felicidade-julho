@@ -82,8 +82,14 @@ function WhyGame({ unit }: { unit: string }) {
               );
             })}
           </ol>
-          <fieldset className="space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3">
-            <legend className="px-1 font-semibold">A barra chegou a 100%. A oficina já aconteceu?</legend>
+          <div
+            role="radiogroup"
+            aria-labelledby={titleId + "-quiz"}
+            className="space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3"
+          >
+            <p id={titleId + "-quiz"} className="font-semibold">
+              A barra chegou a 100%. A oficina já aconteceu?
+            </p>
             {(
               [
                 ["sim", "Sim: alcançar a meta garante que a oficina já ocorreu."],
@@ -102,7 +108,7 @@ function WhyGame({ unit }: { unit: string }) {
                   ? "Ainda não. Meta alcançada, oferta confirmada e entrega comprovada são momentos diferentes."
                   : ""}
             </p>
-          </fieldset>
+          </div>
           <section className="space-y-2 rounded-xl border border-border p-3">
             <h3 className="flex items-center gap-2 font-semibold">
               <BookOpen aria-hidden className="size-4 text-primary" /> A ciência de fazer o bem

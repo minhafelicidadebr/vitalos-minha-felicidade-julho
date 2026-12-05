@@ -21,7 +21,21 @@ export function DestaquesCarrossel({ items, intervalMs = 7000 }: { items: Offer[
   const [paused, setPaused] = useState(true);
   const [hold, setHold] = useState(false);
   // Começa pausado (SSR e movimento reduzido); só liga o avanço no cliente sem redução.
-  useEffect(() => setPaused(prefersReducedMotion()), []);
+  // Se a pessoa ligar o movimento reduzido depois (sistema ou A11yProvider), o carrossel para.
+  useEffect(() => {
+    setPaused(prefersReducedMotion());
+    const stopIfReduced = () => {
+      if (prefersReducedMotion()) setPaused(true);
+    };
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    mq?.addEventListener?.("change", stopIfReduced);
+    const observer = new MutationObserver(stopIfReduced);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => {
+      mq?.removeEventListener?.("change", stopIfReduced);
+      observer.disconnect();
+    };
+  }, []);
   useEffect(() => {
     if (paused || hold || items.length < 2) return;
     const t = setInterval(() => setIndex((i) => (i + 1) % items.length), intervalMs);

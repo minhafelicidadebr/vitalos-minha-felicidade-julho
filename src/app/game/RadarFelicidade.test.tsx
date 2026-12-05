@@ -137,3 +137,18 @@ test("a explicação traz um caso por etapa, cada um com o seu limite", () => {
   for (const etapa of ["Mensurar", "Educar", "Transformar", "Evoluir"]) expect(within(dialog).getAllByText(etapa).length).toBeGreaterThan(0);
   expect(within(dialog).getAllByText(/^Limite:/).length).toBeGreaterThanOrEqual(4);
 });
+
+test("carrossel para quando o movimento reduzido é ligado durante a visita", async () => {
+  const { DestaquesCarrossel } = await import("./DestaquesCarrossel");
+  const { act } = await import("@testing-library/react");
+  render(<DestaquesCarrossel items={offers.slice(0, 3)} />);
+  const toggle = screen.getByRole("button", { name: /destaques$/ });
+  if (toggle.getAttribute("aria-label") === "Retomar destaques") fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-label")).toBe("Pausar destaques");
+  await act(async () => {
+    document.documentElement.classList.add("a11y-reduce-motion");
+    await new Promise((r) => setTimeout(r, 0));
+  });
+  expect(toggle.getAttribute("aria-label")).toBe("Retomar destaques");
+  document.documentElement.classList.remove("a11y-reduce-motion");
+});
