@@ -69,6 +69,17 @@ O candidato `bf53a2e` contém `cce671c` como ancestral. Seu delta após `cce671c
 alterações nos arquivos focados do Game. É uma base candidata para revisão empilhada; requer
 alinhamento entre as duas branches antes de qualquer PR. Não foi aberto PR nesta rodada.
 
+### Coordenação de composição
+
+Em 2026-12-05, a sessão responsável pelo CriativaMENTE confirmou que seu checkout está na
+branch `codex/academia-hero-ux`, HEAD `69935f0`, e mantém alterações locais em
+`src/routes/academia.tsx`, `src/routes/vitrine.tsx`, `src/app/academia/VitrineEditorial.tsx` e
+`src/app/academia/family-campaign-demo.ts`. Os commits do Game não foram integrados nesses
+arquivos. Próximo passo: aguardar a conclusão dessa frente ou preparar um candidato conjunto
+após registrar os dois diffs e acordar a base comum. A branch `integ/academia-composicao-2026-12-02`
+contém o candidato `bf53a2e`, ancestral de `cce671c`; permanece uma base plausível para revisão,
+sem PR ou integração nesta rodada.
+
 ### Suíte completa e classificação das falhas
 
 `bun test ./src`: 4.802 passaram e 27 falharam em 4.829 testes. As 27 falhas estão restritas
