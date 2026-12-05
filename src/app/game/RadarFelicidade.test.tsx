@@ -93,3 +93,47 @@ test("a busca encontra a oferta pelo título da missão, sem acento", () => {
   fireEvent.change(screen.getByLabelText("Buscar benefício"), { target: { value: "MUSICA" } });
   expect(screen.getByText("3 ofertas encontradas")).toBeTruthy();
 });
+
+test("carrossel: começa pausado, mostra 1 de 3, navega e alterna pausa", async () => {
+  const { DestaquesCarrossel } = await import("./DestaquesCarrossel");
+  render(<DestaquesCarrossel items={offers.slice(0, 3)} />);
+  const group = screen.getByRole("group", { name: "1 de 3" });
+  expect(within(group).getByRole("heading", { name: offers[0].title })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Próximo destaque" }));
+  expect(screen.getByRole("group", { name: "2 de 3" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Destaque anterior" }));
+  fireEvent.click(screen.getByRole("button", { name: "Destaque anterior" }));
+  expect(screen.getByRole("group", { name: "3 de 3" })).toBeTruthy();
+  const toggle = screen.getByRole("button", { name: /destaques$/ });
+  const before = toggle.getAttribute("aria-label");
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-label")).not.toBe(before);
+});
+
+test("Lojinha: filtro de natureza e carrossel só sem missão na URL", () => {
+  const { unmount } = render(<VitrineEditorial openCare={null} />);
+  expect(screen.getByRole("region", { name: "Destaques da Lojinha" })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Natureza"), { target: { value: "comunitario" } });
+  expect(screen.getByText("1 oferta encontrada")).toBeTruthy();
+  unmount();
+  render(<VitrineEditorial openCare={null} context={{ etapa: "educar", missao: "oficina-musica", de: "academia" }} />);
+  expect(screen.queryByRole("region", { name: "Destaques da Lojinha" })).toBeNull();
+});
+
+test("simulação do gestor resume FT concedido, FT da meta e custo de resgate", () => {
+  render(<VitrineEditorial openCare={null} />);
+  fireEvent.change(document.querySelector('input[name="pledge"]')!, { target: { value: "Registrar a entrega." } });
+  fireEvent.submit(document.querySelector('input[name="pledge"]')!.closest("form")!);
+  const summary = screen.getByRole("list", { name: "Resumo da recompensa simulada" });
+  expect(summary.textContent).toContain("FT concedido: 10 FT por participação.");
+  expect(summary.textContent).toContain("FT da meta: 300 FT coletivos");
+  expect(summary.textContent).toContain("ninguém gasta FT");
+});
+
+test("a explicação traz um caso por etapa, cada um com o seu limite", () => {
+  render(<RadarFelicidade state={{ kind: "ready", reading: gameCampaignDemo }} benefitCount={count} now={now} />);
+  fireEvent.click(screen.getByRole("button", { name: "Entender o Game da Felicidade" }));
+  const dialog = screen.getByRole("dialog");
+  for (const etapa of ["Mensurar", "Educar", "Transformar", "Evoluir"]) expect(within(dialog).getAllByText(etapa).length).toBeGreaterThan(0);
+  expect(within(dialog).getAllByText(/^Limite:/).length).toBeGreaterThanOrEqual(4);
+});

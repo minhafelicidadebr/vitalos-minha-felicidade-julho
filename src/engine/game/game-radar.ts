@@ -137,3 +137,40 @@ export function offersForMission<T extends MissionLinkedOffer>(
     return true;
   });
 }
+
+/**
+ * Simulação de recompensa do gestor. Três números que NÃO se confundem:
+ * - FT concedido: reconhecimento por participação de cada pessoa (nunca por desempenho);
+ * - FT da meta: soma coletiva que libera o benefício para o grupo;
+ * - custo de resgate: FT que uma pessoa usaria para escolher o benefício (0 = benefício coletivo).
+ * Só valida e descreve; não grava, não publica e não movimenta saldo.
+ */
+export interface RewardConfig {
+  grantedPerParticipation: number;
+  goal: number;
+  redemptionCost: number;
+}
+export type RewardCheck =
+  | { ok: true; lines: [string, string, string]; participationsToGoal: number }
+  | { ok: false; error: string };
+
+export function checkRewardConfig(c: RewardConfig): RewardCheck {
+  const whole = (n: number) => Number.isInteger(n) && n >= 0;
+  if (!whole(c.grantedPerParticipation) || c.grantedPerParticipation === 0)
+    return { ok: false, error: "Informe quantos FT cada participação concede (número inteiro maior que zero)." };
+  if (!whole(c.goal) || c.goal === 0)
+    return { ok: false, error: "Informe a meta coletiva em FT (número inteiro maior que zero)." };
+  if (!whole(c.redemptionCost))
+    return { ok: false, error: "O custo de resgate deve ser um número inteiro, zero ou maior." };
+  return {
+    ok: true,
+    participationsToGoal: Math.ceil(c.goal / c.grantedPerParticipation),
+    lines: [
+      `FT concedido: ${c.grantedPerParticipation} FT por participação.`,
+      `FT da meta: ${c.goal} FT coletivos liberam o benefício para o grupo.`,
+      c.redemptionCost === 0
+        ? "Custo de resgate: nenhum — benefício coletivo, ninguém gasta FT."
+        : `Custo de resgate: ${c.redemptionCost} FT por pessoa que escolher o benefício.`,
+    ],
+  };
+}

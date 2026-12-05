@@ -26,8 +26,21 @@ Academia → Radar de Educar → Lojinha filtrada → volta à Academia.
   isolado. Falha por tempo-limite (~1 s) só sob a carga da suíte completa.
 - `tsc --noEmit`: limpo.
 
-## Fora desta entrega (ondas seguintes)
+## Ondas 2–6 (segundo commit)
 
-Carrossel com pausa; filtro por natureza; configuração de recompensa do gestor;
-um caso por etapa (Mensurar/Transformar/Evoluir); fichas científicas adicionais;
-prova em 768/1440 px, leitor de tela e movimento reduzido.
+- **Carrossel de destaques** (`src/app/game/DestaquesCarrossel.tsx`): "1 de 3", anterior/próximo,
+  pausar/retomar; pausa com foco ou ponteiro; só aparece na Lojinha sem missão na URL.
+  Navegador: em 768 px avança sozinho sem movimento reduzido; pausado, fica parado por 8,5 s;
+  com movimento reduzido do A11yProvider começa pausado e não avança.
+- **Filtro "Natureza"** (categoria) junto de etapa, missão, busca e destino (quem recebe).
+- **Recompensa · simulação** no cadastro do gestor: FT concedido por participação, FT da meta
+  coletiva e custo de resgate, validados por `checkRewardConfig` (puro). Nada é gravado.
+- **Um caso por etapa** (Mensurar, Educar, Transformar, Evoluir), cada um com o seu limite, na
+  explicação do Game. Casos demonstrativos.
+- 768 e 1440 px: sem rolagem horizontal.
+- Testes focados: 19 verdes. Suíte: 4822 passam; as mesmas 4 falhas por tempo-limite do Q2.
+
+## Ainda não comprovado
+
+Leitor de tela real (apenas papéis e nomes acessíveis verificados por teste); fichas
+científicas além de Sailer et al. (2017) — não adicionadas para não inventar referências.

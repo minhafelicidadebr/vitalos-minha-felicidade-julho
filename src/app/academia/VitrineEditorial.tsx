@@ -3,7 +3,8 @@ import { ArrowDown, BookOpen, Gift, HeartHandshake, Info, X } from "lucide-react
 import { defineOffer, type OfferCategory } from "@/engine/vitrine/vitrine-offer-engine";
 import hero from "@/assets/vitrine-hero.jpg";
 import { familyCampaignDemo } from "./family-campaign-demo";
-import { STAGE_LABEL, type LojinhaSearch, type RadarStage } from "@/engine/game/game-radar";
+import { STAGE_LABEL, checkRewardConfig, type LojinhaSearch, type RadarStage } from "@/engine/game/game-radar";
+import { DestaquesCarrossel } from "@/app/game/DestaquesCarrossel";
 import {
   categories,
   destinations,
@@ -231,6 +232,7 @@ function OfferDraft({ onReview }: { onReview: (offer: Offer) => void }) {
   const [template, setTemplate] = useState(0);
   const [upload, setUpload] = useState("");
   const [error, setError] = useState("");
+  const [reward, setReward] = useState<string[] | null>(null);
   const example = offers[template];
   const prompt = `Fotografia editorial realista para o benefício “${example.title}”. Contexto brasileiro, luz natural acolhedora, enquadramento horizontal 16:9 com ponto focal central, sem texto, marcas ou poses publicitárias.`;
 
@@ -259,7 +261,17 @@ function OfferDraft({ onReview }: { onReview: (offer: Offer) => void }) {
       );
       return;
     }
+    const rc = checkRewardConfig({
+      grantedPerParticipation: Number(read("granted")),
+      goal: Number(read("goal")),
+      redemptionCost: Number(read("cost")),
+    });
+    if (!rc.ok) {
+      setError(rc.error);
+      return;
+    }
     setError("");
+    setReward(rc.lines);
     onReview({
       id: result.offer.id,
       title: result.offer.title,
@@ -439,6 +451,32 @@ function OfferDraft({ onReview }: { onReview: (offer: Offer) => void }) {
             }}
           />
         </label>
+        <fieldset className="grid gap-3 rounded-xl border border-border p-3 sm:col-span-2 sm:grid-cols-3">
+          <legend className="px-1 font-semibold">Recompensa · simulação</legend>
+          <label>
+            FT concedido por participação
+            <input className={field} name="granted" type="number" min={1} step={1} defaultValue={10} required />
+          </label>
+          <label>
+            FT da meta coletiva
+            <input className={field} name="goal" type="number" min={1} step={1} defaultValue={300} required />
+          </label>
+          <label>
+            Custo de resgate (FT por pessoa)
+            <input className={field} name="cost" type="number" min={0} step={1} defaultValue={0} required />
+          </label>
+          <p className="text-sm text-muted-foreground sm:col-span-3">
+            FT concedido reconhece participação; FT da meta é a soma do grupo; custo de resgate é o que
+            alguém usaria para escolher o benefício (0 = coletivo). Nada é gravado nem publicado.
+          </p>
+          {reward && (
+            <ul aria-label="Resumo da recompensa simulada" className="list-disc space-y-1 pl-5 text-sm sm:col-span-3">
+              {reward.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          )}
+        </fieldset>
         <details className="sm:col-span-2">
           <summary className="min-h-11 cursor-pointer py-2 font-semibold">
             Preparar prompt de imagem
@@ -485,6 +523,7 @@ export function VitrineEditorial({
     if (context.missao) catalogHeading.current?.focus();
   }, [context.missao]);
   const [query, setQuery] = useState("");
+  const [nature, setNature] = useState<OfferCategory | "">("");
   const [draft, setDraft] = useState<Offer | null>(null);
   const draftPreview = useRef<HTMLDivElement>(null);
   const normalize = (value: string) =>
@@ -495,6 +534,7 @@ export function VitrineEditorial({
   const visible = offers.filter(
     (offer) =>
       (!filter || offer.destination === filter) &&
+      (!nature || offer.category === nature) &&
       (!stage || offer.stages.includes(stage)) &&
       (!mission || offer.missions.includes(mission)) &&
       normalize(
@@ -505,11 +545,13 @@ export function VitrineEditorial({
     stage && STAGE_LABEL[stage],
     mission && missionTitles[mission],
     filter,
+    nature && categories[nature],
     query.trim() && `“${query.trim()}”`,
   ].filter(Boolean) as string[];
   function clear() {
     setQuery("");
     setFilter("");
+    setNature("");
     setStage("");
     setMission("");
     onClearContext?.();
@@ -565,6 +607,7 @@ export function VitrineEditorial({
       </header>
       {backLink}
       {radar}
+      {!context.missao && <DestaquesCarrossel items={offers.filter((o) => o.available).slice(0, 3)} />}
       {openCare}
       <section
         className="grid gap-4 rounded-2xl border border-primary/30 bg-card p-5 sm:grid-cols-2 sm:p-6"
@@ -610,7 +653,7 @@ export function VitrineEditorial({
         >
           {mission ? "Benefícios desta missão" : "Catálogo de demonstração"}
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <label className="grid gap-1 text-sm font-medium">
             Etapa do método
             <select
@@ -657,6 +700,21 @@ export function VitrineEditorial({
               <option value="">Todos os destinos</option>
               {destinations.map((destination) => (
                 <option key={destination}>{destination}</option>
+              ))}
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm font-medium">
+            Natureza
+            <select
+              className={field}
+              value={nature}
+              onChange={(event) => setNature(event.target.value as OfferCategory | "")}
+            >
+              <option value="">Todas as naturezas</option>
+              {Object.entries(categories).map(([key, value]) => (
+                <option key={key} value={key}>
+                  {value}
+                </option>
               ))}
             </select>
           </label>

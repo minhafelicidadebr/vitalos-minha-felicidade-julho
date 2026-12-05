@@ -82,3 +82,13 @@ test("benefícios da missão: distintos, disponíveis e ligados à missão", () 
   ];
   expect(offersForMission(offers, "m").map((o) => o.id)).toEqual(["a", "b"]);
 });
+
+test("recompensa do gestor separa FT concedido, FT da meta e custo de resgate", () => {
+  const { checkRewardConfig } = require("./game-radar") as typeof import("./game-radar");
+  const r = checkRewardConfig({ grantedPerParticipation: 10, goal: 300, redemptionCost: 0 });
+  expect(r.ok && r.participationsToGoal).toBe(30);
+  expect(r.ok && r.lines[2]).toContain("ninguém gasta FT");
+  expect(checkRewardConfig({ grantedPerParticipation: 0, goal: 300, redemptionCost: 0 }).ok).toBe(false);
+  expect(checkRewardConfig({ grantedPerParticipation: 10, goal: 300, redemptionCost: -5 }).ok).toBe(false);
+  expect(checkRewardConfig({ grantedPerParticipation: 1.5, goal: 300, redemptionCost: 0 }).ok).toBe(false);
+});

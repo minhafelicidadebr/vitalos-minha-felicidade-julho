@@ -12,6 +12,7 @@ import {
   unitLabel,
   type RadarState,
 } from "@/engine/game/game-radar";
+import { stageCaseDemos } from "@/mocks/game-campaign-demo";
 
 const button =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/45 px-3 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
@@ -126,6 +127,19 @@ function WhyGame({ unit }: { unit: string }) {
               percentual é arredondado para baixo. Abrir páginas ou voltar ao catálogo não soma nada. Seu saldo pessoal fica
               só no seu perfil.
             </p>
+          </details>
+          <details className="rounded-xl border border-border px-3">
+            <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">Um caso por etapa do método</summary>
+            <ul className="space-y-3 pb-3">
+              {stageCaseDemos.map((c) => (
+                <li key={c.stage}>
+                  <p className="font-semibold">{STAGE_LABEL[c.stage]}</p>
+                  <p>{c.caso}</p>
+                  <p className="text-muted-foreground">Limite: {c.limite}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="pb-3 text-muted-foreground">Casos demonstrativos, sem dados reais.</p>
           </details>
         </div>
       </dialog>
