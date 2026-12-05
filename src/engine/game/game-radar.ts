@@ -83,6 +83,28 @@ export function radarProgress(reading: CampaignReading): RadarProgress | null {
   return { percent, remaining, reached, label, remainingLabel };
 }
 
+/** Texto que mantém a leitura numérica e o estado da oferta/entrega coerentes. */
+export function radarCommitmentMessage(reading: CampaignReading, progress: RadarProgress): string {
+  if (reading.commitment === "meta_em_andamento") {
+    return progress.reached
+      ? "O alvo numérico foi alcançado; a campanha ainda registra a meta em andamento."
+      : progress.remainingLabel;
+  }
+  if (reading.commitment === "meta_alcancada") {
+    return progress.reached
+      ? "Meta alcançada. A oferta ainda não foi confirmada."
+      : "A campanha registra a meta alcançada, mas a leitura numérica está abaixo do alvo. A oferta ainda não foi confirmada.";
+  }
+  if (reading.commitment === "oferta_confirmada") {
+    return progress.reached
+      ? "Oferta confirmada. A entrega ainda aguarda comprovação."
+      : "Oferta confirmada; a leitura numérica está abaixo do alvo. A entrega ainda aguarda comprovação.";
+  }
+  return progress.reached
+    ? "Entrega comprovada."
+    : "Entrega comprovada; a leitura numérica está abaixo do alvo.";
+}
+
 export const COMMITMENT_LABEL: Record<RadarCommitment, string> = {
   meta_em_andamento: "Meta em andamento",
   meta_alcancada: "Meta alcançada · entrega ainda não confirmada",

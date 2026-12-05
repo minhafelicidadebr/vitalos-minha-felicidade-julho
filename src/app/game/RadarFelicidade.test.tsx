@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { afterEach, expect, mock, test } from "bun:test";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 // Link do roteador vira <a> com a URL que o roteador montaria (rota, busca e âncora).
@@ -151,4 +151,42 @@ test("carrossel para quando o movimento reduzido é ligado durante a visita", as
   });
   expect(toggle.getAttribute("aria-label")).toBe("Retomar destaques");
   document.documentElement.classList.remove("a11y-reduce-motion");
+});
+
+test("carrossel mantém a pausa enquanto foco ou ponteiro ainda estiver dentro", async () => {
+  const { DestaquesCarrossel } = await import("./DestaquesCarrossel");
+  render(<DestaquesCarrossel items={offers.slice(0, 3)} intervalMs={500} />);
+  const carousel = screen.getByRole("region", { name: "Destaques da Lojinha" });
+  const toggle = screen.getByRole("button", { name: /destaques$/ });
+  if (toggle.getAttribute("aria-label") === "Retomar destaques") fireEvent.click(toggle);
+
+  fireEvent.focus(screen.getByRole("button", { name: "Destaque anterior" }));
+  fireEvent.pointerEnter(carousel);
+  fireEvent.pointerLeave(carousel);
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+  expect(screen.getByRole("group", { name: "1 de 3" })).toBeTruthy();
+
+  fireEvent.pointerEnter(carousel);
+  fireEvent.blur(screen.getByRole("button", { name: "Destaque anterior" }), { relatedTarget: null });
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+  expect(screen.getByRole("group", { name: "1 de 3" })).toBeTruthy();
+});
+
+test("a microcopy do radar acompanha meta, oferta e entrega sem contradizer o número", async () => {
+  const { radarCommitmentMessage, radarProgress } = await import("@/engine/game/game-radar");
+  const progress = radarProgress(gameCampaignDemo)!;
+  const messages = [
+    radarCommitmentMessage({ ...gameCampaignDemo, commitment: "meta_em_andamento" }, progress),
+    radarCommitmentMessage({ ...gameCampaignDemo, commitment: "meta_alcancada" }, { ...progress, reached: true }),
+    radarCommitmentMessage({ ...gameCampaignDemo, commitment: "oferta_confirmada" }, { ...progress, reached: true }),
+    radarCommitmentMessage({ ...gameCampaignDemo, commitment: "entrega_comprovada" }, { ...progress, reached: true }),
+  ];
+  expect(messages[0]).toBe("Faltam 60 FT para alcançar a meta.");
+  expect(messages[1]).toContain("A oferta ainda não foi confirmada");
+  expect(messages[2]).toContain("Oferta confirmada");
+  expect(messages[2]).toContain("aguarda comprovação");
+  expect(messages[3]).toBe("Entrega comprovada.");
+
+  const belowTarget = { ...progress, reached: false };
+  expect(radarCommitmentMessage({ ...gameCampaignDemo, commitment: "entrega_comprovada" }, belowTarget)).toContain("abaixo do alvo");
 });

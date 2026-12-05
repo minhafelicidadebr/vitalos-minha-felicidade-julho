@@ -19,7 +19,9 @@ function prefersReducedMotion() {
 export function DestaquesCarrossel({ items, intervalMs = 7000 }: { items: Offer[]; intervalMs?: number }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(true);
-  const [hold, setHold] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const [pointerInside, setPointerInside] = useState(false);
+  const hold = focusWithin || pointerInside;
   // Começa pausado (SSR e movimento reduzido); só liga o avanço no cliente sem redução.
   // Se a pessoa ligar o movimento reduzido depois (sistema ou A11yProvider), o carrossel para.
   useEffect(() => {
@@ -49,10 +51,12 @@ export function DestaquesCarrossel({ items, intervalMs = 7000 }: { items: Offer[
       aria-roledescription="carrossel"
       aria-label="Destaques da Lojinha"
       className="overflow-hidden rounded-2xl border border-border bg-card"
-      onFocus={() => setHold(true)}
-      onBlur={() => setHold(false)}
-      onPointerEnter={() => setHold(true)}
-      onPointerLeave={() => setHold(false)}
+      onFocusCapture={() => setFocusWithin(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusWithin(false);
+      }}
+      onPointerEnter={() => setPointerInside(true)}
+      onPointerLeave={() => setPointerInside(false)}
     >
       <div aria-live={paused ? "polite" : "off"} className="grid sm:grid-cols-[1.1fr_1fr]">
         <img src={item.image} alt="" className="aspect-[16/9] w-full object-cover sm:aspect-auto sm:h-full" />

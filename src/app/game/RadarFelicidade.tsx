@@ -8,6 +8,7 @@ import {
   COMMITMENT_LABEL,
   STAGE_LABEL,
   isStale,
+  radarCommitmentMessage,
   radarProgress,
   unitLabel,
   type RadarState,
@@ -219,7 +220,7 @@ export function RadarFelicidade({
             className="block h-2.5 w-full accent-primary"
           />
           <p className="text-sm font-semibold">{progress.label}</p>
-          <p className="text-sm text-muted-foreground">{progress.remainingLabel}</p>
+          <p className="text-sm text-muted-foreground">{radarCommitmentMessage(reading, progress)}</p>
           <p className="text-xs text-muted-foreground">
             {reading.group} · {reading.period} · {stale ? "última leitura conhecida em " : "atualizado em "}
             <time dateTime={reading.updatedAt}>{updated}</time> · {COMMITMENT_LABEL[reading.commitment]}

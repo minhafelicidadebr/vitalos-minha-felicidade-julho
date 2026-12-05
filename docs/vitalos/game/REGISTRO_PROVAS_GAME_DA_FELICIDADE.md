@@ -44,3 +44,42 @@ Academia → Radar de Educar → Lojinha filtrada → volta à Academia.
 
 Leitor de tela real (apenas papéis e nomes acessíveis verificados por teste); fichas
 científicas além de Sailer et al. (2017) — não adicionadas para não inventar referências.
+
+## Rodada local de revisão (2026-12-05)
+
+Base verificada: `feat/game-felicidade` em `c20ef3c`; delta desta rodada registrado em commit
+local nesta branch, sem push. Os três commits anteriores do Game são `5e8e790`, `cdcc6ff` e
+`c20ef3c`, em sequência sobre `cce671c`.
+
+- Carrossel: foco e ponteiro agora são controlados separadamente. A rotação só fica livre
+  quando ambos saem; o teste cobre a saída de cada um enquanto o outro permanece ativo.
+- Radar: a frase acompanha meta em andamento, meta alcançada, oferta confirmada e entrega
+  comprovada. Se a leitura numérica divergir do estado do compromisso, a mensagem declara a
+  divergência em vez de afirmar que o alvo foi alcançado ou que falta alcançá-lo.
+- FT por participação, FT da meta coletiva e custo de resgate continuam separados e
+  demonstrativos. Nenhuma gravação ou saldo real é criado.
+- Validação local: 22 testes focados e `tsc --noEmit` passaram. Os testes verificam foco,
+  nomes e papéis acessíveis; teclado real e leitor de tela não foram testados nesta rodada.
+- A tentativa de inspeção visual local redirecionou `/vitrine` para `/entrar`; sem uma sessão
+  autorizada, 375 px e desktop permanecem pendentes nesta rodada. A inspeção anterior anotada
+  acima é evidência da rodada anterior, não deve ser atribuída a esta revisão.
+
+O candidato `bf53a2e` contém `cce671c` como ancestral. Seu delta após `cce671c` foi conferido:
+8 arquivos de documentação e scripts de integração local (530 inserções e 4 remoções), sem
+alterações nos arquivos focados do Game. É uma base candidata para revisão empilhada; requer
+alinhamento entre as duas branches antes de qualquer PR. Não foi aberto PR nesta rodada.
+
+### Suíte completa e classificação das falhas
+
+`bun test ./src`: 4.802 passaram e 27 falharam em 4.829 testes. As 27 falhas estão restritas
+a dois arquivos não alterados nesta rodada:
+
+- 4 testes de `src/features/guide/Q2DemoWalkthrough.test.tsx` expiram sob a carga da suíte,
+  como relatado antes. O mesmo arquivo passou isolado (8/8) nesta rodada.
+- 23 testes de `src/lib/env/environment-preflight.test.ts` falham inclusive isolados (23/34).
+  São falhas reproduzíveis no contexto local dos comandos de build e não envolvem os arquivos
+  do Game alterados aqui. São achados desta rodada, mas sem evidência de que tenham sido
+  introduzidos por esta branch.
+
+Nenhuma falha do Game apareceu na suíte. O typecheck encerrou sem erro. A composição visual a
+375 px e desktop segue pendente devido ao redirecionamento da prévia para o login institucional.
