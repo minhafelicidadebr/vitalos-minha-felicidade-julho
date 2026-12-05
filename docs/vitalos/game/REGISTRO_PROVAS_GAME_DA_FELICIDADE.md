@@ -94,3 +94,49 @@ a dois arquivos não alterados nesta rodada:
 
 Nenhuma falha do Game apareceu na suíte. O typecheck encerrou sem erro. A composição visual a
 375 px e desktop segue pendente devido ao redirecionamento da prévia para o login institucional.
+
+## Macro-onda local e aceite demonstrativo (2026-12-05)
+
+### Base e configuração da prévia
+
+- HEAD inicial confirmado: `16aa0ae` na branch `feat/game-felicidade`; após esta atualização,
+  a documentação registra o aceite desta onda em um commit local subsequente.
+- O preflight inicialmente recusou a configuração versionada porque as URLs eram remotas e
+  não havia `.env.local`. Foi criado um `.env.local` ignorado pelo Git, apenas para esta
+  máquina: `VITALOS_DB_TARGET=local`, endpoints Supabase em `127.0.0.1`, e origem do portão
+  demonstrativo limitada a `http://127.0.0.1:8097`. O verificador da sessão não foi registrado
+  neste documento.
+- `bun run preflight --runtime=local --db=local`: aprovado (`runtime=local`, `banco=local`,
+  `projeto=(local)`). `bun run dev:checked -- --host 127.0.0.1 --port 8097` subiu a prévia.
+  Não iniciei Supabase, não conectei a banco e não executei migrations nem seeds.
+- A sessão foi aberta pelo portão oficial da demonstração com dados fictícios; não foi feito
+  bypass da autenticação institucional. A aba local ficou aberta em `/vitrine#game-radar`.
+
+### Provas de aceite
+
+- Responsividade: navegador em 375 × 812 e 1440 × 900. O radar, o carrossel e os cards da
+  Lojinha couberam na tela; `documentElement.scrollWidth`/`body.scrollWidth` ficaram abaixo da
+  largura do viewport (sem rolagem horizontal).
+- Carrossel: três destaques e navegação manual confirmados. Ao ligar “Reduzir movimento” na
+  acessibilidade, o botão mudou para “Retomar destaques”; após 8,5 segundos o destaque permaneceu
+  no mesmo item. A preferência foi restaurada ao estado desligado ao final.
+- Teclado e foco: Enter ativou “Próximo destaque” e “Entender o Game”; o foco visível teve
+  outline `solid`. Escape fechou o diálogo e devolveu o foco a “Entender o Game da Felicidade”.
+- Leitura: a árvore de acessibilidade expôs estado demonstrativo, 240/300 FT coletivos (80%),
+  unidade e mensagem “Faltam 60 FT”; a explicação preservou o limite da fonte Sailer et al.
+  A recompensa simulada exibiu em itens separados 10 FT por participação, meta coletiva de
+  300 FT e custo de resgate 0. A revisão gerou um rascunho visível nesta visita; nada foi salvo.
+- Sem leitor de tela real nesta rodada. O console exibiu avisos de hidratação associados ao
+  atributo `cz-shortcut-listen` injetado no `<body>` pelo navegador; essa observação não foi
+  reproduzida em um navegador sem extensões e não foi atribuída aos componentes do Game.
+
+### Delta e encaixe
+
+O delta do Game nesta branch permanece: commits `5e8e790`, `cdcc6ff`, `c20ef3c`, `fe7d7b1` e
+`16aa0ae` (radar e Lojinha; correção de foco/ponteiro e microcopy; registro de coordenação).
+Os pontos de encaixe são `src/routes/academia.tsx`, `src/routes/vitrine.tsx`,
+`src/app/academia/VitrineEditorial.tsx` e `src/app/academia/family-campaign-demo.ts`; pertencem
+à rodada conjunta do CriativaMENTE e não foram integrados nesta branch. O checkout dessa frente
+continua com alterações locais, conforme a última coordenação. A integração deve ocorrer após
+concluir a composição e registrar ambos os diffs, tomando `cce671c` como ancestral comum e
+avaliando `bf53a2e` na branch `integ/academia-composicao-2026-12-02` como base candidata.
