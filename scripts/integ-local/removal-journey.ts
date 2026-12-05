@@ -196,9 +196,12 @@ for (const id of gamaUsers) {
   if (r.error) gamaErrs.push(r.error.message.slice(0, 80));
 }
 const authRefs = q("select count(*) from pg_constraint where contype = 'f' and confrelid = 'auth.users'::regclass and confdeltype in ('a', 'r');")[0];
-const gamaAuthLeft = (await Promise.all(gamaUsers.map(async (id) => !!(await admin.auth.admin.getUserById(id)).data?.user))).filter(Boolean).length;
+// O primeiro administrador é a conta que o convite imutável referencia; integrantes convidados depois (first-rh F10–F12) saem.
+const firstAdmin = (q(`select accepted_by from first_admin_invites where org_id = '${gama}' and accepted_by is not null;`)[0] ?? "").trim();
+const gamaLeft = (await Promise.all(gamaUsers.map(async (id) => ((await admin.auth.admin.getUserById(id)).data?.user ? id : null)))).filter(Boolean);
+const gamaAuthLeft = gamaLeft.length;
 console.log(`INFO A2b · chaves sem cascata que apontam para auth.users: ${authRefs} (inclui issued_by e accepted_by do convite imutável)`);
-check("A2", "aposentadoria: a conta de login do primeiro administrador NÃO sai (o convite imutável a referencia): resíduo esperado e identificável", gamaErrs.length === gamaUsers.length && gamaAuthLeft === gamaUsers.length, `contas que permaneceram: ${gamaAuthLeft}/${gamaUsers.length}; erro: ${gamaErrs[0] ?? "nenhum"}`);
+check("A2", "aposentadoria: a conta de login do primeiro administrador NÃO sai (o convite imutável a referencia): resíduo esperado e identificável", UUID.test(firstAdmin) && gamaErrs.length === 1 && gamaAuthLeft === 1 && gamaLeft[0] === firstAdmin, `contas que permaneceram: ${gamaAuthLeft}/${gamaUsers.length} (só o primeiro administrador: ${gamaLeft[0] === firstAdmin}); erro: ${gamaErrs[0] ?? "nenhum"}`);
 const gamaAfter = counts(gama, gamaWaves);
 const kept = Object.entries(gamaAfter).filter(([, n]) => n > 0).map(([k, n]) => `${k}=${n}`);
 check("A3", "aposentadoria: o que resta da organização é só o convite imutável (e a própria organização)", kept.length === 1 && kept[0].startsWith("first_admin_invites.org_id="), kept.join(", "));
