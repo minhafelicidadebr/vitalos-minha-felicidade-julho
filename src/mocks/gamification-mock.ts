@@ -6,7 +6,7 @@ export const GAMIFICATION_COPY = {
     "Responda uma onda, conclua uma aprendizagem ou contribua com a cultura. Nenhum ponto vem de score de bem-estar ou desempenho.",
   ledgerTitle: "Livro-razão de participação",
   ledgerNote:
-    "O registro guarda apenas o tipo da contribuição, a origem e o XP concedido. Nunca guarda respostas, humor, texto de kudos ou avaliação de desempenho.",
+    "O registro guarda apenas o tipo da contribuição, a origem e o FT concedido. Nunca guarda respostas, humor, texto de kudos ou avaliação de desempenho.",
   cappedNote:
-    "A ação foi registrada, mas o XP foi reduzido pelo teto ético. A evidência de participação continua válida.",
+    "A ação foi registrada, mas o FT foi reduzido pelo teto ético. A evidência de participação continua válida.",
 } as const;

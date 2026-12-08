@@ -1,0 +1,25 @@
+.challenge-sparks {
+  position: absolute;
+  inset: 0 0 auto auto;
+  color: var(--primary);
+  pointer-events: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .challenge-sparks {
+    animation: challenge-celebrate 850ms ease-out;
+  }
+  @keyframes challenge-celebrate {
+    0% {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+}

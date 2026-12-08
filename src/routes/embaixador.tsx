@@ -161,7 +161,7 @@ function EmbaixadorPage() {
 
         <CircleSection embassyId={mine.id} driverId={mine.driverId} />
 
-        {/* Missões do momento — derivadas do laço, XP ético */}
+        {/* Missões do momento — derivadas do laço, FT ético */}
         {live.missions.length > 0 && (
           <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
             <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
@@ -186,7 +186,7 @@ function EmbaixadorPage() {
                       </span>
                       <span className="min-w-0 flex-1 text-sm text-card-foreground">{m.title}</span>
                       <span className="shrink-0 text-sm font-semibold text-primary">
-                        {m.status === "completed" ? "Concluída" : `até +${m.xp} XP`}
+                        {m.status === "completed" ? "Concluída" : `até +${m.xp} FT`}
                       </span>
                     </Link>
                   </li>
@@ -207,7 +207,7 @@ function EmbaixadorPage() {
         </section>
 
         <p className="text-center text-xs text-muted-foreground">
-          XP e reconhecimento celebram contribuição à cultura — nunca desempenho, promoção ou
+          FT e reconhecimento celebram contribuição à cultura — nunca desempenho, promoção ou
           remuneração.
         </p>
       </div>

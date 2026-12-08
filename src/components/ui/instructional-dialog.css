@@ -1,0 +1,17 @@
+.vitalos-instructional-dialog {
+  box-shadow:
+    0 18px 56px #00140ea8,
+    0 0 0 1px #c9a22726;
+}
+
+.vitalos-instructional-dialog::backdrop {
+  background: #04120ed4;
+}
+
+.vitalos-instructional-dialog-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #87651e, #e5c370 44%, #b68d3f 78%, #87651e);
+}

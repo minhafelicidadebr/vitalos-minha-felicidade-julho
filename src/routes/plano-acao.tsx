@@ -16,6 +16,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { AppShell } from "@/app/shell/AppShell";
+import { CriativamenteActionPlan } from "@/app/criativamente/CriativamenteActionPlan";
 import { usePack } from "@/engine/pack";
 import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
 import { supabase } from "@/integrations/supabase/client";
@@ -1410,6 +1411,7 @@ function PlanoAcao() {
       </section>
 
       <div className="mx-auto max-w-6xl px-6 py-10">
+        <CriativamenteActionPlan />
         {isRealMode ? (
           <RealPlanSection
             orgLoading={orgLoading}
