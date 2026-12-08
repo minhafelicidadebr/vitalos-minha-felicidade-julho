@@ -86,7 +86,7 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
             <GraduationCap className="h-4 w-4 text-primary" aria-hidden />
             <p className="min-w-0 flex-1 font-medium text-card-foreground">Sua Academia</p>
             <div className="-my-2 -mr-2">
-              <ContextualHelp entry={HELP_COLABORADOR_ACADEMIA} size="sm" />
+              <ContextualHelp entry={HELP_COLABORADOR_ACADEMIA} roleId={org.role} size="sm" />
             </div>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -268,10 +268,10 @@ function HeroCard({
         )}
       </div>
 
-      {/* XP + Kudos stats */}
+      {/* FT + Kudos stats */}
       <div className="mt-4 flex flex-wrap gap-3">
-        <StatChip label="XP hoje" value={`${xpToday}/${dailyCap} XP`} />
-        <StatChip label="XP verificado" value={`${totalXp.toLocaleString("pt-BR")} XP`} />
+        <StatChip label="FT hoje" value={`${xpToday}/${dailyCap} FT`} />
+        <StatChip label="FT acumulado" value={`${totalXp.toLocaleString("pt-BR")} FT`} />
         <StatChip label="Evidências registradas" value={`${evidenceCount}`} />
         <StatChip label="Kudos para dar" value={`${kudoRemaining}/${kudoBudget}`} />
       </div>
@@ -300,7 +300,7 @@ const MOODS = [
 
 const AFFIRMATIONS = [
   "Obrigado por participar. O ledger registrou a ação, não como você se sentiu.",
-  "Check-in registrado. O conteúdo permanece fora da economia de XP.",
+  "Check-in registrado. O conteúdo permanece fora da economia de FT.",
   "Feito. A participação conta; a resposta individual não fica no livro-razão.",
 ];
 
@@ -342,12 +342,12 @@ function CheckInCard({
         <div>
           <p className="font-medium text-card-foreground">Check-in 30s</p>
           <p className="text-xs text-muted-foreground">
-            Como você está chegando hoje? (anônimo, +15 XP)
+            Como você está chegando hoje? (anônimo, +15 FT)
           </p>
         </div>
         {submitted && (
           <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900/40 dark:text-green-300">
-            {awardedXp !== null && awardedXp > 0 ? `+${awardedXp} XP` : "Registrado"}
+            {awardedXp !== null && awardedXp > 0 ? `+${awardedXp} FT` : "Registrado"}
           </span>
         )}
       </div>
@@ -409,7 +409,7 @@ function PulseInviteCard({ completed }: { completed: boolean }) {
           <p className="text-xs text-muted-foreground">
             {completed
               ? "Participação registrada · respostas permanecem anônimas"
-              : "3 perguntas · 60 segundos · anônimo · XP pela participação"}
+              : "3 perguntas · 60 segundos · anônimo · FT pela participação"}
           </p>
         </div>
       </div>
@@ -566,7 +566,7 @@ function MissionRow({ mission }: { mission: LiveMission }) {
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center gap-2">
             <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${bg}`}>{label}</span>
-            <span className="text-xs text-muted-foreground">até +{mission.xp} XP</span>
+            <span className="text-xs text-muted-foreground">até +{mission.xp} FT</span>
           </div>
           <p className="text-sm text-card-foreground">{mission.title}</p>
         </div>
@@ -894,7 +894,7 @@ function QuickLinksCard() {
         </span>
         <p className="text-sm font-medium text-card-foreground">Economia ética</p>
         <p className="text-xs text-muted-foreground">
-          Missões, XP verificado, conquistas e livro-razão.
+          Missões, pontos FT, conquistas e histórico.
         </p>
       </Link>
     </motion.div>

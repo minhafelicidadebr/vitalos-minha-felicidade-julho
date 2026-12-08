@@ -89,7 +89,7 @@ function MissionsPage() {
               As regras éticas do pack não puderam ser carregadas.
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Nenhum XP foi presumido. Recarregue o pack para tentar novamente.
+              Nenhum FT foi presumido. Recarregue o pack para tentar novamente.
             </p>
             <button
               type="button"
@@ -145,12 +145,12 @@ function MissionsPage() {
               </h1>
               <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
                 Missões nascem do ciclo real do VitalOS™. O livro-razão registra somente ações
-                concluídas e aplica limites anti-gaming antes de conceder XP.
+                concluídas e aplica limites anti-gaming antes de conceder FT.
               </p>
             </div>
             <div className="rounded-2xl border border-border/60 bg-card/75 p-4 backdrop-blur">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>XP hoje</span>
+                <span>FT hoje</span>
                 <span className="font-semibold tabular-nums text-foreground">
                   {live.summary.xpToday}/{live.rules.xpDailyCap}
                 </span>
@@ -168,7 +168,7 @@ function MissionsPage() {
         <section className="grid gap-3 sm:grid-cols-3">
           <MetricCard
             icon={Gauge}
-            value={`${live.summary.totalXp} XP`}
+            value={`${live.summary.totalXp} FT`}
             label="progresso verificado"
           />
           <MetricCard
@@ -319,7 +319,7 @@ function MissionCard({
           ? "Evidência registrada"
           : mission.status === "in_progress"
             ? `${mission.progressPct}% concluída`
-            : `até +${mission.xp} XP pela conclusão`}
+            : `até +${mission.xp} FT pela conclusão`}
       </p>
       {mission.axis === "transformar" && !completed && (
         <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
@@ -397,7 +397,7 @@ function Ledger({ events }: { events: ParticipationLedgerEvent[] }) {
                 <p className="text-[11px] text-muted-foreground">{event.occurredOn}</p>
               </div>
               <span className="shrink-0 text-sm font-semibold tabular-nums text-primary">
-                +{event.xpAwarded} XP
+                +{event.xpAwarded} FT
               </span>
             </li>
           ))}

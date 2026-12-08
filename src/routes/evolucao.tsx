@@ -12,6 +12,7 @@ import {
   Tooltip as RechartsTooltip,
 } from "recharts";
 import { AppShell } from "@/app/shell/AppShell";
+import { CriativamenteFollowUp } from "@/app/criativamente/CriativamenteFollowUp";
 import { usePack } from "@/engine/pack";
 import { calculateIVO } from "@/engine/index/ivo-engine";
 import { buildTrend, type TrendPoint, type LensTrend } from "@/engine/trend/trend-engine";
@@ -51,6 +52,7 @@ function EvolucaoPage() {
   if (!trend || trend.lastIvo === null) {
     return (
       <AppShell>
+        <div className="mx-auto max-w-4xl px-4"><CriativamenteFollowUp /></div>
         <div className="flex min-h-[50vh] items-center justify-center">
           <p className="animate-pulse text-muted-foreground">Traçando a curva…</p>
         </div>
@@ -64,6 +66,7 @@ function EvolucaoPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+        <CriativamenteFollowUp />
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
