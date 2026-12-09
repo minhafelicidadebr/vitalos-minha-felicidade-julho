@@ -8,6 +8,8 @@ import {
 import type { Onda1RoleView } from "@/domain/nr1/q1-onda1-audience";
 import { ONDA1_COPY, coverageCellText, sentinelDisclosureText } from "@/domain/nr1/q1-onda1-copy";
 import { Q1FormativeFeedback } from "./Q1FormativeFeedback";
+import { HazardsManagementPanel, HazardsSstPanel, HrCyclePanel, type HazardSubmit } from "./Q1Onda2Panels";
+import { feedbackRoleFor } from "@/domain/nr1/q1-onda1-audience";
 
 export type Onda1Status = "loading" | "error" | "denied" | "ready";
 
@@ -20,11 +22,13 @@ export function Q1Onda1Workspace({
   view,
   message,
   onRetry,
+  onHazard,
 }: {
   status: Onda1Status;
   view: Onda1RoleView | null;
   message?: string;
   onRetry?: () => void;
+  onHazard?: HazardSubmit;
 }) {
   if (status === "loading") return <p role="status">{ONDA1_COPY.loading}</p>;
   if (status === "denied") return <p role="alert">{message ?? ONDA1_COPY.denied}</p>;
@@ -41,17 +45,20 @@ export function Q1Onda1Workspace({
     );
   if ((view.coverage && view.coverage.recortes.length === 0) || (view.inventory && view.inventory.groups.length === 0))
     return <p>{ONDA1_COPY.empty}</p>;
-  return <Ready view={view} />;
+  return <Ready view={view} onHazard={onHazard} />;
 }
 
-function Ready({ view }: { view: Onda1RoleView }) {
+function Ready({ view, onHazard }: { view: Onda1RoleView; onHazard?: HazardSubmit }) {
   const label = (g: string) => view.groupLabel?.[g] ?? g;
   const inv = view.inventory;
   const factorLabel = new Map(MTE_FACTORS_DRAFT.map((f) => [f.id, f.label]));
 
   return (
     <div className="min-w-0 space-y-6" data-audience={view.audience}>
-      <Q1FormativeFeedback projection={view.feedback} lockedRole={view.audience} />
+      {view.hrCycle && <HrCyclePanel cycle={view.hrCycle} />}
+      {view.feedback && feedbackRoleFor(view.audience) && (
+        <Q1FormativeFeedback projection={view.feedback} lockedRole={feedbackRoleFor(view.audience)!} />
+      )}
 
       {view.coverage && (
         <section aria-labelledby="cob-t" className="min-w-0 space-y-2">
@@ -70,6 +77,19 @@ function Ready({ view }: { view: Onda1RoleView }) {
             </li>
           </ul>
         </section>
+      )}
+
+      {view.hazardsManagement && (
+        <HazardsManagementPanel
+          hazards={view.hazardsManagement}
+          label={label}
+          groupIds={Object.keys(view.groupLabel ?? {})}
+          onSubmit={onHazard}
+        />
+      )}
+
+      {view.hazardsSst && (
+        <HazardsSstPanel hazards={view.hazardsSst} label={label} groupIds={view.declaredGroups ?? []} onSubmit={onHazard} />
       )}
 
       {inv && (

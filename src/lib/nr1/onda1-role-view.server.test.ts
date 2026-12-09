@@ -1,12 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { onda1RoleViewSchema } from "@/lib/api/onda1-role-view.functions";
 import { loadOnda1RoleView, type Onda1RoleViewDeps } from "./onda1-role-view.server";
+import { TOKEN, depsFor, newWorld } from "./q1-access.test-support";
 
-const member = (role: string): Onda1RoleViewDeps => ({
-  identityState: () => "cloud",
-  resolveMember: async () => ({ ok: true, membership: { userId: "u1", orgId: "o1", role } }),
-});
-const TOKEN = "token-sintetico-123";
+const WHO: Record<string, string> = { COLABORADOR: "colab", LIDER_EQUIPE: "lider", RH_ADMIN: "rh", SST_PROFISSIONAL: "sst" };
+const member = (role: string): Onda1RoleViewDeps => depsFor(newWorld(), WHO[role] ?? "cipa");
 
 async function viewOf(role: string, scenario?: "base" | "diferenca") {
   const out = await loadOnda1RoleView({ accessToken: TOKEN, scenario }, member(role));
@@ -41,8 +39,8 @@ describe("Onda 1 · visão por papel montada no servidor", () => {
     expect(invalid).toMatchObject({ ok: false, category: "unauthenticated" });
   });
 
-  test("papel fora dos três do GRO (RH_ADMIN) não abre o rascunho", async () => {
-    const out = await loadOnda1RoleView({ accessToken: TOKEN }, member("RH_ADMIN"));
+  test("perfil sem visão definida (CIPA) não abre o rascunho: nenhuma permissão nova", async () => {
+    const out = await loadOnda1RoleView({ accessToken: TOKEN }, member("CIPA_MEMBRO"));
     expect(out).toMatchObject({ ok: false, category: "forbidden" });
   });
 
@@ -58,7 +56,7 @@ describe("Onda 1 · visão por papel montada no servidor", () => {
     const v = await viewOf("COLABORADOR", "diferenca");
     expect(v.audience).toBe("trabalhador");
     expect(v.sections).toEqual(["devolutiva"]);
-    expect(Object.keys(v).sort()).toEqual(["audience", "feedback", "sections"]);
+    expect(Object.keys(v).sort()).toEqual(["audience", "cycleKey", "feedback", "sections"]);
     expectNoCounts(v);
   });
 
@@ -78,7 +76,7 @@ describe("Onda 1 · visão por papel montada no servidor", () => {
 
   test("SST · base: A aciona, B sem sinal, C protegido sem dizer se houve relato, total dedutível", async () => {
     const v = await viewOf("SST_PROFISSIONAL");
-    expect(v.sections).toEqual(["devolutiva", "adesao", "inventario", "fatores", "triagem", "criterios"]);
+    expect(v.sections).toEqual(["devolutiva", "adesao", "inventario", "fatores", "perigos_sst", "triagem", "criterios"]);
     expect(v.inventory!.draft.factors.length).toBe(13 * 3);
     const r = v.sentinel!.result!;
     if (r.status !== "computed") throw new Error("esperava computado");
@@ -106,7 +104,7 @@ describe("Onda 1 · visão por papel montada no servidor", () => {
   });
 
   test("o cliente não escolhe papel, organização nem seção", () => {
-    for (const extra of [{ role: "SST_PROFISSIONAL" }, { orgId: "o2" }, { sections: ["triagem"] }, { audience: "sst" }])
+    for (const extra of [{ role: "SST_PROFISSIONAL" }, { orgId: "o2" }, { sections: ["triagem"] }, { audience: "sst_designado" }, { designated: true }, { cycle: "2027-T5" }])
       expect(onda1RoleViewSchema.safeParse({ accessToken: TOKEN, ...extra }).success).toBe(false);
     expect(onda1RoleViewSchema.safeParse({ accessToken: TOKEN, scenario: "diferenca" }).success).toBe(true);
   });

@@ -6,14 +6,13 @@ import { syntheticQ1FeedbackExamples } from "@/domain/survey/q1-synthetic-feedba
 import { loadOnda1RoleView } from "@/lib/nr1/onda1-role-view.server";
 import { Q1FormativeFeedback } from "./Q1FormativeFeedback";
 import { Q1Onda1Workspace } from "./Q1Onda1Workspace";
+import { TOKEN, depsFor, newWorld } from "@/lib/nr1/q1-access.test-support";
 
 afterEach(cleanup);
 
 async function viewAs(role: string, scenario?: "base" | "diferenca"): Promise<Onda1RoleView> {
-  const out = await loadOnda1RoleView(
-    { accessToken: "token-sintetico-123", scenario },
-    { identityState: () => "cloud", resolveMember: async () => ({ ok: true, membership: { userId: "u", orgId: "o", role } }) },
-  );
+  const who = ({ COLABORADOR: "colab", LIDER_EQUIPE: "lider", RH_ADMIN: "rh", SST_PROFISSIONAL: "sst" } as Record<string, string>)[role]!;
+  const out = await loadOnda1RoleView({ accessToken: TOKEN, scenario }, depsFor(newWorld(), who));
   if (!out.ok) throw new Error(out.error);
   return out.view;
 }

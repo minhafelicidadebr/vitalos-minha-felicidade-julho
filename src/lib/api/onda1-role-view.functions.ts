@@ -7,6 +7,7 @@ import { z } from "zod";
 export const onda1RoleViewSchema = z
   .object({
     accessToken: z.string().min(10).optional(),
+    cycle: z.string().regex(/^(20[0-9]{2}|2100)-T[1-4]$/).optional(),
     scenario: z.enum(["base", "diferenca"]).optional(),
   })
   .strict();

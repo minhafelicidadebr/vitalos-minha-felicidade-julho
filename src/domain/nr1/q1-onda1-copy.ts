@@ -68,3 +68,115 @@ export function sentinelDisclosureText(d: SentinelDisclosure): string {
       return "Sem relato para triagem nesta coleta sintética";
   }
 }
+
+// ─── Onda 2 · RH, registro de perigos, recusas ───────────────────────────────
+export const ONDA2_COPY = {
+  cycleTitle: "Ciclo do Q1",
+  cycleReference: (cycle: string, date: string) =>
+    `Ciclo ${cycle}. Marcos e comunicado são do cenário de demonstração, com data de referência ${date}; a designação do SST e os perigos vêm do registro da organização.`,
+  currentStage: "Etapa atual",
+  deadlinesTitle: "Prazos",
+  pendingTitle: "Pendências",
+  noPending: "Nenhuma pendência neste ciclo.",
+  hrNever:
+    "O RH acompanha o processo. Não vê respostas individuais, contagens por grupo, a triagem protegida, quem relatou nem grupos com menos de 5 respostas.",
+  hazardsTitle: "Perigos da organização (fora da lista do guia)",
+  hazardsNote:
+    "Perigos próprios da organização, revisados pelo SST designado. Só o que ele validou entra no inventário. Sem autor e sem ranking.",
+  hazardsEmpty: "Nenhum perigo proposto neste ciclo.",
+  protectedGroupMarker: "um grupo protegido",
+  proposeTitle: "Propor um perigo",
+  proposeHint: "Descreva a condição de trabalho, não pessoas. Não escreva nomes, e-mails, CPF, telefone ou matrícula.",
+  submit: "Enviar proposta",
+  sent: "Registro atualizado.",
+  sstQueueTitle: "Revisão do SST designado",
+  startReview: "Iniciar revisão",
+  validate: "Validar",
+  reject: "Recusar",
+  archive: "Arquivar",
+  rationale: "Justificativa (mínimo 10 caracteres)",
+  evidence: "Evidência (referência à preparação ou ao registro)",
+} as const;
+
+export const STAGE_LABEL = {
+  preparacao: "Preparação",
+  revisao_tecnica: "Revisão técnica pelo SST",
+  coleta: "Coleta",
+  inventario: "Inventário",
+  plano_acao: "Plano de ação",
+  devolutiva: "Devolutiva",
+  concluido: "Ciclo concluído",
+} as const;
+
+export const MILESTONE_STATUS_LABEL = {
+  concluido: "Concluído",
+  no_prazo: "No prazo",
+  vence_em_breve: "Vence em breve",
+  atrasado: "Atrasado",
+} as const;
+
+export function pendingText(p: { id: string; count: number | null; stage: string | null }): string {
+  switch (p.id) {
+    case "designar_sst":
+      return "Designar o SST que fará a revisão técnica deste ciclo (pedido à plataforma).";
+    case "publicar_comunicado":
+      return "Publicar o comunicado do ciclo aos trabalhadores.";
+    case "etapa_atrasada":
+      return `${STAGE_LABEL[p.stage as keyof typeof STAGE_LABEL] ?? p.stage}: prazo vencido há ${p.count} dia(s).`;
+    case "perigos_aguardando_revisao":
+      return `${p.count} perigo(s) proposto(s) aguardando o SST designado iniciar a revisão.`;
+    case "perigos_em_revisao":
+      return `${p.count} perigo(s) em revisão pelo SST designado.`;
+    case "coleta_real_bloqueada":
+      return "Coleta real do Q1 bloqueada até aceite separado. Este ciclo é de demonstração.";
+    default:
+      return p.id;
+  }
+}
+
+export const HAZARD_STATE_LABEL = {
+  proposto: "Proposto",
+  em_revisao: "Em revisão",
+  validado: "Validado pelo SST",
+  recusado: "Recusado pelo SST",
+  arquivado: "Arquivado",
+} as const;
+
+export const HAZARD_ORIGIN_LABEL = {
+  observacao_trabalho: "Observação do trabalho",
+  escuta_coletiva: "Escuta coletiva",
+  documento: "Documento",
+  relato_canal: "Relato pelo canal",
+} as const;
+
+export const HAZARD_ACTOR_LABEL = {
+  rh: "RH",
+  lideranca: "Liderança",
+  sst_designado: "SST designado",
+  sst_nao_designado: "SST",
+  trabalhador: "Trabalhador",
+  escuta_coletiva: "Escuta coletiva (sem autor)",
+} as const;
+
+export const HAZARD_REFUSAL_TEXT: Record<string, string> = {
+  role_not_allowed: "O seu papel não pode fazer isso neste registro.",
+  not_designated: "Só o SST designado para este ciclo pode fazer isso.",
+  origin_not_allowed: "Essa origem não está disponível para o seu papel.",
+  duplicate_catalog: "Esse perigo já está na lista do guia do MTE; use o quadro de fatores.",
+  duplicate_hazard: "Já existe um perigo ativo com esse nome neste ciclo.",
+  personal_data: "Retire nomes, e-mails, CPF, telefone ou matrícula do texto.",
+  invalid_content: "Confira os campos: nome de 3 a 120 caracteres, descrição de 10 a 1500 e ao menos um grupo.",
+  unknown_group: "Escolha grupos declarados na preparação.",
+  unknown_hazard: "Perigo não encontrado neste ciclo.",
+  invalid_transition: "Essa mudança de estado não é permitida agora.",
+  stale_version: "O registro mudou enquanto você editava. Recarregue e tente de novo.",
+  stale: "O registro mudou enquanto você editava. Recarregue e tente de novo.",
+  evidence_required: "Para validar, registre a evidência na proposta.",
+  rationale_required: "Escreva uma justificativa de 10 a 1500 caracteres.",
+  corrupted: "O registro está inconsistente; nada foi gravado.",
+  forbidden: "Ação não permitida.",
+  backend: "Não foi possível gravar agora. Tente novamente.",
+  unavailable: "Não há backend autenticado neste ambiente.",
+  unauthenticated: "Entre novamente.",
+  module_disabled: "O módulo Q1 não está habilitado.",
+};

@@ -1,16 +1,22 @@
-// Onda 1 NR-1 · visão do rascunho SINTÉTICO por papel, montada no SERVIDOR.
+// Onda 1/2 NR-1 · visão do rascunho por papel, montada no SERVIDOR.
 //
-// O papel vem do perfil da sessão (nunca do cliente) e decide quais seções são montadas: o que o
-// papel não vê nem chega à resposta. Adesão e inventário saem já calculados (supressão direta e
-// por diferença aplicadas aqui), sem contagens de respostas nem quadro. A triagem protegida roda
-// só para o SST, com o contrato SINTÉTICO sobre a população sintética das fixtures; o contrato
-// real continua desligado. Nenhuma leitura de banco além do perfil; a coleta real segue bloqueada.
+// Acesso por organização, ciclo e designação (`authorizeQ1Access`): o papel decide quais seções
+// são montadas e o que o papel não vê nem chega à resposta. Adesão e inventário saem calculados
+// (supressão direta e por diferença aplicadas aqui), sem contagens de respostas nem quadro. A
+// triagem protegida roda só para o SST DESIGNADO, com o contrato SINTÉTICO; o contrato real segue
+// desligado. O registro de perigos vem do banco (somente-acréscimo). Antes de sair, a resposta
+// passa pela barreira `payloadViolations` (lista exata de chaves do papel). Coleta real bloqueada.
 
 import { computeCoverage } from "@/engine/nr1/coverage-engine";
 import { buildInventoryDraft } from "@/engine/nr1/inventory-draft-engine";
 import { SENTINEL_CONFIG_SYNTHETIC_V1 } from "@/engine/nr1/sentinel-triage-engine";
 import { MTE_FACTORS_DRAFT } from "@/domain/nr1/mte-factors.draft";
-import { ONDA1_SECTIONS, onda1AudienceFor, type Onda1RoleView } from "@/domain/nr1/q1-onda1-audience";
+import {
+  ONDA1_SECTIONS,
+  feedbackRoleFor,
+  payloadViolations,
+  type Onda1RoleView,
+} from "@/domain/nr1/q1-onda1-audience";
 export type { Onda1RoleView };
 import {
   ONDA1_COVERAGE,
@@ -20,61 +26,84 @@ import {
   ONDA1_GROUP_LABEL,
   ONDA1_REVIEWS,
   ONDA1_SENTINEL_PARTITIONS,
+  ONDA2_CYCLE_KEY,
+  ONDA2_MILESTONES,
+  ONDA2_NOTICE_PUBLISHED,
+  ONDA2_REFERENCE_DATE,
   onda1SentinelPopulation,
   type Onda1SentinelScenario,
 } from "@/domain/nr1/q1-nr1-onda1.fixtures";
 import { syntheticQ1FeedbackExamples } from "@/domain/survey/q1-synthetic-feedback";
 import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
-import type { MembershipResult } from "@/lib/auth/authorize.server";
+import { hazardStateCounts, projectHazardsForManagement } from "@/engine/nr1/hazard-register-engine";
+import { buildHrCycleView } from "@/engine/nr1/hr-cycle-engine";
+import { authorizeQ1Access, type Q1AccessDeps, type Q1AccessRefusal } from "./q1-access.server";
+import { readHazardRegister, type HazardStore } from "./hazard-register.server";
 import { runSentinelTriage } from "./sentinel-triage.server";
 
 export type Onda1RoleViewOutcome =
   | { ok: true; view: Onda1RoleView }
-  | { ok: false; category: "unavailable" | "unauthenticated" | "forbidden" | "backend"; error: string };
+  | { ok: false; category: Q1AccessRefusal | "corrupted"; error: string };
 
-export interface Onda1RoleViewDeps {
-  identityState?: () => string;
-  resolveMember?: (accessToken: string) => Promise<MembershipResult>;
+export interface Onda1RoleViewDeps extends Q1AccessDeps {
+  hazardStore?: HazardStore;
 }
 
 export async function loadOnda1RoleView(
-  input: { accessToken?: string; scenario?: Onda1SentinelScenario },
+  input: { accessToken?: string; cycle?: string; scenario?: Onda1SentinelScenario },
   deps: Onda1RoleViewDeps = {},
 ): Promise<Onda1RoleViewOutcome> {
-  // Import tardio: o módulo fica testável sem ambiente configurado.
-  const state = deps.identityState
-    ? deps.identityState()
-    : (await import("@/lib/identity/identity-boundary.server")).readIdentityBoundaryStatus().state;
-  if (state !== "cloud")
-    return { ok: false, category: "unavailable", error: "Não há backend autenticado neste ambiente. Nada foi montado." };
-  if (!input.accessToken)
-    return { ok: false, category: "unauthenticated", error: "Entre com a sua conta para ver o rascunho do seu papel." };
-
-  let member: MembershipResult;
-  try {
-    member = await (deps.resolveMember ?? (await import("@/lib/auth/authorize.server")).resolveOrgMembership)(input.accessToken);
-  } catch {
-    return { ok: false, category: "backend", error: "Não foi possível validar a sessão agora. Nada foi montado." };
-  }
-  if (!member.ok)
-    return member.reason === "invalid_session"
-      ? { ok: false, category: "unauthenticated", error: "Sessão inválida ou expirada. Entre novamente." }
-      : { ok: false, category: "forbidden", error: "Esta conta não está vinculada a uma organização." };
-
-  const audience = onda1AudienceFor(member.membership.role);
-  if (!audience)
-    return {
-      ok: false,
-      category: "forbidden",
-      error: "Este rascunho é aberto a trabalhador, liderança e SST. O seu papel ainda não tem visão definida aqui.",
-    };
+  const access = await authorizeQ1Access({ accessToken: input.accessToken, cycleKey: input.cycle ?? ONDA2_CYCLE_KEY }, deps);
+  if (!access.ok) return access;
+  const { audience, cycleKey } = access;
 
   const sections = [...ONDA1_SECTIONS[audience]];
-  const view: Onda1RoleView = { audience, sections, feedback: syntheticQ1FeedbackExamples.available };
+  const view: Onda1RoleView = { audience, cycleKey, sections };
+  if (feedbackRoleFor(audience)) view.feedback = syntheticQ1FeedbackExamples.available;
+
+  const coverage = computeCoverage(ONDA1_COVERAGE);
+  // Grupos protegidos (n < 5 ou por diferença) nunca são nomeados fora do SST designado.
+  const protectedGroups = new Set(coverage.recortes.filter((r) => r.cell.state === "protected").map((r) => r.key));
   if (sections.includes("adesao")) {
+    // Rótulos dos grupos declarados (não são dado sensível); a proteção é sobre números e origem de relato.
     view.groupLabel = { ...ONDA1_GROUP_LABEL };
-    view.coverage = computeCoverage(ONDA1_COVERAGE);
+    view.coverage = coverage;
   }
+
+  if (sections.includes("perigos_gestao") || sections.includes("perigos_sst") || sections.includes("ciclo")) {
+    const register = await readHazardRegister(access, deps.hazardStore);
+    if (!register.ok)
+      return register.reason === "corrupted"
+        ? { ok: false, category: "corrupted", error: "O registro de perigos está inconsistente. Nada foi mostrado; acione o suporte." }
+        : { ok: false, category: "backend", error: "O registro de perigos não pôde ser lido agora. Nada foi mostrado." };
+    if (sections.includes("perigos_gestao")) view.hazardsManagement = projectHazardsForManagement(register.state, protectedGroups);
+    if (sections.includes("perigos_sst")) {
+      view.hazardsSst = register.state.hazards;
+      view.declaredGroups = ONDA1_GROUPS.map((g) => g.groupId);
+    }
+    if (sections.includes("ciclo")) {
+      let designated: boolean;
+      try {
+        designated = (await (deps.designatedReviewer ?? defaultReviewer)(access.orgId, cycleKey)) !== null;
+      } catch {
+        return { ok: false, category: "backend", error: "O estado do ciclo não pôde ser lido agora." };
+      }
+      view.hrCycle = {
+        ...buildHrCycleView({
+          cycleKey,
+          today: ONDA2_REFERENCE_DATE,
+          milestones: ONDA2_MILESTONES,
+          sstDesignated: designated,
+          noticePublished: ONDA2_NOTICE_PUBLISHED,
+          collection: "bloqueada",
+          hazardCounts: hazardStateCounts(register.state),
+        }),
+        referenceDate: ONDA2_REFERENCE_DATE,
+        synthetic: true,
+      };
+    }
+  }
+
   if (sections.includes("inventario")) {
     view.inventory = {
       draft: buildInventoryDraft({
@@ -104,6 +133,15 @@ export async function loadOnda1RoleView(
     if (!run.ok) return { ok: false, category: "backend", error: "A triagem sintética não pôde ser montada agora." };
     view.sentinel = { scenario, publication: run.publication, result: run.result };
   }
-  // Projeção explícita: só dados serializáveis e já agregados atravessam a fronteira.
-  return { ok: true, view: JSON.parse(JSON.stringify(view)) as Onda1RoleView };
+  // Projeção explícita + barreira de contrato: chave fora da lista do papel = nada sai.
+  const out = JSON.parse(JSON.stringify(view)) as Onda1RoleView;
+  if (payloadViolations(audience, out).length > 0)
+    return { ok: false, category: "backend", error: "A resposta violou o contrato de acesso e foi bloqueada." };
+  return { ok: true, view: out };
+}
+
+async function defaultReviewer(orgId: string, cycleKey: string): Promise<string | null> {
+  // Mesma leitura usada na autorização (RPC q1_technical_review · inspect).
+  const access = await import("./q1-access.server");
+  return access.readDesignatedReviewer(orgId, cycleKey);
 }

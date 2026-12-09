@@ -4,6 +4,7 @@
 import type { CoverageRecorteInput } from "@/engine/nr1/coverage-engine";
 import type { InventoryGroupInput, ObservedEvidence, SstReview } from "@/engine/nr1/inventory-draft-engine";
 import type { SentinelPartition, SentinelRespondent } from "@/engine/nr1/sentinel-triage-engine";
+import type { CycleStage } from "@/engine/nr1/hr-cycle-engine";
 
 export const ONDA1_GROUP_LABEL: Record<string, string> = {
   turno_a: "Turno fictício A",
@@ -120,4 +121,19 @@ export function onda1SentinelPopulation(scenario: Onda1SentinelScenario): Sentin
 
 export const ONDA1_SENTINEL_PARTITIONS: SentinelPartition[] = [
   { id: "grupo", keys: ["turno_a", "turno_b", "equipe_c"] },
+];
+
+// ─── Onda 2 · marcos SINTÉTICOS do ciclo para a visão operacional do RH ─────
+// Data de referência fixa para o cenário ser reproduzível. Designação do SST e registro de
+// perigos vêm do banco; comunicado e marcos são do cenário de demonstração.
+export const ONDA2_CYCLE_KEY = "2027-T1";
+export const ONDA2_REFERENCE_DATE = "2027-02-20";
+export const ONDA2_NOTICE_PUBLISHED = true;
+export const ONDA2_MILESTONES: Array<{ stage: CycleStage; dueOn: string; done: boolean }> = [
+  { stage: "preparacao", dueOn: "2027-01-31", done: true },
+  { stage: "revisao_tecnica", dueOn: "2027-02-15", done: false },
+  { stage: "coleta", dueOn: "2027-03-05", done: false },
+  { stage: "inventario", dueOn: "2027-04-15", done: false },
+  { stage: "plano_acao", dueOn: "2027-05-15", done: false },
+  { stage: "devolutiva", dueOn: "2027-06-15", done: false },
 ];
