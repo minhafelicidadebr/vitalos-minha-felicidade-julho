@@ -5,9 +5,10 @@
 // que pede TRIAGEM PROTEGIDA pelo canal adequado. Não pontua, não soma, não entra em zona,
 // faixa, matriz ou média: a saída não tem número nenhum — nem contagem, nem percentual.
 //
-// O que NÃO faz: calibrar. A regra por tipo (ex.: qualquer relato em um tipo; a partir de certa
-// frequência em outro) NÃO está aprovada. O contrato vem desligado e com calibração pendente; o
-// motor recusa calcular nesse estado. Só a configuração explicitamente sintética roda (testes).
+// Gatilho (decisão da fundadora, 09/12/2026, ensaio local): nos itens 20–23 (codificados 0–1 na
+// II-Br curta), qualquer "sim" (código 1) aciona a triagem SINTÉTICA. Não há regra de frequência.
+// Para coleta real o recurso continua DESLIGADO: o contrato real vem com calibração pendente e o
+// contrato sintético recusa rodar sobre dados que não sejam sintéticos (`dataOrigin`).
 //
 // Privacidade (anti-inferência), três barreiras ESTRUTURAIS — nenhuma depende do valor oculto:
 //  1. Recorte com n < k: estado "protected", sem valor.
@@ -28,8 +29,8 @@ export interface SentinelRule {
   itemId: string;
   /** Código de categoria (ex.: "ameaca"); o vínculo item→categoria também é pendente. */
   category: string;
-  /** Código mínimo da resposta que aciona triagem. null = regra sem calibração (inativa). */
-  minCode: number | null;
+  /** "sim" = resposta codificada 1 (II-Br 0–1) aciona triagem. null = regra inativa. */
+  trigger: "sim" | null;
 }
 
 export interface SentinelConfig {
@@ -60,7 +61,11 @@ export type SentinelDisclosure =
   | { state: "no_triage_signal" };
 
 export type SentinelResult =
-  | { status: "disabled"; configId: string; reason: "config_disabled" | "calibration_pending" | "no_active_rule" }
+  | {
+      status: "disabled";
+      configId: string;
+      reason: "config_disabled" | "calibration_pending" | "no_active_rule" | "synthetic_only";
+    }
   | {
       status: "computed";
       configId: string;
@@ -75,26 +80,40 @@ export interface SentinelInput {
   partitions: SentinelPartition[];
   /** Única partição cujos recortes podem ser divulgados nesta publicação. */
   disclosurePartition?: string;
+  /** Origem das respostas. Calibração sintética só roda sobre dados sintéticos. */
+  dataOrigin: "synthetic" | "real";
 }
 
-/** Contrato padrão: desligado, calibração pendente, regras sem limiar. */
-export const SENTINEL_CONFIG_V0: SentinelConfig = {
-  id: "q1-sentinel.v0-prototipo",
+const OFFENSIVE_ITEMS = ["20", "21", "22", "23"];
+
+/** Contrato para coleta REAL: desligado, calibração pendente, nenhuma regra ativa. */
+export const SENTINEL_CONFIG_REAL_V1: SentinelConfig = {
+  id: "q1-sentinel.v1",
   enabled: false,
   calibration: "pendente",
   k: 5,
-  rules: ["20", "21", "22", "23"].map((itemId) => ({ itemId, category: "pendente", minCode: null })),
+  rules: OFFENSIVE_ITEMS.map((itemId) => ({ itemId, category: "pendente", trigger: null })),
+};
+
+/** Contrato do ENSAIO sintético: qualquer "sim" nos itens 20–23 aciona triagem protegida. */
+export const SENTINEL_CONFIG_SYNTHETIC_V1: SentinelConfig = {
+  id: "q1-sentinel.v1-sintetico",
+  enabled: true,
+  calibration: "sintetica",
+  k: 5,
+  rules: OFFENSIVE_ITEMS.map((itemId) => ({ itemId, category: "comportamento_ofensivo", trigger: "sim" })),
 };
 
 function activeRules(config: SentinelConfig): SentinelRule[] {
-  return config.rules.filter((r) => r.minCode !== null && Number.isInteger(r.minCode));
+  return config.rules.filter((r) => r.trigger === "sim");
 }
 
 function flagged(r: SentinelRespondent, rules: SentinelRule[]): boolean {
   return rules.some((rule) => {
     const v = r.answers[rule.itemId];
     // Branco / ausente nunca aciona nem vira zero: simplesmente não é sinal.
-    return typeof v === "number" && Number.isFinite(v) && v >= (rule.minCode as number);
+    // Só o código 1 ("sim") aciona; 0, branco e valor fora da faixa 0–1 não acionam.
+    return rule.trigger === "sim" && v === 1;
   });
 }
 
@@ -108,6 +127,8 @@ export function computeSentinelTriage(input: SentinelInput): SentinelResult {
   if (!config.enabled) return { status: "disabled", configId: config.id, reason: "config_disabled" };
   if (config.calibration === "pendente")
     return { status: "disabled", configId: config.id, reason: "calibration_pending" };
+  if (config.calibration === "sintetica" && input.dataOrigin !== "synthetic")
+    return { status: "disabled", configId: config.id, reason: "synthetic_only" };
   const rules = activeRules(config);
   if (rules.length === 0) return { status: "disabled", configId: config.id, reason: "no_active_rule" };
   const k = Math.max(5, config.k); // nunca abaixo do mínimo do produto

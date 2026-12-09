@@ -6,7 +6,7 @@
 // Não está ligado a nenhuma rota nem à agregação de cápsulas.
 
 import {
-  SENTINEL_CONFIG_V0,
+  SENTINEL_CONFIG_REAL_V1,
   computeSentinelTriage,
   sentinelPublicationDecision,
   type SentinelConfig,
@@ -24,6 +24,7 @@ export interface SentinelRunDeps {
   recordedConfigId: string;
   config?: SentinelConfig;
   lastPublishedN: number | null;
+  dataOrigin: "synthetic" | "real";
 }
 
 export type SentinelRunResult =
@@ -32,7 +33,7 @@ export type SentinelRunResult =
   | { ok: true; publication: "publish"; result: SentinelResult };
 
 export async function runSentinelTriage(deps: SentinelRunDeps): Promise<SentinelRunResult> {
-  const config = deps.config ?? SENTINEL_CONFIG_V0;
+  const config = deps.config ?? SENTINEL_CONFIG_REAL_V1;
   // Troca de versão no meio do ciclo: nunca recalcular uma onda com regra diferente da aberta.
   if (config.id !== deps.recordedConfigId) return { ok: false, reason: "version_mismatch" };
   let respondents: SentinelRespondent[];
@@ -48,6 +49,7 @@ export async function runSentinelTriage(deps: SentinelRunDeps): Promise<Sentinel
     respondents,
     partitions: deps.partitions,
     disclosurePartition: deps.disclosurePartition,
+    dataOrigin: deps.dataOrigin,
   });
   // Projeção explícita: nada de `respondents` atravessa esta fronteira.
   return { ok: true, publication, result: JSON.parse(JSON.stringify(result)) as SentinelResult };

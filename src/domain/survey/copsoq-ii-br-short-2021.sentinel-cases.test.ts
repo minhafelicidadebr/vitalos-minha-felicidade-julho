@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import fixture from "./copsoq-ii-br-short-2021.sentinel-cases.json";
 import {
-  SENTINEL_CONFIG_V0,
+  SENTINEL_CONFIG_REAL_V1,
+  SENTINEL_CONFIG_SYNTHETIC_V1,
   computeSentinelTriage,
   sentinelPublicationDecision,
   type SentinelConfig,
@@ -34,7 +35,7 @@ function hasNumber(v: unknown): boolean {
 describe("E1 · sentinela — casos sintéticos versionados", () => {
   for (const c of fixture.cases)
     test(c.id, () => {
-      const result = computeSentinelTriage({
+      const result = computeSentinelTriage({ dataOrigin: "synthetic", 
         config,
         respondents: expand(c.groups as Group[]),
         partitions: c.partitions as SentinelPartition[],
@@ -45,28 +46,45 @@ describe("E1 · sentinela — casos sintéticos versionados", () => {
     });
 });
 
-describe("E1 · sentinela — contrato desligado e calibração pendente", () => {
+describe("E1 · sentinela — gatilho sintético aprovado (qualquer sim), real desligado", () => {
+  test("o caso sintético versionado usa exatamente o contrato sintético do motor", () => {
+    expect(config).toEqual(SENTINEL_CONFIG_SYNTHETIC_V1);
+    expect(SENTINEL_CONFIG_SYNTHETIC_V1.rules.map((r) => [r.itemId, r.trigger])).toEqual([
+      ["20", "sim"], ["21", "sim"], ["22", "sim"], ["23", "sim"],
+    ]);
+  });
+  test("sem regra de frequência: a regra só conhece 'sim' ou inativa", () => {
+    for (const c of [SENTINEL_CONFIG_SYNTHETIC_V1, SENTINEL_CONFIG_REAL_V1])
+      for (const r of c.rules) expect(Object.keys(r).sort()).toEqual(["category", "itemId", "trigger"]);
+  });
+  test("contrato sintético recusa dados reais", () => {
+    const r = computeSentinelTriage({ dataOrigin: "real", config: SENTINEL_CONFIG_SYNTHETIC_V1, respondents: expand([{ count: 6, recortes: {}, answers: { "20": 1 } }]), partitions: [] });
+    expect(r).toEqual({ status: "disabled", configId: SENTINEL_CONFIG_SYNTHETIC_V1.id, reason: "synthetic_only" });
+  });
+});
+
+describe("E1 · sentinela — contrato real desligado", () => {
   const respondents = expand([{ count: 6, recortes: {}, answers: { "20": 1 } }]);
   test("contrato padrão vem desligado e não calcula nada", () => {
-    expect(SENTINEL_CONFIG_V0.enabled).toBe(false);
-    expect(SENTINEL_CONFIG_V0.calibration).toBe("pendente");
-    expect(SENTINEL_CONFIG_V0.rules.every((r) => r.minCode === null)).toBe(true);
-    expect(computeSentinelTriage({ config: SENTINEL_CONFIG_V0, respondents, partitions: [] })).toEqual({
+    expect(SENTINEL_CONFIG_REAL_V1.enabled).toBe(false);
+    expect(SENTINEL_CONFIG_REAL_V1.calibration).toBe("pendente");
+    expect(SENTINEL_CONFIG_REAL_V1.rules.every((r) => r.trigger === null)).toBe(true);
+    expect(computeSentinelTriage({ dataOrigin: "synthetic",  config: SENTINEL_CONFIG_REAL_V1, respondents, partitions: [] })).toEqual({
       status: "disabled",
-      configId: SENTINEL_CONFIG_V0.id,
+      configId: SENTINEL_CONFIG_REAL_V1.id,
       reason: "config_disabled",
     });
   });
   test("ligar sem calibrar continua recusado", () => {
-    const r = computeSentinelTriage({ config: { ...SENTINEL_CONFIG_V0, enabled: true }, respondents, partitions: [] });
+    const r = computeSentinelTriage({ dataOrigin: "synthetic",  config: { ...SENTINEL_CONFIG_REAL_V1, enabled: true }, respondents, partitions: [] });
     expect(r).toMatchObject({ status: "disabled", reason: "calibration_pending" });
   });
   test("calibração declarada sem limiar em nenhum item não roda", () => {
-    const r = computeSentinelTriage({ config: { ...SENTINEL_CONFIG_V0, enabled: true, calibration: "sintetica" }, respondents, partitions: [] });
+    const r = computeSentinelTriage({ dataOrigin: "synthetic",  config: { ...SENTINEL_CONFIG_REAL_V1, enabled: true, calibration: "sintetica" }, respondents, partitions: [] });
     expect(r).toMatchObject({ status: "disabled", reason: "no_active_rule" });
   });
   test("k configurado abaixo de 5 é elevado a 5", () => {
-    const r = computeSentinelTriage({ config: { ...config, k: 2 }, respondents: respondents.slice(0, 4), partitions: [] });
+    const r = computeSentinelTriage({ dataOrigin: "synthetic",  config: { ...config, k: 2 }, respondents: respondents.slice(0, 4), partitions: [] });
     expect(flatten(r)).toEqual({ total: "protected", recortes: {} });
   });
 });
@@ -97,7 +115,7 @@ describe("E1 · sentinela — indistinguibilidade de recortes protegidos", () =>
           });
       });
       const partitions = [{ id: "area", keys }, { id: "turno", keys: shifts }];
-      const base = computeSentinelTriage({ config, respondents, partitions, disclosurePartition: "area" });
+      const base = computeSentinelTriage({ dataOrigin: "synthetic",  config, respondents, partitions, disclosurePartition: "area" });
       keys.forEach((k, i) => {
         if (sizes[i]! === 0 || sizes[i]! >= 5) return;
         // Mundo alternativo 1: ninguém do recorte protegido relata. Mundo 2: todos relatam.
@@ -105,7 +123,7 @@ describe("E1 · sentinela — indistinguibilidade de recortes protegidos", () =>
           const alt = respondents.map((r) =>
             r.recortes.area === k ? { ...r, answers: { "20": value, "21": null } } : r,
           );
-          const other = computeSentinelTriage({ config, respondents: alt, partitions, disclosurePartition: "area" });
+          const other = computeSentinelTriage({ dataOrigin: "synthetic",  config, respondents: alt, partitions, disclosurePartition: "area" });
           expect(other).toEqual(base);
           checked++;
         }
@@ -116,7 +134,7 @@ describe("E1 · sentinela — indistinguibilidade de recortes protegidos", () =>
 
   test("total × recorte: o total nunca difere entre 'relato no recorte protegido' e 'nenhum relato'", () => {
     const mk = (relato: boolean) =>
-      computeSentinelTriage({
+      computeSentinelTriage({ dataOrigin: "synthetic", 
         config,
         partitions: [{ id: "area", keys: ["A", "B"] }],
         disclosurePartition: "area",
@@ -145,14 +163,14 @@ describe("E1 · sentinela — ciclos consecutivos e revogação (republicação)
   });
   test("recorte que some entre ciclos: no ciclo seguinte fica protegido e o total não o denuncia", () => {
     const partitions = [{ id: "area", keys: ["A", "B"] }];
-    const c1 = computeSentinelTriage({
+    const c1 = computeSentinelTriage({ dataOrigin: "synthetic", 
       config, partitions, disclosurePartition: "area",
       respondents: expand([
         { count: 6, recortes: { area: "A" }, answers: { "20": 0 } },
         { count: 6, recortes: { area: "B" }, answers: { "20": 0 } },
       ]),
     });
-    const c2 = (relato: number) => computeSentinelTriage({
+    const c2 = (relato: number) => computeSentinelTriage({ dataOrigin: "synthetic", 
       config, partitions, disclosurePartition: "area",
       respondents: expand([
         { count: 6, recortes: { area: "A" }, answers: { "20": 0 } },

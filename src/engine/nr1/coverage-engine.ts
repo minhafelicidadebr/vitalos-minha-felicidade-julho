@@ -3,7 +3,7 @@
 // Taxa de adesão = respostas válidas do recorte ÷ quadro INFORMADO pela empresa para o recorte.
 // É medida de participação, nunca de representatividade: o motor não conclui nada sobre
 // representar o grupo, e a referência de cobertura é um PARÂMETRO SINTÉTICO (não norma, não
-// corte publicado). Abaixo da referência gera AVISO; com n ≥ k nunca bloqueia nada.
+// corte publicado; decisão da fundadora, 09/12/2026: demonstrativo, sem efeito na classificação de risco). Abaixo da referência gera AVISO; com n ≥ k nunca bloqueia nada.
 //
 // Privacidade: recorte com n < k fica protegido (sem taxa, sem contagem). Como o total e as
 // taxas visíveis permitem reconstruir o n somado dos protegidos por diferença, aplica-se
@@ -16,14 +16,14 @@
 export interface CoverageParams {
   id: string;
   k: number;
-  /** Referência de adesão 0..1 — SINTÉTICA, só para disparar aviso. */
-  reference: { value: number; status: "parametro_sintetico" };
+  /** Referência de adesão 0..1 — DEMONSTRATIVA, só para disparar aviso; sem efeito na classificação de risco. */
+  reference: { value: number; status: "parametro_demonstrativo" };
 }
 
 export const COVERAGE_PARAMS_V1: CoverageParams = {
   id: "q1-coverage.v1",
   k: 5,
-  reference: { value: 0.6, status: "parametro_sintetico" },
+  reference: { value: 0.6, status: "parametro_demonstrativo" },
 };
 
 export interface CoverageRecorteInput {
@@ -45,7 +45,7 @@ export type CoverageCell =
 export interface CoverageResult {
   paramsId: string;
   referencePct: number;
-  referenceStatus: "parametro_sintetico";
+  referenceStatus: "parametro_demonstrativo";
   total: CoverageCell;
   recortes: Array<{ key: string; cell: CoverageCell }>;
   /** Nunca true quando k ≥ 5: cobertura baixa é aviso, não bloqueio. */

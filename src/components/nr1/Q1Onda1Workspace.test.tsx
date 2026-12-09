@@ -91,7 +91,7 @@ describe("E3/E4 · tela de rascunho: quatro estados", () => {
     expect(text).toMatch(/Turno fictício A: 70% de adesão/);
     // Supressão secundária: C (n = 3) protegido arrasta o menor visível (B), e o total avisa.
     expect(text).toMatch(/Turno fictício B: Protegido/);
-    expect(text).toMatch(/Todos os grupos: 59% de adesão · aviso: abaixo da referência sintética/);
+    expect(text).toMatch(/Todos os grupos: 59% de adesão · aviso: abaixo da referência demonstrativa/);
     expect(text).toMatch(/Equipe fictícia C: Protegido/);
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(14);

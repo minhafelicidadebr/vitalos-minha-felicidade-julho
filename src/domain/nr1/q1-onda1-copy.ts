@@ -9,7 +9,7 @@ export const ONDA1_COPY = {
     "Cenário sintético para revisar o método antes da coleta real, que segue bloqueada. Material educativo de apoio ao SST: não substitui o PGR nem a avaliação de profissional habilitado.",
   coverageTitle: "Adesão por grupo",
   coverageNote: (refPct: number) =>
-    `Adesão = respostas válidas ÷ quadro informado pela empresa. A referência de ${refPct}% é um parâmetro sintético para aviso; não indica se o grupo está representado e nunca bloqueia a leitura.`,
+    `Adesão = respostas válidas ÷ quadro informado pela empresa. A referência de ${refPct}% é um parâmetro demonstrativo para aviso; não indica se o grupo está representado e nunca bloqueia a leitura.`,
   inventoryTitle: "Inventário (três elementos por linha)",
   inventoryNote:
     "Cada linha mostra de onde vem a informação. Só o que o SST validou é perigo identificado; sinal, hipótese e evidência observada orientam a conferência.",
@@ -44,7 +44,7 @@ export function coverageCellText(cell: CoverageCell): string {
       return "Aviso: o quadro informado é menor que as respostas — confira o cadastro";
     case "visible":
       return cell.warning === "below_reference"
-        ? `${cell.ratePct}% de adesão · aviso: abaixo da referência sintética; reforce o convite e a escuta`
+        ? `${cell.ratePct}% de adesão · aviso: abaixo da referência demonstrativa; reforce o convite e a escuta`
         : `${cell.ratePct}% de adesão`;
   }
 }

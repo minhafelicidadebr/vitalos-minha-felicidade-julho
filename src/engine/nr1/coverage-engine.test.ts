@@ -4,13 +4,13 @@ import { COVERAGE_PARAMS_V1, computeCoverage, type CoverageRecorteInput } from "
 const cell = (r: ReturnType<typeof computeCoverage>, key: string) => r.recortes.find((x) => x.key === key)!.cell;
 
 describe("E3 · cobertura por recorte", () => {
-  test("taxa usa o quadro informado como denominador e 60% é só parâmetro sintético", () => {
+  test("taxa usa o quadro informado como denominador e 60% é só parâmetro demonstrativo", () => {
     const r = computeCoverage([
       { key: "A", responses: 6, headcount: 10 },
       { key: "B", responses: 5, headcount: 20 },
     ]);
     expect(r.referencePct).toBe(60);
-    expect(r.referenceStatus).toBe("parametro_sintetico");
+    expect(r.referenceStatus).toBe("parametro_demonstrativo");
     expect(cell(r, "A")).toEqual({ state: "visible", ratePct: 60, warning: null });
     expect(cell(r, "B")).toEqual({ state: "visible", ratePct: 25, warning: "below_reference" });
     expect(r.total).toEqual({ state: "visible", ratePct: 37, warning: "below_reference" });
@@ -92,5 +92,32 @@ describe("E3 · cobertura por recorte", () => {
 
   test("versão dos parâmetros acompanha o resultado", () => {
     expect(computeCoverage([]).paramsId).toBe("q1-coverage.v1");
+  });
+});
+
+describe("E3 · referência de cobertura não afeta a classificação de risco", () => {
+  test("nenhum motor de risco importa o motor de cobertura", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const f of ["pgr-engine.ts", "inventory-draft-engine.ts", "reavaliacao-engine.ts", "q1-criteria.ts", "sentinel-triage-engine.ts"])
+      expect(readFileSync(`src/engine/nr1/${f}`, "utf8")).not.toContain("coverage-engine");
+  });
+
+  test("trocar a referência (10%, 60%, 99%) muda só o aviso, nunca o risco do plano nem o inventário", async () => {
+    const { NR1_CROSSWALK, DEMO_COPSOQ_EXPOSURE } = await import("@/mocks/nr1-crosswalk-mock");
+    const { buildPgrPlan } = await import("./pgr-engine");
+    const { buildInventoryDraft } = await import("./inventory-draft-engine");
+    const fx = await import("@/domain/nr1/q1-nr1-onda1.fixtures");
+    const { MTE_FACTORS_DRAFT } = await import("@/domain/nr1/mte-factors.draft");
+    const risk = () => [
+      buildPgrPlan({ registry: NR1_CROSSWALK, exposures: DEMO_COPSOQ_EXPOSURE, measures: [], generatedAt: "2027-01-01" }),
+      buildInventoryDraft({ groups: fx.ONDA1_GROUPS, dimensionIds: fx.ONDA1_DIMENSIONS, registry: NR1_CROSSWALK, evidence: fx.ONDA1_EVIDENCE, reviews: fx.ONDA1_REVIEWS, factors: MTE_FACTORS_DRAFT }),
+    ];
+    const before = JSON.stringify(risk());
+    const warnings = [0.1, 0.6, 0.99].map((value) => {
+      const cov = computeCoverage(fx.ONDA1_COVERAGE, { ...COVERAGE_PARAMS_V1, reference: { value, status: "parametro_demonstrativo" } });
+      expect(JSON.stringify(risk())).toBe(before);
+      return cov.total;
+    });
+    expect(warnings.map((w) => (w.state === "visible" ? w.warning : w.state))).toEqual([null, "below_reference", "below_reference"]);
   });
 });
