@@ -110,9 +110,49 @@ describe("criação de onda idempotente pelo servidor", () => {
   });
 });
 
+describe("ensaio sintético Q3/Q4 na pilha descartável", () => {
+  const REHEARSAL = {
+    VITALOS_Q3Q4_SYNTHETIC_REHEARSAL: "enabled",
+    VITALOS_RUNTIME_ENV: "local",
+    VITALOS_DB_TARGET: "local",
+    SUPABASE_URL: "http://127.0.0.1:57921",
+  };
+  const withEnv = async <T,>(env: Record<string, string>, run: () => Promise<T>) => {
+    const before = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));
+    Object.assign(process.env, env);
+    try {
+      return await run();
+    } finally {
+      for (const [k, v] of Object.entries(before)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  };
+
+  test("servidor local contra banco em loopback libera a criação empresarial sintética", async () => {
+    ORGS["org-a"]!.plan = "growth";
+    try {
+      const result = await withEnv(REHEARSAL, () =>
+        createWaveAsAdmin({ orgId: "org-a", instrument: "PERMA", inviteCount: 5, requestId: "22222222-2222-4222-8222-222222222222" }),
+      );
+      expect(result).toEqual(expect.objectContaining({ waveId: "wave-22222222-2222-4222-8222-222222222222" }));
+    } finally {
+      ORGS["org-a"]!.plan = "pilot";
+    }
+  });
+
+  test("a mesma variável com Supabase remoto mantém o bloqueio", async () => {
+    const result = await withEnv({ ...REHEARSAL, SUPABASE_URL: "https://abc.supabase.co" }, () =>
+      createWaveAsAdmin({ orgId: "org-a", instrument: "VIA_T", inviteCount: 5 }),
+    );
+    expect(result).toEqual({ error: expect.stringContaining("em preparação") });
+  });
+});
 describe("criação empresarial de ondas em preparação", () => {
   for (const instrument of ["PERMA", "VIA_T"] as const) {
     test(`${instrument}: bloqueia nova onda antes de consultar cotas ou gerar convites`, async () => {
+      rpcCalls.length = 0;
       const result = await createWaveAsAdmin({ orgId: "org-a", instrument, inviteCount: 5 });
       expect(result).toEqual({ error: expect.stringContaining("em preparação") });
       expect(rpcCalls.filter((a) => a.p_org_id === "org-a")).toHaveLength(0);

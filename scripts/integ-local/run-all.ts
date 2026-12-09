@@ -35,6 +35,7 @@ const JOURNEYS = [
   "browser",
   "academia",
   "cycle",
+  "q3q4",
   "removal",
 ] as const;
 

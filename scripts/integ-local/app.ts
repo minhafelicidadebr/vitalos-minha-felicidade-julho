@@ -29,6 +29,8 @@ const env: Record<string, string> = {
   VITALOS_LOCAL_FIXTURE_CAPABILITIES: "ACTION_PLAN",
   // Vínculo fator–estudo SINTÉTICO (fator da massa de `mo2`), aceito só com runtime e banco locais.
   VITALOS_ACADEMIA_SYNTHETIC_FACTOR: "Bem-Estar",
+  // Ensaio sintético Q3/Q4: o servidor só o aceita com runtime e banco locais e Supabase em loopback.
+  VITALOS_Q3Q4_SYNTHETIC_REHEARSAL: "enabled",
 };
 const pre = Bun.spawn(["bun", "--no-env-file", "run", "scripts/environment-preflight.ts", "--runtime=local", "--db=local"], {
   cwd: repo,

@@ -10,6 +10,7 @@ import {
   getPlanLimits,
 } from "@/engine/billing/plan-engine";
 import { emitOpsEvent } from "../telemetry/ops-events.server";
+import { isQ3Q4SyntheticRehearsal } from "../env/q3q4-synthetic-rehearsal";
 import type { AggregationTriggerResult } from "./capsule-aggregator.server";
 
 /** Mesma assinatura de triggerCapsuleAggregation — só o tipo, sem importar o módulo. */
@@ -52,7 +53,8 @@ export async function createWaveAsAdmin(
     .single();
   if (input.instrument === "PERMA" || input.instrument === "VIA_T") {
     if (!org?.pack_id) return { error: "Não foi possível verificar a organização da onda." };
-    if (org.pack_id === "enterprise") {
+    // Ensaio sintético: só servidor local contra banco em loopback (ver o helper).
+    if (org.pack_id === "enterprise" && !isQ3Q4SyntheticRehearsal(process.env)) {
       return {
         error: "Este instrumento está em preparação para a coleta empresarial. Explore a demonstração enquanto o protocolo é validado.",
       };
