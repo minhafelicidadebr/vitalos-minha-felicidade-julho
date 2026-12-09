@@ -9,6 +9,16 @@ describe("Q3 · PERMA+V — fundação neutra", () => {
     expect(isQ3Activatable()).toBe(false);
   });
 
+  test("decisão pendente sobre devolutiva privada mantém a mensuração fechada", () => {
+    const preconditions = Q3_PRECONDITIONS.map((condition): Q3Precondition =>
+      condition.id === "Q3-09"
+        ? condition
+        : { ...condition, status: "decided", decisionRecord: "docs/vitalos/decisions/ensaio.md" },
+    );
+    expect(preconditions.find((condition) => condition.id === "Q3-09")?.status).toBe("pending");
+    expect(isQ3Activatable(preconditions)).toBe(false);
+  });
+
   test("decisão sem registro não conta; lista vazia não ativa", () => {
     const semRegistro: Q3Precondition[] = Q3_PRECONDITIONS.map((p) => ({ ...p, status: "decided", decisionRecord: null }));
     expect(isQ3Activatable(semRegistro)).toBe(false);

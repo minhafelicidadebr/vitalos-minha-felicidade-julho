@@ -29,11 +29,22 @@ const fakeTriggerCapsuleAggregation = async (...args: [string, string, string?])
 const WAVES: Record<string, { org_id: string; instrument: string; status: string }> = {
   "wave-org-a": { org_id: "org-a", instrument: "COPSOQ", status: "collecting" },
   "wave-sealed": { org_id: "org-a", instrument: "COPSOQ", status: "sealed" },
+  "wave-q3": { org_id: "org-a", instrument: "PERMA", status: "collecting" },
+  "wave-q4": { org_id: "org-b", instrument: "VIA_T", status: "collecting" },
 };
 const waveUpdateCalls: Array<{ id: string; payload: unknown }> = [];
 
 const fakeAdmin = {
   from: (table: string) => {
+    if (table === "organizations") {
+      return {
+        select: () => ({
+          eq: (_column: string, id: string) => ({
+            single: async () => ({ data: id === "org-a" ? { pack_id: "enterprise" } : null }),
+          }),
+        }),
+      };
+    }
     if (table !== "waves") throw new Error(`tabela inesperada: ${table}`);
     return {
       select: (_cols: string) => ({
@@ -53,7 +64,16 @@ const fakeAdmin = {
 
 mock.module("@/integrations/supabase/client.server", () => ({ supabaseAdmin: fakeAdmin }));
 
-const { closeWaveAsAdmin } = await import("./wave-admin.server");
+const { closeWaveAsAdmin, createWaveAsAdmin } = await import("./wave-admin.server");
+
+describe("criação empresarial de ondas em preparação", () => {
+  for (const instrument of ["PERMA", "VIA_T"] as const) {
+    test(`${instrument}: bloqueia nova onda antes de consultar cotas ou gerar convites`, async () => {
+      const result = await createWaveAsAdmin({ orgId: "org-a", instrument, inviteCount: 5 });
+      expect(result).toEqual({ error: expect.stringContaining("em preparação") });
+    });
+  }
+});
 
 beforeEach(() => {
   waveUpdateCalls.length = 0;
@@ -63,6 +83,44 @@ beforeEach(() => {
 
 describe("closeWaveAsAdmin — fechamento é a ÚNICA ação que sela uma onda (P0-08)", () => {
   const deps = { triggerCapsuleAggregation: fakeTriggerCapsuleAggregation, moduleAccess: async () => ({ ok: true as const }) };
+
+  const subsequentWaves = [
+    { waveId: "wave-q3", orgId: "org-a", otherOrg: "org-b", instrument: "PERMA" },
+    { waveId: "wave-q4", orgId: "org-b", otherOrg: "org-a", instrument: "VIA_T" },
+  ];
+
+  for (const { waveId, orgId, otherOrg, instrument } of subsequentWaves) {
+    test(`${instrument}: recusa outra organização antes de consultar o módulo`, async () => {
+      const moduleAccess = mock(deps.moduleAccess);
+      const result = await closeWaveAsAdmin(otherOrg, waveId, { ...deps, moduleAccess });
+      expect(result.closed).toBe(false);
+      expect(moduleAccess).not.toHaveBeenCalled();
+      expect(lastAggregationArgs).toHaveLength(0);
+      expect(waveUpdateCalls).toHaveLength(0);
+    });
+
+    test(`${instrument}: recusa o módulo indisponível sem agregar ou selar`, async () => {
+      const moduleAccess = mock(async (_orgId: string, _instrument: string) => ({
+        ok: false as const,
+        error: "Módulo não habilitado.",
+      }));
+      const result = await closeWaveAsAdmin(orgId, waveId, { ...deps, moduleAccess });
+      expect(moduleAccess).toHaveBeenCalledWith(orgId, instrument);
+      expect(result).toEqual({ closed: false, error: "Módulo não habilitado." });
+      expect(lastAggregationArgs).toHaveLength(0);
+      expect(waveUpdateCalls).toHaveLength(0);
+    });
+
+    test(`${instrument}: encaminha o instrumento correto e sela sem publicar abaixo do mínimo`, async () => {
+      aggregationResult = { triggered: false, count: 2, reason: "below_k_anonymity" };
+      const result = await closeWaveAsAdmin(orgId, waveId, deps);
+      expect(lastAggregationArgs).toEqual([waveId, instrument, orgId]);
+      expect(result).toEqual({ closed: true, capsulePublished: false, reason: "below_k_anonymity" });
+      expect(waveUpdateCalls).toEqual([
+        { id: waveId, payload: expect.objectContaining({ status: "sealed", seal_outcome: "insufficient_data" }) },
+      ]);
+    });
+  }
 
   test("onda de outra organização: recusa sem tocar nada", async () => {
     const result = await closeWaveAsAdmin("org-atacante", "wave-org-a", deps);
