@@ -46,13 +46,21 @@ Capturas: `provas/q1-nr1-onda1/onda1-trabalhador-320.png`, `onda1-lideranca-320.
 
 Limite honesto: as contagens por grupo e a população da triagem continuam **sintéticas, em fixtures do servidor**; o banco descartável provou sessão, perfil e papel, não leitura de respostas. Coleta real do Q1 segue bloqueada.
 
-## Gate e regressão (SHA final de código `e6fb5b9`)
+## Resultado · SHA executado
 
-- `bun run gate`: **5139 testes / 453 arquivos, 0 falhas**; paridade de schema ok; `tsc --noEmit` limpo; varredura de segredos ok; saída 0.
-- `bun run build`: verde em `e6fb5b9`.
-- Jornada autenticada por papel (320 px): **25 / 25**, saída 0.
-- Regressão Q1–Q2: os 24 arquivos de teste já existentes na base `bf53a2e` cujo caminho contém q1, q2, survey ou copsoq, **sem nenhuma alteração** desde a base: **155 testes / 0 falhas**. Lista explícita abaixo. (O número da manhã, 170 em 26 arquivos, veio de uma seleção que não ficou registrada; esta lista passa a ser a referência.)
-- Rodada da manhã (SHA `78d15e7`): 5118 / 452, 0 falhas.
+Todo resultado abaixo cita o SHA em que rodou. Referência da regressão Q1–Q2: **155 testes em 24 arquivos** (lista abaixo).
+
+| Resultado | SHA executado | Números |
+|---|---|---|
+| `bun run gate` (testes, paridade de schema, `tsc --noEmit`, varredura de segredos) | `e6fb5b9` | 5139 testes / 453 arquivos, 0 falhas; saída 0 |
+| `bun run build` | `e6fb5b9` | verde |
+| Jornada autenticada por papel, 320 px (`q1-nr1-onda1-journey.ts`) | `e6fb5b9` | 25 / 25, saída 0 |
+| Regressão Q1–Q2 (24 arquivos sem alteração desde `bf53a2e`) | `e6fb5b9` | **155 / 0 falhas** |
+| Testes focados NR-1 (`src/components/nr1`, `src/domain/nr1`, `src/lib/nr1`, `src/engine/nr1`, `src/app/academia`) | `64c5499` | 270 / 0 falhas |
+| Varredura de segredos antes do push | `200da57` | nenhuma credencial nem identificador real |
+| Push para revisão (`feat/q1-nr1-onda1`, sem PR, sem merge) | remoto `200da57` | `git ls-remote` = `200da57ebc6ab86dff33a8a133b557025a67baf7` |
+| Gate da manhã | `78d15e7` | 5118 / 452, 0 falhas |
+| Regressão da manhã (seleção não registrada; substituída pela referência de 155) | `78d15e7` | 170 / 26 arquivos, 0 falhas |
 
 <details><summary>Arquivos da regressão Q1–Q2</summary>
 
@@ -100,4 +108,4 @@ Ver `docs/vitalos/decisions/Q1_NR1_PENDENCIAS_2026-12-09.md`. Resolvidos à tard
 
 ## Como retomar
 
-`git -C "..\vitalos-q1-nr1-onda1" log --oneline bf53a2e..HEAD`. Nada foi enviado ao remoto. Para remover o worktree: `git worktree remove ..\vitalos-q1-nr1-onda1` (a branch local continua).
+`git -C "..\vitalos-q1-nr1-onda1" log --oneline bf53a2e..HEAD`. Branch enviada só para revisão em 09/12/2026 (remoto `200da57`, https://github.com/minhafelicidadebr/vitalos-minha-felicidade-julho/tree/feat/q1-nr1-onda1); sem PR, merge ou publicação. Commits posteriores a `200da57` são locais até nova autorização. Especificação da próxima rodada: `docs/vitalos/decisions/Q1_NR1_ONDA2_ESPECIFICACAO_2026-12-09.md`. Para remover o worktree: `git worktree remove ..\vitalos-q1-nr1-onda1` (a branch local continua).
