@@ -47,7 +47,15 @@ Cada item: pergunta · responsável · impacto enquanto não decidido. Nada aqui
 
 | Id | Pergunta | Responsável | Impacto enquanto pendente |
 |---|---|---|---|
-| P-S-1 | No inventário, o SST designado continua vendo qual grupo exposto não tem leitura própria. Manter (inventário por grupo) ou também agrupar? | Fundadora + SST + encarregado LGPD | Texto genérico, sem quantidade |
-| P-S-2 | Filtros novos (setor, turno) exigem auditoria entre publicações: duas partições divulgadas em pedidos diferentes isolam um recorte | Fundadora | Partição fixa no servidor; o cliente não escolhe |
-| P-S-3 | `capsule-longitudinal-engine.ts` (Q2) informa quantas dimensões foram excluídas por supressão | Fundadora | Fora da leitura Q1; não alterado |
-| P-S-4 | Texto do estado protegido da devolutiva formativa (pré-teste Q1–Q2) cita "menos de 5 respostas válidas" do próprio grupo | Fundadora | A visão por papel não envia esse estado; o pré-teste ficou intocado |
+| P-S-1 | Resolvido em S2: cadastro de grupos expostos separado do estado de publicação, tudo-ou-nada por partição. | — | — |
+| P-S-2 | Filtros novos (setor, turno) exigem auditoria entre publicações: duas partições divulgadas em pedidos diferentes isolam um recorte. Guarda de regressão em `suppression-surfaces.test.ts` e `publication-projection.test.ts`. | Fundadora | Partição única e fixa no servidor; o cliente não escolhe filtro |
+| P-S-3 | Movido para o item próprio P-Q2-1 (abaixo). | — | — |
+| P-S-4 | Pré-teste mantido como referência ("menos de 5 respostas válidas"). Proposta versionada da versão real sem faixa de contagem: `src/domain/nr1/q1-protected-copy.real-proposal.ts` (`q1-estado-protegido.real.v1`, não ligada). Ativação depende de aceite e de teste com pessoas reais (P-E5-2). | Fundadora | Telas e pré-teste inalterados |
+| P-S-5 | Num ciclo com supressão, o SST fica sem leitura por grupo (S2). Reagrupar recortes na preparação para que todos atinjam k? | Fundadora + SST | SST trabalha com evidências, quadro de fatores e escuta |
+
+## Item separado · Q2
+
+| Id | Pergunta | Responsável | Impacto enquanto pendente |
+|---|---|---|---|
+| P-Q2-1 | A cápsula longitudinal do Q2 (`src/engine/ai/capsule-longitudinal-engine.ts`) informa quantas dimensões foram excluídas por supressão (k-anon) em algum extremo da comparação. Avaliar se a contagem permite inferir qual dimensão de qual grupo ficou abaixo de k e trocar por mensagem constante | Fundadora + encarregado LGPD | Código do Q2 não alterado nesta rodada |
+
