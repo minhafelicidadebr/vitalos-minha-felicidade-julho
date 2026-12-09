@@ -38,7 +38,16 @@ Cada item: pergunta · responsável · impacto enquanto não decidido. Nada aqui
 | P-O2-1 | Marcos, data de referência e comunicado da visão do RH vêm do cenário sintético. Ligar à preparação Q1 (comunicado já existe lá) e definir quem fixa os prazos. | Fundadora + RH | A tela diz que são de demonstração |
 | P-O2-2 | Como um perigo validado entra no quadro do inventário (linha nova por grupo? camada própria?) | Fundadora + SST | Registro existe; quadro mostra só os 13 do guia |
 | P-O2-3 | Bloquear nomes próprios no texto livre (lista) além de e-mail, CPF, telefone e matrícula? | Encarregado LGPD | Segunda barreira é a revisão humana do SST |
-| P-O2-4 | Com um único grupo protegido, o marcador "um grupo protegido" o identifica por eliminação (do perigo, não de respostas). Aceitar ou ocultar grupos protegidos dos perigos para a gestão? | Fundadora + encarregado LGPD | Marcador mantido |
+| P-O2-4 | Resolvido na rodada de supressão (S1): o marcador saiu; a gestão só recebe grupos publicáveis e uma mensagem genérica constante. | — | — |
 | P-O2-5 | Migration `20261209160000_q1_org_hazard_register.sql`: aplicada só na pilha descartável. Ambiente compartilhado exige aceite separado; ordem de merge com Q3–Q4 (manifesto). | Fundadora | Fora de produção |
 | P-O2-6 | Edição de perigo (versão n+1) existe no motor e na API, sem formulário na tela | Fundadora + Lovable | SST recusa e pede nova proposta |
 | P-O2-7 | Pedido de designação do SST pelo RH: hoje fora do app (a plataforma atribui) | Fundadora | Pendência "Designar o SST" aparece ao RH |
+
+## Rodada de supressão · pendentes (09/12/2026)
+
+| Id | Pergunta | Responsável | Impacto enquanto pendente |
+|---|---|---|---|
+| P-S-1 | No inventário, o SST designado continua vendo qual grupo exposto não tem leitura própria. Manter (inventário por grupo) ou também agrupar? | Fundadora + SST + encarregado LGPD | Texto genérico, sem quantidade |
+| P-S-2 | Filtros novos (setor, turno) exigem auditoria entre publicações: duas partições divulgadas em pedidos diferentes isolam um recorte | Fundadora | Partição fixa no servidor; o cliente não escolhe |
+| P-S-3 | `capsule-longitudinal-engine.ts` (Q2) informa quantas dimensões foram excluídas por supressão | Fundadora | Fora da leitura Q1; não alterado |
+| P-S-4 | Texto do estado protegido da devolutiva formativa (pré-teste Q1–Q2) cita "menos de 5 respostas válidas" do próprio grupo | Fundadora | A visão por papel não envia esse estado; o pré-teste ficou intocado |
