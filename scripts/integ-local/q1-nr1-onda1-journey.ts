@@ -1,4 +1,6 @@
 // Onda 1 NR-1 · jornada AUTENTICADA por papel em 320 px na pilha descartável (loopback, dados sintéticos).
+// Nota (Onda 2, 5049e7a): RH passou a ter visão própria e o SST precisa de designação no ciclo;
+// a jornada vigente por papel é `q1-nr1-onda2-journey.ts`. Este script registra o contrato da Onda 1.
 // Prova: separação entre papéis (o servidor só devolve as seções do papel), supressão direta (n < 5)
 // e por diferença (adesão e triagem), ausência de rolagem horizontal e destino só local.
 // Pré-requisitos: pilha no ar, `app.ts` em 8094 e `mo2-journey.ts` já executada (contas Alfa).

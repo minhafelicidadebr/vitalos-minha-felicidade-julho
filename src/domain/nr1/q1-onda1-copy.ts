@@ -82,7 +82,7 @@ export const ONDA2_COPY = {
     "O RH acompanha o processo. Não vê respostas individuais, contagens por grupo, a triagem protegida, quem relatou nem grupos com menos de 5 respostas.",
   hazardsTitle: "Perigos da organização (fora da lista do guia)",
   hazardsNote:
-    "Perigos próprios da organização, revisados pelo SST designado. Só o que ele validou entra no inventário. Sem autor e sem ranking.",
+    "Perigos próprios da organização, revisados pelo SST designado. Só os que ele validar poderão entrar no inventário. Sem autor e sem ranking.",
   hazardsEmpty: "Nenhum perigo proposto neste ciclo.",
   protectedGroupMarker: "um grupo protegido",
   proposeTitle: "Propor um perigo",
