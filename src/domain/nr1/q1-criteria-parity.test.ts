@@ -4,7 +4,8 @@ import { Q1_CRITERIA_REGISTRY, Q1_CRITERIA_V1 } from "@/engine/nr1/q1-criteria";
 import { classifyRisk, probabilityFromLoad } from "@/engine/nr1/pgr-engine";
 import { Q1_CRITERIA_DOC_PATH, renderQ1CriteriaDocument } from "./q1-criteria-document";
 
-const doc = readFileSync(Q1_CRITERIA_DOC_PATH, "utf8");
+// Normaliza fim de linha: o checkout no Windows pode trazer CRLF.
+const doc = readFileSync(Q1_CRITERIA_DOC_PATH, "utf8").replace(/\r\n/g, "\n");
 
 /** Linhas de uma tabela markdown que começa logo após o cabeçalho dado. */
 function table(heading: string): string[][] {

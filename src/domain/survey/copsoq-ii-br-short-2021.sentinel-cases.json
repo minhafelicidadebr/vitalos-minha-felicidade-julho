@@ -1,0 +1,98 @@
+{
+  "id": "copsoq-ii-br-short-2021.sentinel-cases.v1",
+  "status": "sintetico",
+  "reference": "copsoq-ii-br-short-2021.reference.json",
+  "convention": "Só itens 20–23 (comportamentos ofensivos, código 0–1 na II-Br curta). A calibração é SINTÉTICA (minCode 1 em todos os itens) e não representa regra aprovada. 'groups' expande em 'count' respondentes idênticos. A saída esperada não tem números.",
+  "syntheticConfig": {
+    "id": "q1-sentinel.sintetico-teste",
+    "enabled": true,
+    "calibration": "sintetica",
+    "k": 5,
+    "rules": [
+      { "itemId": "20", "category": "sintetica_a", "minCode": 1 },
+      { "itemId": "21", "category": "sintetica_b", "minCode": 1 },
+      { "itemId": "22", "category": "sintetica_c", "minCode": 1 },
+      { "itemId": "23", "category": "sintetica_d", "minCode": 1 }
+    ]
+  },
+  "cases": [
+    {
+      "id": "n4_total_protegido",
+      "partitions": [],
+      "groups": [{ "count": 3, "recortes": {}, "answers": { "20": 0 } }, { "count": 1, "recortes": {}, "answers": { "21": 1 } }],
+      "expected": { "total": "protected", "recortes": {} }
+    },
+    {
+      "id": "n5_controle_sem_recorte",
+      "partitions": [],
+      "groups": [{ "count": 4, "recortes": {}, "answers": { "20": 0 } }, { "count": 1, "recortes": {}, "answers": { "22": 1 } }],
+      "expected": { "total": "triage_required", "recortes": {} }
+    },
+    {
+      "id": "recorte_suprimido_com_relato_total_retido",
+      "disclosurePartition": "area",
+      "partitions": [{ "id": "area", "keys": ["A", "B"] }],
+      "groups": [
+        { "count": 6, "recortes": { "area": "A" }, "answers": { "20": 0 } },
+        { "count": 2, "recortes": { "area": "B" }, "answers": { "20": 0 } },
+        { "count": 1, "recortes": { "area": "B" }, "answers": { "23": 1 } }
+      ],
+      "expected": { "total": "withheld", "recortes": { "area:A": "no_triage_signal", "area:B": "protected" } }
+    },
+    {
+      "id": "recorte_suprimido_sem_relato_total_retido_igual",
+      "disclosurePartition": "area",
+      "partitions": [{ "id": "area", "keys": ["A", "B"] }],
+      "groups": [
+        { "count": 6, "recortes": { "area": "A" }, "answers": { "20": 0 } },
+        { "count": 3, "recortes": { "area": "B" }, "answers": { "20": 0 } }
+      ],
+      "expected": { "total": "withheld", "recortes": { "area:A": "no_triage_signal", "area:B": "protected" } }
+    },
+    {
+      "id": "relato_em_recorte_visivel_total_divulga",
+      "disclosurePartition": "area",
+      "partitions": [{ "id": "area", "keys": ["A", "B"] }],
+      "groups": [
+        { "count": 5, "recortes": { "area": "A" }, "answers": { "20": 0 } },
+        { "count": 1, "recortes": { "area": "A" }, "answers": { "21": 1 } },
+        { "count": 3, "recortes": { "area": "B" }, "answers": { "20": 0 } }
+      ],
+      "expected": { "total": "triage_required", "recortes": { "area:A": "triage_required", "area:B": "protected" } }
+    },
+    {
+      "id": "branco_nao_aciona_nem_zera",
+      "disclosurePartition": "area",
+      "partitions": [{ "id": "area", "keys": ["A"] }],
+      "groups": [
+        { "count": 4, "recortes": { "area": "A" }, "answers": { "20": null, "21": null } },
+        { "count": 1, "recortes": { "area": "A" }, "answers": {} }
+      ],
+      "expected": { "total": "no_triage_signal", "recortes": { "area:A": "no_triage_signal" } }
+    },
+    {
+      "id": "recortes_complementares_segunda_particao_nao_divulgada",
+      "disclosurePartition": "area",
+      "partitions": [{ "id": "area", "keys": ["A", "B"] }, { "id": "turno", "keys": ["manha", "noite"] }],
+      "groups": [
+        { "count": 5, "recortes": { "area": "A", "turno": "manha" }, "answers": { "20": 0 } },
+        { "count": 1, "recortes": { "area": "A", "turno": "noite" }, "answers": { "22": 1 } },
+        { "count": 5, "recortes": { "area": "B", "turno": "noite" }, "answers": { "20": 0 } }
+      ],
+      "expected": {
+        "total": "triage_required",
+        "recortes": { "area:A": "triage_required", "area:B": "no_triage_signal", "turno:manha": "not_disclosed", "turno:noite": "not_disclosed" }
+      }
+    },
+    {
+      "id": "recorte_declarado_vazio_fica_protegido",
+      "disclosurePartition": "area",
+      "partitions": [{ "id": "area", "keys": ["A", "B", "C"] }],
+      "groups": [
+        { "count": 5, "recortes": { "area": "A" }, "answers": { "20": 0 } },
+        { "count": 5, "recortes": { "area": "B" }, "answers": { "20": 0 } }
+      ],
+      "expected": { "total": "withheld", "recortes": { "area:A": "no_triage_signal", "area:B": "no_triage_signal", "area:C": "protected" } }
+    }
+  ]
+}
