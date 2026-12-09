@@ -67,8 +67,9 @@ describe("Onda 1 · visão por papel montada no servidor", () => {
     expect(v.sentinel).toBeUndefined();
     const cells = Object.fromEntries(v.coverage!.recortes.map((r) => [r.key, r.cell]));
     expect(cells.turno_a).toEqual({ state: "visible", ratePct: 70, warning: null });
-    expect(cells.turno_b).toEqual({ state: "protected", reason: "secondary" });
-    expect(cells.equipe_c).toEqual({ state: "protected", reason: "below_k" });
+    // B (por diferença) e C (n < 5) não saem do servidor: nem chave, nem motivo, nem rótulo.
+    expect(Object.keys(cells)).toEqual(["turno_a"]);
+    expect(Object.keys(v.groupLabel!)).toEqual(["turno_a"]);
     expect(v.coverage!.total).toMatchObject({ state: "visible", ratePct: 59 });
     expectNoCounts(v);
     expect(JSON.stringify(v)).not.toMatch(/"(9|3|14|18|6|20)"?,?\s*"?(responses|headcount)/);
@@ -82,7 +83,7 @@ describe("Onda 1 · visão por papel montada no servidor", () => {
     if (r.status !== "computed") throw new Error("esperava computado");
     expect(r.configId).toBe("q1-sentinel.v1-sintetico");
     const by = Object.fromEntries(r.partitions[0]!.recortes.map((x) => [x.key, x.disclosure.state]));
-    expect(by).toEqual({ turno_a: "triage_required", turno_b: "no_triage_signal", equipe_c: "protected" });
+    expect(by).toEqual({ turno_a: "triage_required", turno_b: "no_triage_signal" });
     expect(r.total.state).toBe("triage_required");
     expectNoCounts(v.sentinel);
   });
@@ -91,7 +92,7 @@ describe("Onda 1 · visão por papel montada no servidor", () => {
     const r = (await viewOf("SST_PROFISSIONAL", "diferenca")).sentinel!.result!;
     if (r.status !== "computed") throw new Error("esperava computado");
     const by = Object.fromEntries(r.partitions[0]!.recortes.map((x) => [x.key, x.disclosure.state]));
-    expect(by).toEqual({ turno_a: "no_triage_signal", turno_b: "no_triage_signal", equipe_c: "protected" });
+    expect(by).toEqual({ turno_a: "no_triage_signal", turno_b: "no_triage_signal" });
     expect(r.total.state).toBe("withheld");
   });
 

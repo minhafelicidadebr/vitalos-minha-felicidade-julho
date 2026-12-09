@@ -43,7 +43,7 @@ export function Q1Onda1Workspace({
         )}
       </div>
     );
-  if ((view.coverage && view.coverage.recortes.length === 0) || (view.inventory && view.inventory.groups.length === 0))
+  if (view.inventory && view.inventory.groups.length === 0)
     return <p>{ONDA1_COPY.empty}</p>;
   return <Ready view={view} onHazard={onHazard} />;
 }
@@ -64,6 +64,7 @@ function Ready({ view, onHazard }: { view: Onda1RoleView; onHazard?: HazardSubmi
         <section aria-labelledby="cob-t" className="min-w-0 space-y-2">
           <h2 id="cob-t" className="font-serif text-xl">{ONDA1_COPY.coverageTitle}</h2>
           <p className="text-sm text-muted-foreground">{ONDA1_COPY.coverageNote(view.coverage.referencePct)}</p>
+          <p className="text-sm" data-anonymity-notice>{ONDA1_COPY.anonymityNotice}</p>
           <ul className="space-y-1 text-sm">
             {view.coverage.recortes.map((r) => (
               <li key={r.key} className="rounded-md border border-border p-2">
@@ -186,6 +187,7 @@ function Ready({ view, onHazard }: { view: Onda1RoleView; onHazard?: HazardSubmi
         <section aria-labelledby="sen-t" className="space-y-2">
           <h2 id="sen-t" className="font-serif text-xl">{ONDA1_COPY.sentinelTitle}</h2>
           <p className="text-sm">{ONDA1_COPY.sentinelSynthetic}</p>
+          <p className="text-sm" data-anonymity-notice>{ONDA1_COPY.anonymityNotice}</p>
           {view.sentinel.result?.status === "computed" ? (
             <ul className="space-y-1 text-sm">
               {view.sentinel.result.partitions.flatMap((p) =>

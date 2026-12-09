@@ -69,7 +69,7 @@ describe("Q1 · acesso por organização, ciclo e designação", () => {
   });
 
   test("recusa · papel, organização, designação ou seção enviados pelo navegador", () => {
-    for (const extra of [{ role: "SST_PROFISSIONAL" }, { audience: "sst_designado" }, { orgId: ORG_B }, { designated: true }, { reviewerId: "u-sst" }, { sections: ["triagem"] }])
+    for (const extra of [{ role: "SST_PROFISSIONAL" }, { audience: "sst_designado" }, { orgId: ORG_B }, { designated: true }, { reviewerId: "u-sst" }, { sections: ["triagem"] }, { disclosurePartition: "turno" }, { partition: "turno" }, { filtro: "turno" }])
       expect(onda1RoleViewSchema.safeParse({ accessToken: TOKEN, cycle: C, ...extra }).success).toBe(false);
     const cmd = { kind: "start_review", hazardId: "6f0f0b1e-1111-4a3a-9b9b-222222222222" };
     for (const extra of [{ role: "sst_designado" }, { orgId: ORG_B }, { actorId: "u-sst" }])
@@ -117,19 +117,19 @@ describe("Q1 · lista exata do que cada papel recebe", () => {
     if (!out.ok) throw new Error(out.error);
     const cells = Object.fromEntries(out.view.coverage!.recortes.map((r) => [r.key, r.cell]));
     expect(cells.turno_a).toMatchObject({ state: "visible", ratePct: 70 });
-    expect(cells.turno_b).toEqual({ state: "protected", reason: "secondary" });
-    expect(cells.equipe_c).toEqual({ state: "protected", reason: "below_k" });
+    expect(Object.keys(cells)).toEqual(["turno_a"]);
+    expect(JSON.stringify(out.view)).not.toMatch(/turno_b|equipe_c|below_k|secondary/);
   });
 
   test("SST designado: recorte protegido direto e por diferença continua protegido também para ele", async () => {
     const out = await view("sst");
     if (!out.ok) throw new Error(out.error);
     const cells = Object.fromEntries(out.view.coverage!.recortes.map((r) => [r.key, r.cell]));
-    expect(cells.turno_b).toEqual({ state: "protected", reason: "secondary" });
-    expect(cells.equipe_c).toEqual({ state: "protected", reason: "below_k" });
+    expect(Object.keys(cells)).toEqual(["turno_a"]);
     const r = out.view.sentinel!.result!;
     if (r.status !== "computed") throw new Error();
-    expect(r.partitions[0]!.recortes.find((x) => x.key === "equipe_c")!.disclosure.state).toBe("protected");
+    expect(r.partitions[0]!.recortes.map((x) => x.key)).toEqual(["turno_a", "turno_b"]);
+    expect(JSON.stringify(out.view.coverage)).not.toMatch(/below_k|secondary|equipe_c/);
     expect(out.view.sentinel!.publication).toBeDefined();
   });
 });

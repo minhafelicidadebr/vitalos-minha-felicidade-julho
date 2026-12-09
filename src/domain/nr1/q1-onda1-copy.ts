@@ -1,7 +1,7 @@
 // Textos da tela de rascunho NR-1 · Onda 1 (Domínio B). Nunca concluem representatividade,
 // conformidade ou diagnóstico; dizem a origem de cada informação.
 
-import type { CoverageCell } from "@/engine/nr1/coverage-engine";
+import type { PublishedCell } from "@/engine/nr1/publication-projection";
 import type { SentinelDisclosure } from "@/engine/nr1/sentinel-triage-engine";
 
 export const ONDA1_COPY = {
@@ -32,17 +32,19 @@ export const ONDA1_COPY = {
   error: "Não foi possível montar o rascunho. Tente novamente.",
   retry: "Tentar novamente",
   empty: "Nenhum grupo declarado ainda. Cadastre os grupos de trabalho na preparação Q1 para começar o rascunho.",
-  protectedGroup: "Grupo com menos de 5 respostas: sem leitura própria, para proteger quem respondeu.",
+  protectedGroup: "Leitura própria deste grupo não exibida, para proteger o anonimato. Use a escuta coletiva para aprofundar.",
+  /** Mensagem CONSTANTE: aparece sempre, com 0, 1 ou vários recortes suprimidos. */
+  anonymityNotice: "Alguns recortes podem não ser exibidos para proteger o anonimato. Para aprofundar, use a escuta coletiva.",
   perigoPending: "A descrever pelo SST",
   fontesHypothesis: "Hipótese (crosswalk)",
   fontesEvidence: "Evidência observada na preparação",
   fontesNone: "Sem dados",
 } as const;
 
-export function coverageCellText(cell: CoverageCell): string {
+export function coverageCellText(cell: PublishedCell): string {
   switch (cell.state) {
     case "protected":
-      return "Protegido (menos de 5 respostas ou para evitar dedução por diferença)";
+      return "Não exibido, para proteger o anonimato";
     case "no_headcount":
       return "Quadro não informado — informe o número de pessoas do grupo";
     case "inconsistent":
@@ -57,9 +59,9 @@ export function coverageCellText(cell: CoverageCell): string {
 export function sentinelDisclosureText(d: SentinelDisclosure): string {
   switch (d.state) {
     case "protected":
-      return "Protegido (menos de 5 respostas): nada é dito sobre relatos neste grupo";
+      return "Não exibido, para proteger o anonimato";
     case "withheld":
-      return "Não divulgado: o total revelaria, por diferença, um grupo protegido";
+      return "Não exibido, para proteger o anonimato";
     case "not_disclosed":
       return "Não divulgado nesta publicação";
     case "triage_required":
@@ -84,7 +86,6 @@ export const ONDA2_COPY = {
   hazardsNote:
     "Perigos próprios da organização, revisados pelo SST designado. Só os que ele validar poderão entrar no inventário. Sem autor e sem ranking.",
   hazardsEmpty: "Nenhum perigo proposto neste ciclo.",
-  protectedGroupMarker: "um grupo protegido",
   proposeTitle: "Propor um perigo",
   proposeHint: "Descreva a condição de trabalho, não pessoas. Não escreva nomes, e-mails, CPF, telefone ou matrícula.",
   submit: "Enviar proposta",

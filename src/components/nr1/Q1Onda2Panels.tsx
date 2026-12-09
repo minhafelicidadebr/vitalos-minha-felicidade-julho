@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { HazardManagementView, HazardOrigin, HazardSstView } from "@/engine/nr1/hazard-register-engine";
 import type { Onda1RoleView } from "@/domain/nr1/q1-onda1-audience";
+import { ONDA1_COPY } from "@/domain/nr1/q1-onda1-copy";
 import {
   HAZARD_ACTOR_LABEL,
   HAZARD_ORIGIN_LABEL,
@@ -74,6 +75,7 @@ export function HazardsManagementPanel({
     <section aria-labelledby="per-t" className="min-w-0 space-y-2">
       <h2 id="per-t" className="font-serif text-xl">{ONDA2_COPY.hazardsTitle}</h2>
       <p className="text-sm text-muted-foreground">{ONDA2_COPY.hazardsNote}</p>
+      <p className="text-sm" data-anonymity-notice>{ONDA1_COPY.anonymityNotice}</p>
       {hazards.length === 0 ? (
         <p className="text-sm">{ONDA2_COPY.hazardsEmpty}</p>
       ) : (
@@ -84,9 +86,7 @@ export function HazardsManagementPanel({
               <p>
                 {HAZARD_STATE_LABEL[h.state]} · versão {h.version}
               </p>
-              <p className="text-muted-foreground">
-                Grupos: {[...h.groups.map(label), ...(h.includesProtectedGroup ? [ONDA2_COPY.protectedGroupMarker] : [])].join(", ")}
-              </p>
+              {h.groups.length > 0 && <p className="text-muted-foreground">Grupos: {h.groups.map(label).join(", ")}</p>}
             </li>
           ))}
         </ul>

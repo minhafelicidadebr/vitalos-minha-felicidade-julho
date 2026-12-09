@@ -4,11 +4,11 @@
 // listas fechadas: as chaves que cada papel pode receber estão fixadas abaixo e um teste compara
 // a resposta real com elas. CIPA: nenhuma permissão nova nesta onda (perfil não mapeado = recusa).
 
-import type { CoverageResult } from "@/engine/nr1/coverage-engine";
+import type { PublishedCoverage, PublishedSentinel } from "@/engine/nr1/publication-projection";
 import type { HazardManagementView, HazardSstView } from "@/engine/nr1/hazard-register-engine";
 import type { HrCycleView } from "@/engine/nr1/hr-cycle-engine";
 import type { InventoryDraft } from "@/engine/nr1/inventory-draft-engine";
-import type { SentinelPublication, SentinelResult } from "@/engine/nr1/sentinel-triage-engine";
+import type { SentinelPublication } from "@/engine/nr1/sentinel-triage-engine";
 import type { GroRole, Q1Projection } from "@/domain/survey/q1-formative-feedback";
 
 export type Q1Audience = "trabalhador" | "lideranca" | "rh" | "sst_designado";
@@ -55,7 +55,7 @@ export interface Onda1RoleView {
   feedback?: Q1Projection;
   groupLabel?: Record<string, string>;
   hrCycle?: HrCycleView & { referenceDate: string; synthetic: true };
-  coverage?: CoverageResult;
+  coverage?: PublishedCoverage;
   hazardsManagement?: HazardManagementView[];
   hazardsSst?: HazardSstView[];
   declaredGroups?: string[];
@@ -65,7 +65,7 @@ export interface Onda1RoleView {
     dimensionLabel: Record<string, string>;
     driverLabel: Record<string, string>;
   };
-  sentinel?: { scenario: "base" | "diferenca"; publication: SentinelPublication; result: SentinelResult | null };
+  sentinel?: { scenario: "base" | "diferenca"; publication: SentinelPublication; result: PublishedSentinel | null };
 }
 
 /** Chaves que NUNCA atravessam a fronteira, para nenhum papel (respostas brutas, contagens, pessoas). */
@@ -83,8 +83,9 @@ export const Q1_FORBIDDEN_KEYS: readonly string[] = [
 ];
 
 const FEEDBACK_KEYS = ["feedback", "synthetic", "cycle", "label", "state", "observation", "guidance"];
-const COVERAGE_KEYS = ["groupLabel", "coverage", "paramsId", "referencePct", "referenceStatus", "total", "recortes", "key", "cell", "state", "reason", "ratePct", "warning", "blocking"];
-const MANAGEMENT_HAZARD_KEYS = ["hazardsManagement", "hazardId", "label", "possibleConsequence", "state", "version", "groups", "includesProtectedGroup"];
+// Sem "reason": o motivo da supressão (n < k ou secundária) nunca sai do servidor.
+const COVERAGE_KEYS = ["groupLabel", "coverage", "paramsId", "referencePct", "referenceStatus", "total", "recortes", "key", "cell", "state", "ratePct", "warning", "blocking"];
+const MANAGEMENT_HAZARD_KEYS = ["hazardsManagement", "hazardId", "label", "possibleConsequence", "state", "version", "groups"];
 
 /**
  * Lista EXATA de chaves (em qualquer nível) que cada papel recebe. O teste de contrato monta a
@@ -104,6 +105,8 @@ export const Q1_PAYLOAD_KEYS: Readonly<Record<Q1Audience, readonly string[]>> = 
     "declaredGroups",
     "inventory", "draft", "status", "criteriaId", "lines", "groupId", "dimensionId", "factorIds", "signal", "load", "probability", "hypotheses", "driverId", "priority", "evidence", "controlKey", "source", "gap", "coverage", "validated", "factorId", "decision", "hazardDescription", "reviewedAt", "layer", "elements", "perigo", "fontes", "controlKeys", "driverIds", "grupo", "factors", "basis", "reviewedBySst", "listeningTask", "listeningTasks", "groups", "visible", "dimensionLabel", "driverLabel",
     "sentinel", "scenario", "publication", "result", "configId", "calibration", "partitions", "partitionId", "disclosure",
+    // "reason" só no SST e só no resultado desligado da triagem (ex.: calibration_pending), nunca em recorte.
+    "reason",
   ],
 };
 

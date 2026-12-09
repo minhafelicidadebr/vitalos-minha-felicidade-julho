@@ -17,6 +17,7 @@ async function viewAs(role: string, scenario?: "base" | "diferenca"): Promise<On
   return out.view;
 }
 
+const NOTICE = /Alguns recortes podem não ser exibidos para proteger o anonimato\. Para aprofundar, use a escuta coletiva\./;
 const SEMAFORO = /verde|amarelo|vermelho|semáforo/i;
 
 describe("E5 · devolutiva formativa por papel (fixtures sintéticas)", () => {
@@ -95,8 +96,8 @@ describe("E5 · separação por papel na tela (visão montada no servidor)", () 
     expect(text).toMatch(/Visão do seu papel: Liderança/);
     expect(text).not.toMatch(/representativ/i);
     expect(text).toMatch(/Turno fictício A: 70% de adesão/);
-    expect(text).toMatch(/Turno fictício B: Protegido/);
-    expect(text).toMatch(/Equipe fictícia C: Protegido/);
+    expect(text).not.toMatch(/Turno fictício B|Equipe fictícia C|menos de 5 respostas ou|por diferença, um/);
+    expect(text).toMatch(NOTICE);
     expect(text).toMatch(/Todos os grupos: 59% de adesão · aviso: abaixo da referência demonstrativa/);
     expect(text).not.toMatch(/Inventário|Quadro de fatores|Triagem protegida|Critérios de avaliação/);
     expect(text).not.toMatch(SEMAFORO);
@@ -114,7 +115,8 @@ describe("E5 · separação por papel na tela (visão montada no servidor)", () 
     expect(text).toMatch(/Perigo validado pelo SST/);
     expect(text).toMatch(/Turno fictício A: Há relato a acolher/);
     expect(text).toMatch(/Turno fictício B: Sem relato para triagem/);
-    expect(text).toMatch(/Equipe fictícia C: Protegido \(menos de 5 respostas\): nada é dito sobre relatos/);
+    expect(text).toMatch(NOTICE);
+    expect(screen.getByRole("heading", { name: /Triagem protegida/ }).closest("section")!.textContent).not.toMatch(/Equipe fictícia C/);
     expect(text).toMatch(/Na coleta real o recurso segue desligado/);
     expect(text).toMatch(/q1-criteria\.v1/);
     expect(text).not.toMatch(SEMAFORO);
@@ -126,8 +128,9 @@ describe("E5 · separação por papel na tela (visão montada no servidor)", () 
     const text = sen.textContent ?? "";
     expect(text).toMatch(/Turno fictício A: Sem relato/);
     expect(text).toMatch(/Turno fictício B: Sem relato/);
-    expect(text).toMatch(/Equipe fictícia C: Protegido/);
-    expect(text).toMatch(/Todos os grupos: Não divulgado: o total revelaria, por diferença, um grupo protegido/);
+    expect(text).not.toMatch(/Equipe fictícia C/);
+    expect(text).toMatch(/Todos os grupos: Não exibido, para proteger o anonimato/);
+    expect(text).toMatch(NOTICE);
     expect(text).not.toMatch(/Há relato/);
   });
 });

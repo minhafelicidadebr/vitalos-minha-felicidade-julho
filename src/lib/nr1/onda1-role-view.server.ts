@@ -37,6 +37,7 @@ import { syntheticQ1FeedbackExamples } from "@/domain/survey/q1-synthetic-feedba
 import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
 import { hazardStateCounts, projectHazardsForManagement } from "@/engine/nr1/hazard-register-engine";
 import { buildHrCycleView } from "@/engine/nr1/hr-cycle-engine";
+import { publishCoverage, publishSentinel, publishedKeys } from "@/engine/nr1/publication-projection";
 import { authorizeQ1Access, type Q1AccessDeps, type Q1AccessRefusal } from "./q1-access.server";
 import { readHazardRegister, type HazardStore } from "./hazard-register.server";
 import { runSentinelTriage } from "./sentinel-triage.server";
@@ -62,12 +63,16 @@ export async function loadOnda1RoleView(
   if (feedbackRoleFor(audience)) view.feedback = syntheticQ1FeedbackExamples.available;
 
   const coverage = computeCoverage(ONDA1_COVERAGE);
-  // Grupos protegidos (n < 5 ou por diferença) nunca são nomeados fora do SST designado.
-  const protectedGroups = new Set(coverage.recortes.filter((r) => r.cell.state === "protected").map((r) => r.key));
+  // Recortes suprimidos (n < 5 ou por diferença) não saem do servidor: nem chave, nem motivo, nem
+  // rótulo. Gestão só recebe rótulos de grupos publicáveis; o SST designado recebe todos porque o
+  // inventário é por grupo exposto (decisão S1, pendente P-S-1).
+  const published = publishedKeys(coverage);
   if (sections.includes("adesao")) {
-    // Rótulos dos grupos declarados (não são dado sensível); a proteção é sobre números e origem de relato.
-    view.groupLabel = { ...ONDA1_GROUP_LABEL };
-    view.coverage = coverage;
+    view.groupLabel =
+      audience === "sst_designado"
+        ? { ...ONDA1_GROUP_LABEL }
+        : Object.fromEntries(Object.entries(ONDA1_GROUP_LABEL).filter(([g]) => published.has(g)));
+    view.coverage = publishCoverage(coverage);
   }
 
   if (sections.includes("perigos_gestao") || sections.includes("perigos_sst") || sections.includes("ciclo")) {
@@ -76,7 +81,7 @@ export async function loadOnda1RoleView(
       return register.reason === "corrupted"
         ? { ok: false, category: "corrupted", error: "O registro de perigos está inconsistente. Nada foi mostrado; acione o suporte." }
         : { ok: false, category: "backend", error: "O registro de perigos não pôde ser lido agora. Nada foi mostrado." };
-    if (sections.includes("perigos_gestao")) view.hazardsManagement = projectHazardsForManagement(register.state, protectedGroups);
+    if (sections.includes("perigos_gestao")) view.hazardsManagement = projectHazardsForManagement(register.state, published);
     if (sections.includes("perigos_sst")) {
       view.hazardsSst = register.state.hazards;
       view.declaredGroups = ONDA1_GROUPS.map((g) => g.groupId);
@@ -131,7 +136,7 @@ export async function loadOnda1RoleView(
       dataOrigin: "synthetic",
     });
     if (!run.ok) return { ok: false, category: "backend", error: "A triagem sintética não pôde ser montada agora." };
-    view.sentinel = { scenario, publication: run.publication, result: run.result };
+    view.sentinel = { scenario, publication: run.publication, result: run.result && publishSentinel(run.result) };
   }
   // Projeção explícita + barreira de contrato: chave fora da lista do papel = nada sai.
   const out = JSON.parse(JSON.stringify(view)) as Onda1RoleView;

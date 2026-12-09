@@ -247,14 +247,13 @@ export interface HazardManagementView {
   possibleConsequence: string;
   state: HazardState;
   version: number;
-  /** Grupos visíveis nomeados; grupos protegidos viram um único marcador. */
+  /** Só grupos publicáveis. Grupos suprimidos não aparecem nem como marcador (não revela quantos nem quais). */
   groups: string[];
-  includesProtectedGroup: boolean;
 }
 
 export function projectHazardsForManagement(
   state: HazardRegisterState,
-  protectedGroups: ReadonlySet<string>,
+  publishedGroups: ReadonlySet<string>,
 ): HazardManagementView[] {
   return state.hazards.map((h) => ({
     hazardId: h.hazardId,
@@ -262,8 +261,7 @@ export function projectHazardsForManagement(
     possibleConsequence: h.content.possibleConsequence,
     state: h.state,
     version: h.version,
-    groups: h.content.groupIds.filter((g) => !protectedGroups.has(g)),
-    includesProtectedGroup: h.content.groupIds.some((g) => protectedGroups.has(g)),
+    groups: h.content.groupIds.filter((g) => publishedGroups.has(g)),
   }));
 }
 

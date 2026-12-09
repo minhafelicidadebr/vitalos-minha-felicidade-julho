@@ -131,15 +131,15 @@ describe("registro de perigos · replay e projeções", () => {
     expect(replayHazardEvents([events[0]!, { ...events[1]!, actor: "rh" }], ctx)).toMatchObject({ ok: false, reason: "corrupted" });
   });
 
-  test("gestão (RH/liderança): sem descrição, evidência, autor nem justificativa; grupo protegido vira marcador", () => {
+  test("gestão (RH/liderança): sem descrição, evidência, autor nem justificativa; grupo suprimido some sem marcador", () => {
     const r = replayHazardEvents(events, ctx);
     if (!r.ok) throw new Error();
-    const v = projectHazardsForManagement(r.state, new Set(["equipe_c", "turno_b"]));
+    const v = projectHazardsForManagement(r.state, new Set(["turno_a"]));
     expect(v).toEqual([
-      { hazardId: "h1", label: base.label, possibleConsequence: "Fadiga; tensão", state: "em_revisao", version: 1, groups: ["turno_a"], includesProtectedGroup: true },
+      { hazardId: "h1", label: base.label, possibleConsequence: "Fadiga; tensão", state: "em_revisao", version: 1, groups: ["turno_a"] },
     ]);
     const json = JSON.stringify(v);
-    for (const k of ["description", "evidenceRef", "proposedBy", "history", "rationale", "equipe_c"]) expect(json).not.toContain(k);
+    for (const k of ["description", "evidenceRef", "proposedBy", "history", "rationale", "equipe_c", "protected", "Protected"]) expect(json).not.toContain(k);
     expect(hazardStateCounts(r.state)).toEqual({ proposto: 0, em_revisao: 1, validado: 0, recusado: 0, arquivado: 0 });
   });
 });

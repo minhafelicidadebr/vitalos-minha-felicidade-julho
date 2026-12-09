@@ -33,8 +33,8 @@ describe("Onda 2 · visão operacional do RH na tela", () => {
     expect(text).toMatch(/Revisão técnica pelo SST: prazo vencido há 5 dia\(s\)/);
     expect(text).toMatch(/Coleta real do Q1 bloqueada até aceite separado/);
     expect(text).toMatch(/Turno fictício A: 70% de adesão/);
-    expect(text).toMatch(/Turno fictício B: Protegido/);
-    expect(text).toMatch(/Equipe fictícia C: Protegido/);
+    expect(text).not.toMatch(/Turno fictício B|Equipe fictícia C/);
+    expect(text).toMatch(/Alguns recortes podem não ser exibidos para proteger o anonimato/);
     expect(text).not.toMatch(/Triagem protegida|Inventário psicossocial|Quadro de fatores|Visão do seu papel|Histórico/);
     expect(text).toMatch(/Não vê respostas individuais, contagens por grupo, a triagem protegida, quem relatou/);
   });
@@ -100,7 +100,24 @@ describe("Onda 2 · revisão do SST designado na tela", () => {
     render(<Q1Onda1Workspace status="ready" view={await viewOf(w, "lider")} />);
     const text = document.body.textContent ?? "";
     expect(text).toMatch(/Calor na doca/);
-    expect(text).toMatch(/Grupos: Turno fictício A, um grupo protegido/);
+    expect(text).toMatch(/Grupos: Turno fictício A/);
+    expect(text).not.toMatch(/grupo protegido|Equipe fictícia C/);
     expect(text).not.toMatch(/35 graus|proposto por|Revisão do SST designado|Validar/);
+  });
+});
+
+describe("rodada de supressão · mensagem genérica constante", () => {
+  test("a mesma mensagem aparece com zero ou com vários recortes suprimidos", async () => {
+    const { computeCoverage } = await import("@/engine/nr1/coverage-engine");
+    const { publishCoverage } = await import("@/engine/nr1/publication-projection");
+    const v = await viewOf(newWorld(), "lider");
+    const notice = () => [...document.querySelectorAll("[data-anonymity-notice]")].map((n) => n.textContent);
+    render(<Q1Onda1Workspace status="ready" view={v} />);
+    const withSuppression = notice();
+    cleanup();
+    const none = publishCoverage(computeCoverage([{ key: "turno_a", responses: 14, headcount: 20 }, { key: "turno_b", responses: 9, headcount: 18 }]));
+    render(<Q1Onda1Workspace status="ready" view={{ ...v, coverage: none }} />);
+    expect(notice()).toEqual(withSuppression);
+    expect(withSuppression[0]).toBe("Alguns recortes podem não ser exibidos para proteger o anonimato. Para aprofundar, use a escuta coletiva.");
   });
 });
