@@ -31,6 +31,8 @@ export interface CreateWaveInput {
   // na mesma ordem em que os tokens serão gerados (alinhamento garantido pelo
   // caller via emails.length === inviteCount, validado em wave-admin.server.ts).
   emails?: string[];
+  /** Chave do pedido do painel; repetir o mesmo valor devolve a mesma onda. */
+  requestId?: string;
 }
 
 export interface CreateWaveResult {
@@ -42,7 +44,7 @@ export interface CreateWaveResult {
   inviteEmails: (string | null)[];
 }
 
-export type CreateWaveFailure = { error: string; waveId?: string };
+export type CreateWaveFailure = { error: string; reason?: CreateWaveRefusal };
 
 export interface WaveSummary {
   id: string;
@@ -99,70 +101,99 @@ export async function saveWaveResponse(input: SubmitResponseInput): Promise<Subm
 
 // ─── Ondas (admin — usa service role via server function) ──────────────────────
 
-export async function createWaveWithAdmin(
-  input: CreateWaveInput,
-  adminClient: any,
-): Promise<CreateWaveResult | CreateWaveFailure> {
-  const { data: wave, error: waveErr } = await adminClient
-    .from("waves")
-    .insert({
-      org_id: input.orgId,
-      instrument: input.instrument,
-      label: input.label ?? `${input.instrument} · ${new Date().toLocaleDateString("pt-BR")}`,
-      status: "collecting",
-      invited_count: input.inviteCount,
-      closes_at: input.closesAt ?? null,
-      // FIB-T: a versao aplicada na onda e a do manifesto carregado. Sem ela o
-      // leitor protegido recusa a onda (methodology_error) e nenhuma leitura
-      // aparece. Outros instrumentos seguem como estavam.
-      ...(input.instrument === "FIB_T" ? { instrument_version: getFibtManifest().instrument_version } : {}),
-    })
-    .select("id")
-    .single();
-
-  if (waveErr || !wave) {
-    return { error: waveErr?.message ?? "Falha ao inserir onda — resposta vazia do banco." };
-  }
-
-  if (input.distributionMode === "sector") {
-    return {
-      waveId: wave.id,
-      inviteTokens: [],
-      inviteLinks: [],
-      inviteEmails: [],
-    };
-  }
-
-  // Só toca na coluna email quando há e-mails de fato: o fluxo majoritário
-  // (links genéricos p/ WhatsApp) não pode falhar se a migration
-  // 20260713210000_add_wave_invites_email ainda não tiver sido aplicada ao
-  // banco remoto — inserir a chave (mesmo NULL) ou selecioná-la derruba o
-  // PostgREST com "Could not find the 'email' column in the schema cache".
-  const hasEmails = (input.emails ?? []).some((e) => e != null && e.trim() !== "");
-  const inviteRows = Array.from({ length: input.inviteCount }, (_, i) =>
-    hasEmails ? { wave_id: wave.id, email: input.emails?.[i] ?? null } : { wave_id: wave.id },
-  );
-  const { data: invites, error: inviteErr } = await adminClient
-    .from("wave_invites")
-    .insert(inviteRows)
-    .select(hasEmails ? "token, email" : "token");
-
-  if (inviteErr || !invites) {
-    return {
-      waveId: wave.id,
-      error: "A onda foi criada, mas a emissão dos convites não foi confirmada. Confira a onda na lista antes de tentar novamente.",
-    };
-  }
-
-  // Zipado da MESMA resposta — garante alinhamento de índice entre os três arrays.
-  const rows = invites as Array<{ token: string; email?: string | null }>;
-  const tokens = rows.map((i) => i.token);
-  const links = rows.map((i) => `${BASE_URL}/convite/${i.token}`);
-  const emails = rows.map((i) => i.email ?? null);
-
-  return { waveId: wave.id, inviteTokens: tokens, inviteLinks: links, inviteEmails: emails };
+/**
+ * Limites do plano resolvidos no servidor antes da gravação. A RPC os aplica
+ * dentro do lock da organização; o cliente nunca os informa.
+ */
+export interface CreateWaveQuota {
+  expectedPlan: string | null;
+  /** null = plano sem teto mensal. */
+  maxWavesPerMonth: number | null;
+  monthStart: string;
 }
 
+export type CreatedWave = CreateWaveResult & { replayed: boolean; inviteEmailedAt: (string | null)[] };
+
+export type CreateWaveRefusal =
+  | "invalid_input"
+  | "org_not_found"
+  | "plan_changed"
+  | "wave_quota_exceeded"
+  | "request_conflict"
+  | "not_confirmed";
+
+/**
+ * Onda e convites nascem na MESMA transação (create_wave_with_invites). Não há
+ * onda sem links: ou tudo é gravado, ou nada. O mesmo requestId devolve a mesma
+ * onda e os mesmos links (replayed), sem consumir cota nem emitir links novos.
+ */
+export async function createWaveWithAdmin(
+  input: CreateWaveInput & { requestId: string },
+  adminClient: any,
+  quota: CreateWaveQuota,
+): Promise<CreatedWave | (CreateWaveFailure & { reason: CreateWaveRefusal })> {
+  const sector = input.distributionMode === "sector";
+  const hasEmails = (input.emails ?? []).some((e) => e != null && e.trim() !== "");
+  const { data, error } = await adminClient.rpc("create_wave_with_invites", {
+    p_org_id: input.orgId,
+    p_request_id: input.requestId,
+    p_instrument: input.instrument,
+    // FIB-T: a versao aplicada na onda e a do manifesto carregado. Sem ela o
+    // leitor protegido recusa a onda (methodology_error) e nenhuma leitura
+    // aparece. Outros instrumentos seguem como estavam.
+    p_instrument_version: input.instrument === "FIB_T" ? getFibtManifest().instrument_version : null,
+    p_label: input.label ?? `${input.instrument} · ${new Date().toLocaleDateString("pt-BR")}`,
+    p_closes_at: input.closesAt ?? null,
+    p_invited_count: input.inviteCount,
+    p_invite_rows: sector ? 0 : input.inviteCount,
+    p_emails: !sector && hasEmails ? (input.emails ?? []).map((e) => e ?? null) : null,
+    p_month_start: quota.monthStart,
+    p_max_waves_month: quota.maxWavesPerMonth,
+    p_expected_plan: quota.expectedPlan,
+  });
+
+  if (error || !data) {
+    // Erro de transporte ou de banco: a transação não confirmou nada OU a
+    // resposta se perdeu depois do commit. Os dois casos se resolvem do mesmo
+    // jeito: repetir o MESMO pedido devolve a onda, se ela existir.
+    return {
+      reason: "not_confirmed",
+      error: "Não foi possível confirmar a criação da onda. Tente novamente: a nova tentativa não cria uma onda duplicada.",
+    };
+  }
+
+  const row = data as {
+    ok: boolean;
+    reason?: CreateWaveRefusal;
+    replayed?: boolean;
+    wave_id?: string;
+    invites?: Array<{ token: string; email: string | null; emailed_at: string | null }>;
+  };
+  if (!row.ok || !row.wave_id) {
+    const reason = row.reason ?? "not_confirmed";
+    return { reason, error: CREATE_WAVE_REFUSAL_COPY[reason] };
+  }
+
+  // Zipado da MESMA resposta — garante alinhamento de índice entre os arrays.
+  const invites = row.invites ?? [];
+  return {
+    waveId: row.wave_id,
+    replayed: row.replayed === true,
+    inviteTokens: invites.map((i) => i.token),
+    inviteLinks: invites.map((i) => `${BASE_URL}/convite/${i.token}`),
+    inviteEmails: invites.map((i) => i.email ?? null),
+    inviteEmailedAt: invites.map((i) => i.emailed_at ?? null),
+  };
+}
+
+const CREATE_WAVE_REFUSAL_COPY: Record<CreateWaveRefusal, string> = {
+  invalid_input: "Os dados da onda não foram aceitos. Revise a quantidade de convites e os e-mails.",
+  org_not_found: "Não foi possível verificar a organização da onda.",
+  plan_changed: "O plano da organização mudou durante a criação. Atualize a página e tente novamente.",
+  wave_quota_exceeded: "Limite de ondas do mês atingido para o plano atual.",
+  request_conflict: "Este pedido já criou uma onda com outra configuração. Atualize a página antes de criar uma nova onda.",
+  not_confirmed: "Não foi possível confirmar a criação da onda. Tente novamente: a nova tentativa não cria uma onda duplicada.",
+};
 // ─── Leitura org-scoped (Q1.1B) ────────────────────────────────────────────
 // Autorização nunca depende só do filtro .eq("org_id", orgId): orgId nunca é
 // aceito como prova de autorização por si — cada leitura reverifica de forma

@@ -33,14 +33,37 @@ const WAVES: Record<string, { org_id: string; instrument: string; status: string
   "wave-q4": { org_id: "org-b", instrument: "VIA_T", status: "collecting" },
 };
 const waveUpdateCalls: Array<{ id: string; payload: unknown }> = [];
+const ORGS: Record<string, { pack_id: string; plan: string; name: string }> = {
+  "org-a": { pack_id: "enterprise", plan: "pilot", name: "Alfa" },
+  "org-escola": { pack_id: "school", plan: "growth", name: "Escola sintética" },
+};
+const rpcCalls: Array<Record<string, unknown>> = [];
+const createdByRequest = new Map<string, unknown>();
 
 const fakeAdmin = {
+  // Simula create_wave_with_invites (a transação real é provada em
+  // scripts/verify-wave-creation-rpc.ps1): mesma chave devolve a mesma onda.
+  rpc: async (fn: string, args: Record<string, unknown>) => {
+    if (fn !== "create_wave_with_invites") throw new Error(`rpc inesperada: ${fn}`);
+    rpcCalls.push(args);
+    const key = String(args.p_request_id);
+    const existing = createdByRequest.get(key);
+    if (existing) return { data: { ...(existing as object), replayed: true }, error: null };
+    if (args.p_max_waves_month === 0) return { data: { ok: false, reason: "wave_quota_exceeded" }, error: null };
+    const row = {
+      ok: true,
+      wave_id: `wave-${key}`,
+      invites: [{ token: `tok-${key}`, email: null, emailed_at: null }],
+    };
+    createdByRequest.set(key, row);
+    return { data: { ...row, replayed: false }, error: null };
+  },
   from: (table: string) => {
     if (table === "organizations") {
       return {
         select: () => ({
           eq: (_column: string, id: string) => ({
-            single: async () => ({ data: id === "org-a" ? { pack_id: "enterprise" } : null }),
+            single: async () => ({ data: ORGS[id] ?? null }),
           }),
         }),
       };
@@ -66,11 +89,33 @@ mock.module("@/integrations/supabase/client.server", () => ({ supabaseAdmin: fak
 
 const { closeWaveAsAdmin, createWaveAsAdmin } = await import("./wave-admin.server");
 
+describe("criação de onda idempotente pelo servidor", () => {
+  test("repetir o mesmo pedido devolve a mesma onda e não consulta a cota de novo pela aplicação", async () => {
+    rpcCalls.length = 0;
+    const input = { orgId: "org-escola", instrument: "PERMA" as const, inviteCount: 5, requestId: "11111111-1111-4111-8111-111111111111" };
+    const first = await createWaveAsAdmin(input);
+    const again = await createWaveAsAdmin(input);
+    expect(first).toEqual(expect.objectContaining({ waveId: `wave-${input.requestId}`, replayed: false }));
+    expect(again).toEqual(expect.objectContaining({ waveId: `wave-${input.requestId}`, replayed: true }));
+    expect(rpcCalls.map((a) => a.p_request_id)).toEqual([input.requestId, input.requestId]);
+    // O teto do plano Crescimento e o plano lido seguem para a RPC, que decide dentro do lock.
+    expect(rpcCalls[0]).toEqual(expect.objectContaining({ p_max_waves_month: 4, p_expected_plan: "growth", p_org_id: "org-escola" }));
+  });
+
+  test("sem chave do painel, cada chamada é um pedido novo", async () => {
+    rpcCalls.length = 0;
+    await createWaveAsAdmin({ orgId: "org-escola", instrument: "VIA_T", inviteCount: 5 });
+    await createWaveAsAdmin({ orgId: "org-escola", instrument: "VIA_T", inviteCount: 5 });
+    expect(new Set(rpcCalls.map((a) => a.p_request_id)).size).toBe(2);
+  });
+});
+
 describe("criação empresarial de ondas em preparação", () => {
   for (const instrument of ["PERMA", "VIA_T"] as const) {
     test(`${instrument}: bloqueia nova onda antes de consultar cotas ou gerar convites`, async () => {
       const result = await createWaveAsAdmin({ orgId: "org-a", instrument, inviteCount: 5 });
       expect(result).toEqual({ error: expect.stringContaining("em preparação") });
+      expect(rpcCalls.filter((a) => a.p_org_id === "org-a")).toHaveLength(0);
     });
   }
 });

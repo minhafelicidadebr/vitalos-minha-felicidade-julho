@@ -4,10 +4,10 @@
 import { createWaveWithAdmin } from "../cloud/db-adapter";
 import type { CreateWaveFailure, CreateWaveInput, CreateWaveResult } from "../cloud/db-adapter";
 import {
-  checkWaveQuota,
   checkInviteQuota,
   checkInstrumentAllowed,
   describeLimitViolation,
+  getPlanLimits,
 } from "@/engine/billing/plan-engine";
 import { emitOpsEvent } from "../telemetry/ops-events.server";
 import type { AggregationTriggerResult } from "./capsule-aggregator.server";
@@ -34,7 +34,7 @@ export interface CloseWaveAsAdminDeps {
   triggerCapsuleAggregation?: TriggerCapsuleAggregationFn;
 }
 
-export type AdminCreateWaveResult = CreateWaveResult & { emailsSent: number; emailsAttempted: number };
+export type AdminCreateWaveResult = CreateWaveResult & { replayed: boolean; emailsSent: number; emailsAttempted: number };
 
 export async function createWaveAsAdmin(
   input: CreateWaveInput,
@@ -83,35 +83,45 @@ export async function createWaveAsAdmin(
   const startOfMonth = new Date();
   startOfMonth.setDate(1);
   startOfMonth.setHours(0, 0, 0, 0);
-  const { count } = await admin
-    .from("waves")
-    .select("id", { count: "exact", head: true })
-    .eq("org_id", input.orgId)
-    .gte("created_at", startOfMonth.toISOString());
-  const waveCheck = checkWaveQuota(planId, count ?? 0);
-  if (!waveCheck.allowed) {
-    return { error: describeLimitViolation(waveCheck.reason)! };
+  // A cota mensal é aplicada pela RPC dentro do lock da organização: dois
+  // pedidos simultâneos não leem a mesma contagem, e a repetição de um pedido
+  // já criado não é recusada pela cota que ele mesmo consumiu.
+  const maxWaves = getPlanLimits(planId).maxWavesPerMonth;
+  const result = await createWaveWithAdmin(
+    { ...input, requestId: input.requestId ?? crypto.randomUUID() },
+    admin,
+    {
+      expectedPlan: (org?.plan as string | null | undefined) ?? null,
+      maxWavesPerMonth: Number.isFinite(maxWaves) ? maxWaves : null,
+      monthStart: startOfMonth.toISOString(),
+    },
+  );
+  if ("error" in result) {
+    if (result.reason === "wave_quota_exceeded") {
+      return { reason: result.reason, error: describeLimitViolation("wave_quota_exceeded")! };
+    }
+    return { reason: result.reason, error: result.error };
   }
 
-  const result = await createWaveWithAdmin(input, admin);
-  if ("error" in result) return { error: result.error };
+  if (!result.replayed) {
+    emitOpsEvent("wave_created", {
+      orgId: input.orgId,
+      waveId: result.waveId,
+      context: {
+        instrument: input.instrument,
+        inviteCount: input.inviteCount,
+        distributionMode: input.distributionMode ?? "individual",
+      },
+    });
+  }
 
-  emitOpsEvent("wave_created", {
-    orgId: input.orgId,
-    waveId: result.waveId,
-    context: {
-      instrument: input.instrument,
-      inviteCount: input.inviteCount,
-      distributionMode: input.distributionMode ?? "individual",
-    },
-  });
-
-  // Dispara e-mails para os convites que têm endereço associado. Awaited (não
-  // fire-and-forget) — em runtimes tipo Workers, promises soltas após o
-  // retorno da função podem ser encerradas antes de completar.
+  // Dispara e-mails só para convites com endereço que ainda não foram
+  // enviados: a repetição do pedido conclui o que faltou sem reenviar.
+  // Awaited (não fire-and-forget) — em runtimes tipo Workers, promises soltas
+  // após o retorno da função podem ser encerradas antes de completar.
   const emailable = result.inviteTokens
-    .map((token, i) => ({ token, link: result.inviteLinks[i]!, email: result.inviteEmails[i] }))
-    .filter((x): x is { token: string; link: string; email: string } => x.email != null);
+    .map((token, i) => ({ token, link: result.inviteLinks[i]!, email: result.inviteEmails[i], emailedAt: result.inviteEmailedAt[i] }))
+    .filter((x): x is { token: string; link: string; email: string; emailedAt: null } => x.email != null && x.emailedAt == null);
 
   let emailsSent = 0;
   if (emailable.length > 0) {
@@ -134,9 +144,9 @@ export async function createWaveAsAdmin(
     }
   }
 
-  return { ...result, emailsSent, emailsAttempted: emailable.length };
+  const { inviteEmailedAt: _emailedAt, ...created } = result;
+  return { ...created, emailsSent, emailsAttempted: emailable.length };
 }
-
 export type CloseWaveOutcome =
   | { closed: true; capsulePublished: true; participantCount: number }
   | { closed: true; capsulePublished: false; reason: "below_k_anonymity" | "withheld_for_privacy" | string }

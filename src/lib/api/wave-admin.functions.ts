@@ -38,6 +38,10 @@ const createWaveSchema = accessTokenSchema
     // Opcional: um e-mail por convite, na mesma ordem. Se omitido, gera links
     // genéricos para o admin copiar manualmente (fluxo WhatsApp).
     emails: z.array(z.string().email()).max(500).optional(),
+    // Chave do pedido gerada pelo painel e mantida entre novas tentativas do
+    // mesmo formulário. Repetir devolve a mesma onda; sem ela, cada chamada é
+    // um pedido novo (scripts e jornadas existentes).
+    requestId: z.string().uuid().optional(),
   })
   .superRefine((value, context) => {
     if (value.emails && value.emails.length !== value.inviteCount) {
@@ -71,8 +75,9 @@ type AdminCreateWaveOk = {
   inviteEmails: (string | null)[];
   emailsSent: number;
   emailsAttempted: number;
+  replayed: boolean;
 };
-type AdminCreateWaveErr = { ok: false; error: string; waveId?: string };
+type AdminCreateWaveErr = { ok: false; error: string; reason?: string };
 
 /** Cria uma onda + N tokens (usa service role via .server.ts). */
 export const adminCreateWave = createServerFn({ method: "POST" })
