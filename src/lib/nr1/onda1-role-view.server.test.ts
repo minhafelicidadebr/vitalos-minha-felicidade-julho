@@ -75,24 +75,25 @@ describe("Onda 1 · visão por papel montada no servidor", () => {
     expect(JSON.stringify(v)).not.toMatch(/"(9|3|14|18|6|20)"?,?\s*"?(responses|headcount)/);
   });
 
-  test("SST · base: A aciona, B sem sinal, C protegido sem dizer se houve relato, total dedutível", async () => {
+  test("SST · base: leitura por grupo retida (tudo-ou-nada); só o total da triagem sai", async () => {
     const v = await viewOf("SST_PROFISSIONAL");
     expect(v.sections).toEqual(["devolutiva", "adesao", "inventario", "fatores", "perigos_sst", "triagem", "criterios"]);
     expect(v.inventory!.draft.factors.length).toBe(13 * 3);
     const r = v.sentinel!.result!;
     if (r.status !== "computed") throw new Error("esperava computado");
     expect(r.configId).toBe("q1-sentinel.v1-sintetico");
-    const by = Object.fromEntries(r.partitions[0]!.recortes.map((x) => [x.key, x.disclosure.state]));
-    expect(by).toEqual({ turno_a: "triage_required", turno_b: "no_triage_signal" });
+    expect(v.groupPublication).toBe("retido");
+    expect(r.partitions[0]!.recortes).toEqual([]);
     expect(r.total.state).toBe("triage_required");
+    expect(v.inventory!.groups).toEqual([{ groupId: "turno_a" }, { groupId: "turno_b" }, { groupId: "equipe_c" }]);
+    expect(new Set(v.inventory!.draft.lines.map((l) => l.signal.state))).toEqual(new Set(["protected"]));
     expectNoCounts(v.sentinel);
   });
 
-  test("SST · diferença: só C tem 'sim' e o total é retido para não revelar C por diferença", async () => {
+  test("SST · diferença: só C tem 'sim'; nenhum grupo listado e o total é retido", async () => {
     const r = (await viewOf("SST_PROFISSIONAL", "diferenca")).sentinel!.result!;
     if (r.status !== "computed") throw new Error("esperava computado");
-    const by = Object.fromEntries(r.partitions[0]!.recortes.map((x) => [x.key, x.disclosure.state]));
-    expect(by).toEqual({ turno_a: "no_triage_signal", turno_b: "no_triage_signal" });
+    expect(r.partitions[0]!.recortes).toEqual([]);
     expect(r.total.state).toBe("withheld");
   });
 

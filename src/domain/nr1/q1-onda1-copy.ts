@@ -32,7 +32,9 @@ export const ONDA1_COPY = {
   error: "Não foi possível montar o rascunho. Tente novamente.",
   retry: "Tentar novamente",
   empty: "Nenhum grupo declarado ainda. Cadastre os grupos de trabalho na preparação Q1 para começar o rascunho.",
-  protectedGroup: "Leitura própria deste grupo não exibida, para proteger o anonimato. Use a escuta coletiva para aprofundar.",
+  /** Uma só frase para o ciclo inteiro: nenhum grupo é marcado individualmente (S2). */
+  groupReadingRetained:
+    "Neste ciclo, a leitura por grupo está retida para proteger o anonimato: nenhum grupo mostra adesão, carga ou triagem própria. Trabalhe com as evidências observadas, o quadro de fatores e a escuta coletiva.",
   /** Mensagem CONSTANTE: aparece sempre, com 0, 1 ou vários recortes suprimidos. */
   anonymityNotice: "Alguns recortes podem não ser exibidos para proteger o anonimato. Para aprofundar, use a escuta coletiva.",
   perigoPending: "A descrever pelo SST",

@@ -59,9 +59,12 @@ export interface Onda1RoleView {
   hazardsManagement?: HazardManagementView[];
   hazardsSst?: HazardSstView[];
   declaredGroups?: string[];
+  /** SST designado: leitura por grupo publicada para todos ou retida para todos (tudo-ou-nada). */
+  groupPublication?: "publicado" | "retido";
   inventory?: {
     draft: InventoryDraft;
-    groups: Array<{ groupId: string; visible: boolean }>;
+    /** Cadastro de grupos expostos, na ordem declarada, sem atributo de publicação. */
+    groups: Array<{ groupId: string }>;
     dimensionLabel: Record<string, string>;
     driverLabel: Record<string, string>;
   };
@@ -103,7 +106,7 @@ export const Q1_PAYLOAD_KEYS: Readonly<Record<Q1Audience, readonly string[]>> = 
     "audience", "cycleKey", "sections", ...FEEDBACK_KEYS, ...COVERAGE_KEYS,
     "hazardsSst", "hazardId", "version", "content", "description", "possibleConsequence", "groupIds", "origin", "evidenceRef", "proposedBy", "history", "sequence", "from", "to", "byRole", "rationale", "at",
     "declaredGroups",
-    "inventory", "draft", "status", "criteriaId", "lines", "groupId", "dimensionId", "factorIds", "signal", "load", "probability", "hypotheses", "driverId", "priority", "evidence", "controlKey", "source", "gap", "coverage", "validated", "factorId", "decision", "hazardDescription", "reviewedAt", "layer", "elements", "perigo", "fontes", "controlKeys", "driverIds", "grupo", "factors", "basis", "reviewedBySst", "listeningTask", "listeningTasks", "groups", "visible", "dimensionLabel", "driverLabel",
+    "inventory", "draft", "status", "criteriaId", "lines", "groupId", "dimensionId", "factorIds", "signal", "load", "probability", "hypotheses", "driverId", "priority", "evidence", "controlKey", "source", "gap", "coverage", "validated", "factorId", "decision", "hazardDescription", "reviewedAt", "layer", "elements", "perigo", "fontes", "controlKeys", "driverIds", "grupo", "factors", "basis", "reviewedBySst", "listeningTask", "listeningTasks", "groups", "dimensionLabel", "driverLabel", "groupPublication",
     "sentinel", "scenario", "publication", "result", "configId", "calibration", "partitions", "partitionId", "disclosure",
     // "reason" só no SST e só no resultado desligado da triagem (ex.: calibration_pending), nunca em recorte.
     "reason",

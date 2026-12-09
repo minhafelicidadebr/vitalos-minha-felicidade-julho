@@ -125,10 +125,12 @@ describe("Q1 · lista exata do que cada papel recebe", () => {
     const out = await view("sst");
     if (!out.ok) throw new Error(out.error);
     const cells = Object.fromEntries(out.view.coverage!.recortes.map((r) => [r.key, r.cell]));
-    expect(Object.keys(cells)).toEqual(["turno_a"]);
+    // Tudo-ou-nada (S2): com supressão na partição, nenhum grupo tem leitura própria para o SST.
+    expect(Object.keys(cells)).toEqual([]);
+    expect(out.view.groupPublication).toBe("retido");
     const r = out.view.sentinel!.result!;
     if (r.status !== "computed") throw new Error();
-    expect(r.partitions[0]!.recortes.map((x) => x.key)).toEqual(["turno_a", "turno_b"]);
+    expect(r.partitions[0]!.recortes).toEqual([]);
     expect(JSON.stringify(out.view.coverage)).not.toMatch(/below_k|secondary|equipe_c/);
     expect(out.view.sentinel!.publication).toBeDefined();
   });

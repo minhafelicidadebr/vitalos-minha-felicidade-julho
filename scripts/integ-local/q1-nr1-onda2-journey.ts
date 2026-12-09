@@ -239,6 +239,15 @@ async function main() {
   const sen = await section("Triagem protegida");
   const sadh = await section("Adesão por grupo");
   check("E3", "SST designado · adesão e triagem sem recorte suprimido (C direto, B por diferença) e com a mensagem genérica", !/Equipe fictícia C/.test(sen) && !/Turno fictício B|Equipe fictícia C/.test(sadh) && sen.includes(NOTICE) && sadh.includes(NOTICE));
+  const inv = await section("Inventário");
+  check(
+    "E3b",
+    "SST designado · cadastro com os 3 grupos expostos e leitura por grupo retida para todos (nenhum grupo marcado sozinho)",
+    ["Turno fictício A", "Turno fictício B", "Equipe fictícia C"].every((g) => inv.includes(`Grupo exposto: ${g}`)) &&
+      /a leitura por grupo está retida para proteger o anonimato/.test(t) &&
+      !/Turno fictício A: (\d|Há relato|Sem relato)/.test(sadh + sen) &&
+      !/Leitura própria deste grupo/.test(t),
+  );
   await clickButton("Iniciar revisão");
   // Após gravar, a tela relê a visão do papel; espera o novo estado aparecer na fila.
   await waitFor(cdp, "/Em revisão · versão 1/.test(document.querySelector('main').innerText) && !!document.querySelector(\"main textarea[id^='rat-']\")", "revisão iniciada", 30000);

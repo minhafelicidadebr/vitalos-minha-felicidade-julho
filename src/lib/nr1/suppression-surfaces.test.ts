@@ -76,3 +76,31 @@ describe("superfícies · zero, um ou vários recortes suprimidos", () => {
     expect(JSON.stringify(some)).not.toMatch(/"c"|protected|suppress|hidden/);
   });
 });
+
+describe("guarda de regressão · filtros que isolam recortes (P-S-2)", () => {
+  test("a visão publicada tem uma única partição, fixa no servidor; o cliente não escolhe filtro", async () => {
+    const { ONDA1_SENTINEL_PARTITIONS } = await import("@/domain/nr1/q1-nr1-onda1.fixtures");
+    const { onda1RoleViewSchema } = await import("@/lib/api/onda1-role-view.functions");
+    expect(ONDA1_SENTINEL_PARTITIONS.map((p) => p.id)).toEqual(["grupo"]);
+    for (const extra of [{ disclosurePartition: "turno" }, { partition: "turno" }, { filtro: "setor" }, { setor: "x" }, { turno: "noite" }])
+      expect(onda1RoleViewSchema.safeParse({ accessToken: TOKEN, ...extra }).success).toBe(false);
+  });
+});
+
+describe("S2 · SST designado na resposta real do servidor", () => {
+  test("cadastro completo na ordem declarada e nenhuma leitura própria por grupo quando há supressão", async () => {
+    for (const scenario of ["base", "diferenca"] as const) {
+      const v = await view(newWorld(), "sst", { scenario });
+      expect(v.groupPublication).toBe("retido");
+      expect(v.inventory!.groups.map((g) => g.groupId)).toEqual(["turno_a", "turno_b", "equipe_c"]);
+      expect(v.coverage!.recortes).toEqual([]);
+      const r = v.sentinel!.result!;
+      if (r.status !== "computed") throw new Error();
+      expect(r.partitions[0]!.recortes).toEqual([]);
+      const signalsByGroup = new Map<string, Set<string>>();
+      for (const l of v.inventory!.draft.lines) signalsByGroup.set(l.groupId, (signalsByGroup.get(l.groupId) ?? new Set()).add(l.signal.state));
+      expect([...signalsByGroup.values()].map((s) => [...s])).toEqual([["protected"], ["protected"], ["protected"]]);
+      expect(JSON.stringify(v)).not.toMatch(/"visible":(true|false)|below_k|secondary/);
+    }
+  });
+});

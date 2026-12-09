@@ -37,7 +37,8 @@ import { syntheticQ1FeedbackExamples } from "@/domain/survey/q1-synthetic-feedba
 import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
 import { hazardStateCounts, projectHazardsForManagement } from "@/engine/nr1/hazard-register-engine";
 import { buildHrCycleView } from "@/engine/nr1/hr-cycle-engine";
-import { publishCoverage, publishSentinel, publishedKeys } from "@/engine/nr1/publication-projection";
+import { publishCoverage, publishedKeys } from "@/engine/nr1/publication-projection";
+import { maskInventoryGroups, publishSentinelAllOrNothing, splitCadastroPublicacao } from "@/engine/nr1/sst-group-separation";
 import { authorizeQ1Access, type Q1AccessDeps, type Q1AccessRefusal } from "./q1-access.server";
 import { readHazardRegister, type HazardStore } from "./hazard-register.server";
 import { runSentinelTriage } from "./sentinel-triage.server";
@@ -64,15 +65,17 @@ export async function loadOnda1RoleView(
 
   const coverage = computeCoverage(ONDA1_COVERAGE);
   // Recortes suprimidos (n < 5 ou por diferença) não saem do servidor: nem chave, nem motivo, nem
-  // rótulo. Gestão só recebe rótulos de grupos publicáveis; o SST designado recebe todos porque o
-  // inventário é por grupo exposto (decisão S1, pendente P-S-1).
+  // rótulo. Gestão só recebe rótulos de grupos publicáveis (S1). O SST designado recebe o CADASTRO
+  // de grupos expostos (todos, na ordem declarada) separado do ESTADO DE PUBLICAÇÃO, com regra
+  // tudo-ou-nada: com qualquer supressão, nenhum grupo tem leitura própria (S2, trata P-S-1).
   const published = publishedKeys(coverage);
+  const sst = audience === "sst_designado" ? splitCadastroPublicacao(ONDA1_GROUPS.map((g) => g.groupId), coverage) : null;
+  if (sst) view.groupPublication = sst.publication;
   if (sections.includes("adesao")) {
-    view.groupLabel =
-      audience === "sst_designado"
-        ? { ...ONDA1_GROUP_LABEL }
-        : Object.fromEntries(Object.entries(ONDA1_GROUP_LABEL).filter(([g]) => published.has(g)));
-    view.coverage = publishCoverage(coverage);
+    view.groupLabel = sst
+      ? Object.fromEntries(sst.cadastro.map((g) => [g, ONDA1_GROUP_LABEL[g] ?? g]))
+      : Object.fromEntries(Object.entries(ONDA1_GROUP_LABEL).filter(([g]) => published.has(g)));
+    view.coverage = sst ? sst.coverage : publishCoverage(coverage);
   }
 
   if (sections.includes("perigos_gestao") || sections.includes("perigos_sst") || sections.includes("ciclo")) {
@@ -112,14 +115,14 @@ export async function loadOnda1RoleView(
   if (sections.includes("inventario")) {
     view.inventory = {
       draft: buildInventoryDraft({
-        groups: ONDA1_GROUPS,
+        groups: maskInventoryGroups(ONDA1_GROUPS, sst?.publication ?? "retido"),
         dimensionIds: ONDA1_DIMENSIONS,
         registry: NR1_CROSSWALK,
         evidence: ONDA1_EVIDENCE,
         reviews: ONDA1_REVIEWS,
         factors: MTE_FACTORS_DRAFT,
       }),
-      groups: ONDA1_GROUPS.map((g) => ({ groupId: g.groupId, visible: g.visible })),
+      groups: (sst?.cadastro ?? []).map((groupId) => ({ groupId })),
       dimensionLabel: Object.fromEntries(NR1_CROSSWALK.dimensions.map((d) => [d.id, d.label])),
       driverLabel: Object.fromEntries(NR1_CROSSWALK.drivers.map((d) => [d.id, d.label])),
     };
@@ -136,7 +139,7 @@ export async function loadOnda1RoleView(
       dataOrigin: "synthetic",
     });
     if (!run.ok) return { ok: false, category: "backend", error: "A triagem sintética não pôde ser montada agora." };
-    view.sentinel = { scenario, publication: run.publication, result: run.result && publishSentinel(run.result) };
+    view.sentinel = { scenario, publication: run.publication, result: run.result && publishSentinelAllOrNothing(run.result) };
   }
   // Projeção explícita + barreira de contrato: chave fora da lista do papel = nada sai.
   const out = JSON.parse(JSON.stringify(view)) as Onda1RoleView;

@@ -113,8 +113,9 @@ describe("E5 · separação por papel na tela (visão montada no servidor)", () 
     expect(text).toMatch(/Más relacionamentos no local de trabalho/);
     expect(text).toMatch(/Escuta: Trabalho remoto e isolado/);
     expect(text).toMatch(/Perigo validado pelo SST/);
-    expect(text).toMatch(/Turno fictício A: Há relato a acolher/);
-    expect(text).toMatch(/Turno fictício B: Sem relato para triagem/);
+    expect(text).toMatch(/a leitura por grupo está retida para proteger o anonimato/);
+    expect(text).toMatch(/Todos os grupos: Há relato a acolher/);
+    expect(text).not.toMatch(/Turno fictício A: Há relato|Turno fictício B: Sem relato/);
     expect(text).toMatch(NOTICE);
     expect(screen.getByRole("heading", { name: /Triagem protegida/ }).closest("section")!.textContent).not.toMatch(/Equipe fictícia C/);
     expect(text).toMatch(/Na coleta real o recurso segue desligado/);
@@ -126,9 +127,7 @@ describe("E5 · separação por papel na tela (visão montada no servidor)", () 
     render(<Q1Onda1Workspace status="ready" view={await viewAs("SST_PROFISSIONAL", "diferenca")} />);
     const sen = screen.getByRole("heading", { name: /Triagem protegida/ }).closest("section")!;
     const text = sen.textContent ?? "";
-    expect(text).toMatch(/Turno fictício A: Sem relato/);
-    expect(text).toMatch(/Turno fictício B: Sem relato/);
-    expect(text).not.toMatch(/Equipe fictícia C/);
+    expect(text).not.toMatch(/Turno fictício A|Turno fictício B|Equipe fictícia C/);
     expect(text).toMatch(/Todos os grupos: Não exibido, para proteger o anonimato/);
     expect(text).toMatch(NOTICE);
     expect(text).not.toMatch(/Há relato/);

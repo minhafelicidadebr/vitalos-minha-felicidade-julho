@@ -97,10 +97,14 @@ function Ready({ view, onHazard }: { view: Onda1RoleView; onHazard?: HazardSubmi
         <section aria-labelledby="inv-t" className="min-w-0 space-y-3">
           <h2 id="inv-t" className="font-serif text-xl">{ONDA1_COPY.inventoryTitle}</h2>
           <p className="text-sm text-muted-foreground">{ONDA1_COPY.inventoryNote}</p>
+          {view.groupPublication === "retido" && (
+            <p className="rounded-md border border-border p-2 text-sm" data-group-publication="retido">
+              {ONDA1_COPY.groupReadingRetained}
+            </p>
+          )}
           {inv.groups.map((g, i) => (
             <details key={g.groupId} className="rounded-lg border border-border p-3" open={i === 0}>
               <summary className="min-h-11 cursor-pointer py-2 font-semibold">Grupo exposto: {label(g.groupId)}</summary>
-              {!g.visible && <p className="text-sm">{ONDA1_COPY.protectedGroup}</p>}
               <ul className="mt-2 space-y-2">
                 {inv.draft.lines
                   .filter((l) => l.groupId === g.groupId)
