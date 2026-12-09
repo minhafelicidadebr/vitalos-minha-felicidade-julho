@@ -1,35 +1,22 @@
 /** @jsxImportSource react */
 import { afterEach, describe, expect, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { MTE_FACTORS_DRAFT } from "@/domain/nr1/mte-factors.draft";
-import {
-  ONDA1_COVERAGE,
-  ONDA1_DIMENSIONS,
-  ONDA1_EVIDENCE,
-  ONDA1_GROUPS,
-  ONDA1_GROUP_LABEL,
-  ONDA1_REVIEWS,
-} from "@/domain/nr1/q1-nr1-onda1.fixtures";
+import type { Onda1RoleView } from "@/domain/nr1/q1-onda1-audience";
 import { syntheticQ1FeedbackExamples } from "@/domain/survey/q1-synthetic-feedback";
-import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
+import { loadOnda1RoleView } from "@/lib/nr1/onda1-role-view.server";
 import { Q1FormativeFeedback } from "./Q1FormativeFeedback";
-import { Q1Onda1Workspace, type Onda1Data } from "./Q1Onda1Workspace";
+import { Q1Onda1Workspace } from "./Q1Onda1Workspace";
 
 afterEach(cleanup);
 
-const data: Onda1Data = {
-  inventory: {
-    groups: ONDA1_GROUPS,
-    dimensionIds: ONDA1_DIMENSIONS,
-    registry: NR1_CROSSWALK,
-    evidence: ONDA1_EVIDENCE,
-    reviews: ONDA1_REVIEWS,
-    factors: MTE_FACTORS_DRAFT,
-  },
-  coverage: ONDA1_COVERAGE,
-  groupLabel: ONDA1_GROUP_LABEL,
-  feedback: syntheticQ1FeedbackExamples.available,
-};
+async function viewAs(role: string, scenario?: "base" | "diferenca"): Promise<Onda1RoleView> {
+  const out = await loadOnda1RoleView(
+    { accessToken: "token-sintetico-123", scenario },
+    { identityState: () => "cloud", resolveMember: async () => ({ ok: true, membership: { userId: "u", orgId: "o", role } }) },
+  );
+  if (!out.ok) throw new Error(out.error);
+  return out.view;
+}
 
 const SEMAFORO = /verde|amarelo|vermelho|semáforo/i;
 
@@ -71,35 +58,77 @@ describe("E5 · devolutiva formativa por papel (fixtures sintéticas)", () => {
 
 describe("E3/E4 · tela de rascunho: quatro estados", () => {
   test("carregando", () => {
-    render(<Q1Onda1Workspace status="loading" data={null} />);
+    render(<Q1Onda1Workspace status="loading" view={null} />);
     expect(screen.getByRole("status").textContent).toMatch(/Montando/);
   });
   test("erro com nova tentativa", () => {
     let retried = 0;
-    render(<Q1Onda1Workspace status="error" data={null} onRetry={() => retried++} />);
+    render(<Q1Onda1Workspace status="error" view={null} onRetry={() => retried++} />);
     fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Tentar novamente" }));
     expect(retried).toBe(1);
   });
-  test("vazio", () => {
-    render(<Q1Onda1Workspace status="ready" data={{ ...data, inventory: { ...data.inventory, groups: [] }, coverage: [] }} />);
+  test("recusado mostra a mensagem do servidor, sem dado algum", () => {
+    render(<Q1Onda1Workspace status="denied" view={null} message="Entre com a sua conta para ver o rascunho do seu papel." />);
+    expect(screen.getByRole("alert").textContent).toMatch(/Entre com a sua conta/);
+    expect(document.body.textContent).not.toMatch(/Turno fictício/);
+  });
+  test("vazio", async () => {
+    const v = await viewAs("SST_PROFISSIONAL");
+    render(<Q1Onda1Workspace status="ready" view={{ ...v, inventory: { ...v.inventory!, groups: [] } }} />);
     expect(document.body.textContent).toMatch(/Nenhum grupo declarado/);
   });
-  test("pronto: adesão sem representatividade, grupo protegido sem taxa, quadro com 13 fatores e escuta", () => {
-    render(<Q1Onda1Workspace status="ready" data={data} />);
+});
+
+describe("E5 · separação por papel na tela (visão montada no servidor)", () => {
+  test("trabalhador: só a devolutiva do seu papel, sem seletor de papel, sem grupos nem adesão", async () => {
+    render(<Q1Onda1Workspace status="ready" view={await viewAs("COLABORADOR")} />);
     const text = document.body.textContent ?? "";
+    expect(screen.queryAllByRole("radio")).toHaveLength(0);
+    expect(text).toMatch(/Visão do seu papel: Trabalhador/);
+    expect(screen.getByRole("heading", { name: "Como o trabalhador participa" })).toBeTruthy();
+    expect(text).not.toMatch(/Adesão por grupo|Inventário|Quadro de fatores|Triagem protegida|Turno fictício [AB]|Equipe fictícia|adesão/);
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  test("liderança: devolutiva e adesão suprimida (direta e por diferença); sem inventário nem triagem", async () => {
+    render(<Q1Onda1Workspace status="ready" view={await viewAs("LIDER_EQUIPE")} />);
+    const text = document.body.textContent ?? "";
+    expect(text).toMatch(/Visão do seu papel: Liderança/);
     expect(text).not.toMatch(/representativ/i);
     expect(text).toMatch(/Turno fictício A: 70% de adesão/);
-    // Supressão secundária: C (n = 3) protegido arrasta o menor visível (B), e o total avisa.
     expect(text).toMatch(/Turno fictício B: Protegido/);
-    expect(text).toMatch(/Todos os grupos: 59% de adesão · aviso: abaixo da referência demonstrativa/);
     expect(text).toMatch(/Equipe fictícia C: Protegido/);
+    expect(text).toMatch(/Todos os grupos: 59% de adesão · aviso: abaixo da referência demonstrativa/);
+    expect(text).not.toMatch(/Inventário|Quadro de fatores|Triagem protegida|Critérios de avaliação/);
+    expect(text).not.toMatch(SEMAFORO);
+  });
+
+  test("SST: inventário, 13 fatores conferidos, escuta, triagem sintética e critérios", async () => {
+    render(<Q1Onda1Workspace status="ready" view={await viewAs("SST_PROFISSIONAL")} />);
+    const text = document.body.textContent ?? "";
+    expect(text).toMatch(/Visão do seu papel: SST/);
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(14);
-    expect(text).toMatch(/Lista de fatores em conferência/);
+    expect(text).toMatch(/Fatores conferidos com a listagem exemplificativa do guia do MTE/);
+    expect(text).toMatch(/Más relacionamentos no local de trabalho/);
     expect(text).toMatch(/Escuta: Trabalho remoto e isolado/);
     expect(text).toMatch(/Perigo validado pelo SST/);
-    expect(text).toMatch(/Protótipo desligado/);
+    expect(text).toMatch(/Turno fictício A: Há relato a acolher/);
+    expect(text).toMatch(/Turno fictício B: Sem relato para triagem/);
+    expect(text).toMatch(/Equipe fictícia C: Protegido \(menos de 5 respostas\): nada é dito sobre relatos/);
+    expect(text).toMatch(/Na coleta real o recurso segue desligado/);
     expect(text).toMatch(/q1-criteria\.v1/);
     expect(text).not.toMatch(SEMAFORO);
+  });
+
+  test("SST · supressão por diferença: só C tem 'sim' e o total é retido", async () => {
+    render(<Q1Onda1Workspace status="ready" view={await viewAs("SST_PROFISSIONAL", "diferenca")} />);
+    const sen = screen.getByRole("heading", { name: /Triagem protegida/ }).closest("section")!;
+    const text = sen.textContent ?? "";
+    expect(text).toMatch(/Turno fictício A: Sem relato/);
+    expect(text).toMatch(/Turno fictício B: Sem relato/);
+    expect(text).toMatch(/Equipe fictícia C: Protegido/);
+    expect(text).toMatch(/Todos os grupos: Não divulgado: o total revelaria, por diferença, um grupo protegido/);
+    expect(text).not.toMatch(/Há relato/);
   });
 });

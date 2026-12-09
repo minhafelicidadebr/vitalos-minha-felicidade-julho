@@ -95,4 +95,18 @@ describe("E2 · q1-criteria.v1 — paridade cálculo × documento", () => {
     expect(Q1_CRITERIA_REGISTRY["q1-criteria.v1"]).toBe(Q1_CRITERIA_V1);
     expect(Math.max(...docLevels.map((l) => l.max))).toBe(16);
   });
+
+  test("cortes 40/60/75 e 4/8/12 ficam classificados como critério interno pendente, com fontes e lacunas no documento", () => {
+    const m = Q1_CRITERIA_V1.methodStatus;
+    expect([m.probabilityCuts, m.levelCuts, m.deadlines]).toEqual([
+      "criterio_interno_pendente_revisao_metodologica",
+      "criterio_interno_pendente_revisao_metodologica",
+      "criterio_interno_pendente_revisao_metodologica",
+    ]);
+    expect(doc).toContain("Faixas de probabilidade (40/60/75): Critério interno VitalOS, pendente de revisão metodológica.");
+    expect(doc).toContain("Cortes de nível (4/8/12): Critério interno VitalOS, pendente de revisão metodológica.");
+    expect(m.gaps).toHaveLength(3);
+    for (const h of ["2865e511aa76e58e", "6f713c2b73743516", "01c3f225c3ca29a0"]) expect(doc).toContain(h);
+    expect(doc).not.toMatch(/sustentado por fonte oficial/i);
+  });
 });

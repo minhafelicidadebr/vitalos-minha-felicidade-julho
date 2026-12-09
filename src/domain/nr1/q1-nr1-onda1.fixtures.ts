@@ -3,6 +3,7 @@
 
 import type { CoverageRecorteInput } from "@/engine/nr1/coverage-engine";
 import type { InventoryGroupInput, ObservedEvidence, SstReview } from "@/engine/nr1/inventory-draft-engine";
+import type { SentinelPartition, SentinelRespondent } from "@/engine/nr1/sentinel-triage-engine";
 
 export const ONDA1_GROUP_LABEL: Record<string, string> = {
   turno_a: "Turno fictício A",
@@ -92,4 +93,31 @@ export const ONDA1_COVERAGE: CoverageRecorteInput[] = [
   { key: "turno_a", responses: 14, headcount: 20 },
   { key: "turno_b", responses: 9, headcount: 18 },
   { key: "equipe_c", responses: 3, headcount: 6 },
+];
+
+// ─── E1 · população SINTÉTICA para a triagem protegida (itens 20–23) ─────────
+// Só para o ensaio local: código 1 = "sim", 0 = "não". Grupos com as mesmas contagens da adesão.
+// `base`: A tem um "sim" (visível), B nenhum, C (n = 3, protegido) um "sim".
+// `diferenca`: só C tem "sim" — o total não pode sair, senão revelaria C por diferença.
+
+
+export type Onda1SentinelScenario = "base" | "diferenca";
+
+function people(group: string, n: number, simAt: number[]): SentinelRespondent[] {
+  return Array.from({ length: n }, (_, i) => ({
+    recortes: { grupo: group },
+    answers: { "20": 0, "21": simAt.includes(i) ? 1 : 0, "22": 0, "23": 0 },
+  }));
+}
+
+export function onda1SentinelPopulation(scenario: Onda1SentinelScenario): SentinelRespondent[] {
+  return [
+    ...people("turno_a", 14, scenario === "base" ? [3] : []),
+    ...people("turno_b", 9, []),
+    ...people("equipe_c", 3, [1]),
+  ];
+}
+
+export const ONDA1_SENTINEL_PARTITIONS: SentinelPartition[] = [
+  { id: "grupo", keys: ["turno_a", "turno_b", "equipe_c"] },
 ];

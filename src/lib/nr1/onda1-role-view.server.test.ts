@@ -1,0 +1,113 @@
+import { describe, expect, test } from "bun:test";
+import { onda1RoleViewSchema } from "@/lib/api/onda1-role-view.functions";
+import { loadOnda1RoleView, type Onda1RoleViewDeps } from "./onda1-role-view.server";
+
+const member = (role: string): Onda1RoleViewDeps => ({
+  identityState: () => "cloud",
+  resolveMember: async () => ({ ok: true, membership: { userId: "u1", orgId: "o1", role } }),
+});
+const TOKEN = "token-sintetico-123";
+
+async function viewOf(role: string, scenario?: "base" | "diferenca") {
+  const out = await loadOnda1RoleView({ accessToken: TOKEN, scenario }, member(role));
+  if (!out.ok) throw new Error(out.error);
+  return out.view;
+}
+
+/** Nenhuma contagem de respostas, quadro ou resposta individual atravessa a fronteira. */
+function expectNoCounts(payload: unknown) {
+  const json = JSON.stringify(payload);
+  for (const key of ['"responses"', '"headcount"', '"answers"', '"respondents"', '"load"'])
+    if (key !== '"load"') expect(json).not.toContain(key);
+}
+
+describe("Onda 1 · visão por papel montada no servidor", () => {
+  test("sem backend autenticado: nada é montado e a sessão nem é consultada", async () => {
+    let asked = false;
+    const out = await loadOnda1RoleView(
+      { accessToken: TOKEN },
+      { identityState: () => "local", resolveMember: async () => ((asked = true), { ok: false, reason: "invalid_session" }) },
+    );
+    expect(out).toMatchObject({ ok: false, category: "unavailable" });
+    expect(asked).toBe(false);
+  });
+
+  test("sem token e com sessão inválida: pede entrada", async () => {
+    expect(await loadOnda1RoleView({}, member("SST_PROFISSIONAL"))).toMatchObject({ ok: false, category: "unauthenticated" });
+    const invalid = await loadOnda1RoleView(
+      { accessToken: TOKEN },
+      { identityState: () => "cloud", resolveMember: async () => ({ ok: false, reason: "invalid_session" }) },
+    );
+    expect(invalid).toMatchObject({ ok: false, category: "unauthenticated" });
+  });
+
+  test("papel fora dos três do GRO (RH_ADMIN) não abre o rascunho", async () => {
+    const out = await loadOnda1RoleView({ accessToken: TOKEN }, member("RH_ADMIN"));
+    expect(out).toMatchObject({ ok: false, category: "forbidden" });
+  });
+
+  test("falha ao validar a sessão vira erro, nunca visão vazia", async () => {
+    const out = await loadOnda1RoleView(
+      { accessToken: TOKEN },
+      { identityState: () => "cloud", resolveMember: async () => Promise.reject(new Error("x")) },
+    );
+    expect(out).toMatchObject({ ok: false, category: "backend" });
+  });
+
+  test("trabalhador: só a devolutiva; nada de adesão, inventário, triagem ou rótulos de grupo", async () => {
+    const v = await viewOf("COLABORADOR", "diferenca");
+    expect(v.audience).toBe("trabalhador");
+    expect(v.sections).toEqual(["devolutiva"]);
+    expect(Object.keys(v).sort()).toEqual(["audience", "feedback", "sections"]);
+    expectNoCounts(v);
+  });
+
+  test("liderança: devolutiva e adesão já suprimida (direta e por diferença), sem contagens", async () => {
+    const v = await viewOf("LIDER_EQUIPE", "diferenca");
+    expect(v.audience).toBe("lideranca");
+    expect(v.inventory).toBeUndefined();
+    expect(v.sentinel).toBeUndefined();
+    const cells = Object.fromEntries(v.coverage!.recortes.map((r) => [r.key, r.cell]));
+    expect(cells.turno_a).toEqual({ state: "visible", ratePct: 70, warning: null });
+    expect(cells.turno_b).toEqual({ state: "protected", reason: "secondary" });
+    expect(cells.equipe_c).toEqual({ state: "protected", reason: "below_k" });
+    expect(v.coverage!.total).toMatchObject({ state: "visible", ratePct: 59 });
+    expectNoCounts(v);
+    expect(JSON.stringify(v)).not.toMatch(/"(9|3|14|18|6|20)"?,?\s*"?(responses|headcount)/);
+  });
+
+  test("SST · base: A aciona, B sem sinal, C protegido sem dizer se houve relato, total dedutível", async () => {
+    const v = await viewOf("SST_PROFISSIONAL");
+    expect(v.sections).toEqual(["devolutiva", "adesao", "inventario", "fatores", "triagem", "criterios"]);
+    expect(v.inventory!.draft.factors.length).toBe(13 * 3);
+    const r = v.sentinel!.result!;
+    if (r.status !== "computed") throw new Error("esperava computado");
+    expect(r.configId).toBe("q1-sentinel.v1-sintetico");
+    const by = Object.fromEntries(r.partitions[0]!.recortes.map((x) => [x.key, x.disclosure.state]));
+    expect(by).toEqual({ turno_a: "triage_required", turno_b: "no_triage_signal", equipe_c: "protected" });
+    expect(r.total.state).toBe("triage_required");
+    expectNoCounts(v.sentinel);
+  });
+
+  test("SST · diferença: só C tem 'sim' e o total é retido para não revelar C por diferença", async () => {
+    const r = (await viewOf("SST_PROFISSIONAL", "diferenca")).sentinel!.result!;
+    if (r.status !== "computed") throw new Error("esperava computado");
+    const by = Object.fromEntries(r.partitions[0]!.recortes.map((x) => [x.key, x.disclosure.state]));
+    expect(by).toEqual({ turno_a: "no_triage_signal", turno_b: "no_triage_signal", equipe_c: "protected" });
+    expect(r.total.state).toBe("withheld");
+  });
+
+  test("C protegido sai idêntico com e sem relato: a visão não distingue os dois mundos", async () => {
+    const base = (await viewOf("SST_PROFISSIONAL", "base")).sentinel!.result!;
+    const diff = (await viewOf("SST_PROFISSIONAL", "diferenca")).sentinel!.result!;
+    if (base.status !== "computed" || diff.status !== "computed") throw new Error("esperava computado");
+    const c = (x: typeof base) => x.status === "computed" && x.partitions[0]!.recortes.find((y) => y.key === "equipe_c");
+    expect(c(base)).toEqual(c(diff));
+  });
+
+  test("o cliente não escolhe papel, organização nem seção", () => {
+    for (const extra of [{ role: "SST_PROFISSIONAL" }, { orgId: "o2" }, { sections: ["triagem"] }, { audience: "sst" }])
+      expect(onda1RoleViewSchema.safeParse({ accessToken: TOKEN, ...extra }).success).toBe(false);
+    expect(onda1RoleViewSchema.safeParse({ accessToken: TOKEN, scenario: "diferenca" }).success).toBe(true);
+  });
+});

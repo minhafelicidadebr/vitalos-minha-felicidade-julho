@@ -12,12 +12,20 @@
 //
 // Engine ≠ Domínio: só códigos e números; rótulos de tela/documento vivem em `src/domain`.
 // A matriz é 4×4 (probabilidade 1–4 × severidade 1–4 → pontuação 1..16). Os cortes são
-// critério de gestão VitalOS, não parte do instrumento COPSOQ nem corte publicado da II-Br.
+// critério de gestão VitalOS, não parte do instrumento COPSOQ nem corte publicado da II-Br, e
+// nenhuma fonte oficial conferida os sustenta (ver `methodStatus`).
 
 export type CriteriaProbabilityBand = "baixa" | "media" | "alta" | "muito_alta";
 export type CriteriaSeverityBand = "leve" | "moderada" | "alta" | "severa";
 export type CriteriaRiskLevel = "baixo" | "moderado" | "alto" | "critico";
 export type CriteriaPriority = "altissima" | "alta" | "moderada" | "baixa";
+
+/** Classificação dos cortes frente às fontes oficiais. Nunca "sustentado" sem fonte registrada. */
+export type CriteriaCutStatus = "criterio_interno_pendente_revisao_metodologica" | "sustentado_por_fonte_oficial";
+export type CriteriaMethodGap =
+  | "probabilidade_sem_eficacia_das_medidas"
+  | "severidade_sem_magnitude_por_perigo"
+  | "prioridade_sem_numero_de_trabalhadores";
 
 export interface Q1Criteria {
   id: string;
@@ -48,6 +56,18 @@ export interface Q1Criteria {
     residualDrop: { allSourceImplemented: number; partialImplemented: number; noSourceOrNone: number };
     /** Nível que sempre exige ação imediata, independentemente do residual. */
     immediateActionLevel: CriteriaRiskLevel;
+  };
+  /**
+   * Estado metodológico (conferência de 09/12/2026). A NR-1 exige critérios documentados pela
+   * organização, mas não prescreve faixas, matriz nem pontos de corte; por isso os cortes desta
+   * versão são critério interno, pendente de revisão metodológica. Lacunas frente aos requisitos
+   * mínimos ficam declaradas aqui e no documento gerado.
+   */
+  methodStatus: {
+    probabilityCuts: CriteriaCutStatus;
+    levelCuts: CriteriaCutStatus;
+    deadlines: CriteriaCutStatus;
+    gaps: readonly CriteriaMethodGap[];
   };
 }
 
@@ -89,6 +109,16 @@ export const Q1_CRITERIA_V1: Q1Criteria = {
     tolerableResidual: "baixo",
     residualDrop: { allSourceImplemented: 2, partialImplemented: 1, noSourceOrNone: 0 },
     immediateActionLevel: "critico",
+  },
+  methodStatus: {
+    probabilityCuts: "criterio_interno_pendente_revisao_metodologica",
+    levelCuts: "criterio_interno_pendente_revisao_metodologica",
+    deadlines: "criterio_interno_pendente_revisao_metodologica",
+    gaps: [
+      "probabilidade_sem_eficacia_das_medidas",
+      "severidade_sem_magnitude_por_perigo",
+      "prioridade_sem_numero_de_trabalhadores",
+    ],
   },
 };
 

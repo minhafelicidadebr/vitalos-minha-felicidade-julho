@@ -10,8 +10,18 @@ import {
 const ROLES: GroRole[] = ["trabalhador", "lideranca", "sst"];
 
 /** Devolutiva formativa: três perguntas + participação e próximo passo do papel. Sem semáforo. */
-export function Q1FormativeFeedback({ projection, defaultRole = "trabalhador" }: { projection: Q1Projection; defaultRole?: GroRole }) {
-  const [role, setRole] = useState<GroRole>(defaultRole);
+/** `lockedRole`: papel resolvido pelo servidor — sem seletor; a pessoa vê só a ação do próprio papel. */
+export function Q1FormativeFeedback({
+  projection,
+  defaultRole = "trabalhador",
+  lockedRole,
+}: {
+  projection: Q1Projection;
+  defaultRole?: GroRole;
+  lockedRole?: GroRole;
+}) {
+  const [chosen, setRole] = useState<GroRole>(defaultRole);
+  const role = lockedRole ?? chosen;
   const name = useId();
   const fb = buildFormativeFeedback(projection, role);
   return (
@@ -20,6 +30,9 @@ export function Q1FormativeFeedback({ projection, defaultRole = "trabalhador" }:
         <h2 id={`${name}-t`} className="font-serif text-xl">Devolutiva do grupo · {projection.label}</h2>
         <p className="text-sm text-muted-foreground">Cenário sintético de demonstração. Leitura descritiva, sem faixas de cor.</p>
       </header>
+      {lockedRole ? (
+        <p className="text-sm">Visão do seu papel: <strong>{GRO_ROLE_LABEL[lockedRole]}</strong></p>
+      ) : (
       <fieldset className="space-y-2">
         <legend className="text-sm font-semibold">Ver a devolutiva como</legend>
         <div className="flex flex-wrap gap-2">
@@ -31,6 +44,7 @@ export function Q1FormativeFeedback({ projection, defaultRole = "trabalhador" }:
           ))}
         </div>
       </fieldset>
+      )}
       <ol className="space-y-3">
         {fb.questions.map((q, i) => (
           <li key={q.id} className="rounded-lg border border-border bg-background/60 p-3">
