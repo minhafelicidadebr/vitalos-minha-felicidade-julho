@@ -52,9 +52,15 @@ function InventoryDraftPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-4xl min-w-0 space-y-5 px-4 py-6 sm:py-10">
-        <Link to="/sst" className="inline-flex min-h-11 items-center rounded-md text-sm text-primary underline">
-          Voltar ao SST
-        </Link>
+        {view?.audience === "sst" ? (
+          <Link to="/sst" className="inline-flex min-h-11 items-center rounded-md text-sm text-primary underline">
+            Voltar ao SST
+          </Link>
+        ) : (
+          <Link to="/" className="inline-flex min-h-11 items-center rounded-md text-sm text-primary underline">
+            Voltar ao início
+          </Link>
+        )}
         <header className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Domínio B · rascunho sintético</p>
           <h1 className="font-serif text-3xl">{ONDA1_COPY.title}</h1>
