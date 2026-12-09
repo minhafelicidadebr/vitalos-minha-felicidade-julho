@@ -35,9 +35,9 @@ const SEMAFORO = /verde|amarelo|vermelho|semáforo/i;
 
 describe("E5 · devolutiva formativa por papel (fixtures sintéticas)", () => {
   const cases = [
-    { role: "Trabalhador", next: /indique, pelo canal de retorno/, part: /responder.*coleta|respondendo à coleta/ },
-    { role: "Liderança", next: /sem procurar quem respondeu/, part: /não vê respostas individuais/ },
-    { role: "SST", next: /decida no inventário se ele é validado/, part: /validando ou recusando perigos/ },
+    { role: "Trabalhador", inSentence: "o trabalhador", next: /indique, pelo canal de retorno/, part: /responder.*coleta|respondendo à coleta/ },
+    { role: "Liderança", inSentence: "a liderança", next: /sem procurar quem respondeu/, part: /não vê respostas individuais/ },
+    { role: "SST", inSentence: "o SST", next: /decida no inventário se ele é validado/, part: /validando ou recusando perigos/ },
   ];
   for (const c of cases)
     test(`${c.role} vê seu próximo passo e sua forma de participação`, () => {
@@ -50,7 +50,7 @@ describe("E5 · devolutiva formativa por papel (fixtures sintéticas)", () => {
         "3. Qual o próximo passo",
       ]);
       expect(steps[2]!.textContent).toMatch(c.next);
-      expect(screen.getByRole("heading", { name: new RegExp(`Como ${c.role.toLowerCase()} participa`) })).toBeTruthy();
+      expect(screen.getByRole("heading", { name: `Como ${c.inSentence} participa` })).toBeTruthy();
       expect(document.body.textContent).toMatch(c.part);
       expect(document.body.textContent).toMatch(/peça revisão pelo canal de retorno/);
       expect(document.body.textContent).not.toMatch(SEMAFORO);

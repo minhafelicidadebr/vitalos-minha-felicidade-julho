@@ -15,6 +15,13 @@ export const GRO_ROLE_LABEL: Record<GroRole, string> = {
   sst: "SST",
 };
 
+/** Forma do papel dentro de frase ("Como o SST participa"). */
+export const GRO_ROLE_IN_SENTENCE: Record<GroRole, string> = {
+  trabalhador: "o trabalhador",
+  lideranca: "a liderança",
+  sst: "o SST",
+};
+
 export const FORMATIVE_VERSION = "q1-devolutiva-formativa.v1";
 
 const WHERE: Record<Q1Projection["state"], string> = {

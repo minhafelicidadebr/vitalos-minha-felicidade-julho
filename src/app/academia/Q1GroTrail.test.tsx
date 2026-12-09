@@ -16,7 +16,7 @@ test("orçamento de evidência: 3 passos, 2–6 âncoras normativas, nenhum núm
 test("percorre os três passos com verificação e a ação de cada papel", () => {
   render(<Q1GroTrail defaultRole="sst" />);
   expect(screen.getByText(/Passo 1 de 3: O que é o GRO/)).toBeTruthy();
-  expect(document.body.textContent).toMatch(/Sua ação como sst:.*origem de cada informação/);
+  expect(document.body.textContent).toMatch(/Sua ação como SST:.*origem de cada informação/);
   fireEvent.click(screen.getByRole("radio", { name: /orientar individualmente/ }));
   expect(screen.getByRole("status").textContent).toMatch(/Vale rever.*nunca é a única medida/);
   fireEvent.click(screen.getByRole("button", { name: "Próximo passo" }));

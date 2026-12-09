@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import {
+  GRO_ROLE_IN_SENTENCE,
   GRO_ROLE_LABEL,
   buildFormativeFeedback,
   type GroRole,
@@ -39,7 +40,7 @@ export function Q1FormativeFeedback({ projection, defaultRole = "trabalhador" }:
         ))}
       </ol>
       <div className="rounded-lg border border-primary/25 bg-primary/5 p-3" aria-live="polite">
-        <h3 className="text-sm font-semibold">Como {GRO_ROLE_LABEL[role].toLowerCase()} participa</h3>
+        <h3 className="text-sm font-semibold">Como {GRO_ROLE_IN_SENTENCE[role]} participa</h3>
         <p className="mt-1 text-sm leading-relaxed">{fb.participation}</p>
       </div>
       <p className="text-sm text-muted-foreground">{fb.reviewRequest}</p>

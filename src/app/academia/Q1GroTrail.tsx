@@ -4,7 +4,7 @@ import {
   Q1_GRO_TRAIL_ANCHORS,
   Q1_GRO_TRAIL_ROLE_ACTION,
 } from "@/domain/academia/q1-gro-trail";
-import { GRO_ROLE_LABEL, type GroRole } from "@/domain/survey/q1-formative-feedback";
+import { GRO_ROLE_IN_SENTENCE, GRO_ROLE_LABEL, type GroRole } from "@/domain/survey/q1-formative-feedback";
 import type { LabRole } from "./DecisionLab";
 
 export function groRoleForLabRole(role: LabRole | null | undefined): GroRole {
@@ -43,7 +43,7 @@ export function Q1GroTrail({ defaultRole = "trabalhador" }: { defaultRole?: GroR
       <p className="text-sm font-medium" aria-live="polite">Passo {step + 1} de {Q1_GRO_TRAIL.length}: {s.title}</p>
       <p className="text-sm leading-relaxed">{s.body}</p>
       <p className="rounded-lg border border-primary/25 bg-primary/5 p-3 text-sm">
-        <span className="font-semibold">Sua ação como {GRO_ROLE_LABEL[role].toLowerCase()}: </span>
+        <span className="font-semibold">Sua ação como {GRO_ROLE_IN_SENTENCE[role].replace(/^(o|a) /, "")}: </span>
         {Q1_GRO_TRAIL_ROLE_ACTION[role][s.id]}
       </p>
       <fieldset className="space-y-2">
