@@ -14,6 +14,7 @@ import { AcademyMasthead } from "@/app/academia/AcademyEditorialHeader";
 import { AcademyLearningCases } from "@/app/academia/Q2LearningCase";
 import { CienciaEntry } from "@/app/academia/ciencia/CienciaEntry";
 import { labRoleForEffectiveRole } from "@/app/academia/effective-lab-role";
+import { Q1GroTrail, groRoleForLabRole } from "@/app/academia/Q1GroTrail";
 import { useAcademiaInstitution } from "@/app/academia/useAcademiaInstitution";
 import { AppShell } from "@/app/shell/AppShell";
 import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
@@ -192,6 +193,10 @@ function AcademiaPage() {
         </section>
 
         {packId === "enterprise" && <CienciaEntry />}
+
+        {packId === "enterprise" && (
+          <Q1GroTrail defaultRole={groRoleForLabRole(labRoleForEffectiveRole(roleContext.roleId))} />
+        )}
 
         {packId === "enterprise" && (
           <AcademyLearningCases

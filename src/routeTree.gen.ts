@@ -44,6 +44,7 @@ import { Route as GovernoRouteImport } from './routes/governo'
 import { Route as GuiaEmpresarialRouteImport } from './routes/guia-empresarial'
 import { Route as HoldingRouteImport } from './routes/holding'
 import { Route as ImpactoRouteImport } from './routes/impacto'
+import { Route as InventarioQ1RascunhoRouteImport } from './routes/inventario-q1-rascunho'
 import { Route as IvoRouteImport } from './routes/ivo'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as LandingRouteImport } from './routes/landing'
@@ -284,6 +285,11 @@ const HoldingRoute = HoldingRouteImport.update({
 const ImpactoRoute = ImpactoRouteImport.update({
   id: '/impacto',
   path: '/impacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InventarioQ1RascunhoRoute = InventarioQ1RascunhoRouteImport.update({
+  id: '/inventario-q1-rascunho',
+  path: '/inventario-q1-rascunho',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IvoRoute = IvoRouteImport.update({
@@ -653,6 +659,7 @@ export interface FileRoutesByFullPath {
   '/guia-empresarial': typeof GuiaEmpresarialRoute
   '/holding': typeof HoldingRoute
   '/impacto': typeof ImpactoRoute
+  '/inventario-q1-rascunho': typeof InventarioQ1RascunhoRoute
   '/ivo': typeof IvoRoute
   '/lab': typeof LabRoute
   '/landing': typeof LandingRoute
@@ -756,6 +763,7 @@ export interface FileRoutesByTo {
   '/guia-empresarial': typeof GuiaEmpresarialRoute
   '/holding': typeof HoldingRoute
   '/impacto': typeof ImpactoRoute
+  '/inventario-q1-rascunho': typeof InventarioQ1RascunhoRoute
   '/ivo': typeof IvoRoute
   '/lab': typeof LabRoute
   '/landing': typeof LandingRoute
@@ -860,6 +868,7 @@ export interface FileRoutesById {
   '/guia-empresarial': typeof GuiaEmpresarialRoute
   '/holding': typeof HoldingRoute
   '/impacto': typeof ImpactoRoute
+  '/inventario-q1-rascunho': typeof InventarioQ1RascunhoRoute
   '/ivo': typeof IvoRoute
   '/lab': typeof LabRoute
   '/landing': typeof LandingRoute
@@ -965,6 +974,7 @@ export interface FileRouteTypes {
     | '/guia-empresarial'
     | '/holding'
     | '/impacto'
+    | '/inventario-q1-rascunho'
     | '/ivo'
     | '/lab'
     | '/landing'
@@ -1068,6 +1078,7 @@ export interface FileRouteTypes {
     | '/guia-empresarial'
     | '/holding'
     | '/impacto'
+    | '/inventario-q1-rascunho'
     | '/ivo'
     | '/lab'
     | '/landing'
@@ -1171,6 +1182,7 @@ export interface FileRouteTypes {
     | '/guia-empresarial'
     | '/holding'
     | '/impacto'
+    | '/inventario-q1-rascunho'
     | '/ivo'
     | '/lab'
     | '/landing'
@@ -1275,6 +1287,7 @@ export interface RootRouteChildren {
   GuiaEmpresarialRoute: typeof GuiaEmpresarialRoute
   HoldingRoute: typeof HoldingRoute
   ImpactoRoute: typeof ImpactoRoute
+  InventarioQ1RascunhoRoute: typeof InventarioQ1RascunhoRoute
   IvoRoute: typeof IvoRoute
   LabRoute: typeof LabRoute
   LandingRoute: typeof LandingRoute
@@ -1588,6 +1601,13 @@ declare module '@tanstack/react-router' {
       path: '/impacto'
       fullPath: '/impacto'
       preLoaderRoute: typeof ImpactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inventario-q1-rascunho': {
+      id: '/inventario-q1-rascunho'
+      path: '/inventario-q1-rascunho'
+      fullPath: '/inventario-q1-rascunho'
+      preLoaderRoute: typeof InventarioQ1RascunhoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ivo': {
@@ -2091,6 +2111,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuiaEmpresarialRoute: GuiaEmpresarialRoute,
   HoldingRoute: HoldingRoute,
   ImpactoRoute: ImpactoRoute,
+  InventarioQ1RascunhoRoute: InventarioQ1RascunhoRoute,
   IvoRoute: IvoRoute,
   LabRoute: LabRoute,
   LandingRoute: LandingRoute,

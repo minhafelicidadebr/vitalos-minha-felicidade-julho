@@ -149,7 +149,7 @@ export function buildInventoryDraft(input: InventoryInput): InventoryDraft {
           fontes:
             evidence.length > 0
               ? { status: "evidencia_observada", controlKeys: evidence.map((e) => e.controlKey), driverIds: [] }
-              : hasSignal && hypotheses.length > 0
+              : layer === "hipotese"
                 ? { status: "hipotese", controlKeys: [], driverIds: hypotheses.map((h) => h.driverId) }
                 : { status: "sem_dados", controlKeys: [], driverIds: [] },
           grupo: { groupId: g.groupId },
