@@ -38,3 +38,7 @@ n = 4 / n = 5 · supressão secundária · 500 cenários (soma dos protegidos �
 ## 6. Banca — objeção mais forte
 
 - **Psicometrista:** "Adesão alta não garante ausência de viés de não resposta; adesão baixa não invalida." Por isso a tela diz "não indica se o grupo está representado". Encarregado LGPD: o quadro informado por recorte pequeno já é dado da empresa, não do respondente (aceito). UX: grupo B aparece "Protegido" mesmo com n ≥ 5 por causa da supressão secundária — o texto explica "para evitar dedução por diferença".
+
+## Atualização · 09/12/2026 (tarde) · decisão da fundadora
+
+Os 60% ficam como **parâmetro demonstrativo de cobertura** (`q1-coverage.v1`, `reference.status: "parametro_demonstrativo"`), sem efeito na classificação de risco: testes provam que a referência não entra no motor de critérios nem muda probabilidade, nível ou prazo. A adesão agora sai do servidor já calculada e suprimida (sem contagens de respostas nem quadro na resposta): a liderança e o SST veem A 70%, B "Protegido" (por diferença), C "Protegido" (n = 3) e total 59%; o trabalhador não recebe a seção.

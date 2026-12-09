@@ -45,3 +45,7 @@ Trabalhador, liderança e SST: próximo passo e participação próprios · grup
 ## Nota sobre âncoras
 
 A trilha cita só itens da NR-1 indicados no plano da onda (1.5.3.3, 1.5.4.3.1, 1.5.5.1.3); a redação desses itens não foi conferida neste repositório (P-E5-3). Nenhum claim científico, efeito ou percentual.
+
+## Atualização · 09/12/2026 (tarde) · jornada autenticada por papel
+
+A rota `/inventario-q1-rascunho` passou a pedir sessão e a receber do servidor só a visão do papel do perfil (COLABORADOR → trabalhador, LIDER_EQUIPE → liderança, SST_PROFISSIONAL → SST; RH_ADMIN recusado até decisão, P-E5-4). O cliente não escolhe papel: o seletor some quando o papel vem do servidor, e o esquema da função recusa `role`, `orgId`, `sections` e `audience`. Prova em navegador real, 320 px, pilha descartável: ver resultados da onda.

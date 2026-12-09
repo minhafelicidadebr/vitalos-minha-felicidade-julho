@@ -7,7 +7,7 @@ Escopo autorizado: desenvolvimento local e ensaio com dados sintéticos. Fora: m
 - Worktree irmão `..\vitalos-q1-nr1-onda1`, branch local `feat/q1-nr1-onda1`, **sem push**.
 - **Base `bf53a2e`** = candidato empresarial `d31767f` (código `3a155ae`) + composição da Academia (`integ/academia-composicao-2026-12-02`); é a mesma base da branch Q3–Q4.
 - Justificativa: a branch Q3–Q4 (`ad8f6ed`) só acrescenta criação atômica de onda, `db-adapter`, `wave-admin` e a migration `20261209120000` ainda não aplicada em ambiente compartilhado; não toca `src/domain/survey`, `src/engine/nr1` nem `capsule-aggregator`. Partir dela acoplaria esta onda a uma migration pendente. Partir de `bf53a2e` traz a Academia que o E5 usa e não depende do trabalho Q3–Q4.
-- SHA inicial `bf53a2e` · SHA final de código e provas `78d15e7` (este documento vem no commit seguinte, só documentação).
+- SHA inicial `bf53a2e` · manhã: código e provas `78d15e7` · tarde: **SHA final de código `e6fb5b9`** (este documento e as capturas vêm no commit seguinte, só documentação).
 
 ## Estado conferido antes de codar
 
@@ -19,35 +19,83 @@ Legenda de prova: **U** teste unitário · **S** caso sintético versionado · *
 
 | Épico / exigência | Motor puro | Domínio / registro | Servidor | Banco descartável | Tela / navegador | Documento |
 |---|---|---|---|---|---|---|
-| E1 sentinela · 1.5.4.2, Lei 14.457 | `sentinel-triage-engine` — U, S (8 casos + 300 populações de indistinguibilidade) | `…sentinel-cases.json` v1 — S | `sentinel-triage.server.ts` (injetado, sem rota) — U | NP (sem tabela nova, por decisão) | só aviso "desligado" — C | decisão E1 |
-| E2 critérios · 1.5.4.4.2.2 | `q1-criteria.v1` lido por `pgr-engine` — U (pin do comportamento anterior) | gerador do documento — U | — | — | — | `Q1_CRITERIOS_V1.md` gerado; paridade cálculo × documento — U |
-| E3 cobertura · 1.5.3.3 | `coverage-engine` — U (500 cenários de supressão secundária) | textos sem "representatividade" — C | NP (contagem por recorte vinda do servidor ainda não ligada) | NP | C + N (320 px, sem rolagem horizontal) | decisão E3 |
-| E4 inventário · 1.5.4.3.1, 1.5.7.3 | `inventory-draft-engine` — U | quadro de 13 fatores (lista **pendente de conferência**) — U | NP | NP | C + N (tabela rola dentro do contêiner) | decisão E4 |
-| E5 devolutiva e trilha · 1.5.3.3, 1.5.5.1.3 | — | `q1-formative-feedback`, `q1-gro-trail` — C | — | — | C (3 papéis × próximo passo e participação) + N (troca de papel, foco) | decisão E5 |
-| Rota `/inventario-q1-rascunho` | — | — | — | — | C (4 estados); N **NP** na rota autenticada | — |
+| E1 sentinela · 1.5.4.2, Lei 14.457 | `sentinel-triage-engine` — U, S (9 casos, gatilho "qualquer sim", 300 populações de indistinguibilidade) | `…sentinel-cases.json` v2 (sintético) e contrato real desligado — S, U | `sentinel-triage.server.ts` + visão do SST em `onda1-role-view.server.ts` — U | — (população sintética no servidor; nenhuma tabela nova) | C + **N** (SST, 320 px: direta e por diferença) | decisão E1 |
+| E2 critérios · 1.5.4.4.2.2 | `q1-criteria.v1` lido por `pgr-engine` — U (pin do comportamento anterior) | gerador do documento + `methodStatus` dos cortes — U | — | — | tela do SST cita `q1-criteria.v1` — C, N | `Q1_CRITERIOS_V1.md` gerado com seção 6 (fontes, hashes, classificação, lacunas); paridade — U |
+| E3 cobertura · 1.5.3.3 | `coverage-engine` — U (500 cenários de supressão secundária; referência sem efeito no risco) | textos sem "representatividade" — C | adesão calculada e suprimida no servidor, sem contagens — U | contas e papéis reais na pilha descartável; contagens ainda das fixtures | C + **N** (liderança e SST, 320 px) | decisão E3 |
+| E4 inventário · 1.5.4.3.1, 1.5.7.3 | `inventory-draft-engine` — U | 13 fatores **conferidos com o guia oficial do MTE** (p. 7, hash) — U, C | inventário só na visão do SST — U | — | C + **N** (SST, 320 px; tabela rola no próprio quadro) | decisão E4 |
+| E5 devolutiva e trilha · 1.5.3.3, 1.5.5.1.3 | — | `q1-formative-feedback`, `q1-gro-trail`, `q1-onda1-audience` — C, U | papel resolvido pelo perfil da sessão; esquema recusa papel do cliente — U | perfis COLABORADOR, LIDER_EQUIPE, SST_PROFISSIONAL e RH_ADMIN reais na pilha | C + **N** (três papéis autenticados, 320 px) | decisão E5 |
+| Rota `/inventario-q1-rascunho` | — | — | `loadOnda1RoleViewFn` (POST, `.strict()`) | sessão real (link mágico local) | C (4 estados + recusa) + **N** (sem sessão → `/entrar`; RH recusado) | — |
 
-Prova no navegador: harness estático local (127.0.0.1) com os componentes reais e o CSS do build, sem `AuthGate`; 320 px sem rolagem horizontal; alvos de toque ≥ 44 px; troca de papel com foco preservado. Captura: `provas/q1-nr1-onda1/trilha-gro-sst-320px.jpg`. A rota autenticada não foi aberta: o `.env` rastreado aponta para o backend de produção (servidor de desenvolvimento encerrado assim que isso apareceu; nenhuma requisição saiu do localhost) e o Docker Desktop não iniciou, então a pilha descartável não subiu.
+Prova estática da manhã (harness sem `AuthGate`): `provas/q1-nr1-onda1/trilha-gro-sst-320px.jpg`. A prova autenticada da tarde está abaixo.
 
-## Gate e regressão (SHA `78d15e7`)
+## Ensaio autenticado por papel · 320 px · SHA `e6fb5b9`
 
-- `bun run gate`: **5118 testes / 452 arquivos, 0 falhas**; `parity` ok; `tsc --noEmit` limpo; `secret-scan` ok; saída 0.
-- `bun run build`: verde (rodado em `94f5538`, antes só de documentos e do ajuste de frase).
-- Regressão Q1–Q2 (26 arquivos existentes, inalterados): **170 / 0 falhas**. Motores NR-1/evolução que consomem a matriz (pgr, reavaliação, documento PGR, ponte do plano, evolução): **126 / 0**.
+Pilha descartável **separada da Q3–Q4**: projeto Compose `vitalos-q1nr1-onda1`, API `127.0.0.1:57931`, banco `127.0.0.1:57932`, correio `127.0.0.1:57934`, auth e REST não publicados (guard ok); cadeia do checkout aplicada (73 migrations, 2 exclusões históricas, compensações de lineage). App deste checkout em `127.0.0.1:8095` com `--no-env-file` e variáveis locais explícitas; **preflight: `runtime=local banco=local projeto=(local)`** antes de abrir o app. O `.env` rastreado não foi alterado nem usado como destino. Contas sintéticas criadas pela jornada `mo2` (`@integ.test`). Navegador: Edge headless por CDP, 320×800, toque; destinos observados só `localhost:8095` e `127.0.0.1:57931`.
+
+Jornada repetível: `scripts/integ-local/q1-nr1-onda1-journey.ts` (portas da pilha padrão; rodada com cópia parametrizada para as portas acima). Resultado: **25 de 25 verificações**, saída 0.
+
+| Papel (perfil) | O que recebe do servidor | Separação | Supressão | 320 px |
+|---|---|---|---|---|
+| Sem sessão | nada | rota redireciona para `/entrar` | — | — |
+| Trabalhador (`COLABORADOR`) | devolutiva do grupo + "Como o trabalhador participa" | sem seletor de papel; sem adesão, grupos, inventário, quadro, triagem, critérios ou atalho do SST; `?cenario=diferenca` não muda nada | nenhum dado por grupo chega | sem rolagem horizontal |
+| Liderança (`LIDER_EQUIPE`) | devolutiva + adesão por grupo | sem inventário, quadro, triagem ou critérios | A 70%; **C protegido (n = 3, direta)**; **B protegido (por diferença: total − A revelaria C)**; total 59% com aviso demonstrativo; nenhuma contagem na tela nem na resposta | sem rolagem horizontal |
+| SST (`SST_PROFISSIONAL`) | todas as seções | quadro com os 13 fatores conferidos | triagem sintética: A "há relato a acolher", B "sem relato", **C "Protegido… nada é dito sobre relatos"**; cenário `diferenca` (só C com "sim"): **total "Não divulgado: revelaria, por diferença"**; linha de C idêntica nos dois cenários | página sem rolagem horizontal; a tabela rola no próprio quadro |
+| RH (`RH_ADMIN`) | recusa | "aberto a trabalhador, liderança e SST" | nenhum dado | — |
+
+Capturas: `provas/q1-nr1-onda1/onda1-trabalhador-320.png`, `onda1-lideranca-320.png`, `onda1-sst-320.png`, `onda1-sst-diferenca-320.png` (página inteira; a barra inferior fixa aparece sobre o conteúdo por causa da captura de página inteira).
+
+Limite honesto: as contagens por grupo e a população da triagem continuam **sintéticas, em fixtures do servidor**; o banco descartável provou sessão, perfil e papel, não leitura de respostas. Coleta real do Q1 segue bloqueada.
+
+## Gate e regressão (SHA final de código `e6fb5b9`)
+
+- `bun run gate`: **5139 testes / 453 arquivos, 0 falhas**; paridade de schema ok; `tsc --noEmit` limpo; varredura de segredos ok; saída 0.
+- `bun run build`: verde em `e6fb5b9`.
+- Jornada autenticada por papel (320 px): **25 / 25**, saída 0.
+- Regressão Q1–Q2: os 24 arquivos de teste já existentes na base `bf53a2e` cujo caminho contém q1, q2, survey ou copsoq, **sem nenhuma alteração** desde a base: **155 testes / 0 falhas**. Lista explícita abaixo. (O número da manhã, 170 em 26 arquivos, veio de uma seleção que não ficou registrada; esta lista passa a ser a referência.)
+- Rodada da manhã (SHA `78d15e7`): 5118 / 452, 0 falhas.
+
+<details><summary>Arquivos da regressão Q1–Q2</summary>
+
+- `src/app/academia/Q2LearningCase.test.tsx`
+- `src/app/academia/q1-evidence-evaluation.test.ts`
+- `src/app/academia/q1-evidence-search.test.ts`
+- `src/components/ivo/CopsoqPreparationNotice.test.tsx`
+- `src/components/ivo/Q1PreparationWorkspace.test.tsx`
+- `src/components/ivo/Q1SyntheticFeedbackPreview.test.tsx`
+- `src/components/ivo/Q2JourneyOrientation.test.tsx`
+- `src/components/ivo/SstQ1ReviewShortcut.test.ts`
+- `src/domain/help/contextual-help-q1q2.test.ts`
+- `src/domain/ivo/q2-learning-curation.test.ts`
+- `src/domain/survey/copsoq-ii-br-short-2021.cases.test.ts`
+- `src/domain/survey/copsoq-ii-br-short-2021.reference.test.ts`
+- `src/domain/survey/copsoq-instrument-manifest.test.ts`
+- `src/domain/survey/q1-preparation.test.ts`
+- `src/domain/survey/q1-synthetic-feedback.test.ts`
+- `src/domain/survey/q1-technical-review.test.ts`
+- `src/features/guide/Q2DemoWalkthrough.test.tsx`
+- `src/features/landing/data/landing-copy.copsoq-truth.test.ts`
+- `src/lib/env/q1-browser-proof-local-target.test.ts`
+- `src/lib/ivo/ivo-q2-reading.projection.test.ts`
+- `src/lib/ivo/q1-preparation.server.test.ts`
+- `src/lib/ivo/q1-q2-contract.test.ts`
+- `src/lib/pdf/q1-preparation-pdf.test.ts`
+- `src/mocks/copsoq-crosswalk-consistency.test.ts`
+
+</details>
 
 ## Decisões pendentes
 
-Ver `docs/vitalos/decisions/Q1_NR1_PENDENCIAS_2026-12-09.md`. Principais:
-- **P-E1-1 calibração por tipo da sentinela** (fundadora + SST): mapa item → tipo e limiar; na II-Br os itens 20–23 são 0–1, então "a partir de às vezes" exige outra forma de resposta. Motor desligado até lá.
-- **P-E4-1 lista dos 13 fatores** não conferida com o texto oficial do guia do MTE (não localizado no gov.br em 09/12); tela avisa.
-- P-E2-2 justificativa dos cortes; P-E3-1 referência de 60%; P-E4-4 menu e guarda da rota (AppShell do Lovable); P-E5-2 validação com pessoas reais; P-OP-1 prova em banco descartável.
-- Empates < 10% registrados: P-E2-1 (8,6%) e P-E5-1 (7,6%).
+Ver `docs/vitalos/decisions/Q1_NR1_PENDENCIAS_2026-12-09.md`. Resolvidos à tarde: gatilho sintético (qualquer "sim"), 60% demonstrativo, conferência dos 13 fatores, prova em banco descartável e rota autenticada. Principais pendentes:
+- **P-E1-1 calibração da triagem para a coleta real** (fundadora + SST): contrato real desligado até lá.
+- **P-E2-2 revisão metodológica dos cortes** 40/60/75, 4/8/12 e prazos, classificados como critério interno sem sustentação em fonte oficial; **P-E2-3** três lacunas frente à NR-1 (exigem `q1-criteria.v2`).
+- P-E4-5 listagem do guia é exemplificativa; P-E5-4 visão do RH; P-E4-4 menu; P-E5-2 validação com pessoas reais.
 
 ## Objeção mais forte da banca, por épico
 
 - **E1 · encarregado LGPD:** mesmo um sinal binário sobre grupo pequeno, somado a informação externa, pode localizar alguém; as barreiras são estruturais, mas o acesso à tela precisa de regra (P-E1-3).
-- **E2 · auditor fiscal:** os cortes 40/60/75 e 4/8/12 não têm fonte externa; o documento diz isso.
+- **E2 · auditor fiscal:** os cortes 40/60/75 e 4/8/12 não têm fonte externa; o documento agora os classifica como critério interno pendente e lista três lacunas frente à NR-1.
 - **E3 · psicometrista:** adesão não mede viés de não resposta; a tela não conclui representatividade.
-- **E4 · auditor fiscal:** lista de fatores não conferida com o guia oficial.
+- **E4 · auditor fiscal:** a lista foi conferida com o guia oficial, mas é exemplificativa; perigos próprios da organização ainda não têm entrada (P-E4-5).
 - **E5 · designer de aprendizagem:** teste de componente prova exibição, não entendimento.
 
 ## Como retomar

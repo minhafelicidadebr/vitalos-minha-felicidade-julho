@@ -45,3 +45,12 @@ Cargas 0..100 em passos de 0,05 e bordas (−1, 39,999, 40, 59,999, 60, 74,999, 
 ## Mudanças
 
 `src/engine/nr1/q1-criteria.ts` (novo), `pgr-engine.ts` lê o contrato e expõe `criteriaId`, comentário corrigido para "matriz 4×4", `docs/vitalos/criterios/Q1_CRITERIOS_V1.md` gerado por `scripts/generate-q1-criteria-doc.ts`.
+
+## Atualização · 09/12/2026 (tarde) · classificação dos cortes frente à fonte oficial
+
+Fontes conferidas (URL, data de acesso 09/12/2026 e SHA-256 no próprio documento gerado): Manual de interpretação e aplicação do GRO/PGR da NR-1 (MTE, 2026); Guia de informações sobre os Fatores de Riscos Psicossociais Relacionados ao Trabalho (MTE, 2025); FAQ GRO/PGR v01 (2022), pergunta 48.
+
+- Achado: a NR-1 exige critérios documentados pela organização (1.5.4.4.2.2; quadro 10 do manual), mas nenhuma fonte fixa faixas, matriz ou pontos de corte. A matriz 5×5 do manual (figura 31, ISO 45002:2023) é exemplo, não obrigação. O MTE não prescreve questionário nem metodologia.
+- **Classificação:** faixas de probabilidade 40/60/75, cortes de nível 4/8/12 e prazos por nível = **critério interno VitalOS, pendente de revisão metodológica** (`q1-criteria.v1.methodStatus`). Nenhum valor foi alterado; v1 continua paritária com o comportamento anterior.
+- Lacunas declaradas no documento (`Q1_CRITERIOS_V1.md`, seção 6): probabilidade sem a eficácia das medidas de prevenção (1.5.4.4.5.3); severidade pela célula do crosswalk, não pela magnitude da consequência de cada perigo (1.5.4.4.4 e 1.5.4.4.4.1); prioridade sem o refinamento pelo número de trabalhadores atingidos (1.5.5.2.1.1).
+- Teste de paridade novo garante que a classificação e os hashes das fontes aparecem no documento gerado e que nada é chamado de "sustentado por fonte oficial".

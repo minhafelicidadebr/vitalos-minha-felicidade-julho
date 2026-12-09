@@ -46,3 +46,9 @@ n = 4 (protegido) · n = 5 controle sem recorte · recorte suprimido com e sem r
 ## Estado
 
 Desligado por contrato (`SENTINEL_CONFIG_V0`: `enabled: false`, `calibration: "pendente"`, `minCode: null`). Calibração por tipo = decisão metodológica pendente (P-E1-1).
+
+## Atualização · 09/12/2026 (tarde) · decisão da fundadora
+
+- Ensaio sintético: **qualquer "sim" (código 1) nos itens 20 a 23 aciona a triagem protegida**; a regra de frequência foi removida (o motor agora usa `trigger: "sim" | null`, sem `minCode`). Contratos: `q1-sentinel.v1-sintetico` (ligado, calibração `sintetica`, só roda com `dataOrigin: "synthetic"`) e `q1-sentinel.v1` (coleta real: desligado, calibração pendente, nenhuma regra ativa). O antigo `SENTINEL_CONFIG_V0` deixou de existir.
+- Visão por papel: só o SST recebe a triagem sintética, montada no servidor (`src/lib/nr1/onda1-role-view.server.ts`); trabalhador e liderança não recebem a seção. Prova no navegador em 320 px: A aciona, B sem relato, C (n = 3) "Protegido… nada é dito sobre relatos", e no cenário `diferenca` (só C com "sim") o total sai "Não divulgado: o total revelaria, por diferença, um grupo protegido"; a linha de C é idêntica nos dois cenários.
+- Continua pendente para a coleta real: calibração por tipo e fluxo humano (P-E1-1, P-E1-2).

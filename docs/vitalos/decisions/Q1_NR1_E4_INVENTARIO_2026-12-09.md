@@ -39,3 +39,12 @@ Todas as dimensões, inclusive triviais · desfechos fora do inventário · sem 
 
 - **Auditor fiscal (mais forte):** "A lista de 13 fatores não foi conferida com o texto oficial." Correto: a tentativa de ler o guia no gov.br em 09/12/2026 não encontrou o arquivo; os nomes estão marcados `pendente_conferencia_textual` e a tela mostra isso (P-E4-1). O vínculo fator → dimensão é hipótese VitalOS a validar pelo SST (P-E4-2).
 - Médico do trabalho: a validação do SST vale para o fator inteiro no grupo, inclusive dimensão de carga baixa desse fator; pode ser preciso validar por dimensão (P-E4-3). Designer de aprendizagem: quatro camadas exigem legenda — a tela traz "Origem:" em cada linha.
+
+## Atualização · 09/12/2026 (tarde) · conferência dos 13 fatores
+
+**Conferido com a fonte oficial.** MTE, *NR-1 · GRO · Guia de informações sobre os Fatores de Riscos Psicossociais Relacionados ao Trabalho*, Brasília, 2025, p. 7, "Listagem exemplificativa de fatores de risco psicossociais relacionados ao trabalho". URL: `https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/guia-nr-01-revisado.pdf`, acesso 09/12/2026, SHA-256 `6f713c2b73743516794ec591a7e98daeecbdfc6ca7e19877b682d29b8c21a063`.
+
+- Os 13 fatores e a ordem coincidem com o rascunho. Diferenças de redação corrigidas para a forma literal: "Assédio de qualquer natureza **no trabalho**", "Baixa clareza de papel**/**função", "Falta de suporte**/**apoio no trabalho", "Baixo controle no trabalho**/Falta** de autonomia", "**Más** relacionamentos no local de trabalho" (assim no guia). A coluna "possível consequência" do guia entrou no quadro.
+- A lista é **exemplificativa**: não esgota os perigos da organização (nova pendência P-E4-5). O vínculo fator → dimensão continua hipótese VitalOS (P-E4-2).
+- A fonte secundária não oficial (modelo de DRPS) não foi usada para conferir.
+- Status no código: `mte-fatores.rascunho.v1`, `sourceCheck: "conferido_texto_oficial"`.
