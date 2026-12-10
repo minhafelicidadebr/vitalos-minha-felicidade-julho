@@ -64,9 +64,19 @@ Cada item: pergunta · responsável · impacto enquanto não decidido. Nada aqui
 | Id | Pergunta | Responsável | Impacto enquanto pendente |
 |---|---|---|---|
 | P-T-1 | Critério metodológico para agrupar recortes pequenos antes da coleta (mínimo de quadro, quem decide, registro). Hoje: `small-cut-grouping.ts` só no ensaio sintético, com mínimo demonstrativo de 10; uso real recusado | Fundadora + psicometria | Sem agrupamento no uso real; total e recortes seguem as regras S1, S2 e T |
-| P-T-2 | Aplicar o teste de compreensão (`docs/vitalos/piloto/Q1_NR1_TESTE_COMPREENSAO_ESTADO_PROTEGIDO_2026-12-10.md`) com pessoas, com aceite e sem dados pessoais | Fundadora | Mensagem `q1-estado-protegido.real.v1` fica só no ensaio |
-| P-T-3 | Total da triagem protegida (SST, sintético) mantido em ciclo retido para não perder o aviso de relato a acolher. Confirmar ou reter também | Fundadora + SST | Triagem segue só sintética |
-| P-T-4 | O total retido indica que houve supressão, sem quantidade nem identidade. Aceitar este sinal residual | Fundadora + encarregado LGPD | Sem mudança |
+| P-T-2 | Autorizado pela fundadora (10/12/2026) com a equipe do IFT e dados fictícios. Kit pronto em `docs/vitalos/piloto/kit-compreensao-q1-ift/`. **Aplicação pendente de execução pela fundadora** | Fundadora | Mensagem `q1-estado-protegido.real.v3` fica só no ensaio |
+| P-T-3 | Resolvido na rodada N: total da triagem retido (regra TT); o SST age pela pendência protegida constante. | — | — |
+| P-T-4 | Rodada N: a indisponibilidade agora é a mesma para 1 ou vários grupos e para "sem dados". Resta o sinal de que neste ciclo não há leitura por grupo. Aceitar este resíduo | Fundadora + encarregado LGPD | Sem mudança |
 
 P-Q2-1 (cápsula longitudinal do Q2) segue em revisão própria; o código do Q2 não foi alterado.
+
+## Rodada N · triagem retida, estado neutro e pendência protegida (10/12/2026)
+
+| Id | Pergunta | Responsável | Próximo passo |
+|---|---|---|---|
+| P-N-1 | Aplicar o kit de compreensão com a equipe do IFT (dados fictícios) e registrar na planilha | Fundadora | Usar `docs/vitalos/piloto/kit-compreensao-q1-ift/`; trazer a planilha para a próxima rodada |
+| P-N-2 | Pendência protegida no uso real: persistência própria (hoje memória do processo do ensaio), destinos oficiais da empresa e trilha de auditoria. Exige migration e aceite | Fundadora + SST + encarregado LGPD | Fluxo real recusado por construção até lá |
+| P-N-3 | Com o tudo-ou-nada, a gestão perde a leitura por grupo em qualquer ciclo com supressão. Confirmar, ou aprovar o agrupamento pré-coleta (P-T-1) | Fundadora + psicometria | Ensaio segue com tudo-ou-nada |
+| P-N-4 | Microcopy v3 aprovada como candidata; decidir a versão final depois do teste com o IFT | Fundadora | Depende de P-N-1 |
+| P-N-5 | A planilha `05_APURACAO.xlsx` foi gerada sem Excel nesta máquina (XML conferido). Abrir uma vez antes da sessão para confirmar as fórmulas da aba Síntese | Fundadora | Se alguma fórmula não calcular, avise na próxima rodada |
 
