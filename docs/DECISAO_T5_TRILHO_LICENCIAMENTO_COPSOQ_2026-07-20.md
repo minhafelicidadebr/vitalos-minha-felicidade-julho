@@ -1,5 +1,7 @@
 # DECISÃO — Onda T5 · Trilho de Licenciamento da Versão Validada do COPSOQ
 
+> **Superado por `docs/vitalos/decisions/DECISAO_INSTRUMENTOS_USO_LIVRE_2026-12-10.md` em 2026-12-10.** A licença de instrumento deixou de ser condição de avanço (decisão da fundadora). Conteúdo abaixo preservado como registro histórico.
+
 > Data da decisão: 2026-07-22 · Status: **DECIDIDO — Opção B (diligência iniciada)**
 > Origem: auditoria "COPSOQ II Product Truth & Commercial Readiness Gate"
 > (Ondas T1–T4 de código fechadas — PRs #6, #7, #8, #10).

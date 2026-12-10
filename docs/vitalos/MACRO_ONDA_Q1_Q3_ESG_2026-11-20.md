@@ -69,7 +69,7 @@ Sem forma-fonte identificada, nenhum item tem identificador de fonte; estado de 
 
 Nenhuma correção é inequívoca sem a forma escolhida: não alterei código. Preparação, comunicado, delegação e revisão técnica (provados em `f8cabb9`) intactos.
 
-**Estado da coleta: bloqueada.** Insumo exato: a forma brasileira adotada (arquivo ou DOI + página/tabela dos itens e das regras de cotação e ausências) e a licença de uso. Com isso, `scripts/check-copsoq-source.ts` gera o diff item a item.
+**Estado da coleta: bloqueada.** Insumo exato: a forma brasileira adotada (arquivo ou DOI + página/tabela dos itens e das regras de cotação e ausências) e a licença de uso *(licença retirada como bloqueio em 10/12/2026 — `decisions/DECISAO_INSTRUMENTOS_USO_LIVRE_2026-12-10.md`)*. Com isso, `scripts/check-copsoq-source.ts` gera o diff item a item.
 
 ## 3 · Q2 e Q3
 

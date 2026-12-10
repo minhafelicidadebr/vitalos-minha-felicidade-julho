@@ -96,5 +96,5 @@ Nenhuma das duas era defeito do produto.
 - D-04 a D-08 pendentes (`PACOTE_DE_DECISAO_HOMOLOGACAO_2026-12-01.md`); D-07: o operador continua pousando em `/onboarding`.
 - #84: causa do vermelho não confirmada. Falta nova execução do job ou o log completo.
 - Academia: pacote do Codex sem commit; ver `../academia/PONTO_DE_COMPOSICAO.md`.
-- COPSOQ: a aplicação continua indisponível (licenciamento). O Q1 vai até a preparação e a revisão técnica.
+- COPSOQ: a aplicação continua indisponível (licenciamento; *em 10/12/2026 a licença deixou de bloquear — `../decisions/DECISAO_INSTRUMENTOS_USO_LIVRE_2026-12-10.md`; seguem correspondência da versão e gates operacionais*). O Q1 vai até a preparação e a revisão técnica.
 - `AppShell`, `routeTree.gen.ts`, `academia.tsx` e dashboards são tocados pelos dois eixos: revisar em conjunto (inclusive com o Lovable).

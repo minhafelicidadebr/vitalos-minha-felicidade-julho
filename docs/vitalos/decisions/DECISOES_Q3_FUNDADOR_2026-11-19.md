@@ -19,7 +19,7 @@ Evidência sobre vitalidade (conceito em Ryan & Frederick, 1997; uso de PERMA-V 
 
 Arquivo: artigo "Evidências adicionais de validade da Escala PERMA no Trabalho" (2026, PePSIC), cópia em Markdown fora do repo; SHA-256 `89fe062ccf52f61c84e181959c9ee85556953d00add1d7eb919c41aa9519b5bb`. Ficha **não** criada, por três bloqueios:
 
-1. **Licença:** o artigo é CC BY-NC (sem fins comerciais). O instrumento é o Workplace PERMA Profiler (Butler & Kern, 2016). Uso em SaaS comercial exige permissão dos autores do instrumento, documentada — a confirmação interna não basta.
+1. **Licença:** *(deixou de bloquear em 10/12/2026 — `DECISAO_INSTRUMENTOS_USO_LIVRE_2026-12-10.md`; os bloqueios 2 e 3 seguem)* o artigo é CC BY-NC (sem fins comerciais). O instrumento é o Workplace PERMA Profiler (Butler & Kern, 2016). Uso em SaaS comercial exige permissão dos autores do instrumento, documentada — a confirmação interna não basta.
 2. **Item duplicado na Tabela 2:** o item 10 aparece em Emoções Positivas e em Realização. Provável erro de transcrição; precisa conferir no PDF/HTML original.
 3. **Cálculo e ausências:** o artigo descreve a escala 0–10 e a estrutura (5 fatores × 3 itens + 2ª ordem), mas não traz regra de pontuação nem de dados ausentes. Fonte necessária: manual dos autores.
 

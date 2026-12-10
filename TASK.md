@@ -23,6 +23,9 @@ auditoria estão mescladas na main:
   probabilidade×severidade como "transformação VitalOS — critério de
   gestão NR-01", nunca como parte oficial do instrumento.
 
+> **10/12/2026 — superado:** a licença de instrumento deixou de bloquear o desenvolvimento
+> (`docs/vitalos/decisions/DECISAO_INSTRUMENTOS_USO_LIVRE_2026-12-10.md`). O bloco abaixo é histórico.
+
 **Onda T5 (trilho de licenciamento) — decidida em 2026-07-22: Opção B**
 (iniciar diligência de licenciamento). Checklist de campo aberto em
 `docs/DILIGENCIA_LICENCIAMENTO_PROTOCOLO_PSICOSSOCIAL_2026-07-22.md` —
