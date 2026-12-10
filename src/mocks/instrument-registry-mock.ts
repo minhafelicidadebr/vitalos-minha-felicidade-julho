@@ -102,9 +102,9 @@ export const INSTRUMENT_REGISTRY: InstrumentRegistryEntry[] = [
     notes:
       "DERIVADO do manifesto canônico (domain/survey/copsoq-instrument-manifest.json). " +
       "'Integral' é cobertura ESTRUTURAL (todas as dimensões), não alegação de validação: a REDAÇÃO " +
-      "é demonstrativa/adaptada — não é a NCOPSII licenciada e validada. Domínio B — nunca diagnóstico " +
+      "é demonstrativa/adaptada — não é a NCOPSII nem tem status de instrumento validado. Domínio B — nunca diagnóstico " +
       "individual; cada item mapeia ao id de dimensão do NR1_CROSSWALK (alimenta rankDriversByExposure). " +
-      "Conclusão de GRO/PGR exige a versão licenciada e profissional habilitado.",
+      "Conclusão de GRO/PGR exige a versão validada e profissional habilitado.",
   },
 ];
 

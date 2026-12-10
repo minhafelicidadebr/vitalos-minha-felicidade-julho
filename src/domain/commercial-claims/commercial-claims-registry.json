@@ -1,7 +1,7 @@
 {
   "$schema": "./commercial-claims-registry.schema.json",
   "schema_version": "1.0.0",
-  "registry_version": "1.3.0",
+  "registry_version": "1.3.1",
   "frozen": true,
   "claims": [
     {
@@ -18,7 +18,7 @@
         "PROPOSTA-V2-FOUNDER-APPROVAL-2026-11-23"
       ],
       "limitations": [
-        "Não é uma versão licenciada ou validada do COPSOQ II."
+        "Não tem status de instrumento validado do COPSOQ II."
       ],
       "allowed_surface_ids": [
         "marketing.nr1.journey.t1-instrument-label",
@@ -311,8 +311,8 @@
         "PROPOSTA-V3-FOUNDER-DECISIONS-2026-11-23"
       ],
       "limitations": [
-        "Referência de origem do instrumento; não é versão licenciada ou validada do COPSOQ II nesta plataforma.",
-        "Nesta proposta, a coleta depende da liberação da versão brasileira e da permissão de uso.",
+        "Referência de origem do instrumento; sem status de instrumento validado do COPSOQ II nesta plataforma.",
+        "Nesta proposta, a coleta depende da liberação da versão brasileira.",
         "Apoio educativo à gestão de riscos psicossociais; não substitui o PGR nem o profissional habilitado."
       ],
       "allowed_surface_ids": [

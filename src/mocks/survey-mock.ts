@@ -190,9 +190,10 @@ const IEV_ITEMS = itemsFromIndex(ievFramework as IndexFrameworkLike);
 // → priorização de drivers (rankDriversByExposure). Isto COMPÕE o crosswalk, não duplica.
 //
 // HONESTIDADE (Fable 5 §3/§8): a REDAÇÃO destes itens é demonstrativa/adaptada — NÃO é a
-// NCOPSII licenciada e validada. O registry mantém validationStatus "demonstrativo" e
+// NCOPSII validada. O registry mantém validationStatus "demonstrativo" e
 // isValidatedNCOPSII:false. "Integral" aqui é cobertura ESTRUTURAL (todas as dimensões),
-// nunca alegação de validade. GRO/PGR exige a versão licenciada e profissional habilitado.
+// nunca alegação de validade. GRO/PGR exige a versão validada e profissional habilitado.
+// Licença de instrumento não é condição de aplicação (DECISAO_INSTRUMENTOS_USO_LIVRE_2026-12-10).
 //
 // `reverse: true` marca itens cuja frequência ALTA indica PIOR estado psicossocial (exigências,
 // insegurança, desfechos) — pontuação reversa na agregação (Fase 2). Itens de recurso
@@ -301,7 +302,7 @@ const DEFINITIONS: Record<string, SurveyDefinition> = {
         "com n≥5 podem ser publicados.",
       disclaimer:
         `${DOMAIN_B_DISCLAIMER} A redação destes itens é demonstrativa e cobre as dimensões da ` +
-        "NR-1; NÃO é a NCOPSII licenciada e validada. Para fins de GRO/PGR, a aplicação exige a " +
+        "NR-1; NÃO é a NCOPSII nem tem status de instrumento validado. Para fins de GRO/PGR, a aplicação exige a " +
         "versão validada e profissional legalmente habilitado.",
       thanksTitle: "Obrigado — sua participação foi registrada",
       thanksBody:

@@ -369,7 +369,7 @@ export function groundFromCapsule(capsule: MeasurementContextCapsule): GroundedC
   const disclaimerTexts: Record<RequiredDisclaimer, string> = {
     individual_data_forbidden: "Dados individuais nunca são revelados.",
     causality_forbidden: "Associação orientativa — não implica causalidade.",
-    pgr_requires_professional: "Conclusão de GRO/PGR exige versão licenciada e profissional habilitado (NR-1).",
+    pgr_requires_professional: "Conclusão de GRO/PGR exige versão validada do instrumento e profissional habilitado (NR-1).",
     exploratory_not_clinical: "Resultado coletivo educativo — não substitui avaliação clínica.",
     trend_correlational_only: "Tendência longitudinal é correlacional — não prova eficácia causal das intervenções.",
   };
