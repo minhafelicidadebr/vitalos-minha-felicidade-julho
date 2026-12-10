@@ -278,6 +278,7 @@ async function main() {
   q = await section("Revisão do SST designado");
   check("E4", "SST designado · inicia revisão e valida pela tela, com justificativa no histórico", /Validado pelo SST · versão 1/.test(q));
   check("E5", "SST designado · 320 px sem rolagem horizontal da página", !(await overflow()));
+  await shot(cdp, OUT, "onda2-sst-pendencia-aberta-320", console.log, true);
   const pend = await cdp.eval<string>("document.querySelector('[data-protected-pending]')?.innerText ?? ''");
   check("K1", "SST designado · pendência protegida aberta, sem grupo, contagem ou sinal de relato", /Aberta/.test(pend) && /não indica se houve relato nem em qual grupo/.test(pend) && !/Turno|Equipe|\d+ relato/.test(pend));
   await cdp.eval("(() => { const s = document.querySelector('[data-protected-pending] select'); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, 'servico_saude_trabalho'); s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
