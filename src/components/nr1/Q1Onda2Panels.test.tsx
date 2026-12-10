@@ -32,8 +32,10 @@ describe("Onda 2 · visão operacional do RH na tela", () => {
     expect(text).toMatch(/Etapa atual: Revisão técnica pelo SST/);
     expect(text).toMatch(/Revisão técnica pelo SST: prazo vencido há 5 dia\(s\)/);
     expect(text).toMatch(/Coleta real do Q1 bloqueada até aceite separado/);
-    expect(text).toMatch(/Turno fictício A: 70% de adesão/);
-    expect(text).not.toMatch(/Turno fictício B|Equipe fictícia C/);
+    // Regra N: com supressão no ciclo, nenhum grupo tem leitura e a adesão geral fica indisponível.
+    expect(text).toMatch(/Turno fictício A: Não há uma leitura disponível para este recorte/);
+    expect(text).toMatch(/Todos os grupos: A adesão geral não está disponível neste ciclo/);
+    expect(text).not.toMatch(/\d+% de adesão|grupo protegido/);
     expect(text).toMatch(/Alguns recortes podem não ser exibidos para proteger o anonimato/);
     expect(text).not.toMatch(/Triagem protegida|Inventário psicossocial|Quadro de fatores|Visão do seu papel|Histórico/);
     expect(text).toMatch(/Não vê respostas individuais, contagens por grupo, a triagem protegida, quem relatou/);
@@ -100,8 +102,9 @@ describe("Onda 2 · revisão do SST designado na tela", () => {
     render(<Q1Onda1Workspace status="ready" view={await viewOf(w, "lider")} />);
     const text = document.body.textContent ?? "";
     expect(text).toMatch(/Calor na doca/);
-    expect(text).toMatch(/Grupos: Turno fictício A/);
-    expect(text).not.toMatch(/grupo protegido|Equipe fictícia C/);
+    // Grupos do cadastro (não são leituras): o perigo mostra todos os seus grupos, sem marcar supressão.
+    expect(text).toMatch(/Grupos: (Equipe fictícia C, )?Turno fictício A/);
+    expect(text).not.toMatch(/grupo protegido|menos de 5/);
     expect(text).not.toMatch(/35 graus|proposto por|Revisão do SST designado|Validar/);
   });
 });

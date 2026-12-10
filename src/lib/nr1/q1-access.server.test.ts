@@ -112,13 +112,12 @@ describe("Q1 · lista exata do que cada papel recebe", () => {
     for (const k of ["sentinel", "inventory", "feedback", "hazardsSst", "declaredGroups"]) expect(k in v).toBe(false);
   });
 
-  test("RH: adesão aparece só onde o recorte é publicável; protegido sai sem número (direto e por diferença)", async () => {
+  test("RH: adesão por grupo só quando nenhum recorte é suprimido (tudo-ou-nada, regra N); nunca motivo", async () => {
     const out = await view("rh");
     if (!out.ok) throw new Error(out.error);
-    const cells = Object.fromEntries(out.view.coverage!.recortes.map((r) => [r.key, r.cell]));
-    expect(cells.turno_a).toMatchObject({ state: "visible", ratePct: 70 });
-    expect(Object.keys(cells)).toEqual(["turno_a"]);
-    expect(JSON.stringify(out.view)).not.toMatch(/turno_b|equipe_c|below_k|secondary/);
+    expect(out.view.coverage!.recortes).toEqual([]);
+    expect(out.view.coverage!.total).toEqual({ state: "indisponivel" });
+    expect(JSON.stringify(out.view)).not.toMatch(/below_k|secondary|"reason"|"protected"/);
   });
 
   test("SST designado: recorte protegido direto e por diferença continua protegido também para ele", async () => {
@@ -129,9 +128,9 @@ describe("Q1 · lista exata do que cada papel recebe", () => {
     expect(Object.keys(cells)).toEqual([]);
     expect(out.view.groupPublication).toBe("retido");
     const r = out.view.sentinel!.result!;
-    if (r.status !== "computed") throw new Error();
+    if (r.state !== "computed") throw new Error();
     expect(r.partitions[0]!.recortes).toEqual([]);
     expect(JSON.stringify(out.view.coverage)).not.toMatch(/below_k|secondary|equipe_c/);
-    expect(out.view.sentinel!.publication).toBeDefined();
+    expect(out.view.sentinel).not.toHaveProperty("publication");
   });
 });

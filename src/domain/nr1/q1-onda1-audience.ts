@@ -4,11 +4,11 @@
 // listas fechadas: as chaves que cada papel pode receber estão fixadas abaixo e um teste compara
 // a resposta real com elas. CIPA: nenhuma permissão nova nesta onda (perfil não mapeado = recusa).
 
-import type { PublishedCoverage, PublishedSentinel } from "@/engine/nr1/publication-projection";
+import type { Onda1SentinelScenario } from "./q1-nr1-onda1.fixtures";
+import type { ProtectedPending } from "@/engine/nr1/protected-pending-engine";
+import type { PublishedCoverage, PublishedInventoryDraft, PublishedSentinel } from "@/engine/nr1/publication-projection";
 import type { HazardManagementView, HazardSstView } from "@/engine/nr1/hazard-register-engine";
 import type { HrCycleView } from "@/engine/nr1/hr-cycle-engine";
-import type { InventoryDraft } from "@/engine/nr1/inventory-draft-engine";
-import type { SentinelPublication } from "@/engine/nr1/sentinel-triage-engine";
 import type { GroRole, Q1Projection } from "@/domain/survey/q1-formative-feedback";
 
 export type Q1Audience = "trabalhador" | "lideranca" | "rh" | "sst_designado";
@@ -62,13 +62,16 @@ export interface Onda1RoleView {
   /** SST designado: leitura por grupo publicada para todos ou retida para todos (tudo-ou-nada). */
   groupPublication?: "publicado" | "retido";
   inventory?: {
-    draft: InventoryDraft;
+    draft: PublishedInventoryDraft;
     /** Cadastro de grupos expostos, na ordem declarada, sem atributo de publicação. */
     groups: Array<{ groupId: string }>;
     dimensionLabel: Record<string, string>;
     driverLabel: Record<string, string>;
   };
-  sentinel?: { scenario: "base" | "diferenca"; publication: SentinelPublication; result: PublishedSentinel | null };
+  /** Rodada N: sem `publication` nem `reason`; indisponibilidade de qualquer causa = estado neutro. */
+  sentinel?: { scenario: Onda1SentinelScenario; result: PublishedSentinel };
+  /** Só SST designado: pendência protegida constante (sem grupo, contagem nem sinal). */
+  protectedPending?: ProtectedPending;
 }
 
 /** Chaves que NUNCA atravessam a fronteira, para nenhum papel (respostas brutas, contagens, pessoas). */
@@ -107,9 +110,8 @@ export const Q1_PAYLOAD_KEYS: Readonly<Record<Q1Audience, readonly string[]>> = 
     "hazardsSst", "hazardId", "version", "content", "description", "possibleConsequence", "groupIds", "origin", "evidenceRef", "proposedBy", "history", "sequence", "from", "to", "byRole", "rationale", "at",
     "declaredGroups",
     "inventory", "draft", "status", "criteriaId", "lines", "groupId", "dimensionId", "factorIds", "signal", "load", "probability", "hypotheses", "driverId", "priority", "evidence", "controlKey", "source", "gap", "coverage", "validated", "factorId", "decision", "hazardDescription", "reviewedAt", "layer", "elements", "perigo", "fontes", "controlKeys", "driverIds", "grupo", "factors", "basis", "reviewedBySst", "listeningTask", "listeningTasks", "groups", "dimensionLabel", "driverLabel", "groupPublication",
-    "sentinel", "scenario", "publication", "result", "configId", "calibration", "partitions", "partitionId", "disclosure",
-    // "reason" só no SST e só no resultado desligado da triagem (ex.: calibration_pending), nunca em recorte.
-    "reason",
+    "sentinel", "scenario", "result", "configId", "calibration", "partitions", "partitionId", "disclosure",
+    "protectedPending", "pendingId", "kind", "destination",
   ],
 };
 

@@ -10,8 +10,6 @@
 import type { CoverageResult } from "./coverage-engine";
 import type { InventoryGroupInput } from "./inventory-draft-engine";
 import { publishCoverage, type PublishedCoverage } from "./publication-projection";
-import type { SentinelResult } from "./sentinel-triage-engine";
-import type { PublishedSentinel } from "./publication-projection";
 
 export type GroupPublication = "publicado" | "retido";
 
@@ -43,17 +41,5 @@ export function maskInventoryGroups(groups: readonly InventoryGroupInput[], publ
     : groups.map((g) => ({ groupId: g.groupId, visible: false, dimensions: [] }));
 }
 
-/** Triagem: tudo-ou-nada na partição divulgada; com qualquer recorte protegido, só o total sai. */
-export function publishSentinelAllOrNothing(r: SentinelResult): PublishedSentinel {
-  if (r.status !== "computed") return r;
-  const anyProtected = r.partitions.some((p) => p.recortes.some((x) => x.disclosure.state === "protected"));
-  return {
-    ...r,
-    partitions: r.partitions.map((p) => ({
-      partitionId: p.partitionId,
-      recortes: anyProtected
-        ? []
-        : p.recortes.filter((x) => x.disclosure.state !== "not_disclosed").map((x) => ({ key: x.key, disclosure: x.disclosure })),
-    })),
-  };
-}
+/** Triagem: tudo-ou-nada na partição divulgada, com total retido (regra TT, `publishSentinel`). */
+export { publishSentinel as publishSentinelAllOrNothing } from "./publication-projection";

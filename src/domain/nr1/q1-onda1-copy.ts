@@ -1,8 +1,7 @@
 // Textos da tela de rascunho NR-1 · Onda 1 (Domínio B). Nunca concluem representatividade,
 // conformidade ou diagnóstico; dizem a origem de cada informação.
 
-import type { PublishedCell } from "@/engine/nr1/publication-projection";
-import type { SentinelDisclosure } from "@/engine/nr1/sentinel-triage-engine";
+import type { PublishedCell, PublishedDisclosure } from "@/engine/nr1/publication-projection";
 import { Q1_PROTECTED_COPY_REAL_PROPOSAL as REAL } from "./q1-protected-copy.real-proposal";
 
 export const ONDA1_COPY = {
@@ -22,7 +21,8 @@ export const ONDA1_COPY = {
   sentinelTitle: "Triagem protegida (itens de comportamentos ofensivos)",
   sentinelSynthetic:
     "Ensaio sintético: qualquer resposta \"sim\" nos itens 20 a 23 aciona a triagem protegida, sem regra de frequência. Nada é contado nem somado; grupo com menos de 5 respostas não diz se houve relato.",
-  sentinelNotPublished: "Sem publicação nesta rodada: a triagem só sai com pelo menos 5 respostas no total.",
+  /** Triagem indisponível por qualquer causa: mesma frase neutra das células. */
+  sentinelNotPublished: REAL.cell,
   sentinelRealOff:
     "Na coleta real o recurso segue desligado até aprovação metodológica. Situações de violência ou assédio seguem pelos canais da empresa.",
   criteriaTitle: "Critérios de avaliação",
@@ -44,10 +44,10 @@ export const ONDA1_COPY = {
   fontesNone: "Sem dados",
 } as const;
 
-export function coverageCellText(cell: PublishedCell): string {
+export function coverageCellText(cell: PublishedCell, scope: "recorte" | "geral" = "recorte"): string {
   switch (cell.state) {
-    case "protected":
-      return REAL.cell;
+    case "indisponivel":
+      return scope === "geral" ? REAL.overall : REAL.cell;
     case "no_headcount":
       return "Quadro não informado — informe o número de pessoas do grupo";
     case "inconsistent":
@@ -59,14 +59,10 @@ export function coverageCellText(cell: PublishedCell): string {
   }
 }
 
-export function sentinelDisclosureText(d: SentinelDisclosure): string {
+export function sentinelDisclosureText(d: PublishedDisclosure): string {
   switch (d.state) {
-    case "protected":
+    case "indisponivel":
       return REAL.cell;
-    case "withheld":
-      return REAL.cell;
-    case "not_disclosed":
-      return "Não divulgado nesta publicação";
     case "triage_required":
       return "Há relato a acolher pela triagem protegida (sem contagem)";
     case "no_triage_signal":
@@ -183,4 +179,31 @@ export const HAZARD_REFUSAL_TEXT: Record<string, string> = {
   unavailable: "Não há backend autenticado neste ambiente.",
   unauthenticated: "Entre novamente.",
   module_disabled: "O módulo Q1 não está habilitado.",
+};
+
+// ─── Rodada N · pendência protegida do SST designado (só ensaio) ──────────────
+export const PENDING_COPY = {
+  title: "Pendência protegida do ciclo",
+  body: "Verifique a caixa protegida de acolhimento e encaminhe pelo fluxo protegido. Esta pendência aparece em todo ciclo e não indica se houve relato nem em qual grupo.",
+  destinationLabel: "Encaminhar para",
+  submit: "Encaminhar",
+  open: "Aberta",
+  forwarded: (dest: string) => `Encaminhada para: ${dest}`,
+  sent: "Encaminhamento registrado.",
+  realOff: "Ensaio sintético: no uso real este fluxo segue desligado até aceite separado.",
+} as const;
+
+export const PENDING_DESTINATION_LABEL: Record<string, string> = {
+  canal_acolhimento_empresa: "Canal de acolhimento da empresa",
+  servico_saude_trabalho: "Serviço de saúde e segurança do trabalho",
+  escuta_coletiva: "Escuta coletiva",
+};
+
+export const PENDING_REFUSAL_TEXT: Record<string, string> = {
+  role_not_allowed: "Só o SST designado deste ciclo pode encaminhar esta pendência.",
+  not_designated: "Só o SST designado deste ciclo pode encaminhar esta pendência.",
+  fluxo_real_desativado: "O fluxo real está desligado até aceite separado.",
+  already_forwarded: "Esta pendência já foi encaminhada neste ciclo.",
+  invalid_destination: "Escolha um destino da lista.",
+  backend: "Não foi possível registrar agora. Tente de novo.",
 };

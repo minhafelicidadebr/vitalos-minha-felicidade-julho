@@ -60,50 +60,47 @@ describe("Onda 1 · visão por papel montada no servidor", () => {
     expectNoCounts(v);
   });
 
-  test("liderança: devolutiva e adesão já suprimida (direta e por diferença), sem contagens", async () => {
+  test("liderança: com supressão, nenhuma leitura por grupo (tudo-ou-nada, regra N), cadastro completo, sem contagens", async () => {
     const v = await viewOf("LIDER_EQUIPE", "diferenca");
     expect(v.audience).toBe("lideranca");
     expect(v.inventory).toBeUndefined();
     expect(v.sentinel).toBeUndefined();
-    const cells = Object.fromEntries(v.coverage!.recortes.map((r) => [r.key, r.cell]));
-    expect(cells.turno_a).toEqual({ state: "visible", ratePct: 70, warning: null });
-    // B (por diferença) e C (n < 5) não saem do servidor: nem chave, nem motivo, nem rótulo.
-    expect(Object.keys(cells)).toEqual(["turno_a"]);
-    expect(Object.keys(v.groupLabel!)).toEqual(["turno_a"]);
+    expect(v.coverage!.recortes).toEqual([]);
+    expect(Object.keys(v.groupLabel!)).toEqual(["turno_a", "turno_b", "equipe_c"]);
     // Regra T: com recorte suprimido, o total é retido (evita estimar a soma dos ocultos).
-    expect(v.coverage!.total).toEqual({ state: "protected" });
+    expect(v.coverage!.total).toEqual({ state: "indisponivel" });
     expectNoCounts(v);
     expect(JSON.stringify(v)).not.toMatch(/"(9|3|14|18|6|20)"?,?\s*"?(responses|headcount)/);
   });
 
-  test("SST · base: leitura por grupo retida (tudo-ou-nada); só o total da triagem sai", async () => {
+  test("SST · base: leitura por grupo retida (tudo-ou-nada) e total da triagem retido (regra TT)", async () => {
     const v = await viewOf("SST_PROFISSIONAL");
     expect(v.sections).toEqual(["devolutiva", "adesao", "inventario", "fatores", "perigos_sst", "triagem", "criterios"]);
     expect(v.inventory!.draft.factors.length).toBe(13 * 3);
     const r = v.sentinel!.result!;
-    if (r.status !== "computed") throw new Error("esperava computado");
+    if (r.state !== "computed") throw new Error("esperava computado");
     expect(r.configId).toBe("q1-sentinel.v1-sintetico");
     expect(v.groupPublication).toBe("retido");
     expect(r.partitions[0]!.recortes).toEqual([]);
-    expect(r.total.state).toBe("triage_required");
+    expect(r.total).toEqual({ state: "indisponivel" });
     expect(v.inventory!.groups).toEqual([{ groupId: "turno_a" }, { groupId: "turno_b" }, { groupId: "equipe_c" }]);
-    expect(new Set(v.inventory!.draft.lines.map((l) => l.signal.state))).toEqual(new Set(["protected"]));
+    expect(new Set(v.inventory!.draft.lines.map((l) => l.signal.state))).toEqual(new Set(["indisponivel"]));
     expectNoCounts(v.sentinel);
   });
 
   test("SST · diferença: só C tem 'sim'; nenhum grupo listado e o total é retido", async () => {
     const r = (await viewOf("SST_PROFISSIONAL", "diferenca")).sentinel!.result!;
-    if (r.status !== "computed") throw new Error("esperava computado");
+    if (r.state !== "computed") throw new Error("esperava computado");
     expect(r.partitions[0]!.recortes).toEqual([]);
-    expect(r.total.state).toBe("withheld");
+    expect(r.total).toEqual({ state: "indisponivel" });
   });
 
   test("C protegido sai idêntico com e sem relato: a visão não distingue os dois mundos", async () => {
     const base = (await viewOf("SST_PROFISSIONAL", "base")).sentinel!.result!;
     const diff = (await viewOf("SST_PROFISSIONAL", "diferenca")).sentinel!.result!;
-    if (base.status !== "computed" || diff.status !== "computed") throw new Error("esperava computado");
-    const c = (x: typeof base) => x.status === "computed" && x.partitions[0]!.recortes.find((y) => y.key === "equipe_c");
-    expect(c(base)).toEqual(c(diff));
+    if (base.state !== "computed" || diff.state !== "computed") throw new Error("esperava computado");
+    // Regra N: as duas publicações são idênticas byte a byte (C com e sem relato, total retido).
+    expect(JSON.stringify(base)).toBe(JSON.stringify(diff));
   });
 
   test("o cliente não escolhe papel, organização nem seção", () => {

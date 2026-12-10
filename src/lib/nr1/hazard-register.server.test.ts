@@ -41,7 +41,7 @@ describe("registro de perigos · servidor + store", () => {
 
     const rh = await viewOf(w, "rh");
     expect(rh.hazardsManagement).toEqual([
-      { hazardId: id, label: proposal.label, possibleConsequence: "Fadiga", state: "validado", version: 1, groups: ["turno_a"] },
+      { hazardId: id, label: proposal.label, possibleConsequence: "Fadiga", state: "validado", version: 1, groups: ["equipe_c", "turno_a"] },
     ]);
     const json = JSON.stringify(rh);
     for (const s of ["u-rh", "u-sst", "Confirmado", "35 graus", "registro:doca", "proposedBy"]) expect(json).not.toContain(s);

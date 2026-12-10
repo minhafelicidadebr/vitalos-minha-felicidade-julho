@@ -92,7 +92,7 @@ describe("S2 · inventário e triagem seguem a mesma regra", () => {
     const cOut = run({ a: 8, b: 6, c: 3 });
     const bOut = run({ a: 8, b: 3, c: 6 });
     const all = run({ a: 8, b: 6, c: 6 });
-    if (cOut.status !== "computed" || bOut.status !== "computed" || all.status !== "computed") throw new Error();
+    if (cOut.state !== "computed" || bOut.state !== "computed" || all.state !== "computed") throw new Error();
     expect(cOut.partitions[0]!.recortes).toEqual([]);
     expect(cOut).toEqual(bOut);
     expect(all.partitions[0]!.recortes.map((r) => r.key)).toEqual(ORDER);

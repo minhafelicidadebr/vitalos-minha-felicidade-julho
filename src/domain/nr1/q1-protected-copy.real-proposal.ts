@@ -8,12 +8,18 @@
 // Ativação exige aceite da fundadora e teste de entendimento com pessoas reais (P-E5-2).
 
 export const Q1_PROTECTED_COPY_REAL_PROPOSAL = {
-  id: "q1-estado-protegido.real.v1",
+  id: "q1-estado-protegido.real.v3",
   status: "em_ensaio" as const,
   linkedToPretest: false as const,
   linkedToEnsaio: true as const,
-  /** Célula de adesão, triagem ou total que não sai (mesmo texto para recorte e total). */
-  cell: "Não exibido, para proteger o anonimato",
+  /**
+   * v2/v3 (rodada N, 10/12/2026; texto candidato da fundadora): UMA mensagem neutra para toda indisponibilidade equivalente — n < 5,
+   * supressão por diferença, total retido, triagem retida, sem dados ou triagem não publicada. Não
+   * diz a causa. (v1 dizia "Não exibido, para proteger o anonimato", que distinguia de "sem dados".)
+   */
+  cell: "Não há uma leitura disponível para este recorte. Use a escuta coletiva para orientar os próximos passos.",
+  /** v3 (rodada N, candidata da fundadora): adesão geral indisponível, qualquer causa. */
+  overall: "A adesão geral não está disponível neste ciclo.",
   where: "Para proteger o anonimato de quem respondeu, a leitura deste grupo não é exibida.",
   next: {
     trabalhador:

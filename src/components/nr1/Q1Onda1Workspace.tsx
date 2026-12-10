@@ -1,3 +1,4 @@
+import { ProtectedPendingCard, type PendingSubmit } from "./ProtectedPendingCard";
 import { Q1_CRITERIA_V1 } from "@/engine/nr1/q1-criteria";
 import { PROBABILITY_LABEL, type ProbabilityBand } from "@/engine/nr1/pgr-engine";
 import {
@@ -23,12 +24,14 @@ export function Q1Onda1Workspace({
   message,
   onRetry,
   onHazard,
+  onPending,
 }: {
   status: Onda1Status;
   view: Onda1RoleView | null;
   message?: string;
   onRetry?: () => void;
   onHazard?: HazardSubmit;
+  onPending?: PendingSubmit;
 }) {
   if (status === "loading") return <p role="status">{ONDA1_COPY.loading}</p>;
   if (status === "denied") return <p role="alert">{message ?? ONDA1_COPY.denied}</p>;
@@ -45,10 +48,10 @@ export function Q1Onda1Workspace({
     );
   if (view.inventory && view.inventory.groups.length === 0)
     return <p>{ONDA1_COPY.empty}</p>;
-  return <Ready view={view} onHazard={onHazard} />;
+  return <Ready view={view} onHazard={onHazard} onPending={onPending} />;
 }
 
-function Ready({ view, onHazard }: { view: Onda1RoleView; onHazard?: HazardSubmit }) {
+function Ready({ view, onHazard, onPending }: { view: Onda1RoleView; onHazard?: HazardSubmit; onPending?: PendingSubmit }) {
   const label = (g: string) => view.groupLabel?.[g] ?? g;
   const inv = view.inventory;
   const factorLabel = new Map(MTE_FACTORS_DRAFT.map((f) => [f.id, f.label]));
@@ -66,15 +69,19 @@ function Ready({ view, onHazard }: { view: Onda1RoleView; onHazard?: HazardSubmi
           <p className="text-sm text-muted-foreground">{ONDA1_COPY.coverageNote(view.coverage.referencePct)}</p>
           <p className="text-sm" data-anonymity-notice>{ONDA1_COPY.anonymityNotice}</p>
           <ul className="space-y-1 text-sm">
-            {view.coverage.recortes.map((r) => (
-              <li key={r.key} className="rounded-md border border-border p-2">
-                <span className="font-semibold">{label(r.key)}: </span>
-                {coverageCellText(r.cell)}
-              </li>
-            ))}
+            {/* Rodada N: uma linha por grupo do cadastro, sempre na mesma ordem; sem leitura = mesma frase. */}
+            {Object.keys(view.groupLabel ?? {}).map((g) => {
+              const r = view.coverage!.recortes.find((x) => x.key === g);
+              return (
+                <li key={g} className="rounded-md border border-border p-2" data-recorte>
+                  <span className="font-semibold">{label(g)}: </span>
+                  {coverageCellText(r ? r.cell : { state: "indisponivel" })}
+                </li>
+              );
+            })}
             <li className="rounded-md border border-border p-2">
               <span className="font-semibold">Todos os grupos: </span>
-              {coverageCellText(view.coverage.total)}
+              {coverageCellText(view.coverage.total, "geral")}
             </li>
           </ul>
         </section>
@@ -192,7 +199,7 @@ function Ready({ view, onHazard }: { view: Onda1RoleView; onHazard?: HazardSubmi
           <h2 id="sen-t" className="font-serif text-xl">{ONDA1_COPY.sentinelTitle}</h2>
           <p className="text-sm">{ONDA1_COPY.sentinelSynthetic}</p>
           <p className="text-sm" data-anonymity-notice>{ONDA1_COPY.anonymityNotice}</p>
-          {view.sentinel.result?.status === "computed" ? (
+          {view.sentinel.result.state === "computed" ? (
             <ul className="space-y-1 text-sm">
               {view.sentinel.result.partitions.flatMap((p) =>
                 p.recortes.map((r) => (
@@ -211,6 +218,7 @@ function Ready({ view, onHazard }: { view: Onda1RoleView; onHazard?: HazardSubmi
             <p className="text-sm">{ONDA1_COPY.sentinelNotPublished}</p>
           )}
           <p className="text-sm text-muted-foreground">{ONDA1_COPY.sentinelRealOff}</p>
+          {view.protectedPending && <ProtectedPendingCard pending={view.protectedPending} onSubmit={onPending} />}
         </section>
       )}
 

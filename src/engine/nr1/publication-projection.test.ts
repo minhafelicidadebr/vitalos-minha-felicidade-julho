@@ -37,7 +37,7 @@ describe("publicação · um único grupo suprimido", () => {
       const pub = publishCoverage(computeCoverage(input));
       const h = hidden(input);
       if (h.length === 0) continue;
-      if (pub.total.state === "protected") continue;
+      if (pub.total.state === "indisponivel") continue;
       expect(h.length).toBeGreaterThanOrEqual(2);
       expect(h.reduce((s, r) => s + r.responses, 0)).toBeGreaterThanOrEqual(5);
     }
@@ -60,7 +60,7 @@ describe("publicação · diferença entre total e recortes", () => {
 
   test("protegido sai sem motivo: n < 5 e supressão secundária ficam indistinguíveis", () => {
     const pub = publishCoverage(computeCoverage([{ key: "a", responses: 3, headcount: 6 }]));
-    expect(pub.total).toEqual({ state: "protected" });
+    expect(pub.total).toEqual({ state: "indisponivel" });
     expect(JSON.stringify(publishCoverage(computeCoverage([
       { key: "a", responses: 14, headcount: 20 },
       { key: "b", responses: 9, headcount: 18 },
@@ -115,7 +115,7 @@ describe("publicação · troca de filtros (partições) na triagem", () => {
   test("só a partição divulgada lista recortes; a outra não, e recorte suprimido não aparece", () => {
     for (const disclosurePartition of ["grupo", "turno"]) {
       const r = publishSentinel(computeSentinelTriage({ config, respondents: people, partitions, disclosurePartition, dataOrigin: "synthetic" }));
-      if (r.status !== "computed") throw new Error(r.status);
+      if (r.state !== "computed") throw new Error(r.state);
       const other = r.partitions.find((p) => p.partitionId !== disclosurePartition)!;
       expect(other.recortes).toEqual([]);
       expect(JSON.stringify(r)).not.toMatch(/"protected"|"not_disclosed"|"c"/);
@@ -137,9 +137,12 @@ describe("publicação · troca de filtro entre publicações (risco documentado
     const run = (d: string) => publishSentinel(computeSentinelTriage({ config: SENTINEL_CONFIG_SYNTHETIC_V1, respondents: people, partitions, disclosurePartition: d, dataOrigin: "synthetic" }));
     const byGroup = run("grupo");
     const byShift = run("turno");
-    if (byGroup.status !== "computed" || byShift.status !== "computed") throw new Error();
-    // Por grupo: a e b sem sinal, c oculto. Por turno: "noite" com sinal. Juntas, apontam c.
-    expect(byGroup.partitions[0]!.recortes.every((r) => r.disclosure.state === "no_triage_signal")).toBe(true);
+    if (byGroup.state !== "computed" || byShift.state !== "computed") throw new Error();
+    // Por turno: "noite" com sinal. Antes da regra TT, "por grupo" listava a e b sem sinal e, juntas,
+    // as duas publicações apontavam c. Com a regra TT, "por grupo" (c protegido) não lista recorte nem
+    // total — o cruzamento deixa de apontar c. A partição continua fixa no servidor (guarda P-S-2).
     expect(byShift.partitions[1]!.recortes.find((r) => r.key === "noite")!.disclosure.state).toBe("triage_required");
+    expect(byGroup.partitions[0]!.recortes).toEqual([]);
+    expect(byGroup.total).toEqual({ state: "indisponivel" });
   });
 });

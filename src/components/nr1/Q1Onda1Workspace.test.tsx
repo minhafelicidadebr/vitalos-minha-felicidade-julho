@@ -10,7 +10,7 @@ import { TOKEN, depsFor, newWorld } from "@/lib/nr1/q1-access.test-support";
 
 afterEach(cleanup);
 
-async function viewAs(role: string, scenario?: "base" | "diferenca"): Promise<Onda1RoleView> {
+async function viewAs(role: string, scenario?: "base" | "diferenca" | "completo" | "varios"): Promise<Onda1RoleView> {
   const who = ({ COLABORADOR: "colab", LIDER_EQUIPE: "lider", RH_ADMIN: "rh", SST_PROFISSIONAL: "sst" } as Record<string, string>)[role]!;
   const out = await loadOnda1RoleView({ accessToken: TOKEN, scenario }, depsFor(newWorld(), who));
   if (!out.ok) throw new Error(out.error);
@@ -90,16 +90,16 @@ describe("E5 · separação por papel na tela (visão montada no servidor)", () 
     expect(screen.queryByRole("table")).toBeNull();
   });
 
-  test("liderança: devolutiva e adesão suprimida (direta e por diferença); sem inventário nem triagem", async () => {
+  test("liderança: com supressão, nenhum grupo tem leitura e o total fica indisponível (regra N); sem inventário nem triagem", async () => {
     render(<Q1Onda1Workspace status="ready" view={await viewAs("LIDER_EQUIPE")} />);
     const text = document.body.textContent ?? "";
     expect(text).toMatch(/Visão do seu papel: Liderança/);
     expect(text).not.toMatch(/representativ/i);
-    expect(text).toMatch(/Turno fictício A: 70% de adesão/);
-    expect(text).not.toMatch(/Turno fictício B|Equipe fictícia C|menos de 5 respostas ou|por diferença, um/);
+    for (const g of ["Turno fictício A", "Turno fictício B", "Equipe fictícia C"])
+      expect(text).toContain(`${g}: Não há uma leitura disponível para este recorte.`);
+    expect(text).not.toMatch(/\d+% de adesão|menos de 5 respostas ou|por diferença, um/);
     expect(text).toMatch(NOTICE);
-    expect(text).toMatch(/Todos os grupos: Não exibido, para proteger o anonimato/);
-    expect(text).not.toMatch(/59%/);
+    expect(text).toMatch(/Todos os grupos: A adesão geral não está disponível neste ciclo\./);
     expect(text).not.toMatch(/Inventário|Quadro de fatores|Triagem protegida|Critérios de avaliação/);
     expect(text).not.toMatch(SEMAFORO);
   });
@@ -115,7 +115,7 @@ describe("E5 · separação por papel na tela (visão montada no servidor)", () 
     expect(text).toMatch(/Escuta: Trabalho remoto e isolado/);
     expect(text).toMatch(/Perigo validado pelo SST/);
     expect(text).toMatch(/a leitura por grupo está retida para proteger o anonimato/);
-    expect(text).toMatch(/Todos os grupos: Há relato a acolher/);
+    expect(text).not.toMatch(/Há relato a acolher/);
     expect(text).not.toMatch(/Turno fictício A: Há relato|Turno fictício B: Sem relato/);
     expect(text).toMatch(NOTICE);
     expect(screen.getByRole("heading", { name: /Triagem protegida/ }).closest("section")!.textContent).not.toMatch(/Equipe fictícia C/);
@@ -129,7 +129,7 @@ describe("E5 · separação por papel na tela (visão montada no servidor)", () 
     const sen = screen.getByRole("heading", { name: /Triagem protegida/ }).closest("section")!;
     const text = sen.textContent ?? "";
     expect(text).not.toMatch(/Turno fictício A|Turno fictício B|Equipe fictícia C/);
-    expect(text).toMatch(/Todos os grupos: Não exibido, para proteger o anonimato/);
+    expect(text).toMatch(/Todos os grupos: Não há uma leitura disponível para este recorte/);
     expect(text).toMatch(NOTICE);
     expect(text).not.toMatch(/Há relato/);
   });

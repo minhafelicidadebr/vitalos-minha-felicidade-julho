@@ -122,7 +122,11 @@ async function typeInto(selector: string, value: string) {
 }
 
 const NOTICE = "Alguns recortes podem não ser exibidos para proteger o anonimato. Para aprofundar, use a escuta coletiva.";
-const SUPPRESSED = /Turno fictício B|Equipe fictícia C|grupo protegido|menos de 5 respostas ou|por diferença, um/;
+const SUPPRESSED = /grupo protegido|menos de 5 respostas ou|por diferença, um|below_k|secondary|withheld/;
+const NO_READING = "Não há uma leitura disponível para este recorte. Use a escuta coletiva para orientar os próximos passos.";
+const NO_OVERALL = "A adesão geral não está disponível neste ciclo.";
+const GROUPS = ["Turno fictício A", "Turno fictício B", "Equipe fictícia C"];
+const allNeutral = (cov: string) => GROUPS.every((g) => cov.includes(`${g}: ${NO_READING}`)) && cov.includes(`Todos os grupos: ${NO_OVERALL}`) && !/\d+% de adesão/.test(cov);
 const notices = () => cdp.eval<string[]>("[...document.querySelectorAll('[data-anonymity-notice]')].map(n => n.textContent)");
 
 const PROPOSAL = {
@@ -205,11 +209,11 @@ async function main() {
   t = await text();
   const lh = await section("Perigos da organização");
   check("L1", "liderança · devolutiva, adesão e perigos sem autor nem descrição", /Visão do seu papel: Liderança/.test(t) && /Calor excessivo na doca/.test(lh) && !/35 graus|proposto por|registro:doca/.test(lh));
-  check("L2", "liderança · perigo mostra só grupo publicável; nenhum recorte suprimido nomeado ou contado", /Grupos: Turno fictício A/.test(lh) && !SUPPRESSED.test(t));
+  check("L2", "liderança · perigo mostra os grupos do cadastro, sem marcar supressão nem causa", /Grupos: .*Turno fictício A/.test(lh) && !SUPPRESSED.test(t));
   const ln = await notices();
   {
     const lcov = await section("Adesão por grupo");
-    check("L2c", "liderança · total retido por padrão (regra T): sem 59% e com a mensagem de célula", /Todos os grupos: Não exibido, para proteger o anonimato/.test(lcov) && !/59%/.test(lcov));
+    check("L2c", "liderança · com supressão: os 3 grupos com a mesma frase neutra e adesão geral indisponível (regra N)", allNeutral(lcov));
   }
   check("L2b", "liderança · mensagem genérica constante na adesão e nos perigos", ln.length === 2 && ln.every((x) => x === NOTICE));
   check("L3", "liderança · sem ciclo do RH, fila do SST, inventário ou triagem", !/Ciclo do Q1|Revisão do SST designado|Quadro de fatores|Triagem protegida/.test(t));
@@ -226,12 +230,21 @@ async function main() {
   check("R1", "RH · a tela começa pelo ciclo", heads[0] === "Ciclo do Q1", heads.join(" | "));
   check("R2", "RH · etapa atual, prazos e pendências", /Etapa atual: Revisão técnica pelo SST/.test(cyc) && /Prazos/.test(cyc) && /2 perigo\(s\) proposto\(s\) aguardando/.test(cyc) && /Coleta real do Q1 bloqueada/.test(cyc));
   check("R3", "RH · SST designado: sem pendência de designação", !/Designar o SST/.test(cyc));
-  check("R4", "RH · adesão só publicável: A 70%; total retido (regra T) e recortes suprimidos não aparecem nem contados", /Turno fictício A: 70% de adesão/.test(cov) && /Todos os grupos: Não exibido, para proteger o anonimato/.test(cov) && !/59%/.test(t) && !SUPPRESSED.test(t));
+  check("R4", "RH · com supressão: nenhum grupo com leitura, mesma frase para todos e adesão geral indisponível (regra N)", allNeutral(cov) && !/59%/.test(t) && !SUPPRESSED.test(t));
   const rn = await notices();
   check("R4b", "RH · mensagem genérica constante na adesão e nos perigos", rn.length === 2 && rn.every((x) => x === NOTICE));
   check("R5", "RH · nunca respostas, triagem, inventário, autor ou devolutiva de grupo", !/Triagem protegida|Quadro de fatores|Inventário \(três|proposto por|Visão do seu papel|35 graus/.test(t));
   check("R6", "RH · 320 px sem rolagem horizontal", !(await overflow()));
   await shot(cdp, OUT, "onda2-rh-320", console.log, true);
+  // Cenários 0 / vários recortes suprimidos (rodada N): leitura disponível × mesma tela com 1 ou vários.
+  await openDraft("?cenario=completo");
+  const covFull = await section("Adesão por grupo");
+  check("Z1", "RH · nenhum recorte suprimido: leitura por grupo e adesão geral disponíveis", /Turno fictício A: 70% de adesão/.test(covFull) && /Equipe fictícia C: 100% de adesão/.test(covFull) && /Todos os grupos: \d+% de adesão/.test(covFull));
+  await shot(cdp, OUT, "onda2-rh-completo-320", console.log, true);
+  await openDraft("?cenario=varios");
+  const covMany = await section("Adesão por grupo");
+  check("Z2", "RH · vários recortes suprimidos: tela de adesão idêntica à de um suprimido", covMany === cov);
+  await shot(cdp, OUT, "onda2-rh-varios-320", console.log, true);
 
   // ── SST designado: fila, revisão e validação pela tela ──
   await login("sst.alfa@integ.test");
@@ -242,8 +255,8 @@ async function main() {
   check("E2", "SST designado · inventário, 13 fatores, triagem sintética e critérios", /Quadro de fatores/.test(t) && (await cdp.eval<number>("document.querySelectorAll('table tbody tr').length")) === 13 && /Triagem protegida/.test(t) && /Na coleta real o recurso segue desligado/.test(t));
   const sen = await section("Triagem protegida");
   const sadh = await section("Adesão por grupo");
-  check("E3c", "SST designado · total de adesão retido por padrão (regra T)", /Todos os grupos: Não exibido, para proteger o anonimato/.test(sadh) && !/59%/.test(sadh));
-  check("E3", "SST designado · adesão e triagem sem recorte suprimido (C direto, B por diferença) e com a mensagem genérica", !/Equipe fictícia C/.test(sen) && !/Turno fictício B|Equipe fictícia C/.test(sadh) && sen.includes(NOTICE) && sadh.includes(NOTICE));
+  check("E3c", "SST designado · adesão: mesma frase neutra nos 3 grupos e adesão geral indisponível (regra N)", allNeutral(sadh));
+  check("E3", "SST designado · triagem: nenhum recorte e total indisponível com a frase neutra (regra TT); sem 'Há relato'", !/Turno fictício|Equipe fictícia/.test(sen) && sen.includes(`Todos os grupos: ${NO_READING}`) && !/Há relato|Sem relato/.test(sen) && sen.includes(NOTICE) && sadh.includes(NOTICE));
   const inv = await section("Inventário");
   check(
     "E3b",
@@ -262,6 +275,13 @@ async function main() {
   q = await section("Revisão do SST designado");
   check("E4", "SST designado · inicia revisão e valida pela tela, com justificativa no histórico", /Validado pelo SST · versão 1/.test(q));
   check("E5", "SST designado · 320 px sem rolagem horizontal da página", !(await overflow()));
+  const pend = await cdp.eval<string>("document.querySelector('[data-protected-pending]')?.innerText ?? ''");
+  check("K1", "SST designado · pendência protegida aberta, sem grupo, contagem ou sinal de relato", /Aberta/.test(pend) && /não indica se houve relato nem em qual grupo/.test(pend) && !/Turno|Equipe|\d+ relato/.test(pend));
+  await cdp.eval("(() => { const s = document.querySelector('[data-protected-pending] select'); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, 'servico_saude_trabalho'); s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
+  await clickButton("Encaminhar");
+  await waitFor(cdp, "/Encaminhada para: Serviço de saúde e segurança do trabalho/.test(document.querySelector('[data-protected-pending]')?.innerText ?? '')", "pendência encaminhada", 30000);
+  check("K2", "SST designado · encaminha a pendência pelo fluxo protegido (ensaio)", true);
+  await shot(cdp, OUT, "onda2-sst-pendencia-320", console.log, true);
   await shot(cdp, OUT, "onda2-sst-designado-320", console.log, true);
 
   // ── Outro ciclo ──

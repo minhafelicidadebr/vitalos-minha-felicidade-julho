@@ -32,12 +32,14 @@ import {
   ONDA2_REFERENCE_DATE,
   onda1SentinelPopulation,
   type Onda1SentinelScenario,
+  onda1CoverageFor,
 } from "@/domain/nr1/q1-nr1-onda1.fixtures";
 import { syntheticQ1FeedbackExamples } from "@/domain/survey/q1-synthetic-feedback";
 import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
 import { hazardStateCounts, projectHazardsForManagement } from "@/engine/nr1/hazard-register-engine";
 import { buildHrCycleView } from "@/engine/nr1/hr-cycle-engine";
-import { publishCoverage, publishedKeys } from "@/engine/nr1/publication-projection";
+import { publishInventory } from "@/engine/nr1/publication-projection";
+import { readProtectedPending, type PendingStore } from "./protected-pending.server";
 import { maskInventoryGroups, publishSentinelAllOrNothing, splitCadastroPublicacao } from "@/engine/nr1/sst-group-separation";
 import { authorizeQ1Access, type Q1AccessDeps, type Q1AccessRefusal } from "./q1-access.server";
 import { readHazardRegister, type HazardStore } from "./hazard-register.server";
@@ -49,6 +51,7 @@ export type Onda1RoleViewOutcome =
 
 export interface Onda1RoleViewDeps extends Q1AccessDeps {
   hazardStore?: HazardStore;
+  pendingStore?: PendingStore;
 }
 
 export async function loadOnda1RoleView(
@@ -63,19 +66,21 @@ export async function loadOnda1RoleView(
   const view: Onda1RoleView = { audience, cycleKey, sections };
   if (feedbackRoleFor(audience)) view.feedback = syntheticQ1FeedbackExamples.available;
 
-  const coverage = computeCoverage(ONDA1_COVERAGE);
+  const scenario = input.scenario ?? "base";
+  const coverage = computeCoverage(onda1CoverageFor(scenario));
   // Recortes suprimidos (n < 5 ou por diferença) não saem do servidor: nem chave, nem motivo, nem
   // rótulo. Gestão só recebe rótulos de grupos publicáveis (S1). O SST designado recebe o CADASTRO
   // de grupos expostos (todos, na ordem declarada) separado do ESTADO DE PUBLICAÇÃO, com regra
   // tudo-ou-nada: com qualquer supressão, nenhum grupo tem leitura própria (S2, trata P-S-1).
-  const published = publishedKeys(coverage);
-  const sst = audience === "sst_designado" ? splitCadastroPublicacao(ONDA1_GROUPS.map((g) => g.groupId), coverage) : null;
-  if (sst) view.groupPublication = sst.publication;
+  // Rodada N: a regra tudo-ou-nada vale para TODOS os papéis com adesão. Com qualquer recorte
+  // suprimido, nenhum grupo tem leitura própria e o total fica indisponível; assim nem RH nem
+  // liderança (que conhecem o cadastro) deduzem quantos ou quais grupos foram afetados.
+  const split = splitCadastroPublicacao(ONDA1_GROUPS.map((g) => g.groupId), coverage);
+  const cadastro = new Set(split.cadastro);
+  if (audience === "sst_designado") view.groupPublication = split.publication;
   if (sections.includes("adesao")) {
-    view.groupLabel = sst
-      ? Object.fromEntries(sst.cadastro.map((g) => [g, ONDA1_GROUP_LABEL[g] ?? g]))
-      : Object.fromEntries(Object.entries(ONDA1_GROUP_LABEL).filter(([g]) => published.has(g)));
-    view.coverage = sst ? sst.coverage : publishCoverage(coverage);
+    view.groupLabel = Object.fromEntries(split.cadastro.map((g) => [g, ONDA1_GROUP_LABEL[g] ?? g]));
+    view.coverage = split.coverage;
   }
 
   if (sections.includes("perigos_gestao") || sections.includes("perigos_sst") || sections.includes("ciclo")) {
@@ -84,7 +89,7 @@ export async function loadOnda1RoleView(
       return register.reason === "corrupted"
         ? { ok: false, category: "corrupted", error: "O registro de perigos está inconsistente. Nada foi mostrado; acione o suporte." }
         : { ok: false, category: "backend", error: "O registro de perigos não pôde ser lido agora. Nada foi mostrado." };
-    if (sections.includes("perigos_gestao")) view.hazardsManagement = projectHazardsForManagement(register.state, published);
+    if (sections.includes("perigos_gestao")) view.hazardsManagement = projectHazardsForManagement(register.state, cadastro);
     if (sections.includes("perigos_sst")) {
       view.hazardsSst = register.state.hazards;
       view.declaredGroups = ONDA1_GROUPS.map((g) => g.groupId);
@@ -114,21 +119,23 @@ export async function loadOnda1RoleView(
 
   if (sections.includes("inventario")) {
     view.inventory = {
-      draft: buildInventoryDraft({
-        groups: maskInventoryGroups(ONDA1_GROUPS, sst?.publication ?? "retido"),
+      draft: publishInventory(buildInventoryDraft({
+        groups: maskInventoryGroups(
+          ONDA1_GROUPS.map((g) => ({ ...g, visible: split.publication === "publicado" })),
+          split.publication,
+        ),
         dimensionIds: ONDA1_DIMENSIONS,
         registry: NR1_CROSSWALK,
         evidence: ONDA1_EVIDENCE,
         reviews: ONDA1_REVIEWS,
         factors: MTE_FACTORS_DRAFT,
-      }),
-      groups: (sst?.cadastro ?? []).map((groupId) => ({ groupId })),
+      })),
+      groups: split.cadastro.map((groupId) => ({ groupId })),
       dimensionLabel: Object.fromEntries(NR1_CROSSWALK.dimensions.map((d) => [d.id, d.label])),
       driverLabel: Object.fromEntries(NR1_CROSSWALK.drivers.map((d) => [d.id, d.label])),
     };
   }
   if (sections.includes("triagem")) {
-    const scenario = input.scenario ?? "base";
     const run = await runSentinelTriage({
       config: SENTINEL_CONFIG_SYNTHETIC_V1,
       recordedConfigId: SENTINEL_CONFIG_SYNTHETIC_V1.id,
@@ -139,7 +146,11 @@ export async function loadOnda1RoleView(
       dataOrigin: "synthetic",
     });
     if (!run.ok) return { ok: false, category: "backend", error: "A triagem sintética não pôde ser montada agora." };
-    view.sentinel = { scenario, publication: run.publication, result: run.result && publishSentinelAllOrNothing(run.result) };
+    // Rodada N: decisão de publicação e motivo de desligamento ficam no servidor; o payload só tem
+    // o resultado publicado ou o estado neutro.
+    view.sentinel = { scenario, result: publishSentinelAllOrNothing(run.publication === "publish" ? run.result : null) };
+    // Pendência protegida: sempre presente para o SST designado, com ou sem relato (rodada N).
+    view.protectedPending = readProtectedPending(access, deps.pendingStore) ?? undefined;
   }
   // Projeção explícita + barreira de contrato: chave fora da lista do papel = nada sai.
   const out = JSON.parse(JSON.stringify(view)) as Onda1RoleView;

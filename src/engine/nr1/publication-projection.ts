@@ -1,16 +1,22 @@
-// Q1 · projeção de PUBLICAÇÃO dos recortes (rodada de supressão, 09/12/2026).
+// Q1 · projeção de PUBLICAÇÃO dos recortes (rodadas S1, T e N, 09–10/12/2026).
 //
-// O motor de cobertura e o da triagem calculam, internamente, quais recortes são protegidos e
-// por quê (n < k ou supressão secundária). Nada disso sai para a tela: a publicação remove os
-// recortes protegidos (chave e motivo) e deixa só os publicáveis. A orientação ao usuário é uma
-// mensagem genérica, CONSTANTE (aparece com 0, 1 ou vários recortes suprimidos), de modo que a
-// tela não revela quantos nem quais recortes foram suprimidos.
+// Os motores de cobertura e de triagem calculam, internamente, quais recortes são protegidos e
+// por quê (n < k, supressão secundária, retenção do total, configuração desligada, sem dados).
+// Nada disso sai para a tela nem para o payload: a publicação remove os recortes protegidos (chave
+// e motivo) e representa TODA indisponibilidade com um único estado neutro, `{ state: "indisponivel" }`
+// (rodada N). Assim, nem o texto nem a forma do payload distinguem a causa.
 
 import type { CoverageCell, CoverageResult } from "./coverage-engine";
-import type { SentinelDisclosure, SentinelResult } from "./sentinel-triage-engine";
+import type { InventoryDraft, InventoryLine } from "./inventory-draft-engine";
+import type { SentinelCalibration, SentinelResult } from "./sentinel-triage-engine";
 
-/** Célula publicada: "protegido" nunca carrega motivo (n < k e secundária ficam indistinguíveis). */
-export type PublishedCell = Exclude<CoverageCell, { state: "protected" }> | { state: "protected" };
+/** Estado único de indisponibilidade publicado — o mesmo objeto para qualquer causa. */
+export type Unavailable = { state: "indisponivel" };
+export const UNAVAILABLE: Unavailable = Object.freeze({ state: "indisponivel" }) as Unavailable;
+const unavailable = (): Unavailable => ({ state: "indisponivel" });
+
+/** Célula publicada: nunca carrega motivo; protegido vira o estado neutro. */
+export type PublishedCell = Exclude<CoverageCell, { state: "protected" }> | Unavailable;
 
 export interface PublishedCoverage {
   paramsId: string;
@@ -22,13 +28,13 @@ export interface PublishedCoverage {
   blocking: false;
 }
 
-const stripReason = (c: CoverageCell): PublishedCell => (c.state === "protected" ? { state: "protected" } : c);
+const neutral = (c: CoverageCell): PublishedCell => (c.state === "protected" ? unavailable() : c);
 
 /**
- * Regra T (`q1-total-retencao.v1`, rodada T, 10/12/2026): o TOTAL da partição só é publicado quando
- * nenhum recorte foi suprimido (e o total tem n ≥ k). Havendo qualquer recorte suprimido, o total é
- * retido POR PADRÃO para todos os papéis: total + quadro declarado + recortes publicados permitiriam
- * estimar a soma (ou a adesão) dos ocultos por diferença. Não há exceção configurável nesta versão.
+ * Regra T (`q1-total-retencao.v1`): o TOTAL da partição só é publicado quando nenhum recorte foi
+ * suprimido (e o total tem n ≥ k). Havendo qualquer recorte suprimido, o total é retido POR PADRÃO
+ * para todos os papéis: total + quadro declarado + recortes publicados permitiriam estimar a soma
+ * (ou a adesão) dos ocultos por diferença.
  */
 export const TOTAL_RETENTION_RULE_ID = "q1-total-retencao.v1";
 
@@ -41,7 +47,7 @@ export function publishCoverage(c: CoverageResult): PublishedCoverage {
     paramsId: c.paramsId,
     referencePct: c.referencePct,
     referenceStatus: c.referenceStatus,
-    total: totalAtRisk(c) ? { state: "protected" } : stripReason(c.total),
+    total: totalAtRisk(c) ? unavailable() : neutral(c.total),
     recortes: c.recortes.flatMap((r) => (r.cell.state === "protected" ? [] : [{ key: r.key, cell: r.cell }])),
     blocking: false,
   };
@@ -52,22 +58,52 @@ export function publishedKeys(c: CoverageResult): Set<string> {
   return new Set(c.recortes.filter((r) => r.cell.state !== "protected").map((r) => r.key));
 }
 
-export type PublishedSentinel =
-  | Exclude<SentinelResult, { status: "computed" }>
-  | (Omit<Extract<SentinelResult, { status: "computed" }>, "partitions"> & {
-      partitions: Array<{ partitionId: string; recortes: Array<{ key: string; disclosure: SentinelDisclosure }> }>;
-    });
+/** Disclosure publicado da triagem: só os dois estados com conteúdo, ou o neutro. */
+export type PublishedDisclosure = { state: "triage_required" } | { state: "no_triage_signal" } | Unavailable;
 
-/** Triagem: recortes protegidos saem da lista; partições não divulgadas não listam recortes. */
-export function publishSentinel(r: SentinelResult): PublishedSentinel {
-  if (r.status !== "computed") return r;
+export type PublishedSentinel =
+  | Unavailable
+  | {
+      state: "computed";
+      configId: string;
+      calibration: SentinelCalibration;
+      total: PublishedDisclosure;
+      partitions: Array<{ partitionId: string; recortes: Array<{ key: string; disclosure: PublishedDisclosure }> }>;
+    };
+
+const disclosureOf = (d: { state: string }): PublishedDisclosure =>
+  d.state === "triage_required" || d.state === "no_triage_signal" ? { state: d.state } : unavailable();
+
+/**
+ * Regra TT (`q1-triagem-retencao.v1`, rodada N): com qualquer recorte protegido na partição
+ * divulgada, nenhum recorte É listado e o TOTAL da triagem também é retido. Configuração desligada,
+ * calibração pendente ou triagem não publicada viram o mesmo estado neutro, sem motivo.
+ */
+export const TRIAGE_RETENTION_RULE_ID = "q1-triagem-retencao.v1";
+
+export function publishSentinel(r: SentinelResult | null): PublishedSentinel {
+  if (!r || r.status !== "computed") return unavailable();
+  const anyProtected = r.partitions.some((p) => p.recortes.some((x) => x.disclosure.state === "protected"));
   return {
-    ...r,
+    state: "computed",
+    configId: r.configId,
+    calibration: r.calibration,
+    total: anyProtected ? unavailable() : disclosureOf(r.total),
     partitions: r.partitions.map((p) => ({
       partitionId: p.partitionId,
-      recortes: p.recortes
-        .filter((x) => x.disclosure.state !== "protected" && x.disclosure.state !== "not_disclosed")
-        .map((x) => ({ key: x.key, disclosure: x.disclosure })),
+      recortes: anyProtected
+        ? []
+        : p.recortes.filter((x) => x.disclosure.state !== "not_disclosed").map((x) => ({ key: x.key, disclosure: disclosureOf(x.disclosure) })),
     })),
   };
+}
+
+/** Inventário: sinal protegido e sinal ausente (sem dados) saem com o mesmo estado neutro. */
+export type PublishedInventoryLine = Omit<InventoryLine, "signal"> & {
+  signal: Extract<InventoryLine["signal"], { state: "medido" }> | Unavailable;
+};
+export type PublishedInventoryDraft = Omit<InventoryDraft, "lines"> & { lines: PublishedInventoryLine[] };
+
+export function publishInventory(d: InventoryDraft): PublishedInventoryDraft {
+  return { ...d, lines: d.lines.map((l) => ({ ...l, signal: l.signal.state === "medido" ? l.signal : unavailable() })) };
 }

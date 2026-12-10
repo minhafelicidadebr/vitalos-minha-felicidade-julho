@@ -1,3 +1,5 @@
+import { operateProtectedPendingFn } from "@/lib/api/protected-pending.functions";
+import type { PendingSubmit } from "@/components/nr1/ProtectedPendingCard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -12,10 +14,11 @@ import type { HazardSubmit } from "@/components/nr1/Q1Onda2Panels";
 
 // Rascunho SINTÉTICO da Onda 1 NR-1 pela visão do papel (E1 triagem, E3 adesão, E4 inventário,
 // E5 devolutiva). O servidor resolve o papel pela sessão e só devolve as seções desse papel.
-// `cenario=diferenca` troca a população sintética da triagem (só tem efeito para o SST).
+// `cenario` troca o cenário sintético do ensaio: base/diferenca (C com n < 5), completo (nenhum
+// recorte suprimido) e varios (B e C com n < 5). Rodada N.
 export const Route = createFileRoute("/inventario-q1-rascunho")({
   validateSearch: z.object({
-    cenario: z.enum(["base", "diferenca"]).optional(),
+    cenario: z.enum(["base", "diferenca", "completo", "varios"]).optional(),
     ciclo: z.string().regex(/^(20[0-9]{2}|2100)-T[1-4]$/).optional(),
   }),
   head: () => ({ meta: [{ title: "Inventário psicossocial · rascunho · VitalOS" }] }),
@@ -66,6 +69,13 @@ function InventoryDraftPage() {
     if (r.ok) setAttempt((n) => n + 1);
     return r.ok ? { ok: true } : { ok: false, reason: r.reason };
   };
+  const onPending: PendingSubmit = async (destination) => {
+    const accessToken = await currentIvoAccessToken();
+    if (!accessToken || !view) return { ok: false, reason: "unauthenticated" };
+    const r = await operateProtectedPendingFn({ data: { accessToken, cycle: view.cycleKey, destination: destination as "escuta_coletiva" } });
+    if (r.ok) setAttempt((n) => n + 1);
+    return r.ok ? { ok: true } : { ok: false, reason: r.reason };
+  };
   return (
     <AppShell>
       <div className="mx-auto max-w-4xl min-w-0 space-y-5 px-4 py-6 sm:py-10">
@@ -83,7 +93,7 @@ function InventoryDraftPage() {
           <h1 className="font-serif text-3xl">{ONDA1_COPY.title}</h1>
           <p className="text-muted-foreground">{ONDA1_COPY.intro}</p>
         </header>
-        <Q1Onda1Workspace status={status} view={view} message={message} onRetry={() => setAttempt((n) => n + 1)} onHazard={view && view.audience !== "trabalhador" ? onHazard : undefined} />
+        <Q1Onda1Workspace status={status} view={view} message={message} onRetry={() => setAttempt((n) => n + 1)} onHazard={view && view.audience !== "trabalhador" ? onHazard : undefined} onPending={view?.audience === "sst_designado" ? onPending : undefined} />
         {status === "denied" && (
           <Link to="/entrar" className="inline-flex min-h-11 items-center text-sm text-primary underline">
             Entrar com outra conta

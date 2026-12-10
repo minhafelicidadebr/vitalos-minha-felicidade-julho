@@ -46,7 +46,7 @@ function reconstructHidden(k: Knowledge, v: PublishedCoverage): { hidden: string
 /** Publicação ANTERIOR à regra T (a37b243/4f291fb): total visível mesmo com recorte suprimido. */
 const publishWithoutRuleT = (c: ReturnType<typeof computeCoverage>): PublishedCoverage => ({
   ...publishCoverage(c),
-  total: c.total.state === "protected" ? { state: "protected" } : c.total,
+  total: c.total.state === "protected" ? { state: "indisponivel" as const } : c.total,
 });
 
 const FIXTURE: CoverageRecorteInput[] = [
@@ -70,7 +70,7 @@ describe("regra T · por papel, no mesmo ciclo", () => {
 
   test("RH (grupos e quadro que declarou): total retido, nada a reconstruir", () => {
     const v = publishCoverage(c);
-    expect(v.total).toEqual({ state: "protected" });
+    expect(v.total).toEqual({ state: "indisponivel" });
     expect(reconstructHidden(RH, v)).toBeNull();
   });
 
@@ -79,14 +79,14 @@ describe("regra T · por papel, no mesmo ciclo", () => {
     const lider: Knowledge = { headcount: { turno_a: 20, turno_b: 18, equipe_c: 6 }, groups: GROUPS };
     expect(reconstructHidden(lider, v)).toBeNull();
     // Mesmo supondo que a liderança conheça todos os quadros (pior caso), o total não sai.
-    expect(v.total.state).toBe("protected");
+    expect(v.total.state).toBe("indisponivel");
   });
 
   test("SST designado (cadastro e estado do ciclo): nenhum recorte e nenhum total, nada a reconstruir", () => {
     const s = splitCadastroPublicacao(GROUPS, c);
     expect(s.publication).toBe("retido");
     expect(s.coverage.recortes).toEqual([]);
-    expect(s.coverage.total).toEqual({ state: "protected" });
+    expect(s.coverage.total).toEqual({ state: "indisponivel" });
     expect(reconstructHidden(RH, s.coverage)).toBeNull();
   });
 
@@ -108,7 +108,7 @@ describe("regra T · entre ciclos", () => {
     const t1 = publishCoverage(computeCoverage([{ key: "turno_a", responses: 15, headcount: 20 }, { key: "turno_b", responses: 12, headcount: 18 }, { key: "equipe_c", responses: 5, headcount: 6 }]));
     const t2 = publishCoverage(computeCoverage(FIXTURE));
     expect(t1.total.state).toBe("visible");
-    expect(t2.total.state).toBe("protected");
+    expect(t2.total.state).toBe("indisponivel");
     // Com os dois ciclos em mãos, o RH ainda não tem o total de T2 para subtrair.
     expect(reconstructHidden(RH, t2)).toBeNull();
     // E nada de T2 é derivável de T1: a variação de C não pode ser calculada.
@@ -117,14 +117,14 @@ describe("regra T · entre ciclos", () => {
 
   test("mudança de quadro entre ciclos não reabre o total", () => {
     const t2 = publishCoverage(computeCoverage([{ key: "turno_a", responses: 14, headcount: 22 }, { key: "turno_b", responses: 9, headcount: 15 }, { key: "equipe_c", responses: 3, headcount: 7 }]));
-    expect(t2.total).toEqual({ state: "protected" });
+    expect(t2.total).toEqual({ state: "indisponivel" });
     expect(reconstructHidden({ headcount: { turno_a: 22, turno_b: 15, equipe_c: 7 }, groups: GROUPS }, t2)).toBeNull();
   });
 
   test("T1 retido e T2 publicado: o total de T2 cobre todos e não aponta grupo de T1", () => {
     const t1 = publishCoverage(computeCoverage(FIXTURE));
     const t2 = publishCoverage(computeCoverage([{ key: "turno_a", responses: 14, headcount: 20 }, { key: "turno_b", responses: 10, headcount: 18 }, { key: "equipe_c", responses: 5, headcount: 6 }]));
-    expect(t1.total.state).toBe("protected");
+    expect(t1.total.state).toBe("indisponivel");
     expect(t2.recortes.map((r) => r.key)).toEqual(GROUPS);
     expect(reconstructHidden(RH, t2)).toBeNull();
   });
@@ -147,8 +147,8 @@ describe("regra T · 1000 cenários aleatórios, três papéis", () => {
       const sst = splitCadastroPublicacao(k.groups, c).coverage;
       if (totalAtRisk(c)) {
         withHidden++;
-        expect(mgmt.total.state).toBe("protected");
-        expect(sst.total.state).toBe("protected");
+        expect(mgmt.total.state).toBe("indisponivel");
+        expect(sst.total.state).toBe("indisponivel");
       }
       expect(reconstructHidden(k, mgmt)).toBeNull();
       expect(reconstructHidden(k, sst)).toBeNull();

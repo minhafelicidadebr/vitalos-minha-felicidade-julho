@@ -102,7 +102,19 @@ export const ONDA1_COVERAGE: CoverageRecorteInput[] = [
 // `diferenca`: só C tem "sim" — o total não pode sair, senão revelaria C por diferença.
 
 
-export type Onda1SentinelScenario = "base" | "diferenca";
+/**
+ * Cenários sintéticos do ensaio. `base`/`diferenca`: um grupo com n < 5 (C). `completo`: nenhum grupo
+ * suprimido (leitura disponível). `varios`: dois grupos com n < 5 (B e C). Rodada N.
+ */
+export const ONDA1_SCENARIOS = ["base", "diferenca", "completo", "varios"] as const;
+export type Onda1SentinelScenario = (typeof ONDA1_SCENARIOS)[number];
+
+/** Adesão sintética por cenário (mesmos quadros; só as respostas mudam). */
+export function onda1CoverageFor(scenario: Onda1SentinelScenario): CoverageRecorteInput[] {
+  if (scenario === "completo") return ONDA1_COVERAGE.map((r) => (r.key === "equipe_c" ? { ...r, responses: 6 } : { ...r }));
+  if (scenario === "varios") return ONDA1_COVERAGE.map((r) => (r.key === "turno_b" ? { ...r, responses: 3 } : { ...r }));
+  return ONDA1_COVERAGE.map((r) => ({ ...r }));
+}
 
 function people(group: string, n: number, simAt: number[]): SentinelRespondent[] {
   return Array.from({ length: n }, (_, i) => ({
@@ -113,9 +125,9 @@ function people(group: string, n: number, simAt: number[]): SentinelRespondent[]
 
 export function onda1SentinelPopulation(scenario: Onda1SentinelScenario): SentinelRespondent[] {
   return [
-    ...people("turno_a", 14, scenario === "base" ? [3] : []),
-    ...people("turno_b", 9, []),
-    ...people("equipe_c", 3, [1]),
+    ...people("turno_a", 14, scenario === "diferenca" ? [] : [3]),
+    ...people("turno_b", scenario === "varios" ? 3 : 9, []),
+    ...people("equipe_c", scenario === "completo" ? 6 : 3, scenario === "completo" ? [] : [1]),
   ];
 }
 
