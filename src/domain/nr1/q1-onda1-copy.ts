@@ -3,6 +3,7 @@
 
 import type { PublishedCell } from "@/engine/nr1/publication-projection";
 import type { SentinelDisclosure } from "@/engine/nr1/sentinel-triage-engine";
+import { Q1_PROTECTED_COPY_REAL_PROPOSAL as REAL } from "./q1-protected-copy.real-proposal";
 
 export const ONDA1_COPY = {
   title: "Inventário psicossocial · rascunho",
@@ -36,7 +37,7 @@ export const ONDA1_COPY = {
   groupReadingRetained:
     "Neste ciclo, a leitura por grupo está retida para proteger o anonimato: nenhum grupo mostra adesão, carga ou triagem própria. Trabalhe com as evidências observadas, o quadro de fatores e a escuta coletiva.",
   /** Mensagem CONSTANTE: aparece sempre, com 0, 1 ou vários recortes suprimidos. */
-  anonymityNotice: "Alguns recortes podem não ser exibidos para proteger o anonimato. Para aprofundar, use a escuta coletiva.",
+  anonymityNotice: REAL.anyCutHidden,
   perigoPending: "A descrever pelo SST",
   fontesHypothesis: "Hipótese (crosswalk)",
   fontesEvidence: "Evidência observada na preparação",
@@ -46,7 +47,7 @@ export const ONDA1_COPY = {
 export function coverageCellText(cell: PublishedCell): string {
   switch (cell.state) {
     case "protected":
-      return "Não exibido, para proteger o anonimato";
+      return REAL.cell;
     case "no_headcount":
       return "Quadro não informado — informe o número de pessoas do grupo";
     case "inconsistent":
@@ -61,9 +62,9 @@ export function coverageCellText(cell: PublishedCell): string {
 export function sentinelDisclosureText(d: SentinelDisclosure): string {
   switch (d.state) {
     case "protected":
-      return "Não exibido, para proteger o anonimato";
+      return REAL.cell;
     case "withheld":
-      return "Não exibido, para proteger o anonimato";
+      return REAL.cell;
     case "not_disclosed":
       return "Não divulgado nesta publicação";
     case "triage_required":

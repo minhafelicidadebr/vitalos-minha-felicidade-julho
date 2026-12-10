@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { buildFormativeFeedback } from "@/domain/survey/q1-formative-feedback";
 import { Q1_PROTECTED_COPY_REAL_PROPOSAL as P } from "./q1-protected-copy.real-proposal";
-import { ONDA1_COPY } from "./q1-onda1-copy";
+import { coverageCellText, ONDA1_COPY, sentinelDisclosureText } from "./q1-onda1-copy";
 
-const all = [P.where, P.anyCutHidden, ...Object.values(P.next)];
+const all = [P.where, P.anyCutHidden, P.cell, ...Object.values(P.next)];
 
 describe("microcopy real do estado protegido · proposta versionada", () => {
   test("sem faixa nem número de contagem, sem quantidade nem identidade de grupo", () => {
@@ -15,12 +15,15 @@ describe("microcopy real do estado protegido · proposta versionada", () => {
 
   test("não está ligada ao pré-teste: o texto de referência do pré-teste segue intocado", () => {
     expect(P.linkedToPretest).toBe(false);
-    expect(P.status).toBe("proposta");
+    expect(P.status).toBe("em_ensaio");
     const pretest = buildFormativeFeedback({ state: "protected", synthetic: true, cycle: "x", label: "y" } as never, "trabalhador");
     expect(JSON.stringify(pretest)).toContain("Este grupo tem menos de 5 respostas válidas. Para proteger quem respondeu, não há leitura por grupo.");
   });
 
-  test("a frase de recortes ocultos é a mesma já usada nas telas", () => {
-    expect(P.anyCutHidden).toBe(ONDA1_COPY.anonymityNotice);
+  test("telas do ensaio usam a mensagem proposta (aviso e células não exibidas)", () => {
+    expect(ONDA1_COPY.anonymityNotice).toBe(P.anyCutHidden);
+    expect(coverageCellText({ state: "protected" })).toBe(P.cell);
+    expect(sentinelDisclosureText({ state: "protected" } as never)).toBe(P.cell);
+    expect(sentinelDisclosureText({ state: "withheld" } as never)).toBe(P.cell);
   });
 });

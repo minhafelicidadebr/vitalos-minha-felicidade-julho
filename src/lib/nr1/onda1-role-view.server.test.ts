@@ -70,7 +70,8 @@ describe("Onda 1 · visão por papel montada no servidor", () => {
     // B (por diferença) e C (n < 5) não saem do servidor: nem chave, nem motivo, nem rótulo.
     expect(Object.keys(cells)).toEqual(["turno_a"]);
     expect(Object.keys(v.groupLabel!)).toEqual(["turno_a"]);
-    expect(v.coverage!.total).toMatchObject({ state: "visible", ratePct: 59 });
+    // Regra T: com recorte suprimido, o total é retido (evita estimar a soma dos ocultos).
+    expect(v.coverage!.total).toEqual({ state: "protected" });
     expectNoCounts(v);
     expect(JSON.stringify(v)).not.toMatch(/"(9|3|14|18|6|20)"?,?\s*"?(responses|headcount)/);
   });

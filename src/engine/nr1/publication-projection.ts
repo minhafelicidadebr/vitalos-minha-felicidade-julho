@@ -24,12 +24,24 @@ export interface PublishedCoverage {
 
 const stripReason = (c: CoverageCell): PublishedCell => (c.state === "protected" ? { state: "protected" } : c);
 
+/**
+ * Regra T (`q1-total-retencao.v1`, rodada T, 10/12/2026): o TOTAL da partição só é publicado quando
+ * nenhum recorte foi suprimido (e o total tem n ≥ k). Havendo qualquer recorte suprimido, o total é
+ * retido POR PADRÃO para todos os papéis: total + quadro declarado + recortes publicados permitiriam
+ * estimar a soma (ou a adesão) dos ocultos por diferença. Não há exceção configurável nesta versão.
+ */
+export const TOTAL_RETENTION_RULE_ID = "q1-total-retencao.v1";
+
+export function totalAtRisk(c: CoverageResult): boolean {
+  return c.recortes.some((r) => r.cell.state === "protected");
+}
+
 export function publishCoverage(c: CoverageResult): PublishedCoverage {
   return {
     paramsId: c.paramsId,
     referencePct: c.referencePct,
     referenceStatus: c.referenceStatus,
-    total: stripReason(c.total),
+    total: totalAtRisk(c) ? { state: "protected" } : stripReason(c.total),
     recortes: c.recortes.flatMap((r) => (r.cell.state === "protected" ? [] : [{ key: r.key, cell: r.cell }])),
     blocking: false,
   };

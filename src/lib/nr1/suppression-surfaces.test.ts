@@ -73,7 +73,10 @@ describe("superfícies · zero, um ou vários recortes suprimidos", () => {
     const none = publishCoverage(computeCoverage([{ key: "a", responses: 10, headcount: 10 }, { key: "b", responses: 9, headcount: 10 }]));
     const some = publishCoverage(computeCoverage([{ key: "a", responses: 10, headcount: 10 }, { key: "b", responses: 9, headcount: 10 }, { key: "c", responses: 2, headcount: 3 }]));
     expect(Object.keys(none).sort()).toEqual(Object.keys(some).sort());
-    expect(JSON.stringify(some)).not.toMatch(/"c"|protected|suppress|hidden/);
+    // Regra T: com supressão, o total também é retido. Isso sinaliza que há supressão, mas não
+    // quantos nem quais recortes (a forma é a mesma com 1 ou vários suprimidos).
+    expect(JSON.stringify(some)).not.toMatch(/"c"|suppress|hidden|reason|below_k|secondary/);
+    expect(some.total).toEqual({ state: "protected" });
   });
 });
 

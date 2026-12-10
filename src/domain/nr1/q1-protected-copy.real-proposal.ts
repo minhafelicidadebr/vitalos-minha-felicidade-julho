@@ -1,15 +1,19 @@
 // Q1 · PROPOSTA de microcopy do estado protegido para a VERSÃO REAL (rodada S2, 09/12/2026).
 //
-// Versionada e NÃO ligada a nenhuma tela nem ao pré-teste Q1–Q2: o pré-teste continua com o texto
-// de referência ("Este grupo tem menos de 5 respostas válidas…", `q1-formative-feedback.ts`).
+// Versionada. Desde a rodada T (10/12/2026) é a mensagem das telas do ENSAIO sintético (aviso de
+// recortes ocultos e células "não exibido"). NÃO ligada ao pré-teste Q1–Q2: o pré-teste continua com
+// o texto de referência ("Este grupo tem menos de 5 respostas válidas…", `q1-formative-feedback.ts`).
 // Regra desta proposta: nenhuma faixa nem número de contagem (nem "menos de 5", nem limiar),
 // nenhuma indicação de quantos ou quais grupos; mantém a orientação de cada papel.
 // Ativação exige aceite da fundadora e teste de entendimento com pessoas reais (P-E5-2).
 
 export const Q1_PROTECTED_COPY_REAL_PROPOSAL = {
   id: "q1-estado-protegido.real.v1",
-  status: "proposta" as const,
+  status: "em_ensaio" as const,
   linkedToPretest: false as const,
+  linkedToEnsaio: true as const,
+  /** Célula de adesão, triagem ou total que não sai (mesmo texto para recorte e total). */
+  cell: "Não exibido, para proteger o anonimato",
   where: "Para proteger o anonimato de quem respondeu, a leitura deste grupo não é exibida.",
   next: {
     trabalhador:

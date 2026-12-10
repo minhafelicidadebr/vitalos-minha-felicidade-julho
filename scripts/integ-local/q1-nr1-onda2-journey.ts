@@ -207,6 +207,10 @@ async function main() {
   check("L1", "liderança · devolutiva, adesão e perigos sem autor nem descrição", /Visão do seu papel: Liderança/.test(t) && /Calor excessivo na doca/.test(lh) && !/35 graus|proposto por|registro:doca/.test(lh));
   check("L2", "liderança · perigo mostra só grupo publicável; nenhum recorte suprimido nomeado ou contado", /Grupos: Turno fictício A/.test(lh) && !SUPPRESSED.test(t));
   const ln = await notices();
+  {
+    const lcov = await section("Adesão por grupo");
+    check("L2c", "liderança · total retido por padrão (regra T): sem 59% e com a mensagem de célula", /Todos os grupos: Não exibido, para proteger o anonimato/.test(lcov) && !/59%/.test(lcov));
+  }
   check("L2b", "liderança · mensagem genérica constante na adesão e nos perigos", ln.length === 2 && ln.every((x) => x === NOTICE));
   check("L3", "liderança · sem ciclo do RH, fila do SST, inventário ou triagem", !/Ciclo do Q1|Revisão do SST designado|Quadro de fatores|Triagem protegida/.test(t));
   check("L4", "liderança · 320 px sem rolagem horizontal", !(await overflow()));
@@ -222,7 +226,7 @@ async function main() {
   check("R1", "RH · a tela começa pelo ciclo", heads[0] === "Ciclo do Q1", heads.join(" | "));
   check("R2", "RH · etapa atual, prazos e pendências", /Etapa atual: Revisão técnica pelo SST/.test(cyc) && /Prazos/.test(cyc) && /2 perigo\(s\) proposto\(s\) aguardando/.test(cyc) && /Coleta real do Q1 bloqueada/.test(cyc));
   check("R3", "RH · SST designado: sem pendência de designação", !/Designar o SST/.test(cyc));
-  check("R4", "RH · adesão só publicável: A 70% e total; recortes suprimidos não aparecem nem contados", /Turno fictício A: 70% de adesão/.test(cov) && /Todos os grupos: 59%/.test(cov) && !SUPPRESSED.test(t));
+  check("R4", "RH · adesão só publicável: A 70%; total retido (regra T) e recortes suprimidos não aparecem nem contados", /Turno fictício A: 70% de adesão/.test(cov) && /Todos os grupos: Não exibido, para proteger o anonimato/.test(cov) && !/59%/.test(t) && !SUPPRESSED.test(t));
   const rn = await notices();
   check("R4b", "RH · mensagem genérica constante na adesão e nos perigos", rn.length === 2 && rn.every((x) => x === NOTICE));
   check("R5", "RH · nunca respostas, triagem, inventário, autor ou devolutiva de grupo", !/Triagem protegida|Quadro de fatores|Inventário \(três|proposto por|Visão do seu papel|35 graus/.test(t));
@@ -238,6 +242,7 @@ async function main() {
   check("E2", "SST designado · inventário, 13 fatores, triagem sintética e critérios", /Quadro de fatores/.test(t) && (await cdp.eval<number>("document.querySelectorAll('table tbody tr').length")) === 13 && /Triagem protegida/.test(t) && /Na coleta real o recurso segue desligado/.test(t));
   const sen = await section("Triagem protegida");
   const sadh = await section("Adesão por grupo");
+  check("E3c", "SST designado · total de adesão retido por padrão (regra T)", /Todos os grupos: Não exibido, para proteger o anonimato/.test(sadh) && !/59%/.test(sadh));
   check("E3", "SST designado · adesão e triagem sem recorte suprimido (C direto, B por diferença) e com a mensagem genérica", !/Equipe fictícia C/.test(sen) && !/Turno fictício B|Equipe fictícia C/.test(sadh) && sen.includes(NOTICE) && sadh.includes(NOTICE));
   const inv = await section("Inventário");
   check(

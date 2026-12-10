@@ -98,7 +98,8 @@ describe("E5 · separação por papel na tela (visão montada no servidor)", () 
     expect(text).toMatch(/Turno fictício A: 70% de adesão/);
     expect(text).not.toMatch(/Turno fictício B|Equipe fictícia C|menos de 5 respostas ou|por diferença, um/);
     expect(text).toMatch(NOTICE);
-    expect(text).toMatch(/Todos os grupos: 59% de adesão · aviso: abaixo da referência demonstrativa/);
+    expect(text).toMatch(/Todos os grupos: Não exibido, para proteger o anonimato/);
+    expect(text).not.toMatch(/59%/);
     expect(text).not.toMatch(/Inventário|Quadro de fatores|Triagem protegida|Critérios de avaliação/);
     expect(text).not.toMatch(SEMAFORO);
   });
