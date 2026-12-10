@@ -219,6 +219,9 @@ async function main() {
   check("L3", "liderança · sem ciclo do RH, fila do SST, inventário ou triagem", !/Ciclo do Q1|Revisão do SST designado|Quadro de fatores|Triagem protegida/.test(t));
   check("L4", "liderança · 320 px sem rolagem horizontal", !(await overflow()));
   await shot(cdp, OUT, "onda2-lideranca-320", console.log, true);
+  await openDraft("?cenario=completo");
+  check("Z3", "liderança · nenhum recorte suprimido: leitura por grupo disponível (material do kit)", /Turno fictício A: 70% de adesão/.test(await section("Adesão por grupo")));
+  await shot(cdp, OUT, "onda2-lideranca-completo-320", console.log, true);
 
   // ── RH ──
   await login("rh.alfa@integ.test");
@@ -282,6 +285,12 @@ async function main() {
   await waitFor(cdp, "/Encaminhada para: Serviço de saúde e segurança do trabalho/.test(document.querySelector('[data-protected-pending]')?.innerText ?? '')", "pendência encaminhada", 30000);
   check("K2", "SST designado · encaminha a pendência pelo fluxo protegido (ensaio)", true);
   await shot(cdp, OUT, "onda2-sst-pendencia-320", console.log, true);
+  await openDraft("?cenario=completo");
+  {
+    const senFull = await section("Triagem protegida");
+    check("Z4", "SST designado · nenhum recorte suprimido: triagem por grupo e total disponíveis (material do kit)", /Turno fictício A: Há relato a acolher/.test(senFull) && /Todos os grupos: Há relato a acolher/.test(senFull));
+  }
+  await shot(cdp, OUT, "onda2-sst-completo-320", console.log, true);
   await shot(cdp, OUT, "onda2-sst-designado-320", console.log, true);
 
   // ── Outro ciclo ──
