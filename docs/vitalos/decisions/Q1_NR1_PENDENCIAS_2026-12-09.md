@@ -51,11 +51,22 @@ Cada item: pergunta · responsável · impacto enquanto não decidido. Nada aqui
 | P-S-2 | Filtros novos (setor, turno) exigem auditoria entre publicações: duas partições divulgadas em pedidos diferentes isolam um recorte. Guarda de regressão em `suppression-surfaces.test.ts` e `publication-projection.test.ts`. | Fundadora | Partição única e fixa no servidor; o cliente não escolhe filtro |
 | P-S-3 | Movido para o item próprio P-Q2-1 (abaixo). | — | — |
 | P-S-4 | Pré-teste mantido como referência ("menos de 5 respostas válidas"). Proposta versionada da versão real sem faixa de contagem: `src/domain/nr1/q1-protected-copy.real-proposal.ts` (`q1-estado-protegido.real.v1`, não ligada). Ativação depende de aceite e de teste com pessoas reais (P-E5-2). | Fundadora | Telas e pré-teste inalterados |
-| P-S-5 | Num ciclo com supressão, o SST fica sem leitura por grupo (S2). Reagrupar recortes na preparação para que todos atinjam k? | Fundadora + SST | SST trabalha com evidências, quadro de fatores e escuta |
+| P-S-5 | Num ciclo com supressão, o SST fica sem leitura por grupo (S2). Reagrupar recortes na preparação para que todos atinjam k? Encaminhado em P-T-1. | Fundadora + SST | SST trabalha com evidências, quadro de fatores e escuta |
 
 ## Item separado · Q2
 
 | Id | Pergunta | Responsável | Impacto enquanto pendente |
 |---|---|---|---|
 | P-Q2-1 | A cápsula longitudinal do Q2 (`src/engine/ai/capsule-longitudinal-engine.ts`) informa quantas dimensões foram excluídas por supressão (k-anon) em algum extremo da comparação. Avaliar se a contagem permite inferir qual dimensão de qual grupo ficou abaixo de k e trocar por mensagem constante | Fundadora + encarregado LGPD | Código do Q2 não alterado nesta rodada |
+
+## Rodada T · total retido (10/12/2026)
+
+| Id | Pergunta | Responsável | Impacto enquanto pendente |
+|---|---|---|---|
+| P-T-1 | Critério metodológico para agrupar recortes pequenos antes da coleta (mínimo de quadro, quem decide, registro). Hoje: `small-cut-grouping.ts` só no ensaio sintético, com mínimo demonstrativo de 10; uso real recusado | Fundadora + psicometria | Sem agrupamento no uso real; total e recortes seguem as regras S1, S2 e T |
+| P-T-2 | Aplicar o teste de compreensão (`docs/vitalos/piloto/Q1_NR1_TESTE_COMPREENSAO_ESTADO_PROTEGIDO_2026-12-10.md`) com pessoas, com aceite e sem dados pessoais | Fundadora | Mensagem `q1-estado-protegido.real.v1` fica só no ensaio |
+| P-T-3 | Total da triagem protegida (SST, sintético) mantido em ciclo retido para não perder o aviso de relato a acolher. Confirmar ou reter também | Fundadora + SST | Triagem segue só sintética |
+| P-T-4 | O total retido indica que houve supressão, sem quantidade nem identidade. Aceitar este sinal residual | Fundadora + encarregado LGPD | Sem mudança |
+
+P-Q2-1 (cápsula longitudinal do Q2) segue em revisão própria; o código do Q2 não foi alterado.
 
