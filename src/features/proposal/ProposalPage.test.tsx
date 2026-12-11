@@ -121,11 +121,11 @@ describe("proposta V2 · seções novas e modo apresentação", () => {
     render(<ProposalView p={ISG_PROPOSAL} />);
     fireEvent.click(screen.getByRole("button", { name: /Apresentar/ }));
     const region = await screen.findByRole("region", { name: "Proposta em modo apresentação" });
-    expect(within(region).getByText("Abertura · 1 / 37")).toBeTruthy();
+    expect(within(region).getByText("Abertura · 1 / 36")).toBeTruthy();
     fireEvent.keyDown(window, { key: "ArrowRight" });
     await waitFor(() => expect(window.location.hash).toBe("#slide-2"));
     fireEvent.keyDown(window, { key: "End" });
-    await waitFor(() => expect(within(region).getByText("Próximos passos · 37 / 37")).toBeTruthy());
+    await waitFor(() => expect(within(region).getByText("Próximos passos · 36 / 36")).toBeTruthy());
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() =>
       expect(screen.queryByRole("region", { name: "Proposta em modo apresentação" })).toBeNull(),
@@ -181,17 +181,17 @@ describe("proposta V3 · Matriz IFT, janelas Entenda, preço e slides completos"
     );
   });
 
-  test("slides com paridade: 37 slides, um por Q, capítulos navegáveis e Esc fecha só a janela", async () => {
+  test("slides com paridade: 36 slides, um por Q, capítulos navegáveis e Esc fecha só a janela", async () => {
     landscape();
     render(<ProposalView p={ISG_PROPOSAL} />);
     fireEvent.click(screen.getByRole("button", { name: /Apresentar/ }));
     const region = await screen.findByRole("region", { name: "Proposta em modo apresentação" });
-    expect(within(region).getByText("Abertura · 1 / 37")).toBeTruthy();
+    expect(within(region).getByText("Abertura · 1 / 36")).toBeTruthy();
     // G abre os capítulos; escolher "Jornada" leva ao capítulo.
     fireEvent.keyDown(window, { key: "g" });
     const menu = await screen.findByRole("dialog", { name: "Capítulos" });
     fireEvent.click(within(menu).getByRole("button", { name: /Jornada/ }));
-    await waitFor(() => expect(within(region).getByText(/^Jornada · \d+ \/ 37$/)).toBeTruthy());
+    await waitFor(() => expect(within(region).getByText(/^Jornada · \d+ \/ 36$/)).toBeTruthy());
     // Avança até o slide do Q1 e abre a janela dele; Esc fecha a janela, não a apresentação.
     fireEvent.keyDown(window, { key: "ArrowRight" });
     fireEvent.keyDown(window, { key: "ArrowRight" });
@@ -211,7 +211,6 @@ describe("proposta V3 · paridade página ↔ slides", () => {
     for (const id of [
       "capa",
       "isg-mapa",
-      "por-que",
       "numeros",
       "ciencia",
       "contexto",

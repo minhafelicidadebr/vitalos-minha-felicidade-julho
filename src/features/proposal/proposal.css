@@ -1326,3 +1326,68 @@ button.proposal-ivo-card[aria-pressed="true"] { border-color:var(--primary); box
 button.proposal-evidence-tab[aria-pressed="true"] { border-color: var(--tone); box-shadow: none; }
 .proposal-institute-slide { font-size: 1.04em; }
 .proposal-institute-slide { overflow: clip; }
+
+/* Proposta original: marcas e áreas de atuação na abertura institucional. */
+.proposal-isgmap.is-slide > .proposal-isgmap-side {
+  min-width: 0;
+  align-self: stretch;
+  align-content: start;
+  border: 1px solid var(--border);
+  border-radius: 1em;
+  padding: .9em 1em;
+}
+.proposal-isgmap.is-slide .proposal-isgmap-brand {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .55em;
+}
+.proposal-isgmap.is-slide .proposal-isgmap-logo,
+.proposal-partner-brand {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 3em;
+  padding: .4em .65em;
+  border: 1px solid var(--border);
+  border-radius: .6em;
+  background: #fff;
+}
+.proposal-isgmap.is-slide .proposal-isgmap-logo img {
+  width: min(10em, 100%);
+  height: auto;
+}
+.proposal-partner-institute-logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 2.2em;
+  object-fit: contain;
+}
+.proposal-institute-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35em .85em;
+  width: fit-content;
+  padding: .42em .7em;
+  border: 1px solid var(--border);
+  border-radius: .6em;
+  background: #fff;
+  color: #24352e;
+}
+.proposal-institute-brand p { font-size: .8em; font-weight: 600; }
+.proposal-institute-slide .proposal-minimal-project {
+  --project-color: var(--fpt-teal);
+  padding: .62em .75em;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--project-color);
+  border-radius: .65em;
+  background: color-mix(in oklch, var(--project-color) 7%, var(--card));
+}
+.proposal-institute-slide .proposal-minimal-project:nth-child(2) { --project-color: var(--fpt-magenta); }
+.proposal-institute-slide .proposal-minimal-project:nth-child(3) { --project-color: var(--fpt-yellow); }
+.proposal-institute-slide .proposal-minimal-project:nth-child(4) { --project-color: var(--fpt-cyan); }
+.proposal-minimal-project svg { color: var(--fpt-accent-text, var(--primary)); }
+@media (max-width: 420px) {
+  .proposal-institute-slide .proposal-projects { grid-template-columns: minmax(0, 1fr); }
+}

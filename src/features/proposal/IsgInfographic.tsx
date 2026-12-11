@@ -1,5 +1,6 @@
 import { Compass, GraduationCap, Layers3, UsersRound, type LucideIcon } from "lucide-react";
 import logoIsg from "@/assets/logo-isg.svg";
+import { InstitutoMark } from "./ProposalV3";
 import type { ProposalContent } from "./types";
 
 type IsgMap = ProposalContent["why"]["isgMap"];
@@ -47,6 +48,11 @@ export function IsgInfographic({ map, slide = false }: { map: IsgMap; slide?: bo
         <i />
       </div>
       <div className="proposal-isgmap-side proposal-isgmap-adds">
+        {slide ? (
+          <div className="proposal-partner-brand">
+            <InstitutoMark surface="light" className="proposal-partner-institute-logo" />
+          </div>
+        ) : null}
         <p className="proposal-isgmap-kicker">O que o Instituto soma</p>
         <ul data-reveal-group>
           {map.adds.map((a) => (

@@ -73,39 +73,16 @@ function buildSlides(p: ProposalContent): Slide[] {
   add({
     id: "isg-mapa",
     chapter: "Abertura",
-    title: "O que a ISG comunica e faz",
+    title: "Como a ISG e o Instituto se complementam",
     body: (
       <div className="grid h-full content-center gap-[0.9em]">
-        <Title>“{p.opening.question}”</Title>
+        <Title>Como a ISG e o Instituto se complementam</Title>
         <IsgInfographic map={p.why.isgMap} slide />
       </div>
     ),
   });
 
   // ── Por que ──
-  add({
-    id: "por-que",
-    chapter: "Por que nós",
-    title: "Por que o Instituto e a ISG",
-    body: (
-      <div className="grid h-full content-center gap-[1.2em]">
-        <Title>Por que o Instituto e a ISG</Title>
-        <ul className="grid gap-[0.8em] md:grid-cols-3">
-          {p.why.parties.map((x) => (
-            <li key={x.name} className="slide-card slide-brand-top">
-              <h3 className="slide-h3">{x.name}</h3>
-              <p className="slide-small proposal-accent-text font-semibold">{x.role}</p>
-              <p className="slide-small">{x.body}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="slide-lead max-w-[75ch]">{p.why.affinity.body}</p>
-        <p className="slide-small">
-          Fonte: {p.why.affinity.source.label} · {p.why.affinity.checked}. {p.why.window}
-        </p>
-      </div>
-    ),
-  });
   if (p.track) {
     const t = p.track;
     add({

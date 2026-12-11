@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
 import reportCover from "@/assets/relatorio-global-esg-cover-3d.jpg";
-import { Activity, Building2, Check, Compass, Globe2, HeartHandshake, Layers3, Lightbulb, ShieldCheck, Sparkles, TrendingUp, UserRound, UsersRound } from "lucide-react";
+import { Activity, Building2, Check, Compass, Globe2, GraduationCap, HeartHandshake, Layers3, Lightbulb, ShieldCheck, Sparkles, TrendingUp, UserRound, UsersRound } from "lucide-react";
 import { calculateOutcomeScenario } from "@/engine/pnl/outcome-scenario";
-import { Understand } from "./ProposalV3";
+import { InstitutoMark, Understand } from "./ProposalV3";
 
 const dimensions = [
   { name: "Eu", question: "Como vivencio meu trabalho?", icon: UserRound },
@@ -617,7 +617,12 @@ export function InstituteTrajectory({ slide = false }: { slide?: boolean }) {
   return (
     <div className={slide ? "proposal-ivo-block proposal-institute-slide" : "proposal-ivo-block"}>
       {slide ? <TechBackdrop /> : null}
-      <p className="proposal-ivo-kicker">Instituto Felicidade para Todos</p>
+      {slide ? (
+        <div className="proposal-institute-brand">
+          <InstitutoMark surface="light" className="proposal-partner-institute-logo" />
+          <p>Pesquisa e educação em bem-estar</p>
+        </div>
+      ) : <p className="proposal-ivo-kicker">Instituto Felicidade para Todos</p>}
       <Heading className={slide ? "slide-title" : "proposal-ivo-heading"}>Da pesquisa em Brasília a novas formas de aprender</Heading>
       <div className="proposal-bento">
       <article className="proposal-bento-hero">
@@ -631,12 +636,12 @@ export function InstituteTrajectory({ slide = false }: { slide?: boolean }) {
       </ol>
       <ul className="proposal-ivo-grid proposal-projects" data-reveal-group>
         {[
-          ["Formação em Ciência da Felicidade", "Formação aplicada em bem-estar."],
-          ["Bem-Estar Educacional para Jovens", "Atividades educativas para o cotidiano."],
-          ["Game da Felicidade", "Jornada escolar por perfil, em desenvolvimento."],
-          ["NR-1 e bem-estar no trabalho", "Playbook e educação para RH, liderança e SST."],
-        ].map(([title, body], i) => <li key={title} className="proposal-minimal-project">
-          <span aria-hidden>{String(i + 1).padStart(2, "0")}</span>
+          { title: "Formação em Ciência da Felicidade", body: "Formação aplicada em bem-estar.", icon: GraduationCap },
+          { title: "Bem-Estar Educacional para Jovens", body: "Atividades educativas para o cotidiano.", icon: Lightbulb },
+          { title: "Game da Felicidade", body: "Jornada escolar por perfil, em desenvolvimento.", icon: Sparkles },
+          { title: "NR-1 e bem-estar no trabalho", body: "Playbook e educação para RH, liderança e SST.", icon: ShieldCheck },
+        ].map(({ title, body, icon: Icon }) => <li key={title} className="proposal-minimal-project">
+          <Icon aria-hidden="true" size={18} />
           <strong>{title}</strong><p>{body}</p>
         </li>)}
       </ul>
