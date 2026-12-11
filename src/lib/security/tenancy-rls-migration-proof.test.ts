@@ -20,6 +20,14 @@ function allSql(): string {
     .join("\n");
 }
 
+function finalProfileAuthorizationSql(): string {
+  const source = collectSqlSources().find(
+    (entry) => entry.name === "20260824180000_harden_profile_authorization_boundary.sql",
+  );
+  expect(source).toBeDefined();
+  return source!.content;
+}
+
 const TENANT_TABLES = [
   "organizations",
   "profiles",
@@ -64,8 +72,13 @@ describe("policies de tenant referenciam org_id + auth.uid() (não é filtro de 
   });
 
   test("profile_own restringe o profile ao próprio auth.uid() — sem escalonamento de org/role por auto-edição", () => {
-    expect(sql).toMatch(
-      /CREATE POLICY "profile_own" ON public\.profiles FOR ALL USING \(id = auth\.uid\(\)\) WITH CHECK \(id = auth\.uid\(\)\)/,
+    const finalSql = finalProfileAuthorizationSql();
+    expect(finalSql).toMatch(/DROP POLICY IF EXISTS "profile_own"/);
+    expect(finalSql).toMatch(
+      /CREATE POLICY "profile_own_select"[\s\S]*?FOR SELECT[\s\S]*?USING \(id = auth\.uid\(\)\)/,
+    );
+    expect(finalSql).toMatch(
+      /CREATE POLICY "profile_own_update"[\s\S]*?FOR UPDATE[\s\S]*?USING \(id = auth\.uid\(\)\)[\s\S]*?WITH CHECK \(id = auth\.uid\(\)\)/,
     );
   });
 });

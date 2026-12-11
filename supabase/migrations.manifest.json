@@ -1,7 +1,7 @@
 {
   "generatedFor": "supabase/migrations",
-  "migrationCount": 51,
-  "rollupSha256": "a6fb90e8af010f532e1d6352954a74c8fcd6a85d055b904a479632b7923ea953",
+  "migrationCount": 52,
+  "rollupSha256": "fc93ca22a7d3abdfef373b9243aaedd574a0439df2d3b2bff57953f231022b1f",
   "migrations": [
     {
       "order": 1,
@@ -308,6 +308,12 @@
       "name": "20260812120000_one_active_sector_link_per_cohort.sql",
       "sha256": "a83923a5ecf22a17eccb3c454ceebdfbb2a53f9faa43ea35da320b8850dbb6c3",
       "bytes": 1744
+    },
+    {
+      "order": 52,
+      "name": "20260824180000_harden_profile_authorization_boundary.sql",
+      "sha256": "efaecf7047a03024ad552daf579a0499cd95d004f540ac3f962734ae3d55bdac",
+      "bytes": 9329
     }
   ]
 }
