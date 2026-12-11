@@ -10,6 +10,7 @@ import {
   Tooltip as RechartsTooltip,
 } from "recharts";
 import { AppShell } from "@/app/shell/AppShell";
+import { CentralProfileCta } from "@/features/central/CentralProfileCta";
 import { usePack } from "@/engine/pack";
 import { calculateIVO } from "@/engine/index/ivo-engine";
 import { ivoCurrentCycle } from "@/mocks/ivo-mock";
@@ -49,6 +50,7 @@ function CLevelPage() {
 
   return (
     <AppShell>
+      <CentralProfileCta />
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
