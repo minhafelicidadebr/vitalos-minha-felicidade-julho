@@ -1,5 +1,7 @@
 # VitalOS no Codex Web
 
+**Atualização após a publicação.** Comece pela branch `codex/handoff-2026-12-11/workspace-360` e use o [mapa de branches publicadas e verificadas](MAPA_GITHUB_CODEX_WEB.md). A seção abaixo registra o levantamento anterior ao envio.
+
 ## Estado conferido em 11 de dezembro de 2026
 
 Repositório de destino `minhafelicidadebr/vitalos-minha-felicidade-julho`. A leitura de `git ls-remote` confirmou a referência `main` em `78ed5d5dfaa5e4f7048942de7cf3d2b8a03cfb65`. O checkout local chamado `main` está em `d4eb400` e representa outro ponto da história. Use a referência conferida no GitHub como base.

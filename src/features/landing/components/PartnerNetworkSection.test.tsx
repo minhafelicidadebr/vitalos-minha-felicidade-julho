@@ -52,13 +52,16 @@ test("a empresa combina as quatro frentes e leva diferentes ofertas à minuta", 
       .getByText(/O especialista e sua equipe dividem as tarefas/)
       .closest("dialog") as HTMLDialogElement
   ).close();
+  fireEvent.change(screen.getByRole("combobox", { name: /Como o parceiro participa em Evoluir/ }), {
+    target: { value: "Coexecução" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Montar minuta de ensaio" }));
   const draft = within(
     screen.getByRole("region", { name: "Minuta fictícia para conversar sobre o escopo" }),
   );
   expect(draft.getAllByRole("listitem")).toHaveLength(4);
   expect(draft.getByText("Redesenho de fluxos e prioridades")).toBeTruthy();
-  expect(draft.getByText(/Orientação/)).toBeTruthy();
+  expect(draft.getByText(/Coexecução/)).toBeTruthy();
 });
 
 test("uma oferta PJ com credencial exigida só entra no catálogo após aprovação e publicação", () => {
