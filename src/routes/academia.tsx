@@ -10,7 +10,9 @@ import {
   PlayCircle,
   type LucideIcon,
 } from "lucide-react";
+import { AcademyLearningCases } from "@/app/academia/Q2LearningCase";
 import { AppShell } from "@/app/shell/AppShell";
+import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
 import { usePersona } from "@/app/identity/persona-store";
 import { usePack } from "@/engine/pack";
 import {
@@ -54,6 +56,34 @@ const FORMAT_ICON: Record<string, string> = {
 const PERSONAL_STRENGTH_ROLES = new Set(["COLABORADOR", "EMBAIXADOR", "LIDER_EQUIPE"]);
 
 function AcademiaPage() {
+  const { status, org } = useRealOrgSession();
+
+  if (status === "anonymous") return <AcademiaDemo />;
+
+  return (
+    <AppShell>
+      <section className="mx-auto max-w-4xl space-y-4 px-4 py-8 sm:px-6" aria-busy={status === "loading"}>
+        <h1 className="text-2xl font-semibold">Academia do Florescimento</h1>
+        {status === "loading" ? <p role="status">Verificando sua organização…</p> : null}
+        {status === "unavailable" ? <p role="status">Não foi possível consultar sua organização agora.</p> : null}
+        {status === "unlinked" ? <p>Vincule sua conta a uma organização para consultar as orientações.</p> : null}
+        {status === "ready" && org?.orgPackId === "enterprise" ? (
+          <>
+            <p>Consulte o guia empresarial para ver como seu papel participa de cada fase.</p>
+            <Link to="/ivo-integral/guia" className="inline-flex min-h-11 items-center font-medium underline">
+              Abrir guia empresarial
+            </Link>
+          </>
+        ) : null}
+        {status === "ready" && org?.orgPackId !== "enterprise" ? (
+          <p>As trilhas institucionais deste segmento ainda não estão disponíveis aqui.</p>
+        ) : null}
+      </section>
+    </AppShell>
+  );
+}
+
+function AcademiaDemo() {
   useParticipationSync();
   const { roleId } = usePersona();
   const { index, packId, status, t, reload } = usePack();
@@ -174,6 +204,8 @@ function AcademiaPage() {
             <div><dt className="font-semibold">Participação e aprendizagem</dt><dd className="mt-1 text-muted-foreground">Marcar uma atividade registra participação; não certifica domínio, retenção ou aplicação no trabalho. A sincronização de participação depende da sessão e do serviço disponível.</dd></div>
           </dl>
         </section>
+
+        {packId === "enterprise" && <AcademyLearningCases />}
 
         <RecommendationBasis
           indexLabel={indexLabel}
