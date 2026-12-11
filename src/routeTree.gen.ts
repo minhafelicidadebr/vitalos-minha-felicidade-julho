@@ -15,6 +15,7 @@ import { Route as AcessoRouteImport } from './routes/acesso'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AtlasRouteImport } from './routes/atlas'
 import { Route as BenchmarkRouteImport } from './routes/benchmark'
+import { Route as CentralRouteImport } from './routes/central'
 import { Route as ClevelRouteImport } from './routes/clevel'
 import { Route as ColaboradorRouteImport } from './routes/colaborador'
 import { Route as CondominiosRouteImport } from './routes/condominios'
@@ -139,6 +140,11 @@ const AtlasRoute = AtlasRouteImport.update({
 const BenchmarkRoute = BenchmarkRouteImport.update({
   id: '/benchmark',
   path: '/benchmark',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CentralRoute = CentralRouteImport.update({
+  id: '/central',
+  path: '/central',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClevelRoute = ClevelRouteImport.update({
@@ -624,6 +630,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/atlas': typeof AtlasRoute
   '/benchmark': typeof BenchmarkRoute
+  '/central': typeof CentralRoute
   '/clevel': typeof ClevelRoute
   '/colaborador': typeof ColaboradorRoute
   '/condominios': typeof CondominiosRoute
@@ -727,6 +734,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/atlas': typeof AtlasRoute
   '/benchmark': typeof BenchmarkRoute
+  '/central': typeof CentralRoute
   '/clevel': typeof ClevelRoute
   '/colaborador': typeof ColaboradorRoute
   '/condominios': typeof CondominiosRoute
@@ -831,6 +839,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/atlas': typeof AtlasRoute
   '/benchmark': typeof BenchmarkRoute
+  '/central': typeof CentralRoute
   '/clevel': typeof ClevelRoute
   '/colaborador': typeof ColaboradorRoute
   '/condominios': typeof CondominiosRoute
@@ -936,6 +945,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/atlas'
     | '/benchmark'
+    | '/central'
     | '/clevel'
     | '/colaborador'
     | '/condominios'
@@ -1039,6 +1049,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/atlas'
     | '/benchmark'
+    | '/central'
     | '/clevel'
     | '/colaborador'
     | '/condominios'
@@ -1142,6 +1153,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/atlas'
     | '/benchmark'
+    | '/central'
     | '/clevel'
     | '/colaborador'
     | '/condominios'
@@ -1246,6 +1258,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AtlasRoute: typeof AtlasRoute
   BenchmarkRoute: typeof BenchmarkRoute
+  CentralRoute: typeof CentralRoute
   ClevelRoute: typeof ClevelRoute
   ColaboradorRoute: typeof ColaboradorRoute
   CondominiosRoute: typeof CondominiosRoute
@@ -1385,6 +1398,13 @@ declare module '@tanstack/react-router' {
       path: '/benchmark'
       fullPath: '/benchmark'
       preLoaderRoute: typeof BenchmarkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/central': {
+      id: '/central'
+      path: '/central'
+      fullPath: '/central'
+      preLoaderRoute: typeof CentralRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/clevel': {
@@ -2062,6 +2082,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AtlasRoute: AtlasRoute,
   BenchmarkRoute: BenchmarkRoute,
+  CentralRoute: CentralRoute,
   ClevelRoute: ClevelRoute,
   ColaboradorRoute: ColaboradorRoute,
   CondominiosRoute: CondominiosRoute,
