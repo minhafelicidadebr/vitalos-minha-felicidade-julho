@@ -14,6 +14,8 @@ import { AppShell } from "@/app/shell/AppShell";
 import { usePersona } from "@/app/identity/persona-store";
 import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
+import { Q4CuriosityPractice } from "@/components/ivo/Q4CuriosityPractice";
+import { Q4HandoverSimulation } from "@/components/ivo/Q4HandoverSimulation";
 import {
   MARINA_VIAT_RESULT,
   ORG_VIAT_RESULT,
@@ -74,7 +76,17 @@ function ViatPage() {
           <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
             {VIAT_INTRO.lead}
           </p>
+          <p className="mt-2 text-sm font-medium text-muted-foreground">
+            Demonstração com resultados fictícios.
+          </p>
         </motion.div>
+
+        {import.meta.env.DEV && (
+          <>
+            <Q4CuriosityPractice />
+            <Q4HandoverSimulation />
+          </>
+        )}
 
         {/* Tab navigation */}
         {canSeeTeam && (
@@ -482,10 +494,10 @@ function MissionPicker({
 
 // ─── Assessment demo ──────────────────────────────────────────────────────────
 
-type AssessmentStage = "items" | "processing";
+
 
 function AssessmentSection({ onComplete }: { onComplete: () => void }) {
-  const [stage, setStage] = useState<AssessmentStage>("items");
+
   const [current, setCurrent] = useState(0);
   const [responses, setResponses] = useState<Record<string, number>>({});
 
@@ -496,8 +508,8 @@ function AssessmentSection({ onComplete }: { onComplete: () => void }) {
 
   function handleNext() {
     if (current + 1 >= totalItems) {
-      setStage("processing");
-      setTimeout(() => onComplete(), 1800);
+
+      onComplete();
     } else {
       setCurrent((c) => c + 1);
     }
@@ -507,9 +519,12 @@ function AssessmentSection({ onComplete }: { onComplete: () => void }) {
     <div className="mx-auto max-w-xl space-y-6 py-4">
       {/* Disclaimer */}
       <DisclaimerBanner text={VIAT_INTRO.disclaimer} compact />
+      <p className="text-sm text-muted-foreground">
+        Suas escolhas ficam nesta tela. Ao terminar, você verá um mapa fictício.
+      </p>
 
       <AnimatePresence mode="wait">
-        {stage === "items" && item && (
+        {item && (
           <motion.div
             key={current}
             initial={{ opacity: 0, x: 16 }}
@@ -557,25 +572,11 @@ function AssessmentSection({ onComplete }: { onComplete: () => void }) {
               onClick={handleNext}
               className="w-full rounded-xl bg-foreground px-6 py-3 text-sm font-medium text-background transition-opacity hover:opacity-90"
             >
-              {current + 1 >= totalItems ? "Ver meu mapa →" : "Próxima →"}
+              {current + 1 >= totalItems ? "Ver mapa de exemplo →" : "Próxima →"}
             </button>
           </motion.div>
         )}
 
-        {stage === "processing" && (
-          <motion.div
-            key="processing"
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="flex flex-col items-center justify-center gap-4 py-20 text-center"
-          >
-            <div className="h-12 w-12 animate-spin rounded-full border-4 border-muted border-t-violet-500" />
-            <p className="text-lg font-medium text-foreground">Calculando seu mapa de forças…</p>
-            <p className="text-xs text-muted-foreground">
-              Resultado demonstrativo — em produção, as 48 perguntas completas são consideradas.
-            </p>
-          </motion.div>
-        )}
       </AnimatePresence>
     </div>
   );
