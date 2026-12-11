@@ -64,6 +64,16 @@ export const ENTERPRISE_GUIDE: GuideContent = {
       instrument: "COPSOQ II-Br",
       question: "Como a empresa prepara uma escuta adequada às condições de trabalho?",
       phase: "Mensurar · preparação",
+      notice: "A coleta oficial está bloqueada. Preparar o ciclo e enviar para revisão não abre a coleta.",
+      check: {
+        id: "q1-preparacao",
+        question: "Depois de encaminhar a preparação para revisão, a coleta já está aberta?",
+        options: [
+          { id: "sim", label: "Sim, a revisão já libera a coleta.", feedback: "A revisão ainda faz parte da preparação. A abertura depende de condições próprias." },
+          { id: "nao", label: "Não, a revisão faz parte da preparação.", feedback: "Isso mesmo. Neste exemplo, a coleta continua bloqueada." },
+        ],
+        correctOptionId: "nao",
+      },
       cyclePhase: "Mensurar",
       scene: [
         { label: "Contexto", who: "Equipe", text: "Na passagem entre o turno da manhã e o da tarde, as prioridades da Expedição chegam incompletas." },
@@ -86,7 +96,7 @@ export const ENTERPRISE_GUIDE: GuideContent = {
       },
       matrix: {
         rh: { mode: "atua", who: "Preparar o ciclo, registrar o comunicado e encaminhar a revisão técnica", receives: "O SST designado (revisão) e a equipe (comunicado)", condition: "RH com o Q1 habilitado", capability: "q1.preparacao" },
-        sst: { mode: "atua", who: "Ler a preparação e devolver a revisão técnica", receives: "O RH, que ajusta e reencaminha", condition: "Designação no ciclo, perfil SST da mesma empresa e Q1 habilitado. A área de preparação fica fechada para o SST.", capability: "q1.preparacao" },
+        sst: { mode: "atua", who: "Ler a preparação e devolver a revisão técnica", receives: "O RH, que ajusta e reencaminha", condition: "Designação no ciclo, perfil SST da mesma empresa e Q1 habilitado. A área de preparação fica fechada para o SST." },
         lideranca: { mode: "acompanha", who: "O RH prepara; você pode receber a delegação da preparação", receives: "O comunicado do ciclo", condition: "Delegação concedida pela plataforma, quando houver" },
         colaborador: { mode: "acompanha", who: "O RH prepara", receives: "O comunicado do ciclo, pelo canal escolhido pela empresa", condition: "Ver o comunicado dentro do app: a confirmar. Coleta oficial em preparação." },
         direcao: { mode: "acompanha", who: "O RH conduz e o SST revisa", receives: "O relatório (Q5)", condition: "Escopo da direção no Q1 a confirmar" },
@@ -142,6 +152,16 @@ export const ENTERPRISE_GUIDE: GuideContent = {
       instrument: "PERMA+V",
       question: "Como uma prática educativa voluntária pode ser combinada e revisada?",
       phase: "Educar → Transformar",
+      notice: "Esta é uma prática educativa voluntária. A mensuração oficial do PERMA+V continua bloqueada.",
+      check: {
+        id: "q3-revisao",
+        question: "Se a pausa não coube na rotina, o que a equipe pode decidir?",
+        options: [
+          { id: "insistir", label: "Manter a pausa igual e cobrar a participação.", feedback: "A participação é voluntária. A equipe pode adaptar a proposta à rotina ou encerrar." },
+          { id: "revisar", label: "Adaptar a prática ou encerrar a tentativa.", feedback: "Isso mesmo. A revisão serve para decidir o que faz sentido para a equipe." },
+        ],
+        correctOptionId: "revisar",
+      },
       cyclePhase: "Educar",
       scene: [
         { label: "Convite", who: "RH", text: "A prática Vitalidade 001 propõe uma pausa curta entre reuniões seguidas, voluntária." },
@@ -176,6 +196,16 @@ export const ENTERPRISE_GUIDE: GuideContent = {
       instrument: "VIA-T",
       question: "Como uma pessoa reflete sobre uma força e experimenta aplicá-la no trabalho?",
       phase: "Educar → Transformar (individual)",
+      notice: "A reflexão é individual. RH e liderança não recebem as forças nem o registro das pessoas da equipe.",
+      check: {
+        id: "q4-privacidade",
+        question: "Quem pode consultar a reflexão que uma pessoa registrou?",
+        options: [
+          { id: "pessoa", label: "A própria pessoa.", feedback: "Isso mesmo. A reflexão pertence a quem a fez." },
+          { id: "lideranca", label: "A própria pessoa e a liderança.", feedback: "A liderança pode percorrer a própria jornada. Ela não vê a reflexão da equipe." },
+        ],
+        correctOptionId: "pessoa",
+      },
       cyclePhase: "Educar",
       scene: [
         { label: "Leitura", who: "A própria pessoa", text: "Uma pessoa da Expedição lê sobre uma força de caráter." },
@@ -210,6 +240,7 @@ export const ENTERPRISE_GUIDE: GuideContent = {
       instrument: "Relatório Global",
       question: "Como a organização lê o percurso do ano e decide os próximos compromissos?",
       phase: "Evoluir",
+      notice: "O extrato abaixo usa dados sintéticos para mostrar como seria a leitura anual.",
       cyclePhase: "Evoluir",
       scene: [
         { label: "Origem", who: "RH", text: "O caso da troca de turno chega ao relatório com a origem de cada informação." },

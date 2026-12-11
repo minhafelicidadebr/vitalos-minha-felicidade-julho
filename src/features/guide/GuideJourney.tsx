@@ -14,7 +14,6 @@ import {
   Eye,
   FlaskConical,
   Inbox,
-  KeyRound,
   ListChecks,
   Map as MapIcon,
   RefreshCw,
@@ -32,6 +31,13 @@ import { allAvailabilityEntries, effectiveLevel, operationalCta, statusLabel, ty
 
 const MODE_LABEL = { atua: "Você atua", acompanha: "Você acompanha", dependencia: "Depende de decisão" } as const;
 const HANDOFF_ICON = { leitura: Eye, decisao: ClipboardCheck, acao: Users, retorno: BookOpen } as const;
+const LENS_DESIGN = {
+  Q1: { icon: ListChecks, heading: "Como preparar a escuta", border: "border-l-cyan-700 dark:border-l-cyan-400", selected: "border-cyan-700 bg-cyan-500/10 dark:border-cyan-400" },
+  Q2: { icon: UsersRound, heading: "Como a equipe colabora", border: "border-l-emerald-700 dark:border-l-emerald-400", selected: "border-emerald-700 bg-emerald-500/10 dark:border-emerald-400" },
+  Q3: { icon: RefreshCw, heading: "Como experimentar a prática", border: "border-l-amber-700 dark:border-l-amber-400", selected: "border-amber-700 bg-amber-500/10 dark:border-amber-400" },
+  Q4: { icon: Compass, heading: "Como refletir e aplicar uma força", border: "border-l-violet-700 dark:border-l-violet-400", selected: "border-violet-700 bg-violet-500/10 dark:border-violet-400" },
+  Q5: { icon: Scale, heading: "Como ler a síntese anual", border: "border-l-yellow-700 dark:border-l-yellow-400", selected: "border-yellow-700 bg-slate-500/10 dark:border-yellow-400" },
+} satisfies Record<GuideLens, { icon: typeof User; heading: string; border: string; selected: string }>;
 const PHASES: CyclePhase[] = ["Mensurar", "Educar", "Transformar", "Evoluir"];
 const IVO: { id: IvoPerspective; label: string; icon: typeof User }[] = [
   { id: "eu", label: "EU", icon: User },
@@ -300,7 +306,6 @@ export interface GuideJourneyProps {
 
 export function GuideJourney({ content, context, environment, stage, perspective, hasTaskPanel = false, onChange }: GuideJourneyProps) {
   const lens = content.lenses.find((l) => l.lens === stage) ?? content.lenses[1]!;
-  const cell = lens.matrix[perspective];
   const perspLabel = content.perspectives.find((p) => p.id === perspective)?.label ?? perspective;
   const voiceRef = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
@@ -314,10 +319,6 @@ export function GuideJourney({ content, context, environment, stage, perspective
     setAnnounce(`Etapa ${lens.lens}, fase ${lens.cyclePhase}. Perspectiva: ${perspLabel}.`);
   }, [stage, perspective, lens.lens, lens.cyclePhase, perspLabel]);
 
-  const cta = operationalCta(cell.capability, context);
-  const level = cell.capability ? effectiveLevel(cell.capability, environment) : null;
-  const acts = cell.mode === "atua";
-
   return (
     <div className="space-y-5">
       <p className="sr-only" aria-live="polite">{announce}</p>
@@ -329,12 +330,12 @@ export function GuideJourney({ content, context, environment, stage, perspective
               <li key={l.lens} className="shrink-0">
                 <button
                   type="button"
-                  aria-current={l.lens === stage ? "step" : undefined}
+                  aria-label={l.title}
+                  aria-current={l.lens === lens.lens ? "step" : undefined}
                   onClick={() => onChange({ stage: l.lens })}
-                  className={`min-h-11 min-w-11 rounded-lg px-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3 ${l.lens === stage ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted/60"}`}
+                  className={`min-h-11 min-w-11 rounded-lg border px-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none sm:px-3 ${l.lens === lens.lens ? `font-bold ${LENS_DESIGN[l.lens].selected}` : "border-transparent font-medium hover:bg-muted/60"}`}
                 >
                   {l.lens}
-                  <span className="sr-only"> · {l.title}</span>
                 </button>
               </li>
             ))}
@@ -358,83 +359,20 @@ export function GuideJourney({ content, context, environment, stage, perspective
         <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{lens.instrument}</p>
         <h2 className="font-serif text-2xl text-foreground sm:text-3xl">{lens.title}</h2>
         <p className="text-sm text-muted-foreground">{lens.question}</p>
-        {lens.lens !== "Q2" ? <p className="pt-1"><StatusChip text={content.caseLabel} solid={false} /></p> : null}
       </header>
 
-      {lens.lens === "Q2" ? (
-        <Q2ProfileJourney content={content} lens={lens} perspective={perspective} perspectiveLabel={perspLabel} context={context} hasTaskPanel={hasTaskPanel} headingRef={voiceRef} />
-      ) : <>
-      <OrientationMaps content={content} lens={lens} perspectiveLabel={perspLabel} />
-
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        {/* Leitura da perspectiva (vem primeiro no celular) */}
-        <section aria-labelledby="guide-voice" className="order-1 space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5 lg:order-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusChip text={MODE_LABEL[cell.mode]} solid={acts} />
-            <span className="text-xs text-muted-foreground">Perspectiva: {perspLabel}</span>
-          </div>
-          <h3 id="guide-voice" ref={voiceRef} tabIndex={-1} className="font-serif text-xl leading-snug text-foreground focus-visible:outline-none">
-            {lens.voices[perspective] ?? cell.who}
-          </h3>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {[
-              { icon: acts ? ClipboardCheck : Users, title: acts ? "Sua tarefa" : "Quem atua", text: cell.who },
-              { icon: Inbox, title: acts ? "Quem recebe" : "O que você consulta", text: cell.receives },
-              { icon: KeyRound, title: "Condição", text: cell.condition },
-            ].map(({ icon: Icon, title, text }) => (
-              <article key={title} className="rounded-xl border border-border bg-background p-3">
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                  <Icon aria-hidden className="h-4 w-4 text-primary" /> {title}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-              </article>
-            ))}
-          </div>
-          {cell.capability ? (
-            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              Situação neste ambiente: <StatusChip text={statusLabel(level)} solid={level === "ambiente"} />
-            </p>
-          ) : null}
-          <div className="flex flex-wrap gap-3">
-            {cta ? (
-              <a href={cta.href} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                {cta.label} <ArrowRight aria-hidden className="h-4 w-4" />
-              </a>
-            ) : (
-              <a href="#guide-scene" className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                Ver como funciona nesta etapa
-              </a>
-            )}
-          </div>
-          <InlineDetail label="O que fica protegido?" icon={ShieldCheck}>
-            <ul className="space-y-1.5">
-              {lens.guardrails.map((g) => (
-                <li key={g} className="flex gap-2"><ShieldCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{g}</span></li>
-              ))}
-            </ul>
-          </InlineDetail>
-        </section>
-
-        {/* Caso e passagens */}
-        <section id="guide-scene" aria-labelledby="guide-scene-title" className="order-2 space-y-4 lg:order-1">
-            <h3 id="guide-scene-title" className="font-semibold text-foreground">Fluxo compartilhado</h3>
-            <SceneTimeline lens={lens} perspective={perspective} />
-          <FullCaseDialog content={content} />
-        </section>
-      </div>
-
-      {lens.lens === "Q5" ? <Q5Extract content={content} /> : null}
-      </>}
+      <ProfileJourney content={content} lens={lens} perspective={perspective} perspectiveLabel={perspLabel} context={context} environment={environment} hasTaskPanel={hasTaskPanel} headingRef={voiceRef} />
 
       <footer className="space-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
-        <p>{content.whatNext}</p>
+        {lens.lens === "Q2" ? <p>{content.whatNext}</p> : null}
         <p>{content.readingNotice}</p>
       </footer>
     </div>
   );
 }
 
-const Q2_TOOL_NAMES: Record<string, string> = {
+const TOOL_NAMES: Record<string, string> = {
+  "q1.preparacao": "Preparação do ciclo",
   "q2.leitura_plano": "Prioridades e ações do ciclo",
   "q2.execucao_lideranca": "Minhas ações do ciclo",
   "q2.devolutiva_coletiva": "Devolutiva da equipe",
@@ -442,48 +380,57 @@ const Q2_TOOL_NAMES: Record<string, string> = {
 const IVO_MENU_LABEL = enterprisePack.navigation.find((item) => item.id === "ivo")?.label ?? "IVO";
 const PRIMARY_LINK = "inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-function Q2ProfileJourney({ content, lens, perspective, perspectiveLabel, context, hasTaskPanel, headingRef }: {
+function ProfileJourney({ content, lens, perspective, perspectiveLabel, context, environment, hasTaskPanel, headingRef }: {
   content: GuideContent;
   lens: GuideLensContent;
   perspective: GuidePerspective;
   perspectiveLabel: string;
   context: GuideServerContext | null;
+  environment: string;
   hasTaskPanel: boolean;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
 }) {
   const cell = lens.matrix[perspective];
+  const design = LENS_DESIGN[lens.lens];
+  const Icon = design.icon;
+  const isQ2 = lens.lens === "Q2";
+  const isExample = lens.lens === "Q3" || lens.lens === "Q4" || lens.lens === "Q5";
   const session = context?.perspective === perspective ? context : null;
   const viewingOtherRole = Boolean(context && !session);
   const cta = operationalCta(cell.capability, session);
   const acts = cell.mode === "atua";
   const showPrimary = cta && !hasTaskPanel;
-  const leaderWithoutTask = Boolean(session && perspective === "lideranca" && !session.unavailable &&
+  const leaderWithoutTask = Boolean(isQ2 && session && perspective === "lideranca" && !session.unavailable &&
     session.grantedCapabilities.includes("q2.execucao_lideranca") &&
     !session.tasks.some((task) => task.lens === "Q2" && (task.status === "planejada" || task.status === "em_execucao")));
-  const tools = allAvailabilityEntries().filter((entry) => entry.lens === "Q2" && (
+  const tools = allAvailabilityEntries().filter((entry) => entry.lens === lens.lens && (
     entry.id === cell.capability || (session && session.grantedCapabilities.includes(entry.id))
   ));
+  const readUnavailable = session?.unavailable === "modules" || (isQ2 && session?.unavailable === "q2");
+  const moduleDisabled = session && !isExample && !session.availableLenses.includes(lens.lens);
 
   return (
     <div className="space-y-5">
-      <section aria-labelledby="guide-voice" className="space-y-4 rounded-2xl border border-primary/25 bg-card p-4 sm:p-6">
+      <section aria-labelledby="guide-voice" className={`space-y-4 rounded-2xl border border-l-4 border-border bg-card p-4 sm:p-6 ${design.border}`}>
         <div className="flex flex-wrap items-center gap-2">
           <StatusChip text={MODE_LABEL[cell.mode]} solid={acts} />
+          {isExample ? <StatusChip text="Exemplo da jornada" solid={false} /> : null}
           <span className="text-sm text-muted-foreground">{viewingOtherRole ? "Consultando a perspectiva de" : "Papel consultado:"} <strong className="text-foreground">{perspectiveLabel}</strong></span>
         </div>
         <h3 id="guide-voice" ref={headingRef} tabIndex={-1} className="scroll-mt-32 font-serif text-xl leading-snug text-foreground focus-visible:outline-none sm:text-2xl">
           {lens.voices[perspective] ?? cell.who}
         </h3>
         {viewingOtherRole ? <p className="text-sm text-muted-foreground">Sua sessão continua como {context?.roleLabel}. Aqui você consulta como esse outro perfil participa.</p> : null}
-        {session?.unavailable ? (
+        {readUnavailable ? (
           <p role="status" className="rounded-lg border border-border bg-muted/30 p-3 text-sm text-foreground">
             {session.unavailable === "modules" ? "Não foi possível conferir os módulos da organização agora." : "Parte das informações do Q2 não pôde ser consultada agora."} Recarregue a página para tentar novamente.
           </p>
-        ) : session && !session.availableLenses.includes("Q2") ? (
-          <p className="rounded-lg border border-border bg-muted/30 p-3 text-sm text-foreground">O Q2 não está habilitado nesta organização. Você pode consultar o exemplo abaixo.</p>
+        ) : moduleDisabled ? (
+          <p className="rounded-lg border border-border bg-muted/30 p-3 text-sm text-foreground">O {lens.lens} não está habilitado nesta organização. Você pode consultar o exemplo abaixo.</p>
         ) : leaderWithoutTask ? (
           <p className="text-sm text-muted-foreground">Você não tem uma ação do Q2 para executar neste momento.</p>
         ) : null}
+        {lens.notice ? <p className="rounded-lg bg-muted/50 p-3 text-sm font-medium text-foreground">{lens.notice}</p> : null}
         <dl className="grid gap-3 sm:grid-cols-2">
           <div className="min-w-0 rounded-xl bg-muted/30 p-3 sm:p-4">
             <dt className="flex items-center gap-2 text-sm font-semibold text-foreground"><ClipboardCheck aria-hidden className="h-4 w-4 shrink-0 text-primary" />{acts ? "Sua parte" : "Quem atua"}</dt>
@@ -494,49 +441,70 @@ function Q2ProfileJourney({ content, lens, perspective, perspectiveLabel, contex
             <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{cell.receives}</dd>
           </div>
         </dl>
-        {showPrimary ? <a href={cta.href} className={PRIMARY_LINK}>{leaderWithoutTask ? "Consultar minhas ações" : cta.label}<ArrowRight aria-hidden className="h-4 w-4 shrink-0" /></a> : null}
+        <p className="text-sm text-muted-foreground">{cell.condition}</p>
+        {showPrimary ? <a href={cta.href} className={PRIMARY_LINK}>{leaderWithoutTask ? "Consultar minhas ações" : cta.label}<ArrowRight aria-hidden className="h-4 w-4 shrink-0" /></a> : !hasTaskPanel ? (
+          <a href="#guide-flow" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none">
+            Ver o percurso desta etapa <ArrowRight aria-hidden className="h-4 w-4 shrink-0" />
+          </a>
+        ) : null}
       </section>
 
-      <div className="rounded-2xl border border-border bg-card px-4 py-2 sm:px-5">
+      {tools.length > 0 ? <div className="rounded-2xl border border-border bg-card px-4 py-2 sm:px-5">
         <InlineDetail label={viewingOtherRole ? `Ferramentas da perspectiva: ${perspectiveLabel}` : context ? "Ferramentas do meu perfil" : "Ferramentas deste perfil"} icon={Compass}>
-          {tools.length ? <>
-            <p className="font-medium">{enterprisePack.navGroups.medir} <span aria-hidden>›</span> {IVO_MENU_LABEL} <span aria-hidden>›</span> Visão IVO</p>
-            <p className="mt-1 text-xs text-muted-foreground">As ferramentas do Q2 ficam na Visão IVO.</p>
+            {!isExample && tools.some((tool) => operationalCta(tool.id, session)) ? <p className="font-medium">{enterprisePack.navGroups.medir} <span aria-hidden>›</span> {IVO_MENU_LABEL} <span aria-hidden>›</span> Visão IVO</p> : null}
             <ul className="mt-2 divide-y divide-border">
               {tools.map((tool) => {
                 const link = operationalCta(tool.id, session);
                 const isPrimary = tool.id === cell.capability && (hasTaskPanel || showPrimary);
                 return <li key={tool.id} className="py-3">
-                  <p className="font-semibold text-foreground">{Q2_TOOL_NAMES[tool.id] ?? tool.capability}</p>
-                  <p className="mt-0.5 text-muted-foreground">{tool.capability}.</p>
+                  <p className="font-semibold text-foreground">{TOOL_NAMES[tool.id] ?? tool.capability}</p>
+                  {TOOL_NAMES[tool.id] ? <p className="mt-0.5 text-muted-foreground">{tool.capability}.</p> : null}
+                  {!link && !readUnavailable ? <p className="mt-1 text-xs text-muted-foreground">{isExample ? "Exemplo da jornada" : effectiveLevel(tool.id, environment) === "ambiente" ? "Atalho sujeito ao acesso do perfil" : "Em preparação neste ambiente"}</p> : null}
                   {link && !isPrimary ? <a href={link.href} className="inline-flex min-h-11 items-center gap-2 font-medium text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{link.label}<ArrowRight aria-hidden className="h-4 w-4 shrink-0" /></a> : null}
                   {isPrimary && link ? <p className="mt-1 text-xs text-muted-foreground">Atalho na ação em destaque acima.</p> : null}
-                  {!link && session ? <p className="mt-1 text-xs text-muted-foreground">Sem atalho disponível para esta sessão.</p> : null}
                 </li>;
               })}
             </ul>
-          </> : <p>O guia ainda não apresenta uma ferramenta do Q2 para este papel.</p>}
-          <p className="border-t border-border pt-2 text-xs text-muted-foreground">{cell.condition}</p>
         </InlineDetail>
-      </div>
+      </div> : null}
 
-      <Handoffs content={content} perspective={perspective} />
+      {isQ2 ? <Handoffs content={content} perspective={perspective} /> : (
+        <section id="guide-flow" aria-labelledby="guide-flow-title" tabIndex={-1} className="scroll-mt-32 rounded-2xl border border-border bg-card p-4 sm:p-5 focus-visible:ring-2 focus-visible:ring-ring">
+          <h3 id="guide-flow-title" className="flex items-center gap-2 font-semibold text-foreground"><Icon aria-hidden className="h-5 w-5 shrink-0 text-primary" />{design.heading}</h3>
+          <ol className={`mt-3 grid gap-2 sm:grid-cols-2 ${lens.scene.length === 3 ? "lg:grid-cols-3" : lens.scene.length === 4 ? "lg:grid-cols-4" : ""}`}>
+            {lens.scene.map((step, index) => (
+              <li key={step.label} className={`min-w-0 rounded-xl border border-l-4 border-border bg-background p-3 ${design.border}`}>
+                <p className="text-sm font-semibold text-foreground">{index + 1}. {step.label}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{step.who}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {lens.lens === "Q5" ? <Q5Extract content={content} /> : null}
 
       <div id="guide-scene" className="scroll-mt-28 space-y-1 rounded-2xl border border-border bg-card px-4 py-2 sm:px-5">
         <InlineDetail label="Ver um exemplo" icon={BookOpen}>
           <p className="text-xs font-medium text-muted-foreground">{content.caseLabel}</p>
-          <p className="my-3 leading-relaxed">{content.resolvedExample}</p>
-          <p className="mb-3 rounded-lg bg-muted/60 p-3 font-medium">A execução foi registrada. A melhora ainda não foi avaliada.</p>
-          {content.checks[0] ? <GuideCheckCard check={content.checks[0]} title="Confira seu entendimento" /> : null}
-          <InlineDetail label="Ver as etapas deste caso" icon={ListChecks}>
+          {isQ2 ? <>
+            <p className="my-3 leading-relaxed">{content.resolvedExample}</p>
+            <p className="mb-3 rounded-lg bg-muted/60 p-3 font-medium">A execução foi registrada. A melhora ainda não foi avaliada.</p>
+            {content.checks[0] ? <GuideCheckCard check={content.checks[0]} title="Confira seu entendimento" /> : null}
+            <InlineDetail label="Ver as etapas deste caso" icon={ListChecks}>
+              <SceneTimeline lens={lens} perspective={perspective} />
+            </InlineDetail>
+          </> : <div className="my-3 space-y-3">
             <SceneTimeline lens={lens} perspective={perspective} />
-          </InlineDetail>
+            {lens.check ? <GuideCheckCard key={lens.check.id} check={lens.check} title="Confira seu entendimento" /> : null}
+            {lens.lens === "Q5" && content.checks[1] ? <GuideCheckCard check={content.checks[1]} title="Confira seu entendimento" /> : null}
+          </div>}
           <FullCaseDialog content={content} />
         </InlineDetail>
         <InlineDetail label="O que fica protegido?" icon={ShieldCheck}>
           <ul className="list-disc space-y-1 pl-5">{lens.guardrails.map((rule) => <li key={rule}>{rule}</li>)}</ul>
         </InlineDetail>
-        <InlineDetail label="Onde o Q2 se encaixa" icon={MapIcon}>
+        <InlineDetail label={`Onde o ${lens.lens} se encaixa`} icon={MapIcon}>
           <OrientationMaps content={content} lens={lens} perspectiveLabel={perspectiveLabel} />
         </InlineDetail>
       </div>
@@ -546,7 +514,7 @@ function Q2ProfileJourney({ content, lens, perspective, perspectiveLabel, contex
 
 function Handoffs({ content, perspective }: { content: GuideContent; perspective: GuidePerspective }) {
   return (
-    <section aria-labelledby="handoffs-title" className="rounded-2xl border border-border bg-card p-3 sm:p-4">
+    <section id="guide-flow" aria-labelledby="handoffs-title" tabIndex={-1} className="scroll-mt-32 rounded-2xl border border-border bg-card p-3 focus-visible:ring-2 focus-visible:ring-ring sm:p-4">
       <h3 id="handoffs-title" className="font-semibold text-foreground">Como a equipe colabora</h3>
       <ol className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {content.handoffs.map((h, i) => {
@@ -570,8 +538,8 @@ function Handoffs({ content, perspective }: { content: GuideContent; perspective
 
 function Q5Extract({ content }: { content: GuideContent }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <section aria-labelledby="q5-extract" className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+        <p className="mb-2"><StatusChip text="Dados sintéticos" solid={false} /></p>
         <h3 id="q5-extract" className="font-semibold text-foreground">Extrato do relatório · o caso da troca de turno</h3>
         <p className="mt-1 text-xs text-muted-foreground">Quatro tipos de informação, cada um com sua origem. Um não substitui o outro.</p>
         <ul aria-hidden className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -600,7 +568,5 @@ function Q5Extract({ content }: { content: GuideContent }) {
         </div>
         <p className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground"><ShieldCheck aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />{content.q5Extract.note}</p>
       </section>
-      <GuideCheckCard check={content.checks[1]!} title="Checagem" />
-    </div>
   );
 }

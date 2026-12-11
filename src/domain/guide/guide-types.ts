@@ -36,6 +36,9 @@ export interface GuideLensContent {
   instrument: string;
   question: string;
   phase: string;
+  /** Condição que o leitor precisa entender antes de agir. */
+  notice?: string;
+  check?: GuideCheck;
   /** Fase do ciclo em que o caso está nesta lente (mapa 2). */
   cyclePhase: CyclePhase;
   /** Passos do caso fictício nesta lente, com quem atua. */
