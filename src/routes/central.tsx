@@ -4,6 +4,7 @@ import { AppShell } from "@/app/shell/AppShell";
 import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
 import { currentIvoAccessToken } from "@/components/ivo/ivo-session";
 import { CentralView, type CentralViewState } from "@/features/central/CentralView";
+import { NextStepCard } from "@/features/central/NextStepCard";
 import { loadCentralFn } from "@/lib/api/central.functions";
 import { isCentralRole } from "@/lib/central/central-access";
 
@@ -38,7 +39,7 @@ function CentralPage() {
 
   return (
     <AppShell>
-      <CentralView state={state} onRetry={() => void load()} />
+      <CentralView state={state} onRetry={() => void load()} nextStep={(data) => <NextStepCard context={data.context} />} />
     </AppShell>
   );
 }
