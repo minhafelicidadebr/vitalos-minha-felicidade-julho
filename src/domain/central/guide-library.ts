@@ -14,9 +14,11 @@ export interface GuideLibraryEntry {
   /** Data da versão, AAAA-MM-DD. */
   data?: string;
   paginas?: number;
-  /** Caminho do PDF versionado no repositório, quando houver. */
+  /** Caminho público do PDF (`/guias/<id>.pdf`, servido de public/guias/). */
   arquivo?: string;
-  /** SHA-256 do arquivo; só existe junto com `arquivo`. */
+  /** O PDF ainda não foi copiado para public/guias/: nenhum botão de download aparece. */
+  pendente_arquivo?: boolean;
+  /** SHA-256 do arquivo; obrigatório quando há `arquivo` sem pendência. */
   sha256?: string;
   /** Rota do guia web, quando o guia é uma página do app. */
   rota?: string;
@@ -43,6 +45,12 @@ export function filterLibrary(
   return entries.filter(
     (e) => (!filter.etapa || e.etapas.includes(filter.etapa)) && (!filter.perfil || e.perfis.includes(filter.perfil)),
   );
+}
+
+/** Link de download do PDF, só para guia disponível com arquivo presente (sem pendência). */
+export function guideDownloadHref(entry: GuideLibraryEntry): string | null {
+  if (entry.estado !== "disponivel" || !entry.arquivo || entry.pendente_arquivo) return null;
+  return entry.arquivo;
 }
 
 /** "10/12/2026" a partir de "2026-12-10"; sem data, null. */

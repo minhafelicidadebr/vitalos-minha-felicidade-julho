@@ -1,8 +1,20 @@
 // Mapa do ciclo: cinco estações em lista ordenada (vertical no celular, em linha no desktop).
 import type { CentralStation } from "@/lib/central/central-stations";
+import type { GuideLibraryEntry } from "@/domain/central/guide-library";
+import type { GuidePerspective } from "@/domain/guide/guide-types";
 import { CentralSealBadge } from "./CentralSealBadge";
+import { CentralStageGuides } from "./CentralStageGuides";
 
-export function CentralCycleMap({ stations }: { stations: CentralStation[] }) {
+export function CentralCycleMap({
+  stations,
+  perfil,
+  entries,
+}: {
+  stations: CentralStation[];
+  /** Perfil de quem lê: define os guias de cada etapa. */
+  perfil: GuidePerspective;
+  entries?: readonly GuideLibraryEntry[];
+}) {
   return (
     <section aria-labelledby="central-map-title" className="space-y-3">
       <h2 id="central-map-title" className="font-serif text-xl">Mapa do ciclo</h2>
@@ -35,6 +47,7 @@ export function CentralCycleMap({ stations }: { stations: CentralStation[] }) {
                 <CentralSealBadge seal={s.extra.seal} />
               </p>
             ) : null}
+            <CentralStageGuides lens={s.lens} perfil={perfil} entries={entries} />
           </li>
         ))}
       </ol>

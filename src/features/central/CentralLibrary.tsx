@@ -1,7 +1,8 @@
 // Biblioteca de guias do perfil de quem lê, filtrável por etapa. Lista (não tabela) para caber em 320 px.
 import { useId, useState } from "react";
-import { filterLibrary, formatLibraryDate, libraryEntries, type GuideLibraryEntry } from "@/domain/central/guide-library";
+import { filterLibrary, formatLibraryDate, guideDownloadHref, libraryEntries, type GuideLibraryEntry } from "@/domain/central/guide-library";
 import type { GuideLens, GuidePerspective } from "@/domain/guide/guide-types";
+import { DownloadLink } from "./CentralStageGuides";
 
 const LENSES: GuideLens[] = ["Q1", "Q2", "Q3", "Q4", "Q5"];
 const FIELD = "min-h-11 w-full rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -51,11 +52,12 @@ export function CentralLibrary({
                   <span className="inline-flex items-center rounded-full border border-accent/60 bg-accent/15 px-2.5 py-0.5 font-semibold">Em produção</span>
                 </p>
               )}
+              <DownloadLink entry={g} />
               {g.rota ? (
                 <a href={g.rota} className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   Abrir o guia web<span className="sr-only">: {g.titulo}</span>
                 </a>
-              ) : g.estado === "disponivel" ? (
+              ) : g.estado === "disponivel" && !guideDownloadHref(g) ? (
                 <p className="text-xs text-muted-foreground">O PDF ainda não está publicado na Central.</p>
               ) : null}
             </li>

@@ -61,7 +61,7 @@ describe("CentralView", () => {
   test("pronto: mapa com cinco estações, selos do registro, coleta do Q1 separada e etapa ativa marcada", () => {
     render(<CentralView state={{ kind: "ready", data: ready() }} nextStep={() => <p>cartão</p>} />);
     expect(screen.getByText("cartão")).toBeDefined();
-    const items = within(screen.getByRole("list", { name: "Etapas Q1 a Q5" })).getAllByRole("listitem");
+    const items = (Array.from(screen.getByRole("list", { name: "Etapas Q1 a Q5" }).children) as HTMLElement[]);
     expect(items.length).toBe(5);
     expect(items[0]!.getAttribute("aria-current")).toBe("step");
     expect(items[0]!.textContent).toContain("Coleta oficial do COPSOQ II-Br");
@@ -70,21 +70,24 @@ describe("CentralView", () => {
     expect(items[2]!.textContent).toContain("Exemplo educativo");
   });
 
+  const J = "Guia da Jornada Empresarial (web, Q1 a Q5)";
+  const M = "Guia-mestre: jornada entre perfis";
   const EXPECTED: Record<string, string[]> = {
-    rh: ["Guia do RH: convidar sua equipe", "Guia da Jornada Empresarial (web, Q1 a Q5)"],
-    lideranca: ["Guia da Liderança", "Guia da Jornada Empresarial (web, Q1 a Q5)"],
-    sst: ["Guia do Profissional SST", "Guia da Jornada Empresarial (web, Q1 a Q5)"],
-    direcao: ["Guia da Jornada Empresarial (web, Q1 a Q5)", "Guia da Direção"],
-    colaborador: ["Guia da Jornada Empresarial (web, Q1 a Q5)", "Guia do Colaborador"],
-    plataforma: [],
+    rh: ["Guia do RH Admin: conduzir o ciclo", "Guia do RH: convidar sua equipe", "Guia do CHRO", M, J],
+    lideranca: ["Guia da Liderança", M, J],
+    sst: ["Guia do Profissional SST", M, J],
+    direcao: ["Guia do C-Level", M, J],
+    colaborador: ["Guia do Colaborador", "Guia do Membro da CIPA", "Guia do Embaixador", M, J],
+    plataforma: ["Guia dos papéis especiais", M],
   };
+
   for (const [p, titles] of Object.entries(EXPECTED)) {
     test(`perfil ${p}: só os próprios guias e a própria voz em cada estação`, () => {
       const perspective = p as GuidePerspective;
       render(<CentralView state={{ kind: "ready", data: ready({ perspective }) }} />);
       expect(guideTitles()).toEqual(titles);
       expect(screen.queryByLabelText("Perfil")).toBeNull();
-      const items = within(screen.getByRole("list", { name: "Etapas Q1 a Q5" })).getAllByRole("listitem");
+      const items = (Array.from(screen.getByRole("list", { name: "Etapas Q1 a Q5" }).children) as HTMLElement[]);
       ENTERPRISE_GUIDE.lenses.forEach((l, i) => {
         const own = l.voices[perspective];
         if (own) expect(items[i]!.textContent).toContain(own);
@@ -97,8 +100,8 @@ describe("CentralView", () => {
   test("biblioteca: filtro por etapa dentro do perfil, com contagem anunciada", () => {
     render(<CentralView state={{ kind: "ready", data: ready() }} />);
     fireEvent.change(screen.getByLabelText("Etapa"), { target: { value: "Q5" } });
-    expect(guideTitles()).toEqual(["Guia da Jornada Empresarial (web, Q1 a Q5)"]);
-    expect(screen.getByText("1 guia com esse filtro.").getAttribute("aria-live")).toBe("polite");
+    expect(guideTitles()).toEqual(["Guia do RH Admin: conduzir o ciclo", "Guia do CHRO", "Guia-mestre: jornada entre perfis", "Guia da Jornada Empresarial (web, Q1 a Q5)"]);
+    expect(screen.getByText("4 guias com esse filtro.").getAttribute("aria-live")).toBe("polite");
   });
 
   test("leitura parcial do servidor: aviso de que a ausência não está confirmada", () => {
@@ -106,8 +109,9 @@ describe("CentralView", () => {
     expect(screen.getByText(/não confirma ausência/)).toBeDefined();
   });
 
-  test("guia web abre pela rota", () => {
+  test("guia web abre pela rota; com PDFs ainda pendentes, nenhum 'Baixar PDF' aparece", () => {
     render(<CentralView state={{ kind: "ready", data: ready() }} />);
     expect(screen.getByRole("link", { name: /Abrir o guia web/ }).getAttribute("href")).toBe("/guia-empresarial");
+    expect(screen.queryAllByRole("link", { name: /Baixar PDF/ })).toEqual([]);
   });
 });

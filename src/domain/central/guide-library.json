@@ -1,60 +1,244 @@
 {
-  "version": "2026-12-11",
-  "note": "Manifesto da biblioteca da Central de Implementação. Descreve os guias por perfil e as etapas a que se ligam; não guarda os PDFs. 'arquivo' e 'sha256' só existem quando o PDF versionado estiver no repositório.",
+  "version": "2026-12-11.2",
+  "note": "Manifesto da biblioteca da Central de Implementação. Descreve os guias por perfil e as etapas a que se ligam; não guarda os PDFs. 'arquivo' é o caminho público em public/guias/; com 'pendente_arquivo: true' o PDF ainda não foi copiado e nenhum botão de download aparece. Sem pendência, 'sha256' é obrigatório e conferido.",
   "entries": [
     {
-      "id": "guia-rh",
+      "id": "rh",
+      "titulo": "Guia do RH Admin: conduzir o ciclo",
+      "perfis": [
+        "rh"
+      ],
+      "etapas": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
+      "versao": "1.0",
+      "data": "2026-12-11",
+      "paginas": 9,
+      "arquivo": "/guias/rh.pdf",
+      "pendente_arquivo": true,
+      "estado": "disponivel"
+    },
+    {
+      "id": "rh-convites",
       "titulo": "Guia do RH: convidar sua equipe",
-      "perfis": ["rh"],
-      "etapas": ["Q1", "Q2"],
+      "perfis": [
+        "rh"
+      ],
+      "etapas": [
+        "Q1",
+        "Q2"
+      ],
       "versao": "1.0",
       "data": "2026-12-10",
       "paginas": 11,
+      "arquivo": "/guias/rh-convites.pdf",
+      "pendente_arquivo": true,
       "estado": "disponivel"
     },
     {
-      "id": "guia-lideranca",
+      "id": "lid",
       "titulo": "Guia da Liderança",
-      "perfis": ["lideranca"],
-      "etapas": ["Q2", "Q3"],
+      "perfis": [
+        "lideranca"
+      ],
+      "etapas": [
+        "Q2",
+        "Q3"
+      ],
       "versao": "1.0",
       "data": "2026-12-11",
-      "paginas": 10,
+      "paginas": 9,
+      "arquivo": "/guias/lid.pdf",
+      "pendente_arquivo": true,
       "estado": "disponivel"
     },
     {
-      "id": "guia-sst",
+      "id": "sst",
       "titulo": "Guia do Profissional SST",
-      "perfis": ["sst"],
-      "etapas": ["Q1", "Q2"],
+      "perfis": [
+        "sst"
+      ],
+      "etapas": [
+        "Q1",
+        "Q2"
+      ],
       "versao": "1.0",
       "data": "2026-12-11",
-      "paginas": 10,
+      "paginas": 9,
+      "arquivo": "/guias/sst.pdf",
+      "pendente_arquivo": true,
+      "estado": "disponivel"
+    },
+    {
+      "id": "colaborador",
+      "titulo": "Guia do Colaborador",
+      "perfis": [
+        "colaborador"
+      ],
+      "etapas": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
+      "versao": "1.0",
+      "data": "2026-12-11",
+      "paginas": 8,
+      "arquivo": "/guias/colaborador.pdf",
+      "pendente_arquivo": true,
+      "estado": "disponivel"
+    },
+    {
+      "id": "cipa",
+      "titulo": "Guia do Membro da CIPA",
+      "perfis": [
+        "colaborador"
+      ],
+      "etapas": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
+      "versao": "1.0",
+      "data": "2026-12-11",
+      "paginas": 6,
+      "arquivo": "/guias/cipa.pdf",
+      "pendente_arquivo": true,
+      "estado": "disponivel"
+    },
+    {
+      "id": "embaixador",
+      "titulo": "Guia do Embaixador",
+      "perfis": [
+        "colaborador"
+      ],
+      "etapas": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
+      "versao": "1.0",
+      "data": "2026-12-11",
+      "paginas": 6,
+      "arquivo": "/guias/embaixador.pdf",
+      "pendente_arquivo": true,
+      "estado": "disponivel"
+    },
+    {
+      "id": "chro",
+      "titulo": "Guia do CHRO",
+      "perfis": [
+        "rh"
+      ],
+      "etapas": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
+      "versao": "1.0",
+      "data": "2026-12-11",
+      "paginas": 4,
+      "arquivo": "/guias/chro.pdf",
+      "pendente_arquivo": true,
+      "estado": "disponivel"
+    },
+    {
+      "id": "c-level",
+      "titulo": "Guia do C-Level",
+      "perfis": [
+        "direcao"
+      ],
+      "etapas": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
+      "versao": "1.0",
+      "data": "2026-12-11",
+      "paginas": 4,
+      "arquivo": "/guias/c-level.pdf",
+      "pendente_arquivo": true,
+      "estado": "disponivel"
+    },
+    {
+      "id": "papeis-especiais",
+      "titulo": "Guia dos papéis especiais",
+      "perfis": [
+        "plataforma"
+      ],
+      "etapas": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
+      "versao": "1.0",
+      "data": "2026-12-11",
+      "paginas": 4,
+      "arquivo": "/guias/papeis-especiais.pdf",
+      "pendente_arquivo": true,
+      "estado": "disponivel"
+    },
+    {
+      "id": "guia-mestre",
+      "titulo": "Guia-mestre: jornada entre perfis",
+      "perfis": [
+        "colaborador",
+        "lideranca",
+        "rh",
+        "sst",
+        "direcao",
+        "plataforma"
+      ],
+      "etapas": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
+      "versao": "1.0",
+      "data": "2026-12-11",
+      "paginas": 5,
+      "arquivo": "/guias/guia-mestre.pdf",
+      "pendente_arquivo": true,
       "estado": "disponivel"
     },
     {
       "id": "guia-jornada",
       "titulo": "Guia da Jornada Empresarial (web, Q1 a Q5)",
-      "perfis": ["rh", "lideranca", "sst", "direcao", "colaborador"],
-      "etapas": ["Q1", "Q2", "Q3", "Q4", "Q5"],
+      "perfis": [
+        "rh",
+        "lideranca",
+        "sst",
+        "direcao",
+        "colaborador"
+      ],
+      "etapas": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5"
+      ],
       "versao": "2.1.0",
       "data": "2026-11-20",
       "rota": "/guia-empresarial",
       "estado": "disponivel"
-    },
-    {
-      "id": "guia-direcao",
-      "titulo": "Guia da Direção",
-      "perfis": ["direcao"],
-      "etapas": ["Q5"],
-      "estado": "em_producao"
-    },
-    {
-      "id": "guia-colaborador",
-      "titulo": "Guia do Colaborador",
-      "perfis": ["colaborador"],
-      "etapas": ["Q2", "Q3", "Q4"],
-      "estado": "em_producao"
     }
   ]
 }

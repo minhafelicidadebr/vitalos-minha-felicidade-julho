@@ -69,7 +69,7 @@ export function CentralView({
       {ready ? (
         <>
           {nextStep ? nextStep(ready) : null}
-          <CentralCycleMap stations={stations} />
+          <CentralCycleMap stations={stations} perfil={ready.context.perspective} />
           <CentralLibrary key={ready.context.perspective} perspectives={ready.perspectives} perfil={ready.context.perspective} />
           <p className="text-xs text-muted-foreground">
             Selos: “Disponível” quando o fluxo foi verificado neste ambiente; “Em liberação” quando existe no plano ou no código e ainda não foi liberado aqui; “Exemplo educativo” quando é só conteúdo de estudo.
