@@ -14,8 +14,10 @@ export function studyHref(lens: GuideLens, ctx: Pick<GuideServerContext, "perspe
   return `/ivo-integral/guia?etapa=${lens}${ctx ? `&perfil=${ctx.perspective}` : ""}`;
 }
 
-export function NextStepCard({ context }: { context: GuideServerContext | null }) {
+export function NextStepCard({ context, demo = false }: { context: GuideServerContext | null; demo?: boolean }) {
   const entry = resolveGuideEntry(context);
+  // Na demonstração nunca há CTA operacional: só "Estudar este passo".
+  const ctaFor = (capability: string | undefined) => (demo ? null : operationalCta(capability, context));
 
   let kicker: string;
   let title: string;
@@ -25,14 +27,14 @@ export function NextStepCard({ context }: { context: GuideServerContext | null }
   let options: { label: string; href: string }[] = [];
 
   if (entry.kind === "task") {
-    const cta = operationalCta(entry.task.capability, context);
+    const cta = ctaFor(entry.task.capability);
     kicker = `Próximo passo · ${entry.task.lens}`;
     title = entry.task.title;
     text = `Quem recebe a entrega: ${entry.task.recipient}.`;
     primary = cta ?? { label: "Estudar este passo", href: studyHref(entry.task.lens, context) };
-    if (!cta) note = "Neste ambiente o fluxo ainda está em liberação: por enquanto, estude o passo no guia.";
+    if (!cta) note = demo ? "Demonstração: o botão leva ao estudo do passo, nunca à tela operacional." : "Neste ambiente o fluxo ainda está em liberação: por enquanto, estude o passo no guia.";
   } else if (entry.kind === "stage") {
-    const cta = operationalCta(STATION_CAPABILITY[entry.lens], context);
+    const cta = ctaFor(STATION_CAPABILITY[entry.lens]);
     kicker = `Etapa ativa · ${entry.lens}`;
     title = "Nada pendente para você agora";
     text = `Você não tem tarefa em aberto no ciclo. A etapa ativa da organização é o ${entry.lens}.`;
