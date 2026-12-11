@@ -655,3 +655,196 @@ não é defensável afirmar ao RH que a proteção temporal e a supressão difer
 estão fechadas na experiência, nem entregar a "Comparação entre setores" como
 se ela respeitasse o mesmo limiar que o banco. Isso exige onda própria, com
 autorização própria, porque muda código funcional.
+
+---
+
+## 11 · Atualização de consolidação · 2026-09-22 · somente leitura remota (parcial)
+
+> Adendo ao documento acima, que permanece inalterado como registro histórico
+> do SHA `01de8361b7c6fe9697943ba257d903de31ed9da4`. Esta seção consolida o
+> estado depois da integração dos PRs #49 e #50 (D9 — identidade organizacional
+> do usuário sintético habilitando o publicador canônico em HML). Nenhuma
+> escrita remota foi executada nesta rodada.
+
+### 11.1 Código e CI (reutilizado, não repetido)
+
+`main`/`origin/main` está no merge commit `f366fd8e1456f23e7cf2d0931d9e12e40a6de018`
+(PR #50, pai direto de `eb093bc9719661495cc59afe0ea7bba9171584f4` — a
+implementação D9). `git diff` entre `eb093bc` e `f366fd8` é vazio: o merge não
+introduziu nenhuma mudança de árvore além de unir o histórico. CI do PR #50 já
+aprovado (3.815 testes, incluindo 455 do FIB-T e 13 de autorização HML) — não
+re-executado por ausência de diferença em arquivo relevante.
+
+O código de publicação protegida está pronto: o ramo `hml_access` em
+`fibt-manager-access.server.ts` valida sessão Supabase opcional via
+`requireAdmin`, libera `publisherAccessToken` apenas quando
+`membership.orgId === wave.orgId`, e falha (token ausente, recusado, de outra
+organização, ou exceção da própria validação) mantém o painel somente-leitura
+sem chamar a RPC. Publicação segue exclusivamente por
+`advanceCohortPublication` → RPC `aggregate_cohort_responses`; `service_role`
+nunca publica.
+
+### 11.2 Migrations remotas — NÃO VERIFICADO (bloqueio de ferramenta local, não de dado)
+
+Tentativas nesta sessão, todas read-only:
+
+- `SELECT` em `supabase_migrations.schema_migrations` → `42P01` (relação
+  inexistente). **Isso não prova ausência das migrations** — só que o histórico
+  não vive na tabela padrão desta forma, ou que a sessão usada não a alcança.
+- `GET /v1/projects/xttjkpzhxtjfwxjsxuab/database/migrations` via CLI
+  autenticada (perfil nomeado `vitalos-hml`, login por navegador concluído) →
+  bloqueado: `projects list --profile vitalos-hml` e
+  `projects api-keys --profile vitalos-hml` falharam com
+  `failed to read profile: Unsupported Config Type ""`. Nenhum arquivo de
+  credencial foi persistido em `~/.supabase` para nenhum perfil (só
+  `telemetry.json`/`traces`) — falha de persistência da CLI nesta máquina, não
+  falha de permissão de conta.
+
+Estado local (não é evidência remota, é o que já existe no repositório):
+migrations `20260909220000`, `20260909221000`, `20260909222000` existem no
+diretório `supabase/migrations/`, na ordem correta, com hashes SHA-256 já
+calculados em rodada anterior. **`MIGRATION_STATE=UNVERIFIED`** — trilha
+encerrada nesta rodada; nenhuma tentativa de reparo, reaplicação ou criação de
+tabela foi feita.
+
+### 11.3 Worker HML — servindo código anterior ao PR #50
+
+Versão ativa confirmada (leitura única, sem deploy): `d8761856-8d21-4eaa-ac5c-b5dff2c9dcba`,
+publicada em `2026-08-13T01:09:24Z`. Não há deployment posterior no histórico
+do Worker. **O Worker HML não serve o código pós-PR #50** — build e deploy
+controlado permanecem pendentes, fora do escopo de leitura desta rodada.
+
+### 11.4 Estado local do git
+
+`HEAD` local (`eb093bc`, branch `fix/fibt-hml-synthetic-admin-publication`) é
+ancestral direto de `origin/main` (`f366fd8`), árvore idêntica. Nenhum push,
+commit, PR ou merge foi feito nesta rodada. Um arquivo não rastreado
+(`supabase/.temp/`) existe na worktree — gerado pela CLI local, não commitado,
+não alterado.
+
+### 11.5 Pacote GO/NO-GO — gate humano único
+
+**Decisão: NO-GO para a etapa operacional (execução em HML), GO para o código.**
+
+| Requisito | Estado |
+|---|---|
+| Evidência do projeto HML | PASS — ref `xttjkpzhxtjfwxjsxuab` (`vitalos-staging`, East US/Ohio, org `uyhxrrxjtcxgbrdwdbes`), confirmado contra `projects list` e contra a URL do Dashboard; distinto de produção (`shlmzzchddohaytfakol`) |
+| Estado das migrations | **UNVERIFIED** — consulta concluída em 2026-09-24 (ver 11.6), mas sem comparação real contra o Postgres remoto |
+| Versão do Worker | **DESATUALIZADA** — `d8761856...` (13/08), anterior ao PR #50 |
+| Conta sintética RH_ADMIN | não verificável nesta rodada (depende do mesmo acesso bloqueado em 11.2) |
+| Smoke sintético | não executado — depende de todos os itens acima |
+
+Nova tentativa nesta rodada, única e read-only: `supabase migration list
+--profile vitalos-hml --project-ref xttjkpzhxtjfwxjsxuab` (com e sem
+`--debug`). Falhou silenciosamente (código de saída 1, sem mensagem de erro
+capturável), consistente com o mesmo bloqueio já registrado em 11.2 — ausência
+de arquivo de config persistido para o perfil nomeado em `~/.supabase`. Não
+foi tentada nenhuma segunda rota nem o perfil padrão do NR-1. **O erro `42P01`
+de `supabase_migrations.schema_migrations` (§11.2) e esta falha de CLI não
+comprovam nem ausência nem presença das três migrations no projeto remoto** —
+o estado permanece exatamente `UNVERIFIED`, não `NONE_APPLIED`.
+
+**Próxima etapa — leitura, sem escrita no banco (não executada nesta rodada):**
+
+Obter uma leitura autenticada e funcional do projeto `xttjkpzhxtjfwxjsxuab` e
+verificar a ordem real das três migrations no ledger remoto. Só isso. Nenhuma
+aplicação, reparo ou reversão pertence a esta etapa. Caminhos possíveis, a
+critério do operador, sem gerar nem colar token nesta conversa:
+
+- corrigir a persistência do perfil nomeado da CLI local (o bloqueio descrito
+  acima é de ferramenta, não de permissão de conta) e repetir apenas a leitura
+  `supabase migration list`;
+- ou disponibilizar, por canal seguro, uma via de leitura equivalente (ex.:
+  sessão do painel do Supabase, sem qualquer credencial trazida para este chat).
+
+Se essa leitura confirmar que as três migrations já estão aplicadas, na ordem
+correta, o registro correto passa a ser **"nada a aplicar"** — não uma
+suposição, um resultado observado. Se confirmar ausência total ou parcial, a
+etapa operacional futura abaixo é que trata disso.
+
+**Etapa operacional futura — só depois da leitura acima, e só com um único GO
+humano (não executada nesta rodada, nem autorizada por este documento):**
+
+1. Aplicar **somente** as migrations que a leitura tiver comprovado ausentes,
+   estritamente na ordem `220000 → 221000 → 222000` — nunca `221000` isolado,
+   nunca reaplicação do que já estiver presente;
+2. build + deploy controlado do Worker `vitalos-fibt-hml-isg` para `f366fd8`;
+3. criação/login do usuário sintético RH_ADMIN da organização ISG via
+   `/entrar`;
+4. smoke sintético cobrindo os critérios já descritos (Access obrigatório,
+   login Supabase aditivo, escopo de organização, RPC canônica, K_MIN=5, zero
+   exposição individual, zero tráfego produção).
+
+Essas quatro ações são um pacote único: um único GO humano as autoriza em
+bloco, sem gates intermediários por item.
+
+### 11.6 Leitura concluída · 2026-09-24 · perfil padrão da CLI, autorizado só para esta consulta
+
+Acesso confirmado antes da consulta: `bunx supabase projects list` (perfil
+padrão — uso pontual autorizado explicitamente só para este passo, não é
+autorização geral do perfil padrão) retornou `vitalos-staging` com ref exato
+`xttjkpzhxtjfwxjsxuab`, região `East US (Ohio)`, organização
+`uyhxrrxjtcxgbrdwdbes` (`game.felicidade@gmail.com's Org`) — coincide
+integralmente com o Dashboard. Nenhuma consulta foi feita contra o outro
+projeto listado na mesma organização (`hmwjawytzdcrjxxrbvqk`) nem contra
+produção (`shlmzzchddohaytfakol`).
+
+Com o alvo confirmado, executei uma única consulta:
+`bunx supabase migration list --project-ref xttjkpzhxtjfwxjsxuab`. A chamada
+teve sucesso (exit 0) e devolveu as 58 migrations locais, entre elas as três de
+interesse, na ordem correta:
+
+| Migration | Coluna "Local" | Coluna "Remote" |
+|---|---|---|
+| `20260909220000` | presente | vazia |
+| `20260909221000` | presente | vazia |
+| `20260909222000` | presente | vazia |
+
+**Isto não é evidência de ausência.** A coluna "Remote" veio vazia para **as
+58 migrations locais, sem exceção** — não só para as três em questão. Pela
+própria documentação do subcomando (`--help`), a comparação real contra o
+Postgres remoto depende de `--password`/`--db-url`; sem essas flags (que eu
+não usei, e não vou pedir nem receber a senha nesta conversa), o comando lista
+o histórico local e não tem como preencher a coluna remota — o vazio
+generalizado é consistente com "a comparação não foi feita", não com "nenhuma
+migration está aplicada". Já era esperado, mesmo com o schema totalmente
+migrado, que a listagem saísse assim sem uma credencial de banco.
+
+**Estado mantido: `MIGRATION_STATE=UNVERIFIED`** para as três migrations —
+agora por um motivo mais preciso (comparação remota não realizável sem
+credencial de banco, nunca solicitada), não mais por falha de perfil da CLI. O
+bloqueio anterior (perfil `vitalos-hml` sem config persistida) está superado
+pelo uso do perfil padrão nesta única leitura autorizada; permanece
+irrelevante para o restante da macro-onda, que não deve reusar esse perfil
+sem nova autorização explícita.
+
+Nenhuma escrita ocorreu: sem SQL, sem migration, sem deploy, sem criação de
+usuário, sem alteração de arquivo de perfil, sem exibição de credencial.
+
+**Adendo — resultado reportado pelo operador, não executado nesta sessão do
+agente:** uma consulta read-only ao endpoint oficial de histórico de
+migrations do projeto `xttjkpzhxtjfwxjsxuab` retornou `HTTP=200`, `TOTAL=0` —
+nenhum registro listado, incluindo `20260909220000`, `20260909221000` e
+`20260909222000`. Este resultado foi obtido e relatado pelo operador
+humano, por um caminho fora desta sessão de ferramentas; o agente não fez essa
+chamada e não pôde inspecionar a requisição, os cabeçalhos de autenticação
+usados nem o corpo completo da resposta.
+
+`MIGRATION_HISTORY_API=EMPTY`. **`MIGRATION_STATE` permanece `UNVERIFIED`** —
+uma resposta vazia do endpoint de histórico de migrations não é prova de que o
+schema remoto não tenha essas alterações: o histórico de migrations e o estado
+real das tabelas/funções/policies são coisas distintas. É possível (entre
+outras explicações não descartadas) que o schema tenha sido alterado por um
+caminho que não registra entrada nesse histórico (ex.: SQL aplicado direto,
+fora do fluxo padrão de `supabase db push`/CLI), que o endpoint consultado não
+seja o ledger que reflete essas três migrations específicas, ou que as
+migrations de fato nunca tenham sido aplicadas. Nenhuma dessas hipóteses foi
+eliminada.
+
+**Ainda é necessária uma verificação read-only do estado real do banco** —
+por exemplo, `SELECT` direto nas estruturas que as migrations `220000`/
+`221000`/`222000` seriam responsáveis por criar ou alterar (a existência da
+tabela `cohort_capsules`, a definição atual da função
+`aggregate_cohort_responses`, os grants/policies em `public.waves`), não
+apenas o histórico de migrations. Essa verificação não foi feita nesta
+rodada.
