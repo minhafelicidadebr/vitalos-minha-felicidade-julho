@@ -33,6 +33,15 @@ describe("leitura do flag — fail-closed", () => {
       });
     }
   });
+
+  test("rationale reconhece o fechamento técnico sem converter isso em autorização", () => {
+    const src = readFileSync(join(process.cwd(), "src/lib/fibt/fibt-pilot-flag.ts"), "utf8");
+    expect(src).toContain("fechamento em produção");
+    expect(src).toContain("gates da Macro 2");
+    expect(src).not.toContain("NÃO em\n// produção");
+    expect(FIBT_PILOT_DISABLED_REASON).toContain("contrato técnico de produção está fechado");
+    expect(isFibtPilotEnabled({})).toBe(false);
+  });
 });
 
 describe("camada de dados com o piloto desligado", () => {

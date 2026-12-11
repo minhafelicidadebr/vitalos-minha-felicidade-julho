@@ -1,10 +1,9 @@
 // Feature gate do piloto FIB-T.
 //
-// O painel /fibt-piloto lê persistência REAL e depende de três migrations
-// (wave_cohorts, aggregate_cohort_responses com contrato endurecido,
-// count_cohort_participation) que estão aplicadas no staging e NÃO em
-// produção. Publicar o código sem o gate significa que a rota chamaria RPCs
-// inexistentes contra o banco produtivo.
+// O painel /fibt-piloto lê persistência REAL. As migrations de suporte e o
+// contrato técnico já tiveram fechamento em produção; esse fechamento de
+// schema não autoriza coleta real nem torna o release operacionalmente pronto.
+// O gate permanece fechado até a conclusão e aprovação dos gates da Macro 2.
 //
 // O gate é fail-closed por desenho: ausente, vazio, "1", "yes" ou qualquer
 // outra coisa que não seja exatamente "true" mantém o piloto desligado.
@@ -36,6 +35,6 @@ export function isFibtPilotEnabled(env: FibtPilotEnv = import.meta.env): boolean
 
 /** Texto único do estado bloqueado — a rota e a camada de dados usam o mesmo. */
 export const FIBT_PILOT_DISABLED_REASON =
-  "O piloto FIB-T está desabilitado neste ambiente. Ele depende de migrations " +
-  "que ainda não foram aplicadas aqui, e nenhum dado de demonstração é exibido " +
-  "no lugar do resultado real.";
+  "O piloto FIB-T está desabilitado neste ambiente. O contrato técnico de produção " +
+  "está fechado, mas a coleta real depende da conclusão e aprovação dos gates de " +
+  "release da Macro 2, e nenhum dado de demonstração é exibido no lugar do resultado real.";

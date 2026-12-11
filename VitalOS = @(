@@ -1,0 +1,42 @@
++ [36maudit/prod-schema-and-ops-readonly         [m e86d517 ([36mC:/Users/FIB2030/claude code/vitalos-prod-audit[m) [[34morigin/audit/prod-schema-and-ops-readonly[m] docs(ops): correct policy-count exposure inference
+* [32mchore/fibt-prod-migration-b-fixture-harness[m d86cac0 [[34morigin/chore/fibt-prod-migration-b-fixture-harness[m] fix(fibt-hml): close validated sector response flow
+  chore/ldx2-registry-governance-update      [m b0fd1be [[34morigin/chore/ldx2-registry-governance-update[m] chore(ldx-2): atualiza governanca do registro para os itens ja entregues
+  chore/task-pos-auditoria-copsoq-t4         [m b1c44f4 [[34morigin/chore/task-pos-auditoria-copsoq-t4[m] docs(task): registra fechamento das Ondas T1-T4 da auditoria COPSOQ Product Truth
+  chore/vitalos-brand-assets                 [m 85116de [[34morigin/chore/vitalos-brand-assets[m] feat(brand): apply VitalOS identity to landing header and IVO card
+  claude/handoff-validation-vitalos-julho    [m 40ab74b [[34morigin/claude/handoff-validation-vitalos-julho[m] docs(handoff): addendum registrando Alternativas A e B executadas na sessão
+  docs/safe-voice-bridge-5-consumer-first-adr[m 1edade9 docs(safe-voice-bridge): plano consumer-first para o gatilho do §5
+  feat/claim-registry-v1-1-corpus            [m b859d78 feat: Claim Registry v1.1.0 — corpus completo (46 estudos cobertos)
++ [36mfeat/fibt-0-verdade-metodologica           [m 5d921c2 ([36mC:/Users/FIB2030/claude code/vitalos-fibt-0[m) [[34morigin/main[m: behind 64] feat(fibt): canonical FIB-T contract from Furtado (2020)
++ [36mfeat/fibt-1-corte-vertical-sintetico       [m dca85db ([36mC:/Users/FIB2030/claude code/vitalos-fibt-1[m) [[34morigin/feat/fibt-1-corte-vertical-sintetico[m] chore(fibt): execute cleanup, move staging-guard under gate coverage
+  feat/fibt-beta-gating-6b                   [m 7033802 [[34morigin/feat/fibt-beta-gating-6b[m] feat(fibt): gate optional beta capabilities fail-closed
++ [36mfeat/fibt-final-convergence-task10         [m 330f86e ([36mC:/Users/FIB2030/claude code/vitalos-fibt-kiro-5-2-xl[m) Merge feat/fibt-beta-gating-6b
++ [36mfeat/fibt-isg-manager-control-center       [m 524d1d8 ([36mC:/Users/FIB2030/claude code/vitalos-fibt-isg-pilot-readiness[m) feat(fibt): complete manager control center wave 4
+  feat/fibt-isg-pilot-operational-readiness  [m a166930 fix(fibt-hml): close macro-wave 3.1 integration
++ [36mfeat/fibt-isg-production-proof             [m e1787ca ([36mC:/Users/FIB2030/claude code/vitalos-isg[m) [[34morigin/feat/fibt-isg-production-proof[m] test(fibt): harden canonical proof validation
++ [36mfeat/fibt-production-readiness-rc          [m 443923f ([36mC:/Users/FIB2030/claude code/vitalos-fibt-production-readiness-rc[m) chore(fibt): prepare production readiness release candidate
+  feat/fibt-security-closure-5-2-xl          [m 8cee65f [[34morigin/feat/fibt-security-closure-5-2-xl[m] fix(db): split G1 security closure into phase-aware M6A
+  feat/landing-hero-copy                     [m 6b06c61 [[34morigin/feat/landing-hero-copy[m] fix(landing): clarify hero CTA hierarchy
+  feat/ld009-estudio-codesign-pull-forward   [m 77779b0 [[34morigin/feat/ld009-estudio-codesign-pull-forward[m] feat(ld009): Fatia D — governanca do registro, rolloutWave preservado
+  feat/ld010-arena-socratica-pull-forward    [m 47d11c8 [[34morigin/feat/ld010-arena-socratica-pull-forward[m] feat(ld010): Fatia D — governanca do registro, rolloutWave preservado
+  feat/ldx-1-learning-dynamics-registry      [m f3e783a [[34morigin/feat/ldx-1-learning-dynamics-registry[m] feat: Claim Registry v1.0.0 congelado (frozen: true + validador)
+  feat/ldx-2-adaptive-learning               [m 0397293 [[34morigin/feat/ldx-2-adaptive-learning[m] docs(task): registra a LDX-2 (Fatias A-E) como concluida
+  feat/nascentes-atlas-safe-voice-bridge     [m 07683a7 docs(4C): NASCENTES_ATLAS v0.9 — SAFE-VOICE-BRIDGE (ponte documental)
+  feat/onda-t4-pgr-report-layers             [m dfdf28a [[34morigin/feat/onda-t4-pgr-report-layers[m: gone] feat(onda-t4): rotula a matriz de risco NR-01 como transformacao VitalOS
+  feat/onda-t5-trilho-licenciamento          [m 85e808e [[34morigin/feat/onda-t5-trilho-licenciamento[m] docs(onda-t5): trilho de decisao do licenciamento COPSOQ — dossie para o founder
++ [36mfeat/q1.1-saas-operational-proof           [m 1bcb9e9 ([36mC:/Users/FIB2030/claude code/vitalos-q1.1-saas-operational-proof[m) [[34morigin/feat/q1.1-saas-operational-proof[m: gone] docs(operations): register Q1.1B authorization fix and environment block
++ [36mfeat/q1.1-staging-dynamic-proof            [m 02e1cc4 ([36mC:/Users/FIB2030/claude code/vitalos-q1.1-staging-proof[m) [[34morigin/feat/q1.1-staging-dynamic-proof[m: gone] docs(operations): declare Q1_1_BLOCKED verdict and record final test results
+  feat/truth-layer-bloqueadores              [m 7090982 feat(onda5): bloqueador 2 — selecao de claims exige contexto completo
+  feat/truth-layer-onda5                     [m 90e210b feat(onda5): badges de /voz-segura derivados do registro canonico
+  feat/voz-segura-evidence-visual-polish     [m 550fa7a fix(voz-segura): permitir trocar a decisão do ciclo (Continuar/Ajustar/Interromper)
++ [36mfeat/vq1-9-service-value-foundation        [m f3e3d04 ([36mC:/Users/FIB2030/claude code/vitalos-vq1.9-foundation[m) feat(product): integrate governed service promotion surfaces
++ [36mfix/fibt-hml-runtime-enabled-contract      [m dc0d769 ([36mC:/Users/FIB2030/claude code/vitalos-fibt-hml-runtime-fix[m) [[34morigin/fix/fibt-hml-runtime-enabled-contract[m] fix(hml): null-safe runtime var check found in adversarial review
++ [36mfix/fibt-hml-wrangler-module-discovery     [m 1f6e117 ([36mC:/Users/FIB2030/claude code/vitalos-fibt-hml-nonpromoted[m) [[34morigin/fix/fibt-hml-wrangler-module-discovery[m] style(hml): fix lint/format issues found in independent PR review
++ [36mfix/p0-environment-isolation               [m a8afac8 ([36mC:/Users/FIB2030/claude code/vitalos-env-p0[m) [[34morigin/fix/p0-environment-isolation[m] docs(env): align guard comments and environment template
++ [36mfix/p0-org-invite-identity                 [m 4b14764 ([36mC:/Users/FIB2030/claude code/vitalos-p0-org-invite[m) [[34morigin/fix/p0-org-invite-identity[m] fix(test): sort migration sources before picking the last function definition
++ [36mfix/test-suite-determinism                 [m 6650ae2 ([36mC:/Users/FIB2030/claude code/vitalos-test-suite-determinism[m) [[34morigin/fix/test-suite-determinism[m] test: isolate participation store state
++ [36mhotfix/lovable-main-regression             [m ef62b8a ([36mC:/Users/FIB2030/claude code/vitalos-hotfix-lovable-main[m) [[34morigin/hotfix/lovable-main-regression[m] test(env): prevent managed-environment promotion bypass
++ [36mmain                                       [m d4eb400 ([36mC:/Users/FIB2030/claude code/vitalos-minha-felicidade-julho[m) [[34morigin/main[m: behind 70] Merge pull request #30 from minhafelicidadebr/audit/prod-schema-and-ops-readonly
++ [36mops/fibt-hml-frozen-package-v2             [m 24abe96 ([36mC:/Users/FIB2030/claude code/vitalos-fibt-hml-v2[m) [[34morigin/main[m: behind 35] fix(hml): restore Wrangler ES module discovery contract
+  ops/fibt-hml-frozen-package-v3             [m 0a376d5 [[34morigin/main[m: behind 34] fix(hml): restore runtime enablement contract
+  ops/fibt-hml-nonpromoted-package           [m 6a9450e [[34morigin/main[m: behind 36] feat(fibt): validate Cloudflare Access JWT in HML worker
+  preview/vitalos-brand-hero-copy            [m 373ae38 fix(landing): clarify hero CTA hierarchy
