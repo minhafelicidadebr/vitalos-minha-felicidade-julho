@@ -1,0 +1,60 @@
+{
+  "version": "2026-12-11",
+  "note": "Manifesto da biblioteca da Central de Implementação. Descreve os guias por perfil e as etapas a que se ligam; não guarda os PDFs. 'arquivo' e 'sha256' só existem quando o PDF versionado estiver no repositório.",
+  "entries": [
+    {
+      "id": "guia-rh",
+      "titulo": "Guia do RH: convidar sua equipe",
+      "perfis": ["rh"],
+      "etapas": ["Q1", "Q2"],
+      "versao": "1.0",
+      "data": "2026-12-10",
+      "paginas": 11,
+      "estado": "disponivel"
+    },
+    {
+      "id": "guia-lideranca",
+      "titulo": "Guia da Liderança",
+      "perfis": ["lideranca"],
+      "etapas": ["Q2", "Q3"],
+      "versao": "1.0",
+      "data": "2026-12-11",
+      "paginas": 10,
+      "estado": "disponivel"
+    },
+    {
+      "id": "guia-sst",
+      "titulo": "Guia do Profissional SST",
+      "perfis": ["sst"],
+      "etapas": ["Q1", "Q2"],
+      "versao": "1.0",
+      "data": "2026-12-11",
+      "paginas": 10,
+      "estado": "disponivel"
+    },
+    {
+      "id": "guia-jornada",
+      "titulo": "Guia da Jornada Empresarial (web, Q1 a Q5)",
+      "perfis": ["rh", "lideranca", "sst", "direcao", "colaborador"],
+      "etapas": ["Q1", "Q2", "Q3", "Q4", "Q5"],
+      "versao": "2.1.0",
+      "data": "2026-11-20",
+      "rota": "/guia-empresarial",
+      "estado": "disponivel"
+    },
+    {
+      "id": "guia-direcao",
+      "titulo": "Guia da Direção",
+      "perfis": ["direcao"],
+      "etapas": ["Q5"],
+      "estado": "em_producao"
+    },
+    {
+      "id": "guia-colaborador",
+      "titulo": "Guia do Colaborador",
+      "perfis": ["colaborador"],
+      "etapas": ["Q2", "Q3", "Q4"],
+      "estado": "em_producao"
+    }
+  ]
+}
