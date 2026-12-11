@@ -1,11 +1,24 @@
-import { useId, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, BookOpen, ClipboardList, Compass, Scale } from "lucide-react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, BookOpen, ClipboardList, Compass, GitCompareArrows, Scale } from "lucide-react";
 
 import { q1Lab } from "./q1-decision-lab-content";
 import { AcademyLearningHero } from "./DecisionLabIntro";
+import { FlorescerRecognition, type FlorescerStep } from "./FlorescerRecognition";
 
 export type LabRole = "rh" | "sst" | "lideranca" | "colaborador" | "gestor";
 export type LabLens = "q1" | "q2";
+
+const labMilestones: readonly FlorescerStep[] = ["decisao", "transferencia", "evidencia", "revisao"];
+export const labRecognitions = [
+  { id: "laboratorio-q1", title: "Q1 · Investigar pressão de carga" },
+  { id: "laboratorio-q2", title: "Q2 · Encaminhar a escuta e dar devolutiva" },
+] as const;
+
+export function LabRecognition({ lens, completedCount = 0 }: { lens: LabLens; completedCount?: 0 | 3 | 4 }) {
+  const { id, title } = labRecognitions[lens === "q1" ? 0 : 1];
+  return <FlorescerRecognition practice episodeId={id} title={title} speaker="Academia Viva · VitalOS"
+    steps={labMilestones} completed={new Set(labMilestones.slice(0, completedCount))} />;
+}
 
 const profiles = {
   gestor: {
@@ -32,7 +45,7 @@ const profiles = {
   lideranca: {
     label: "Liderança",
     decision: "Confirmar o que a equipe espera saber, esclarecer quem decide e combinar quando dará retorno.",
-    transfer: "Oferecer, com apoio do RH, uma forma de contribuição que reduza a exposição e explicar seus limites.",
+    transfer: "Oferecer, com apoio do RH, uma forma de contribuição que reduza a exposição e explicar seus limites. Pactuar com quem pode mudar o encaminhamento e combinar quando você dará retorno.",
     owner: "Liderança da equipe, com apoio do RH",
     indicator: "Retornos coletivos realizados nas datas combinadas",
   },
@@ -48,17 +61,33 @@ const profiles = {
 const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:opacity-50";
 const secondary = "inline-flex min-h-11 items-center rounded-xl border border-border px-3 py-2 text-sm font-medium hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
 
-export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academia", evidence, arenaEvidence, recall, onNext, onDraft, onComplete }: {
+const transferComparison = {
+  q1: {
+    first: "Duas entregas disputavam o mesmo horário. Investigar prazos, tarefas e capacidade ajudava a localizar o conflito.",
+    second: "Os prazos ficaram razoáveis, mas a pressão se concentrou nas trocas de turno. Observe a cobertura e os repasses nesse intervalo.",
+    principle: "Investigue a condição de trabalho que produz a pressão naquele contexto. Depois, verifique quem se beneficia do ajuste e se a carga passou para outro turno.",
+  },
+  q2: {
+    first: "As sugestões chegavam. O acordo precisava definir quem respondia e quando.",
+    second: "O receio de exposição dificulta a chegada das sugestões. A liderança recebe o relato, mas quem administra o canal precisa participar do ajuste.",
+    principle: "Dê retorno pelo que cabe ao seu papel. Antes de convidar a equipe a participar, esclareça quem pode decidir, como a contribuição será tratada e quando haverá atualização.",
+  },
+};
+
+export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academia", evidence, arenaEvidence, rehearsal, recall, onNext, onDraft, onComplete, resumeReview, showRecognition = false }: {
   lens: LabLens;
   role: LabRole;
   onBack: () => void;
   backLabel?: string;
   evidence: ReactNode;
   arenaEvidence: ReactNode;
+  rehearsal?: ReactNode;
   recall?: ReactNode;
   onNext?: () => void;
   onDraft?: (review: string, trigger: HTMLButtonElement) => void;
   onComplete?: () => void;
+  resumeReview?: string;
+  showRecognition?: boolean;
 }) {
   const q1 = lens === "q1" ? q1Lab(role) : null;
   const profile = q1?.profile ?? profiles[role];
@@ -66,14 +95,15 @@ export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academi
   const reviewPoints = q1?.reviewPoints ?? ["Após a primeira devolutiva combinada", "Na próxima revisão coletiva de prioridades"];
   const heading = useRef<HTMLHeadingElement>(null);
   const feedbackHeading = useRef<HTMLParagraphElement>(null);
+  const pendingFocus = useRef<"stage" | "feedback" | null>(null);
   const id = useId();
-  const [stage, setStage] = useState(0);
+  const [stage, setStage] = useState(resumeReview ? 3 : 0);
   const [choice, setChoice] = useState("");
   const [reason, setReason] = useState("");
   const [feedback, setFeedback] = useState(false);
-  const [review, setReview] = useState("");
-  const [draft, setDraft] = useState(false);
-  const [verification, setVerification] = useState<"close" | "investigate" | null>(null);
+  const [review, setReview] = useState(resumeReview ?? "");
+  const [draft, setDraft] = useState(Boolean(resumeReview));
+  const [verification, setVerification] = useState<"close" | "investigate" | null>(resumeReview ? "investigate" : null);
   const activities = q1?.activities ?? [
     {
       title: "A equipe foi ouvida. O que acontece agora?",
@@ -90,11 +120,11 @@ export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academi
     },
     {
       title: "E se a equipe tiver receio de se expor?",
-      context: "Em outra equipe fictícia, o canal recebe poucas contribuições. As pessoas relatam medo de serem identificadas ao levantar um problema.",
+      context: "Em outra equipe fictícia, as pessoas evitam o canal por medo de serem identificadas. A liderança imediata recebe as sugestões, mas precisa do apoio do RH para mudar como elas são encaminhadas.",
       question: "Como você ajustaria sua decisão?",
       options: [
         { id: "prazo", text: "Repetir o acordo de prazo de resposta da equipe anterior.", result: "O prazo ajuda depois que a contribuição chega. O receio de exposição continua sendo uma barreira para participar." },
-        { id: "escuta", text: profile.transfer, result: "A decisão trata da barreira apresentada e preserva a escolha de participar. A forma de encaminhar precisa ser explicada antes da contribuição." },
+        { id: "escuta", text: profile.transfer, result: "A decisão trata do receio de exposição e preserva a escolha de participar. Combine com o RH quem recebe a contribuição, quem pode agir e quais limites precisam ser explicados antes da escuta." },
       ],
       reasons: ["A principal barreira é o receio de exposição.", "A principal barreira continua sendo o prazo de resposta."],
       best: "escuta", bestReason: "0",
@@ -118,13 +148,20 @@ export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academi
   const actionFits = choice === activity?.best;
   const reasonFits = reason === activity?.bestReason;
   const supported = actionFits && reasonFits;
+  const comparison = transferComparison[lens];
+
+  useLayoutEffect(() => {
+    if (pendingFocus.current === "stage") heading.current?.focus();
+    if (pendingFocus.current === "feedback") feedbackHeading.current?.focus();
+    pendingFocus.current = null;
+  }, [stage, feedback]);
 
   function move(next: number) {
+    pendingFocus.current = "stage";
     setStage(next);
     setChoice("");
     setReason("");
     setFeedback(false);
-    requestAnimationFrame(() => heading.current?.focus());
   }
 
   return (
@@ -139,12 +176,13 @@ export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academi
         <h2 ref={heading} id={id} tabIndex={-1} className="font-serif text-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:text-3xl">{activity?.title ?? "Estúdio de Intervenções"}</h2>
         {activity && stage !== 0 && <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">{activity.context}</p>}
         {stage === 0 && <AcademyLearningHero lens={lens} role={role} />}
+        {stage === 0 && rehearsal}
       </header>
       {activity ? (
         <>
           {stage === 2 && arenaEvidence}
           {!feedback ? (
-            <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); setFeedback(true); requestAnimationFrame(() => feedbackHeading.current?.focus()); }}>
+            <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); pendingFocus.current = "feedback"; setFeedback(true); }}>
               <fieldset className="grid gap-2">
                 <legend className="mb-2 font-semibold">{activity.question}</legend>
                 {activity.options.map((option) => (
@@ -181,6 +219,16 @@ export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academi
                   <div className="rounded-xl border border-border bg-background p-4 md:col-span-2"><h3 className="flex gap-2 font-semibold"><Scale aria-hidden="true" className="size-5 shrink-0 text-primary" /> O que ainda precisa ser verificado</h3><p className="mt-2 text-sm leading-relaxed">{activity.limit}</p></div>
                 </div>
               </div>
+              {stage === 1 && supported && (
+                <section aria-labelledby={id + "-case-comparison"} className="space-y-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+                  <h3 id={id + "-case-comparison"} className="flex items-center gap-2 font-serif text-lg"><GitCompareArrows aria-hidden="true" className="size-5 shrink-0 text-primary" /> O que mudou entre os casos?</h3>
+                  <dl className="grid gap-2 text-sm sm:grid-cols-2">
+                    <div className="rounded-xl border border-border bg-card p-3"><dt className="font-semibold">Primeiro caso</dt><dd className="mt-1 leading-relaxed">{comparison.first}</dd></div>
+                    <div className="rounded-xl border border-border bg-card p-3"><dt className="font-semibold">Segundo caso</dt><dd className="mt-1 leading-relaxed">{comparison.second}</dd></div>
+                  </dl>
+                  <p className="text-sm leading-relaxed"><strong>Para levar a outro contexto.</strong> {comparison.principle}</p>
+                </section>
+              )}
               {stage !== 2 && evidence}
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={secondary} onClick={() => move(stage)}>Tentar outra decisão</button>
@@ -204,6 +252,7 @@ export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academi
             <span>Quando você revisaria a proposta?</span>
             <select value={review} onChange={(event) => { setReview(event.target.value); setDraft(false); setVerification(null); }} className="min-h-11 w-full rounded-xl border border-border bg-background p-2 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
               <option value="">Escolha um ponto de revisão</option>
+              {resumeReview && !reviewPoints.includes(resumeReview) && <option value={resumeReview}>{resumeReview}</option>}
               {reviewPoints.map((point) => <option key={point}>{point}</option>)}
             </select>
           </label>
@@ -236,8 +285,16 @@ export function DecisionLab({ lens, role, onBack, backLabel = "Voltar à Academi
             <p className="text-sm text-muted-foreground">Etapa praticada na trilha. A proposta segue como exercício fictício.</p>
           )}
           {draft && verification === "investigate" && onDraft && (
-            <button type="button" className={primary} onClick={(event) => onDraft(review, event.currentTarget)}>Revisar minuta no Agir <ArrowRight aria-hidden="true" className="size-4" /></button>
+            <section aria-labelledby={id + "-proposal"} className="space-y-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+              <h3 id={id + "-proposal"} className="flex items-center gap-2 font-serif text-lg"><ClipboardList aria-hidden="true" className="size-5 shrink-0 text-primary" /> Prepare o próximo passo</h3>
+              <p className="text-sm leading-relaxed">{role === "sst"
+                ? "Revise a condição de trabalho a investigar e o que a equipe observaria após o teste."
+                : "Revise o teste proposto e combine quem acompanha e o que observar no retorno à equipe."}</p>
+              <dl className="text-sm"><dt className="font-semibold">Momento de revisão</dt><dd>{review}</dd></dl>
+              <button type="button" className={primary} onClick={(event) => onDraft(review, event.currentTarget)}>Revisar minuta no Agir <ArrowRight aria-hidden="true" className="size-4 shrink-0" /></button>
+            </section>
           )}
+          {showRecognition && <LabRecognition lens={lens} completedCount={verification === "investigate" ? 4 : 3} />}
           {draft && verification === "investigate" && onNext && (
             <aside className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 p-4">
               <div className="min-w-0">

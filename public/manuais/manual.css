@@ -1,0 +1,90 @@
+:root {
+  color-scheme: light;
+  --forest: #0a2a1d;
+  --ink: #18352a;
+  --muted: #42584d;
+  --gold: #b68939;
+  --paper: #faf9f4;
+  --line: #d0dcd1;
+  --soft: #eaf1e8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 "Segoe UI", Arial, sans-serif; }
+p { margin: 0 0 .8em; }
+code { overflow-wrap: anywhere; }
+a { color: #13563f; text-underline-offset: .22em; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid #986119; outline-offset: 3px; }
+.skip { position: absolute; z-index: 1; top: 0; left: 1rem; padding: .6rem; background: #fff; transform: translateY(-120%); }
+.skip:focus { transform: translateY(0); }
+h1, h2 { font-family: Georgia, serif; line-height: 1.09; margin: 0 0 .5em; }
+h1 { font-size: clamp(2.7rem, 8vw, 5.5rem); letter-spacing: -.035em; }
+h2 { font-size: clamp(1.9rem, 5vw, 3rem); letter-spacing: -.025em; }
+h3 { font-size: 1.1rem; margin: 0 0 .45em; }
+.top, .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; max-width: 70rem; margin: auto; padding: .35rem clamp(1rem,4vw,2rem); }
+.top a, .bottom a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.sheet, .shelf { max-width: 70rem; margin: 0 auto; padding: clamp(1.1rem,5vw,3.4rem); }
+.sheet + .sheet:not(.cover) { border-top: 1px solid var(--line); }
+.sheet { scroll-margin-top: 1rem; }
+.cover { background: var(--forest); color: #f2f8ef; border-top: 4px solid var(--gold); border-radius: 0 0 .7rem .7rem; }
+.cover .logo { display: block; width: min(15rem, 70%); height: auto; margin-bottom: clamp(2rem,7vw,5rem); }
+.cover-body { max-width: 44rem; }
+.cover-footer { margin-top: 3.2rem; border-top: 1px solid #54745e; padding-top: 1rem; font-size: .9rem; }
+.cover .kicker { color: #f5cc7b; }
+.subtitle { font: clamp(1.35rem,3vw,2.1rem)/1.25 Georgia, serif; }
+.library { max-width: 70rem; margin: auto; }
+.library-cover { padding: clamp(1rem,5vw,3rem); }
+.library-cover h1 { font-size: clamp(2.3rem,6vw,4.4rem); }
+.library-cover .logo { margin-bottom: 2rem; }
+.kicker { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #365b48; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; margin-block: 1.25rem; }
+.panel { padding: 1.15rem; border: 1px solid var(--line); border-top: 3px solid #527961; border-radius: .65rem; background: #fff; }
+.panel p:last-child, aside p:last-child { margin-bottom: 0; }
+.panel h2 { font-size: clamp(1.7rem, 4vw, 2.35rem); }
+.status { color: #315444; font-weight: 700; font-size: .9rem; }
+aside { border-left: 4px solid var(--gold); background: var(--soft); padding: 1rem 1.25rem; margin-block: 1rem; }
+.flow { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); counter-reset: stages; list-style-position: inside; gap: .65rem; padding: 0; }
+.flow li { background: var(--soft); border: 1px solid var(--line); padding: .7rem; border-radius: .35rem; }
+.flow li::marker, .decision li::marker { color: #785312; font-weight: 700; }
+.flow a, .action { font-weight: 700; }
+.flow a { display: inline-block; min-height: 44px; align-content: center; }
+.action { min-height: 44px; display: inline-flex; align-items: center; padding: .5rem .85rem; margin: .25rem .25rem .25rem 0; background: var(--forest); color: #fff; border-radius: .4rem; }
+.action.secondary { color: var(--ink); background: var(--soft); border: 1px solid var(--line); }
+.decision { padding-left: 1.5rem; }
+.decision b { display: block; color: var(--forest); }
+.decision li, .chapters li { margin-bottom: .65rem; }
+.feedback { padding: 1rem; background: #f5ecd6; border: 1px solid #d4ba82; border-radius: .4rem; margin-block: 1rem; }
+#manual-query { display: block; width: min(100%, 30rem); min-height: 44px; margin: .45rem 0; padding: .55rem .75rem; font: inherit; border: 1px solid #66917b; border-radius: .4rem; }
+summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
+.sources { font-size: .91rem; color: var(--muted); }
+.sources li { margin-bottom: .22rem; }
+.print { display: none; }
+@media (max-width: 41rem) {
+  .grid { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 23rem) {
+  .flow { grid-template-columns: 1fr; }
+}
+@page {
+  size: A4;
+  margin: 14mm;
+  @bottom-center { content: "VitalOS · NR-1 na prática  |  " counter(page) " / " counter(pages); color: #42584d; font: 8pt "Segoe UI", sans-serif; }
+}
+@media print {
+  * { print-color-adjust: exact; }
+  body { font-size: 10.6pt; background: #fff; }
+  .web { display: none !important; }
+  .print { display: block; }
+  .sheet { padding: 3mm 0 5mm; break-before: page; border: 0 !important; }
+  .sheet:first-child { break-before: auto; }
+  .sheet:not(.cover) h2 { border-top: 3px solid var(--gold); padding-top: 4mm; }
+  .cover { min-height: 254mm; padding: 14mm; border-top: 3px solid var(--gold) !important; border-radius: 0; }
+  .cover-body { margin-top: 26mm; }
+  .cover-footer { margin-top: 28mm; }
+  h1 { font-size: 44pt; }
+  h2 { font-size: 28pt; margin-bottom: 5mm; }
+  .grid { gap: 3mm; margin: 4mm 0; }
+  .panel { break-inside: avoid; padding: 3.3mm; }
+  .flow li { padding: 2mm; }
+  .flow a { min-height: 0; }
+}

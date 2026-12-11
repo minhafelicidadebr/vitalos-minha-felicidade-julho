@@ -35,10 +35,17 @@ const deps = { saveWaveResponse: fakeSaveWaveResponse, moduleAccess: async () =>
 
 // ── Fake do supabaseAdmin — resolve o vínculo token→onda→instrumento no
 // momento do envio (P0-07: refeito aqui, nunca herdado da resolução da tela).
-const INVITE_ROWS: Record<string, { wave_id: string; waves: { instrument: string } | null }> = {
+const INVITE_ROWS: Record<string, { wave_id: string; expires_at?: string; waves: { instrument: string } | null }> = {
   "token-valido": { wave_id: "wave-cloud-1", waves: { instrument: "COPSOQ" } },
   "token-onda-errada": { wave_id: "wave-cloud-OUTRA", waves: { instrument: "COPSOQ" } },
   "token-sem-onda": { wave_id: "wave-cloud-1", waves: null },
+  "token-q3-sintetico": { wave_id: "wave-q3-sintetica", waves: { instrument: "PERMA" } },
+  "token-q4-sintetico": { wave_id: "wave-q4-sintetica", waves: { instrument: "VIA_T" } },
+  "token-q3-expirado": {
+    wave_id: "wave-q3-sintetica",
+    expires_at: "2000-01-01T00:00:00Z",
+    waves: { instrument: "PERMA" },
+  },
 };
 
 mock.module("@/integrations/supabase/client.server", () => ({
@@ -58,6 +65,7 @@ mock.module("@/integrations/supabase/client.server", () => ({
 
 // Import AFTER mock setup so the module uses the mocks.
 const { captureSurveySubmission } = await import("./response-capture.server");
+const { resolveInviteToken } = await import("@/lib/api/invite-resolve.server");
 
 function validInput(packId = "enterprise") {
   const wave = getActiveWave(packId);
@@ -140,6 +148,59 @@ describe("server response capture boundary — demo (inalterado)", () => {
 });
 
 describe("server response capture boundary — cloud (P0-06/P0-07)", () => {
+  test("um convite expirado informa o fim do prazo antes de abrir o questionário", async () => {
+    setCloudBoundary();
+    expect(await resolveInviteToken("token-q3-expirado", "enterprise")).toEqual({
+      valid: false,
+      reason: "expired_token",
+    });
+  });
+
+  test("expiração entre abertura e envio chega ao respondente com o motivo correto", async () => {
+    setCloudBoundary();
+    saveWaveResponseResult = { accepted: false, reason: "expired_token" };
+    expect(await captureSurveySubmission(validCloudInput(), undefined, deps)).toEqual({
+      accepted: false,
+      reason: "expired_token",
+    });
+  });
+
+  const syntheticSurveys = [
+    { waveId: "wave-q3-sintetica", inviteToken: "token-q3-sintetico", surveyKey: "PERMA+V / IVO" },
+    { waveId: "wave-q4-sintetica", inviteToken: "token-q4-sintetico", surveyKey: "VIA-T" },
+  ];
+
+  for (const { waveId, inviteToken, surveyKey } of syntheticSurveys) {
+    test(`${surveyKey}: valida o instrumento vinculado ao convite antes da gravação`, async () => {
+      setCloudBoundary();
+      const survey = getWaveSurvey("enterprise", surveyKey)!;
+      const value = survey.scale.options[0]!.value;
+      const input = {
+        ...validCloudInput(),
+        waveId,
+        inviteToken,
+        surveyId: survey.id,
+        answers: survey.items.map((item) => ({ itemId: item.id, value })),
+      };
+
+      const wrongSurvey = await captureSurveySubmission(
+        { ...input, surveyId: validCloudInput().surveyId },
+        undefined,
+        deps,
+      );
+      expect(wrongSurvey).toEqual({ accepted: false, reason: "unknown_survey" });
+      expect(lastSaveWaveResponseInput).toBeNull();
+
+      const result = await captureSurveySubmission(input, undefined, deps);
+      expect(result.accepted).toBe(true);
+      expect(lastSaveWaveResponseInput).toEqual({
+        waveId,
+        inviteToken,
+        answers: Object.fromEntries(survey.items.map((item) => [item.id, value])),
+      });
+    });
+  }
+
   test("submissão válida: resolve o instrumento REAL da onda, valida e persiste via RPC atômica", async () => {
     setCloudBoundary();
     const result = await captureSurveySubmission(validCloudInput(), "2026-07-03T10:00:00.000Z", deps);

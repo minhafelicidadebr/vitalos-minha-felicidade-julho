@@ -96,6 +96,7 @@ const PILOT_PACK_ID = "enterprise";
 const INVALID_TOKEN_MESSAGE: Record<string, string> = {
   invalid_token: "Este link não foi reconhecido. Verifique se copiou o endereço completo.",
   already_used: "Este link já foi utilizado. Cada convite só pode ser respondido uma vez.",
+  expired_token: CAPTURE_ERROR_COPY.expired_token,
   wave_closed: "Esta pesquisa já foi encerrada e não aceita mais respostas.",
   cloud_adapter_missing: "A coleta de respostas está temporariamente indisponível. Tente novamente em instantes.",
 };

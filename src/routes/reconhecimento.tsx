@@ -413,7 +413,7 @@ function RecognitionPage() {
             <div>
               <h2 className="font-serif text-xl text-foreground">Reconhecimento não é avaliação</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Volume de Kudos, pessoas reconhecidas e XP jamais alimentam desempenho, promoção ou
+                Volume de Kudos, pessoas reconhecidas e FT jamais alimentam desempenho, promoção ou
                 remuneração. Métricas coletivas só aparecem com proteção k-anônima.
               </p>
               <Link

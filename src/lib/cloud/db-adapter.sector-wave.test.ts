@@ -6,7 +6,7 @@ interface InsertCall {
   payload: unknown;
 }
 
-function fakeAdmin() {
+function fakeAdmin(waveId = "wave-sector", inviteError?: string) {
   const inserts: InsertCall[] = [];
   const admin = {
     from(table: string) {
@@ -17,11 +17,14 @@ function fakeAdmin() {
             select() {
               if (table === "waves") {
                 return {
-                  single: async () => ({ data: { id: "wave-sector" }, error: null }),
+                  single: async () => ({ data: { id: waveId }, error: null }),
                 };
               }
+              if (inviteError) {
+                return Promise.resolve({ data: null, error: { message: inviteError } });
+              }
               const rows = Array.isArray(payload)
-                ? payload.map((_, index) => ({ token: `token-${index + 1}` }))
+                ? payload.map((_, index) => ({ token: `${waveId}-token-${index + 1}` }))
                 : [];
               return Promise.resolve({ data: rows, error: null });
             },
@@ -88,4 +91,45 @@ describe("createWaveWithAdmin sector distribution", () => {
     }
     expect(inserts.map((call) => call.table)).toEqual(["waves", "wave_invites"]);
   });
+
+  const cases = [
+    { instrument: "PERMA", orgId: "org-alfa", waveId: "wave-q3-alfa" },
+    { instrument: "VIA_T", orgId: "org-beta", waveId: "wave-q4-beta" },
+  ] as const;
+
+  for (const { instrument, orgId, waveId } of cases) {
+    test(`${instrument}: vincula os convites individuais à onda da organização solicitada`, async () => {
+      const { admin, inserts } = fakeAdmin(waveId);
+      const result = await createWaveWithAdmin(
+        { orgId, instrument, inviteCount: 2, distributionMode: "individual" },
+        admin,
+      );
+
+      expect(inserts).toEqual([
+        { table: "waves", payload: expect.objectContaining({ org_id: orgId, instrument }) },
+        { table: "wave_invites", payload: [{ wave_id: waveId }, { wave_id: waveId }] },
+      ]);
+      expect(result).toEqual({
+        waveId,
+        inviteTokens: [`${waveId}-token-1`, `${waveId}-token-2`],
+        inviteLinks: [
+          expect.stringMatching(new RegExp(`/convite/${waveId}-token-1$`)),
+          expect.stringMatching(new RegExp(`/convite/${waveId}-token-2$`)),
+        ],
+        inviteEmails: [null, null],
+      });
+    });
+
+    test(`${instrument}: falha ao inserir convites depois de criar a onda retorna erro sem links`, async () => {
+      const error = "falha simulada ao gravar convites";
+      const { admin, inserts } = fakeAdmin(waveId, error);
+      const result = await createWaveWithAdmin({ orgId, instrument, inviteCount: 2 }, admin);
+
+      expect(result).toEqual({
+        waveId,
+        error: expect.stringContaining("Confira a onda na lista"),
+      });
+      expect(inserts.map(({ table }) => table)).toEqual(["waves", "wave_invites"]);
+    });
+  }
 });

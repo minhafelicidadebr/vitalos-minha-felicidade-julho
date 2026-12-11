@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { AppShell } from "@/app/shell/AppShell";
+import { CriativamenteListening } from "@/app/criativamente/CriativamenteListening";
 import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
 import {
   computeWave,
@@ -45,6 +46,7 @@ function OndaPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+        <CriativamenteListening />
         {/* Header comum */}
         <motion.header
           initial={{ opacity: 0, y: 12 }}

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { PracticeContribution } from "@/app/game/ChallengePanel";
+import { AcademyEditorialHeader } from "./AcademyEditorialHeader";
 import { ArrowRight, BookOpen, CheckCircle2, Leaf, Sprout, X } from "lucide-react";
 
 import { initialSchedule, nextReviewDate, reviewCard } from "../../engine/learning/sm2-engine";
@@ -10,10 +12,14 @@ import { q3Case } from "./q3-learning-case-content";
 import { q4Case } from "./q4-learning-case-content";
 
 import { Q5SynthesisCase, type Q5PracticeFollowUp } from "./Q5SynthesisCase";
-import { DecisionLab, type LabLens, type LabRole } from "./DecisionLab";
+import { DecisionLab, LabRecognition, labRecognitions, type LabLens, type LabRole } from "./DecisionLab";
+import { FlorescerHistory } from "./FlorescerRecognition";
+import { VoiceRehearsal } from "./VoiceRehearsal";
 import { Q1LearningMatrix } from "./Q1LearningMatrix";
 import { AcademyLearningHero } from "./DecisionLabIntro";
-import { DemoAgirDraft, LabRecommendation, type RecommendationAvailability } from "./LabRecommendation";
+import { DemoAgirDraft, LabRecommendation, practiceOriginLabel, type PracticeOrigin, type RecommendationAvailability } from "./LabRecommendation";
+import { PlaybookDriverCatalog } from "./PlaybookDriverCatalog";
+import { FlorescerBenefits } from "./FlorescerBenefits";
 import { employeeVoiceEvidence, nr1Guidance, workloadInterventionEvidence } from "./decision-lab-evidence";
 import { PrivatePracticeCase, type PracticeCase } from "../../components/ivo/PrivatePracticeCase";
 
@@ -121,6 +127,28 @@ const q2Evidence = {
 };
 
 const evidenceByLens = { q1: q1Evidence, q2: q2Evidence, q3: q3Case.evidence, q4: q4Case.evidence };
+
+function VoiceEvidenceComparison() {
+  return <details className="rounded-2xl border border-primary/35 bg-card p-4 text-sm">
+    <summary className="min-h-11 cursor-pointer py-2 font-serif text-xl text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Mesa de Evidências · Escuta e devolutiva</summary>
+    <p className="mb-3 text-muted-foreground">Compare o que cada estudo ajuda a investigar antes de escolher sua resposta na Arena.</p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      {[q2Evidence, employeeVoiceEvidence].map((study) => <article key={study.url} className="min-w-0 space-y-2 rounded-xl border border-border bg-background p-3">
+        <h4 className="font-serif text-lg">{study.title}</h4>
+        <dl className="space-y-2 [&_dt]:font-semibold">
+          <div><dt>Pergunta do estudo</dt><dd>{study.investigated}</dd></div>
+          <div><dt>O que foi observado</dt><dd>{study.observed}</dd></div>
+          <div><dt>Limites para este caso</dt><dd>{study.limits}</dd></div>
+        </dl>
+        <a href={study.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-primary underline" aria-label={`Consultar estudo original sobre ${study.title.toLocaleLowerCase("pt-BR")}`}>Consultar estudo original</a>
+      </article>)}
+    </div>
+    <div className="mt-3 rounded-xl bg-primary/5 p-3">
+      <p className="font-semibold">O que observar na sua equipe?</p>
+      <p>Escute se as pessoas se sentem à vontade para falar e acompanhe se as contribuições recebem encaminhamento. São duas perguntas diferentes para levar à prática.</p>
+    </div>
+  </details>;
+}
 const applications: Record<CaseLens, string> = {
   q1: "O exercício ajuda a identificar um conflito de volume, prazo e recursos e a escolher como encaminhá-lo.",
   q2: "O exercício ensaia como escutar, dar retorno e explicar à equipe o que será feito.",
@@ -237,19 +265,63 @@ const reviewApplications = {
   ],
 } as const;
 
+const roleReviewApplications = {
+  q1: {
+    sst: {
+      question: "A escala mudou e a fila diminuiu de manhã, mas aumentou na troca de turno da tarde. Como SST verificaria se o ajuste funcionou?",
+      answer: "Observe a atividade nos dois horários e ouça quem executa as tarefas. Compare volume, cobertura e repasses antes de decidir com a equipe se o controle precisa de ajuste.",
+      source: workloadInterventionEvidence,
+      limit: "Use o estudo para discutir demandas e apoio. A distribuição da carga entre os turnos precisa ser verificada neste cenário.",
+    },
+  },
+  q2: {
+    lideranca: {
+      question: "O prazo de retorno chegou. A equipe ainda teme se expor, e só o RH pode mudar o canal. Que retorno cabe à liderança hoje?",
+      answer: "Dê uma atualização coletiva sem identificar quem falou, diga o que depende do RH e marque o próximo retorno. Antes de convidar novas contribuições, esclareça com o RH como elas serão tratadas.",
+      source: employeeVoiceEvidence,
+      limit: "O estudo ajuda a examinar como contribuições chegam a quem decide. O prazo e o formato de retorno são escolhas a testar com a equipe.",
+    },
+  },
+};
+
 function getReviewVariant(saved: SavedReview | null) {
   if (!saved) return 0;
   if (saved.nextVariant === 0 || saved.nextVariant === 1 || saved.nextVariant === 2) return saved.nextVariant;
   return (saved.schedule.repetition % 3 + saved.schedule.lapses % 3) % 3;
 }
 
+function scheduleLeadershipRehearsalReview(onSave: () => void) {
+  const existing = readReview("q2", "lideranca");
+  const due = existing ? new Date(existing.dueAt) : nextReviewDate(new Date(), 1);
+  try {
+    if (!existing) {
+      const review: SavedReview = { dueAt: due.toISOString(), schedule: initialSchedule(), nextVariant: 1 };
+      localStorage.setItem(reviewKey("q2", "lideranca"), JSON.stringify(review));
+    }
+    onSave();
+    return due.getTime() <= Date.now()
+      ? "Você já tem uma revisão disponível em Meu aprendizado."
+      : `Revisão disponível em Meu aprendizado a partir de ${due.toLocaleDateString("pt-BR")}.`;
+  } catch {
+    return "O navegador não permitiu salvar a revisão. Você ainda pode praticar nesta visita.";
+  }
+}
+
 function Q2RecallCard({ lens, role, onSave }: { lens: CaseLens; role: LabRole; onSave: () => void }) {
+  const answerId = useId();
   const scenario = role === "sst" ? sstRecall : role === "gestor"
     ? managementRecall[lens === "q1" ? "q1" : "q2"]
     : (lens === "q3" || lens === "q4" ? extendedCases[lens].cases : lens === "q1" ? q1Cases : q2Cases)[role];
   const [saved, setSaved] = useState(() => readReview(lens, role));
   const [variant] = useState(() => getReviewVariant(saved));
-  const application = reviewApplications[lens][variant - 1];
+  const roleApplication = variant === 1
+    ? lens === "q1" && role === "sst"
+      ? roleReviewApplications.q1.sst
+      : lens === "q2" && role === "lideranca"
+        ? roleReviewApplications.q2.lideranca
+        : undefined
+    : undefined;
+  const application = roleApplication ?? reviewApplications[lens][variant - 1];
   const [showAnswer, setShowAnswer] = useState(false);
   const [message, setMessage] = useState("");
   const due = saved ? new Date(saved.dueAt) : null;
@@ -280,13 +352,13 @@ function Q2RecallCard({ lens, role, onSave }: { lens: CaseLens; role: LabRole; o
       <p className="rounded-lg border border-border bg-background p-3 text-sm"><strong>Competência:</strong> {reviewCompetencies[lens]}</p>
       {application && <p className="text-xs font-semibold text-primary">Aplique em outro cenário</p>}
       <p className="text-sm">{application?.question ?? scenario.recall} Tente formular sua resposta de memória.</p>
-      <button type="button" className={secondaryClass} aria-expanded={showAnswer} onClick={() => setShowAnswer((value) => !value)}>{showAnswer ? "Ocultar resposta" : "Revelar resposta"}</button>
-      {showAnswer && (
-        <div className="space-y-2 rounded-xl bg-primary/5 p-3 text-sm">
+      <button type="button" className={secondaryClass} aria-expanded={showAnswer} aria-controls={answerId} onClick={() => setShowAnswer((value) => !value)}>{showAnswer ? "Ocultar resposta" : "Revelar resposta"}</button>
+      <div id={answerId} hidden={!showAnswer} className="space-y-2 rounded-xl bg-primary/5 p-3 text-sm">
+        {showAnswer && <>
           <p role="status">{application?.answer ?? scenario.reviewNote}</p>
-          <EvidenceReference lens={lens} reference={application?.source} application={"Competência praticada: " + reviewCompetencies[lens] + ". " + applications[lens]} label="Ver fonte e limites da revisão" />
-        </div>
-      )}
+          <EvidenceReference lens={lens} reference={application?.source} application={roleApplication?.limit ?? "Competência praticada: " + reviewCompetencies[lens] + ". " + applications[lens]} label="Ver fonte e limites da revisão" />
+        </>}
+      </div>
       {showAnswer && canSchedule && (
         <fieldset className="grid min-w-0 gap-2 sm:grid-cols-3">
           <legend className="mb-2 text-sm font-medium">Como foi lembrar?</legend>
@@ -696,7 +768,7 @@ function PracticeFollowUp({ lens, role }: { lens: CaseLens; role: LabRole }) {
   );
 }
 
-export function AcademyLearningCases({ recommendationAvailability = "available" }: { recommendationAvailability?: RecommendationAvailability } = {}) {
+export function AcademyLearningCases({ recommendationAvailability = "available", showDriverCatalog = false, initialDriver }: { recommendationAvailability?: RecommendationAvailability; showDriverCatalog?: boolean; initialDriver?: string } = {}) {
   const nextCycleTitle = useId();
   const [lens, setLens] = useState<TrailStage>("q1");
   const [practiced, setPracticed] = useState<TrailStage[]>([]);
@@ -708,15 +780,19 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
   const [guidedRoles, setGuidedRoles] = useState<Record<LabLens, LabRole>>({ q1: "rh", q2: "lideranca" });
   const [labLens, setLabLens] = useState<LabLens | null>(null);
   const [labRole, setLabRole] = useState<LabRole>("rh");
+  const [labOrigin, setLabOrigin] = useState<PracticeOrigin>("curated");
   const labContainer = useRef<HTMLElement>(null);
   const labTrigger = useRef<HTMLElement | null>(null);
   const [draftReview, setDraftReview] = useState<string | null>(null);
   const [reviewingDraft, setReviewingDraft] = useState(false);
+  const [labCheckpoint, setLabCheckpoint] = useState<{ lens: LabLens; role: LabRole; review: string; origin: PracticeOrigin; owner?: string } | null>(null);
+  const [resumeReview, setResumeReview] = useState<string>();
   const draftContainer = useRef<HTMLDivElement>(null);
   const draftTrigger = useRef<HTMLButtonElement | null>(null);
 
   function openDemoDraft(review: string, trigger: HTMLButtonElement) {
     draftTrigger.current = trigger;
+    if (labLens) setLabCheckpoint((previous) => ({ lens: labLens, role: labRole, review: draftReview === review ? previous?.review ?? review : review, origin: labOrigin, owner: draftReview === review || resumeReview ? previous?.owner : undefined }));
     setDraftReview(review);
     setReviewingDraft(true);
     requestAnimationFrame(() => draftContainer.current?.focus());
@@ -724,18 +800,22 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
 
   function returnToMission() {
     setReviewingDraft(false);
-    requestAnimationFrame(() => draftTrigger.current?.focus());
+    requestAnimationFrame(() => (draftTrigger.current ?? labContainer.current)?.focus());
   }
 
-  function openLab(target: LabLens, trigger: HTMLButtonElement, role: LabRole = practiceRole) {
+  function openLab(target: LabLens, trigger: HTMLButtonElement, role: LabRole = practiceRole, origin: "curated" | "self-selected" = "curated") {
     labTrigger.current = trigger;
+    draftTrigger.current = null;
+    setResumeReview(undefined);
     setLabRole(role);
     setLabLens(target);
+    setLabOrigin(origin);
     requestAnimationFrame(() => labContainer.current?.focus());
   }
 
   function closeLab() {
     setLabLens(null);
+    setResumeReview(undefined);
     setDraftReview(null);
     requestAnimationFrame(() => labTrigger.current?.focus());
   }
@@ -767,8 +847,10 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
 
   function continueFromLab() {
     setDraftReview(null);
+    setResumeReview(undefined);
     if (labLens === "q1") {
       if (labRole === "sst") setLabRole(guidedRoles.q2);
+      setLabOrigin("trail");
       setLabLens("q2");
       requestAnimationFrame(() => labContainer.current?.focus());
       return;
@@ -828,6 +910,13 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
   });
   const guidedLens = lens === "q1" || lens === "q2" ? lens : null;
   const guidedRole = guidedLens ? guidedRoles[guidedLens] : practiceRole;
+  const trailHeadingId = useId();
+  const reviewsId = useId();
+  const driversId = useId();
+  const diplomaTitleId = useId();
+  const diplomaDialog = useRef<HTMLDialogElement>(null);
+  const diplomaTrigger = useRef<HTMLButtonElement>(null);
+  const [diplomaLens, setDiplomaLens] = useState<LabLens | null>(null);
 
   return (
     <div className="space-y-4">
@@ -848,8 +937,39 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
             </div>
           </div>
         )} />
+        {showDriverCatalog && <section aria-label="Meu aprendizado" className="space-y-3 rounded-2xl border border-primary/25 bg-card p-4 sm:p-5">
+          <AcademyEditorialHeader section="learning" targetId={trailHeadingId} actionLabel="Ir para a trilha" />
+          {dueCount > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
+            <p className="text-sm"><strong>{dueCount === 1 ? "Uma revisão está disponível" : `${dueCount} revisões estão disponíveis`}</strong><br />Tente lembrar a decisão antes de revelar a resposta.</p>
+            <a className={actionClass} href={`#${reviewsId}`} onClick={() => setReviewFilter("due")}>Ver revisões disponíveis</a>
+          </div>}
+          <nav aria-label="Próximos passos de aprendizagem" className="flex flex-wrap gap-2">
+            <a className={secondaryClass} href={`#${trailHeadingId}`}>Continuar</a>
+            {reviews.length > 0 && <a className={secondaryClass} href={`#${reviewsId}`}>Revisar cartões</a>}
+            <a className={secondaryClass} href={`#${driversId}`}>Explorar drivers</a>
+          </nav>
+          <FlorescerHistory practice episodes={labRecognitions} onOpen={(id, trigger) => {
+            diplomaTrigger.current = trigger;
+            setDiplomaLens(id === "laboratorio-q1" ? "q1" : "q2");
+            diplomaDialog.current?.showModal();
+          }} />
+          {labCheckpoint && <button type="button" className={secondaryClass} onClick={(event) => {
+            openLab(labCheckpoint.lens, event.currentTarget, labCheckpoint.role);
+            setLabOrigin(labCheckpoint.origin);
+            setResumeReview(labCheckpoint.review);
+          }}>Retomar planejamento {labCheckpoint.lens.toUpperCase()}</button>}
+          <dialog ref={diplomaDialog} aria-labelledby={diplomaTitleId} onClose={() => { setDiplomaLens(null); diplomaTrigger.current?.focus(); }} className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-border bg-card p-4 text-foreground shadow-xl backdrop:bg-black/60">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h3 id={diplomaTitleId} className="font-serif text-xl">Conquista da Academia Viva</h3>
+              <form method="dialog"><button type="submit" className="grid size-11 place-items-center rounded-full border border-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" aria-label="Fechar diploma"><X aria-hidden="true" className="size-5" /></button></form>
+            </div>
+            {diplomaLens && <LabRecognition key={diplomaLens} lens={diplomaLens} />}
+          </dialog>
+        </section>}
+        {showDriverCatalog && <div id={driversId} tabIndex={-1} className="scroll-mt-4"><PlaybookDriverCatalog initialDriver={initialDriver} onPractice={(target, trigger) => openLab(target, trigger, guidedRoles[target], "self-selected")} /></div>}
+        {showDriverCatalog && <FlorescerBenefits showPilot />}
         {reviews.length > 0 && (
-          <section aria-label="Minhas revisões" className="space-y-3 rounded-2xl border border-primary/25 bg-card p-4 sm:p-5">
+          <section id={reviewsId} tabIndex={-1} aria-label="Minhas revisões" className="scroll-mt-4 space-y-3 rounded-2xl border border-primary/25 bg-card p-4 sm:p-5">
             <div>
               <h2 className="flex items-center gap-2 font-serif text-xl"><BookOpen aria-hidden="true" className="size-5 shrink-0 text-primary" /> Minhas revisões</h2>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -885,7 +1005,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
           </section>
         )}
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-serif text-xl">Sua trilha Q1 a Q5</h2>
+          <h2 id={trailHeadingId} tabIndex={-1} className="scroll-mt-4 font-serif text-xl">Sua trilha Q1 a Q5</h2>
           <p className="text-sm text-muted-foreground">{practiced.length} de {allCaseChoices.length} casos praticados neste navegador</p>
         </div>
         <AcademyEvidenceLibrary onOpenCase={openCase} onOpenLab={openLab} />
@@ -917,7 +1037,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
             </section>
           )}
           {guidedLens && <LabRecommendation lens={guidedLens} role={guidedRole} availability={recommendationAvailability} />}
-          {(lens === "q1" || lens === "q2") && <button type="button" className={actionClass + " mb-3"} onClick={(event) => openLab(lens, event.currentTarget)}>Abrir Laboratório de Decisões <ArrowRight aria-hidden="true" className="size-4" /></button>}
+          {(lens === "q1" || lens === "q2") && <button type="button" className={actionClass + " mb-3"} onClick={(event) => openLab(lens, event.currentTarget, practiceRole, "self-selected")}>Abrir Laboratório de Decisões <ArrowRight aria-hidden="true" className="size-4" /></button>}
           {lens === "q5" ? (
             <Q5SynthesisCase onComplete={completeCase} onNextCycle={(followUp) => {
               setNextCyclePractice(followUp);
@@ -930,6 +1050,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
         {currentComplete && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
             <p className="text-sm"><strong>Caso praticado.</strong> {nextCase ? "Você pode seguir para o próximo caso." : pending ? "Você ainda tem casos para praticar nesta trilha." : "Revise o caminho ou retome um cartão quando quiser."}</p>
+            {showDriverCatalog && (lens === "q1" || lens === "q2") && <PracticeContribution />}
             {nextCase && <button type="button" className={actionClass} onClick={() => openCase(nextCase.lens)}>Seguir para {nextCase.label} <ArrowRight aria-hidden="true" className="size-4" /></button>}
             {!nextCase && pending && <button type="button" className={secondaryClass} onClick={() => openCase(pending.lens)}>Retomar primeiro caso pendente <ArrowRight aria-hidden="true" className="size-4" /></button>}
           </div>
@@ -942,6 +1063,7 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
             Perfil no laboratório
             <select value={labRole} onChange={(event) => {
               setLabRole(event.target.value as LabRole);
+              setResumeReview(undefined);
               setDraftReview(null);
             }} className="min-h-11 rounded-xl border border-border bg-card px-3 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
               <option value="rh">RH</option>
@@ -951,9 +1073,10 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
               <option value="colaborador">Colaborador</option>
             </select>
           </label>
-          {recommendationAvailability === "available" && <LabRecommendation lens={labLens} role={labRole} />}
+          {recommendationAvailability === "available" && <LabRecommendation lens={labLens} role={labRole} origin={labOrigin} />}
+          {recommendationAvailability !== "available" && labOrigin !== "curated" && <p className="text-sm text-muted-foreground">{practiceOriginLabel[labOrigin]}</p>}
           {labLens === "q1" && <Q1LearningMatrix />}
-          <DecisionLab key={labLens + ":" + labRole} lens={labLens} role={labRole} onBack={closeLab} backLabel={active ? "Voltar ao cartão de revisão" : undefined}
+          <DecisionLab key={labLens + ":" + labRole} lens={labLens} role={labRole} resumeReview={resumeReview} onBack={closeLab} backLabel={active ? "Voltar ao cartão de revisão" : undefined}
             evidence={<>
               <EvidenceReference lens={labLens} application={applications[labLens]} label="Ver evidência" />
               {labLens === "q1" && <EvidenceReference lens="q1" reference={nr1Guidance} guidance application="O caso ensaia como aprofundar um sinal de pressão no trabalho e discutir medidas de prevenção." label="Como isso se conecta à NR-1?" />}
@@ -961,6 +1084,11 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
             </>}
             onComplete={() => markPracticed(labLens)}
             onNext={continueFromLab}
+            showRecognition={showDriverCatalog}
+            rehearsal={showDriverCatalog && labLens === "q2" && labRole === "lideranca" && <VoiceRehearsal
+              onScheduleReview={() => scheduleLeadershipRehearsalReview(refreshReviews)}
+              evidence={<EvidenceReference lens="q2" reference={employeeVoiceEvidence} label="Estudo e limites do ensaio"
+                application="O ensaio usa o estudo para discutir como as sugestões circulam. As falas e o prazo são exemplos didáticos." />} />}
             onDraft={labRole === "rh" || labRole === "lideranca" || (labLens === "q1" && labRole === "sst") ? openDemoDraft : undefined}
             recall={<div className="space-y-4">
               <Q2RecallCard lens={labLens} role={labRole} onSave={refreshReviews} />
@@ -968,16 +1096,20 @@ export function AcademyLearningCases({ recommendationAvailability = "available" 
             </div>}
             arenaEvidence={labLens === "q1"
               ? <EvidenceReference lens="q1" reference={workloadInterventionEvidence} application="Compare apoio e demandas. Um avanço em uma dimensão pode conviver com uma piora em outra." label="Ver estudo sobre demandas e apoio" />
-              : <div className="flex flex-wrap gap-2">
-                <EvidenceReference lens="q2" application={applications.q2} label="Consultar estudo sobre segurança psicológica" />
-                <EvidenceReference lens="q2" reference={employeeVoiceEvidence} application={additionalEvidence[1].application} label="Comparar com o estudo sobre canais" />
+              : <div className="space-y-3">
+                {showDriverCatalog && <VoiceEvidenceComparison />}
+                <div className="flex flex-wrap gap-2">
+                  <EvidenceReference lens="q2" application={applications.q2} label="Consultar estudo sobre segurança psicológica" />
+                  <EvidenceReference lens="q2" reference={employeeVoiceEvidence} application={additionalEvidence[1].application} label="Comparar com o estudo sobre canais" />
+                </div>
               </div>}
           />
         </section>
       )}
       {draftReview && labLens && (
         <div hidden={!reviewingDraft} ref={draftContainer} tabIndex={-1} className="rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-          <DemoAgirDraft key={labLens + ":" + draftReview} lens={labLens} review={draftReview} onBack={returnToMission} />
+          <DemoAgirDraft key={labLens + ":" + draftReview} lens={labLens} review={draftReview} onBack={returnToMission} studioRole={showDriverCatalog ? labRole : undefined} origin={labOrigin}
+            initialOwner={labCheckpoint?.owner} onSelectionChange={(owner, review) => setLabCheckpoint((current) => current && { ...current, owner, review })} />
         </div>
       )}
       {active && (

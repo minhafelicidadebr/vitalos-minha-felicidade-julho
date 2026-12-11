@@ -45,13 +45,13 @@ export const CONSENT_CHANNELS: ChannelInfo[] = [
   },
   {
     id: "gamification",
-    label: "Gamificação (XP, missões, badges)",
+    label: "Gamificação (FT, missões, badges)",
     personalGranted: true,
     orgConsentPct: 72,
     orgConsentCount: 432,
     feeds: "Engajamento em missões e reconhecimento entre pares.",
     iaCan: "Propor missões coletivas ligadas a um experimento.",
-    iaCannot: "Ligar XP a desempenho, promoção ou remuneração — jamais.",
+    iaCannot: "Ligar FT a desempenho, promoção ou remuneração — jamais.",
   },
 ];
 

@@ -1,4 +1,4 @@
-// Liga o ledger de participação (XP/badges) à persistência real quando existe
+// Liga o ledger de participação (FT/badges) à persistência real quando existe
 // uma sessão real (Sprint S5) — para exploradores de demo, nada muda: o
 // ledger continua 100% efêmero em Zustand/localStorage, por design.
 //
@@ -30,7 +30,7 @@ export function useParticipationSync(): void {
           // entre montar esta tela e esta hidratação terminar, esta chamada
           // pode sobrescrevê-lo localmente (o evento já persistiu no banco de
           // qualquer forma — só o reflexo imediato na UI pode piscar). Risco
-          // aceito por ser de baixíssima gravidade (XP motivacional, nunca
+          // aceito por ser de baixíssima gravidade (FT motivacional, nunca
           // dado de segurança) e por uma janela de corrida maior exigir
           // reconciliação por timestamp que este recurso não justifica ainda.
           hydrate(events);

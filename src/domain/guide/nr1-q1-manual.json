@@ -1,0 +1,129 @@
+{
+  "version": "1.0",
+  "date": "11/12/2026",
+  "title": "NR-1 na prática",
+  "subtitle": "Como a VitalOS apoia o GRO no Q1",
+  "sources": {
+    "nr1": [
+      "MTE · NR-1, redação do capítulo 1.5 vigente desde 26/05/2026",
+      "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-01-atualizada-2025-i-3.pdf"
+    ],
+    "nr17": [
+      "MTE · NR-17, Ergonomia",
+      "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-17-atualizada-2023.pdf"
+    ],
+    "gro": [
+      "MTE · Manual de interpretação do GRO, capítulo 17",
+      "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/manuais-e-publicacoes/2026/manual_gro_pgr_da_nr_1.pdf/view"
+    ],
+    "faq": [
+      "MTE · Perguntas e respostas sobre GRO/PGR",
+      "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/manuais-e-publicacoes/2026/perguntas-e-respostas-gro-pgr-maio-2026/"
+    ],
+    "onda2": [
+      "VitalOS · Resultados locais da Onda 2, relatório 19eac5a",
+      "https://github.com/minhafelicidadebr/vitalos-minha-felicidade-julho/blob/19eac5a53b52f6bf650ff5c0e22f0d14b9ce054e/docs/vitalos/piloto/Q1_NR1_TRIAGEM_RETIDA_RESULTADOS_2026-12-10.md"
+    ],
+    "ies": [
+      "IES · Exemplos resolvidos, recuperação ativa e revisão espaçada",
+      "https://ies.ed.gov/ncee/wwc/PracticeGuide/1"
+    ]
+  },
+  "rows": [
+    {
+      "id": "planejar",
+      "title": "Planeje a consulta",
+      "reference": "NR-1 · 1.5.3.3 · NR-17 · 17.3.8",
+      "refs": [
+        "nr1",
+        "nr17",
+        "gro"
+      ],
+      "requirement": "A organização deve criar condições para a participação dos trabalhadores, consultar sua percepção dos riscos e comunicar riscos consolidados e medidas. A CIPA contribui quando houver, conforme sua função.",
+      "status": "Apoio parcial · provado localmente",
+      "support": "O RH prepara o ciclo, o comunicado e o registro de controles e encaminha a revisão ao SST designado. O candidato 8000544 foi ensaiado com dados sintéticos.",
+      "action": "RH e responsáveis pela prevenção combinam turnos, canais, tempo para participação e devolutiva. A organização realiza a consulta e guarda o registro autorizado. O botão de encaminhar comprova o envio, não a consulta.",
+      "evidence": "Comunicado revisado, escopo e referências de consulta por atividade, sem nomes vinculados a falas."
+    },
+    {
+      "id": "identificar",
+      "title": "Descreva o perigo",
+      "reference": "NR-1 · 1.5.4.2 e 1.5.4.3 · NR-17 · 17.3.1",
+      "refs": [
+        "nr1",
+        "nr17",
+        "gro"
+      ],
+      "requirement": "Identifique a condição ou fonte do perigo, possíveis lesões ou agravos e os grupos de trabalhadores sujeitos à exposição. Considere as circunstâncias do trabalho, inclusive perigos que escapem de um catálogo.",
+      "status": "Apoio parcial · provado localmente",
+      "support": "No ensaio da Onda 2, RH e liderança podem propor um perigo fora do catálogo. O SST designado revisa e registra justificativa para validar ou recusar.",
+      "action": "A organização observa o trabalho real e caracteriza a exposição. O registro de uma proposta é ponto de partida para a análise técnica aplicável ao GRO.",
+      "evidence": "Descrição contextual, atividade e grupo exposto autorizados, método, evidências complementares e decisão técnica."
+    },
+    {
+      "id": "avaliar",
+      "title": "Avalie incertezas e controles",
+      "reference": "NR-1 · 1.5.4.4 · NR-17 · 17.3.1, 17.3.2 e 17.3.4–17.3.4.1",
+      "refs": [
+        "nr1",
+        "nr17",
+        "faq"
+      ],
+      "requirement": "A organização avalia e classifica os riscos para orientar medidas. Documente critérios, considere a severidade, as condições da atividade e a eficácia dos controles. A NR-17 prevê AEP e estabelece condições e exceções para AET.",
+      "status": "Apoio parcial · revisão ensaiada",
+      "support": "A revisão técnica da preparação é restrita ao SST designado no ciclo. Uma leitura sintética ou uma matriz do produto serve para ensaiar o raciocínio.",
+      "action": "A organização aplica metodologia adequada, registra a AEP e verifica as hipóteses e exceções da AET. Questionários podem fornecer subsídios. A coleta real do Q1 permanece bloqueada na referência. Cortes internos e calibração exigem revisão.",
+      "evidence": "Critérios e técnica adotados, limitações, conclusão técnica e relação com o inventário, quando aplicável."
+    },
+    {
+      "id": "prevenir",
+      "title": "Defina a medida",
+      "reference": "NR-1 · 1.5.5.1 e 1.5.5.2",
+      "refs": [
+        "nr1",
+        "gro"
+      ],
+      "requirement": "A organização seleciona medidas segundo a hierarquia de prevenção e elabora o plano de ação aplicável, com prazos, acompanhamento e forma de aferição.",
+      "status": "Modelos de trabalho · operação Q1 a confirmar",
+      "support": "O Manual Q1 Onda 2 orienta o uso de E10 para especificar medida, responsável, prazo e revisão. A execução digital do plano nesta lente exige prova própria.",
+      "action": "Pactue recurso e autoridade. Trate a condição do trabalho. Por exemplo, revise a sequência de atendimento e defina como se resolvem prioridades em disputa.",
+      "evidence": "Medida, responsável, cronograma, sinal observável de execução e critério para revisar."
+    },
+    {
+      "id": "acompanhar",
+      "title": "Documente e dê retorno",
+      "reference": "NR-1 · 1.5.3.3, 1.5.5.3 e 1.5.7 · NR-17 · 17.3.5–17.3.8",
+      "refs": [
+        "nr1",
+        "nr17",
+        "faq"
+      ],
+      "requirement": "Registre a implementação e acompanhe as medidas. Quando aplicável, consolide inventário e plano de ação, documente critérios e comunique à equipe os riscos e medidas pertinentes.",
+      "status": "Apoio parcial · rascunho e leitura sintética",
+      "support": "O candidato ensaiou inventário em rascunho e projeções por papel. Os modelos E11 e E12 ajudam a registrar referências e preparar devolutiva.",
+      "action": "A organização revisa, formaliza, mantém e comunica os documentos aplicáveis. Separe rascunho, documento institucional e evidência de execução.",
+      "evidence": "Registros datados e revisados, histórico aplicável, comunicação e guarda no repositório autorizado."
+    },
+    {
+      "id": "revisar",
+      "title": "Reavalie e ajuste",
+      "reference": "NR-1 · 1.5.4.4.6 e 1.5.5.3",
+      "refs": [
+        "nr1",
+        "faq"
+      ],
+      "requirement": "Revise a avaliação de riscos na periodicidade aplicável e nas situações previstas, por exemplo após mudanças relevantes, insuficiência de controles ou eventos que acionem revisão.",
+      "status": "Orientação · decisão real a confirmar",
+      "support": "O E12 organiza a agenda e as decisões. O guia diferencia execução, mudança observada e efeito avaliado.",
+      "action": "A organização verifica o que mudou, ouve a equipe, revisa a adequação da medida e atualiza seus registros. Documente os limites de comparabilidade antes de atribuir efeito.",
+      "evidence": "Data, motivo, evidência examinada, decisão e próximo acompanhamento."
+    }
+  ],
+  "caseStudy": {
+    "scenario": "Na Equipe Horizonte, urgências chegam por três canais. Dois líderes podem mudar prioridades ao mesmo tempo. Na escuta, a equipe explica que pedidos são refeitos após a troca de turno.",
+    "example": "RH e SST observam a troca de turno e registram a origem do conflito. A organização testa um canal único, com responsável por exceções. Mede quantos alinhamentos aconteceram e observa se pedidos foram refeitos. A primeira medida é uma evidência de execução. A segunda pede comparação adequada para interpretar mudança.",
+    "exercise": "Agora imagine que o canal único esteja implantado, mas a equipe não pode renegociar prazos. A leitura por recorte está indisponível. Que decisão você tomaria e quem deve conduzi-la?",
+    "answer": "A liderança e o SST organizam escuta coletiva sobre como prazos são decididos. A organização verifica autoridade e recursos para redesenhar o fluxo. A indisponibilidade da leitura não indica qual grupo respondeu nem o nível de risco.",
+    "revisit": "Na próxima reunião, explique em uma frase a diferença entre medida implantada, mudança observada e efeito avaliado."
+  }
+}

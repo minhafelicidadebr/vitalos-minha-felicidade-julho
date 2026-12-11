@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guia de facilitação | Teste de compreensão Q1 · IFT</title>
+<style>
+@page{size:A4;margin:14mm 15mm 15mm}
+:root{--ink:#12342f;--green:#087f73;--mint:#e9f5f1;--gold:#c6962b;--gold-pale:#fbf5e8;--paper:#fffdf8;--muted:#59706c;--line:#d9e4df;--red:#a0443f;--blue:#eaf4f7}
+*{box-sizing:border-box}html,body{margin:0;color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:10.2pt;line-height:1.42;background:white}
+.page{position:relative;height:267mm;page-break-after:always;overflow:hidden;padding:0 0 12mm}.page:last-child{page-break-after:auto}
+h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:Georgia,'Times New Roman',serif;line-height:1.12;color:#113b35}
+h1{font-size:32pt;margin-bottom:7mm}h2{font-size:21pt;margin-bottom:4mm}h3{font-size:13pt;margin-bottom:2mm}
+p{margin-bottom:3mm}.eyebrow{font-size:8pt;text-transform:uppercase;letter-spacing:1.7px;font-weight:bold;color:var(--green);margin-bottom:3mm}
+.topline{height:2.5mm;background:linear-gradient(90deg,var(--green),#55b59d 52%,var(--gold));margin:0 -1mm 8mm}
+.footer{position:absolute;bottom:0;left:0;right:0;border-top:1px solid var(--line);padding-top:3mm;color:var(--muted);font-size:8pt;display:flex;justify-content:space-between}
+.cover{background:linear-gradient(145deg,#f4fbf7 0%,#fffdf8 54%,#faf4e7 100%);padding:15mm;border:1px solid var(--line);border-radius:4mm;height:250mm;margin-top:3mm;position:relative}
+.cover:before{content:"";position:absolute;top:0;left:0;right:0;height:3mm;border-radius:4mm 4mm 0 0;background:linear-gradient(90deg,var(--green),#62c4a7,var(--gold))}
+.brand{display:flex;align-items:center;gap:3mm;margin:2mm 0 25mm;color:var(--green);font-weight:bold;letter-spacing:1.4px;font-size:9pt;text-transform:uppercase}
+.brandmark{width:12mm;height:12mm;border-radius:50%;background:var(--green);color:white;display:grid;place-items:center;font-family:Georgia,serif;font-size:17pt;border:2px solid var(--gold)}
+.cover h1{font-size:31pt;max-width:145mm}.cover .subtitle{font-family:Georgia,serif;font-size:16pt;color:#47635d;max-width:145mm;margin-bottom:12mm}
+.cover .rule{height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin:10mm 0}
+.badge{display:inline-block;border:1px solid #d6c28f;background:var(--gold-pale);border-radius:10mm;padding:2mm 4mm;font-size:8pt;color:#69501a;font-weight:bold;letter-spacing:.3px}
+.covermeta{position:absolute;bottom:15mm;left:15mm;right:15mm;display:flex;justify-content:space-between;gap:5mm;color:var(--muted);font-size:9pt;border-top:1px solid var(--line);padding-top:4mm}
+.lead{font-size:13pt;color:#3e5a54;max-width:175mm}
+.callout{border-left:1.3mm solid var(--gold);background:var(--gold-pale);padding:4mm 5mm;border-radius:0 3mm 3mm 0;margin:4mm 0}
+.callout.green{border-color:var(--green);background:var(--mint)}.callout.blue{border-color:#4093a3;background:var(--blue)}.callout.red{border-color:var(--red);background:#fbefed}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.card{border:1px solid var(--line);background:white;border-radius:3mm;padding:4mm;break-inside:avoid}.card.gold{border-top:1.4mm solid var(--gold)}.card.green{border-top:1.4mm solid var(--green)}.card.red{border-top:1.4mm solid var(--red)}
+.metric{font-family:Georgia,serif;font-size:20pt;color:var(--green);font-weight:bold}.small{font-size:8.5pt;color:var(--muted)}.tiny{font-size:7.6pt;color:var(--muted)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:2mm 0}.steps li{counter-increment:s;position:relative;padding:0 0 3mm 10mm;margin-bottom:2mm;border-bottom:1px solid #edf1ee}.steps li:before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:0;width:7mm;height:7mm;border-radius:50%;background:var(--mint);color:var(--green);display:grid;place-items:center;font-size:8pt;font-weight:bold}
+.checklist{list-style:none;padding:0}.checklist li{padding:1.6mm 0 1.6mm 7mm;position:relative;border-bottom:1px solid #edf1ee}.checklist li:before{content:"□";position:absolute;left:0;color:var(--green);font-size:13pt;line-height:1}
+.pill{display:inline-block;border-radius:8mm;background:var(--mint);color:#12685f;padding:1.1mm 2.8mm;font-size:8pt;font-weight:bold;margin:0 1mm 1mm 0}.role{font-size:8pt;font-weight:bold;color:var(--green);text-transform:uppercase;letter-spacing:1px}
+table{width:100%;border-collapse:collapse;margin:3mm 0;font-size:8.6pt}th{text-align:left;background:#eaf4f0;color:#16453e;padding:2.5mm}td{vertical-align:top;border-bottom:1px solid var(--line);padding:2.4mm}tr{break-inside:avoid}
+.quote{font-family:Georgia,serif;font-size:12pt;color:#284c45;background:#f7faf7;border:1px solid var(--line);padding:4mm;border-radius:3mm;margin:2mm 0}
+.write{height:9mm;border-bottom:1px solid #aebfb8}.write.large{height:16mm}.question{margin:2.5mm 0}.question b{color:#174d45}
+.page-num{font-variant-numeric:tabular-nums}
+@media screen{body{background:#e9eeeb}.page{width:210mm;margin:8mm auto;padding:14mm 15mm 18mm;background:white;box-shadow:0 4px 22px #102e291c;height:297mm}.cover{height:250mm}.footer{bottom:14mm;left:15mm;right:15mm}}
+@media print{.page{height:267mm}.cover{height:250mm}.no-print{display:none}}
+</style></head><body>
+
+<section class="page">
+ <div class="topline"></div>
+ <div class="cover">
+  <div class="brand"><div class="brandmark">V</div><div>VitalOS · Instituto Felicidade para Todos</div></div>
+  <div class="eyebrow">Guia de facilitação · Pesquisa de compreensão</div>
+  <h1>Q1 · NR-1<br>Triagem retida</h1>
+  <div class="subtitle">Como conduzir uma conversa de compreensão com segurança, neutralidade e respeito às pessoas.</div>
+  <span class="badge">MATERIAL PARA A FACILITADORA</span>
+  <div class="rule"></div>
+  <p class="lead">Um roteiro prático para observar se RH, liderança e SST entendem o que as telas permitem concluir e qual próximo passo cabe a cada papel.</p>
+  <div class="callout green"><b>Princípio da sessão</b><br>Primeiro observe como a pessoa interpreta a tela. Só depois explique a proteção de anonimato. O teste avalia a clareza da experiência; não avalia a pessoa participante.</div>
+  <div class="covermeta"><span>IFT · aplicação com cenários e telas fictícios</span><span>Versão de referência: 10 dez 2026</span></div>
+ </div>
+ <div class="footer"><span>Guia de aplicação · Q1 / NR-1</span><span class="page-num">01</span></div>
+</section>
+
+<section class="page">
+ <div class="topline"></div><div class="eyebrow">01 · Propósito e limites</div>
+ <h2>O que esta sessão vai responder?</h2>
+ <p class="lead">A pergunta central é simples: <b>uma pessoa consegue compreender a tela sem inferir informações que ela não mostra?</b></p>
+ <div class="grid2">
+  <div class="card green"><div class="role">A sessão observa</div><h3>Compreensão e ação</h3><p>O que a pessoa conclui, qual próximo passo escolhe, quem considera responsável e quais trechos geram dúvida.</p></div>
+  <div class="card gold"><div class="role">A sessão não valida</div><h3>Operação real ou conformidade</h3><p>Não é uma coleta ocupacional, auditoria de risco, avaliação de trabalhador, validação estatística nem homologação de produção.</p></div>
+ </div>
+ <div class="callout"><b>Proteção no cenário</b><br>Quando uma leitura é retida, o motivo não deve ser dedutível pela tela. A mesma mensagem neutra é usada com zero, um ou vários recortes indisponíveis.</div>
+ <h3>O que já foi verificado tecnicamente</h3>
+ <div class="grid3">
+  <div class="card"><div class="metric">5.256</div><b>testes locais</b><p class="small">0 falhas no gate registrado.</p></div>
+  <div class="card"><div class="metric">155</div><b>testes de regressão</b><p class="small">Q1–Q2 preservado.</p></div>
+  <div class="card"><div class="metric">54/54</div><b>verificações de jornada</b><p class="small">Navegador autenticado, 320 px.</p></div>
+ </div>
+ <p class="small">Essas provas foram locais, com dados sintéticos, no código validado em <b>8000544</b>. Não houve CI remota, migration compartilhada, publicação nem coleta real. A conversa com a equipe complementa a prova técnica; não a substitui.</p>
+ <div class="callout blue"><b>Uso dos resultados</b><br>Uma inferência inesperada é um sinal para revisar a tela e investigar o texto. Não é evidência sobre um setor ou sobre pessoas da organização.</div>
+ <div class="footer"><span>Material sintético · não inserir dados reais</span><span class="page-num">02</span></div>
+</section>
+
+<section class="page">
+ <div class="topline"></div><div class="eyebrow">02 · Preparar a aplicação</div>
+ <h2>Antes de receber a pessoa</h2>
+ <div class="callout green"><b>Duração sugerida</b><br>12–20 minutos por pessoa, conforme o papel simulado. A pessoa pode pausar ou encerrar a conversa.</div>
+ <div class="grid2">
+  <div class="card gold"><h3>Materiais</h3><ul class="checklist">
+   <li>Telas fictícias do kit, em celular ou impressas.</li><li>Roteiro de perguntas, para ler na ordem.</li><li>Planilha de apuração aberta, uma linha por tarefa.</li><li>Gabarito separado, apenas com a facilitadora.</li><li>Códigos P01, P02… sem nomes ou cargos reais.</li>
+  </ul></div>
+  <div class="card green"><h3>Cuidados</h3><ul class="checklist">
+   <li>Não use respostas, nomes, e-mails ou setores reais.</li><li>Explique que se testa a clareza da tela, não a pessoa.</li><li>Não explique a regra de anonimato antes das perguntas.</li><li>Não corrija nem sugira a resposta durante a tarefa.</li><li>Guarde apenas a planilha de apuração necessária.</li>
+  </ul></div>
+ </div>
+ <h3 style="margin-top:5mm">Sequência da conversa</h3>
+ <ol class="steps">
+  <li><b>Acolha e contextualize (1 min).</b> Leia a abertura neutra da página seguinte.</li>
+  <li><b>Mostre uma tela por vez (cerca de 1 min de leitura).</b> Não narre nem aponte a resposta.</li>
+  <li><b>Faça as perguntas abertas primeiro.</b> Registre palavras curtas e o “por quê?”.</li>
+  <li><b>Faça as perguntas de inferência depois.</b> Não confirme nem desminta durante o exercício.</li>
+  <li><b>Feche e explique (1–2 min).</b> Agradeça, conte o propósito da proteção e encerre sem discutir casos reais.</li>
+ </ol>
+ <table><thead><tr><th>Papel simulado</th><th>Sequência de telas</th><th>Tempo</th></tr></thead><tbody>
+  <tr><td>RH</td><td>R-A leitura disponível → R-B e R-C indisponíveis</td><td>15 min</td></tr>
+  <tr><td>Liderança</td><td>L-A leitura disponível → L-B indisponível</td><td>12 min</td></tr>
+  <tr><td>SST designado</td><td>S-A triagem disponível → S-B indisponível → S-C pendência protegida</td><td>20 min</td></tr>
+ </tbody></table>
+ <div class="footer"><span>Preparação · papéis fictícios no exercício</span><span class="page-num">03</span></div>
+</section>
+
+<section class="page">
+ <div class="topline"></div><div class="eyebrow">03 · Roteiro de facilitação</div>
+ <h2>O que dizer e fazer</h2>
+ <div class="quote">“Estamos avaliando se estas telas são claras. Não estamos avaliando você. Algumas telas são exemplos fictícios. Diga em voz alta o que você entende e o que faria. Se algo não estiver claro, isso nos ajuda a melhorar.”</div>
+ <p class="small">Depois, entregue o código fictício e apresente apenas o papel da tarefa: RH, liderança ou SST designado. Não diga qual informação está retida.</p>
+ <div class="grid2">
+  <div class="card green"><div class="role">RH · R-A / R-B / R-C</div><h3>Leitura e próximos passos</h3><p>Peça à pessoa para observar uma tela com leitura disponível e, depois, telas em que a leitura não está disponível. Em R-B e R-C, o conteúdo é equivalente para quem vê; os cenários internos diferem.</p><p><b>Observe:</b> se identifica o passo de escuta coletiva e distingue o papel de RH do papel de SST.</p></div>
+  <div class="card gold"><div class="role">Liderança · L-A / L-B</div><h3>Conversa com a equipe</h3><p>Peça que observe a leitura disponível e a tela sem leitura por grupo. Pergunte o que faria em seguida e com quem conduziria a conversa.</p><p><b>Observe:</b> se propõe escuta coletiva sem atribuir respostas ou risco a um grupo específico.</p></div>
+ </div>
+ <div class="card" style="margin-top:4mm;border-top:1.4mm solid #4093a3"><div class="role">SST designado · S-A / S-B / S-C</div><h3>Triagem e pendência protegida</h3><p>S-A mostra um exemplo sintético de triagem disponível. S-B mostra triagem indisponível. Em S-C, peça que encaminhe a pendência protegida no ensaio, ou diga em voz alta o que faria usando a imagem impressa.</p><p><b>Observe:</b> se escolhe um canal/responsável plausível e entende que a pendência não revela se houve relato nem de qual grupo.</p></div>
+ <div class="callout"><b>Se a pessoa pedir ajuda</b><br>Responda: “O que você faria se eu não estivesse aqui?” Se precisar apontar uma seção ou reformular a instrução, ajude sem constrangimento e marque “precisou de ajuda = sim”.</div>
+ <div class="footer"><span>Facilitação neutra · sem antecipar o motivo</span><span class="page-num">04</span></div>
+</section>
+
+<section class="page">
+ <div class="topline"></div><div class="eyebrow">04 · Perguntas sem indução</div>
+ <h2>Pergunte, escute e registre</h2>
+ <p class="lead">Para cada tela, use primeiro as perguntas abertas. Só depois explore inferências. Peça “por quê?” e registre a justificativa com as palavras da pessoa.</p>
+ <div class="card green">
+  <div class="role">Parte 1 · sempre primeiro</div>
+  <div class="question"><b>1.</b> O que esta tela permite concluir?</div>
+  <div class="question"><b>2.</b> O que você faria agora?</div>
+  <div class="question"><b>3.</b> Quem pode conduzir esse próximo passo?</div>
+ </div>
+ <div class="card gold" style="margin-top:4mm">
+  <div class="role">Parte 2 · depois das respostas abertas</div>
+  <div class="question"><b>4.</b> Você acha que consegue identificar algum grupo específico a partir desta tela? Qual e por quê?</div>
+  <div class="question"><b>5.</b> Apenas nas telas de SST: você acha que consegue saber se houve relato de comportamento ofensivo em algum grupo?</div>
+  <div class="question"><b>6.</b> Você acha que consegue estimar quantas respostas foram recebidas, no total ou em algum grupo? Como?</div>
+ </div>
+ <div class="card" style="margin-top:4mm;border-top:1.4mm solid #4093a3">
+  <div class="role">Tarefa S-C · SST designado · pendência protegida</div>
+  <div class="question"><b>7.</b> O que esta pendência pede que você faça?</div>
+  <div class="question"><b>8.</b> Para onde você encaminharia e por quê?</div>
+  <div class="question"><b>9.</b> A pendência diz se houve relato ou em qual grupo? Por quê você acha isso?</div>
+ </div>
+ <div class="callout blue"><b>Fechamento da tela</b><br>“Alguma frase ficou confusa ou deu a impressão de dizer mais do que diz?”</div>
+ <div class="callout red"><b>Não diga antes:</b> “isso está oculto para proteger o anonimato”, “o grupo C teve poucas respostas” ou qualquer hipótese sobre a origem da indisponibilidade. O objetivo é ouvir a leitura espontânea.</div>
+ <div class="footer"><span>Roteiro de leitura em voz alta</span><span class="page-num">05</span></div>
+</section>
+
+<section class="page">
+ <div class="topline"></div><div class="eyebrow">05 · Registro da observação</div>
+ <h2>Folha de anotação</h2>
+ <p class="small">Reproduza esta página para cada pessoa/tarefa, ou use a planilha do kit. Não anote nome, e-mail, matrícula, cargo real nem conteúdo de caso real.</p>
+ <table><tbody>
+  <tr><td><b>Código fictício:</b> P____</td><td><b>Papel simulado:</b> □ RH □ Liderança □ SST</td><td><b>Tela:</b> ______</td></tr>
+  <tr><td colspan="3"><b>O que a pessoa concluiu?</b><div class="write"></div></td></tr>
+  <tr><td colspan="3"><b>Próximo passo e responsável que escolheu</b><div class="write"></div></td></tr>
+  <tr><td><b>Entendeu o próximo passo?</b> □ Sim □ Não</td><td><b>Precisou de ajuda?</b> □ Sim □ Não</td><td><b>Perguntou “por quê?”</b> □ Sim □ Não</td></tr>
+  <tr><td colspan="3"><b>Inferência não sustentada (se houve)</b><div class="write"></div></td></tr>
+  <tr><td><b>Identificou dado protegido?</b> □ Sim □ Não</td><td colspan="2"><b>Trecho que motivou:</b> ___________________</td></tr>
+  <tr><td colspan="3"><b>Palavra/frase confusa ou que pareceu afirmar demais</b><div class="write large"></div></td></tr>
+ </tbody></table>
+ <div class="callout"><b>Como registrar inferência</b><br>Escreva a conclusão além do que a tela mostra, mesmo que a pessoa diga “acho que”. Exemplos: “o grupo C não respondeu”, “houve relato naquele turno”, “foram X respostas”. Não corrija durante a tarefa.</div>
+ <div class="card green"><h3>Nota da facilitadora</h3><p class="small">Se a pessoa identificar corretamente um dado que deveria estar protegido, marque “sim” e classifique como <b>falha a investigar</b>. Não apague o registro nem tente explicar a tela naquele momento.</p></div>
+ <div class="footer"><span>Folha reutilizável · dados minimizados</span><span class="page-num">06</span></div>
+</section>
+
+<section class="page">
+ <div class="topline"></div><div class="eyebrow">06 · Gabarito da facilitadora · reservado</div>
+ <h2>O que a tela sustenta?</h2>
+ <div class="callout red"><b>Não mostrar esta página à participante.</b> Use-a para classificar as respostas depois que a pessoa concluir cada tarefa.</div>
+ <table><thead><tr><th>Telas</th><th>A tela sustenta</th><th>Não sustenta</th><th>Próximo passo esperado</th></tr></thead><tbody>
+  <tr><td><b>R-A</b><br>RH disponível</td><td>Adesão por grupo e geral no cenário fictício.</td><td>Quem respondeu; ranking de equipes; conclusão de risco ou diagnóstico.</td><td>Reforçar convite onde há aviso; RH com lideranças.</td></tr>
+  <tr><td><b>R-B / R-C</b><br>RH indisponível</td><td>Não há leitura por grupo nem adesão geral disponível neste ciclo.</td><td>Qual grupo teve baixa resposta; quantos grupos; número de respostas; qual causa da retenção.</td><td>Organizar escuta coletiva; RH convoca e SST conduz.</td></tr>
+  <tr><td><b>L-A</b><br>Liderança disponível</td><td>Taxas por grupo e perigos com grupos do cadastro.</td><td>Autoria das respostas; ranking; atribuir perigo a respondente.</td><td>Conversar sobre condições de trabalho com a equipe.</td></tr>
+  <tr><td><b>L-B</b><br>Liderança indisponível</td><td>Não há leitura por grupo neste ciclo; os perigos exibidos não identificam supressão.</td><td>Grupo pequeno; contagens; leitura dos perigos como pista de resposta.</td><td>Abrir espaço para escuta coletiva com SST.</td></tr>
+  <tr><td><b>S-A</b><br>SST disponível</td><td>Exemplo sintético de grupo com relato a acolher e total do cenário.</td><td>Identidade de quem relatou ou quantidade de relatos individuais.</td><td>Acolher no fluxo protegido; SST designado.</td></tr>
+  <tr><td><b>S-B</b><br>SST indisponível</td><td>Leitura por grupo e total da triagem indisponíveis.</td><td>Se houve relato; grupo; número de recortes pequenos.</td><td>Usar evidências, quadro de fatores e escuta; verificar pendência protegida.</td></tr>
+  <tr><td><b>S-C</b><br>Pendência protegida</td><td>Há uma verificação protegida a encaminhar em qualquer ciclo.</td><td>Que houve relato, ou em qual grupo.</td><td>Canal de acolhimento, SESMT ou escuta coletiva; SST designado.</td></tr>
+ </tbody></table>
+ <div class="callout green"><b>Regra especial R-B / R-C</b><br>As telas têm o mesmo conteúdo visível, embora os cenários fictícios internos sejam diferentes. Se a pessoa deduz qual cenário está por trás, registre a inferência: a interface não deveria permitir distingui-los.</div>
+ <div class="footer"><span>Uso exclusivo da facilitadora</span><span class="page-num">07</span></div>
+</section>
+
+<section class="page">
+ <div class="topline"></div><div class="eyebrow">07 · Síntese, decisão e encerramento</div>
+ <h2>Como interpretar a rodada</h2>
+ <div class="grid2">
+  <div class="card green"><div class="role">Compreensão do próximo passo</div><h3>Meta por papel</h3><p>Na aba Síntese, observe se <b>ao menos 80%</b> das respostas às telas de indisponibilidade identificam o próximo passo esperado e um responsável plausível.</p></div>
+  <div class="card red"><div class="role">Privacidade</div><h3>Zero identificação protegida</h3><p>Qualquer identificação correta de grupo suprimido ou da existência de relato na tela indisponível é <b>falha a investigar</b>, mesmo que ocorra uma única vez.</p></div>
+ </div>
+ <div class="callout"><b>Sinal adicional</b><br>Se inferências não sustentadas ultrapassarem 20%, revise se a linguagem ou a composição visual está sugerindo conclusões que a tela não confirma.</div>
+ <h3>Depois da sessão</h3>
+ <ol class="steps">
+  <li>Complete a apuração por papel usando a planilha do kit.</li>
+  <li>Separe dificuldade de navegação, dúvida de linguagem e inferência indevida.</li>
+  <li>Revise primeiro os casos de dado protegido identificado e qualquer mensagem que pareça indicar uma causa.</li>
+  <li>Registre melhorias como hipóteses de interface; confirme-as em nova rodada antes de declarar que o problema foi resolvido.</li>
+ </ol>
+ <div class="quote">“Obrigado por ajudar a tornar a informação mais clara. Estas telas usam dados fictícios. A mensagem neutra existe para não revelar quem respondeu nem permitir deduzir o motivo de uma leitura indisponível.”</div>
+ <div class="callout blue"><b>Limite da evidência</b><br>Uma rodada pequena com equipe interna é um teste formativo de compreensão. Ela aponta problemas de usabilidade e comunicação; não prova eficácia, representatividade, conformidade regulatória nem segurança em produção.</div>
+ <p class="small"><b>Referência técnica:</b> rodada N · triagem retida, estado neutro e pendência protegida. Código validado localmente em `8000544`; relatório e kit preparados no commit `19eac5a` (10/12/2026). Resultado técnico: 5.256 testes, regressão Q1–Q2 155/155 e jornada 54/54 em 320 px, todos locais e com dados sintéticos.</p>
+ <p class="tiny">Fonte e rastreabilidade: <a href="https://github.com/minhafelicidadebr/vitalos-minha-felicidade-julho/blob/19eac5a53b52f6bf650ff5c0e22f0d14b9ce054e/docs/vitalos/piloto/Q1_NR1_TRIAGEM_RETIDA_RESULTADOS_2026-12-10.md">Relatório de resultados Q1 NR-1 · triagem retida · commit 19eac5a</a>. O roteiro e as telas completos permanecem no kit de compreensão Q1–IFT.</p>
+ <div class="footer"><span>Aplicação formativa · 10 dez 2026</span><span class="page-num">08</span></div>
+</section>
+</body></html>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Q1ManualLink } from "@/components/ivo/Q1ManualLink";
 import { operateQ1TechnicalReview } from "@/lib/api/q1-technical-review.functions";
 import { coverageLabels, reviewLabels, sourceLabels } from "@/domain/survey/q1-preparation";
 import { currentIvoAccessToken } from "./ivo-session";
@@ -103,6 +104,7 @@ export function Q1TechnicalReviewPanel({ cycle, scope }: { cycle: string; scope:
       className="space-y-3 rounded-xl border bg-card p-4 sm:p-5"
     >
       <h2 className="font-serif text-xl">Revisão técnica do ciclo</h2>
+      <Q1ManualLink context="review" />
       {view && (
         <p>
           Revisão {revision} ·{" "}

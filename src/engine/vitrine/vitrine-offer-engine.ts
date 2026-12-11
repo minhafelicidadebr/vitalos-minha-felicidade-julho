@@ -7,7 +7,7 @@
 //
 // F3 (verbatim) — as 4 constantes NUNCA da Vitrine, cada uma com sua garantia aqui:
 // 1. eligibility_never_reads_merit_or_balance — `EligibilityEvent` só tem um booleano
-//    ("participou ≥1 vez"); não existe parâmetro de XP/sementes/desempenho para ler.
+//    ("participou ≥1 vez"); não existe parâmetro de FT/sementes/desempenho para ler.
 // 2. care_is_a_right_not_a_reward — `PortaAbertaResource` é um tipo à parte, sem
 //    category/accessMode/capacity: nada aqui aceita esse tipo como entrada de elegibilidade
 //    ou sorteio, porque a assinatura das funções não tem onde encaixá-lo.
@@ -117,7 +117,7 @@ export function defineOffer(input: {
 
 export interface EligibilityEvent {
   userId: string;
-  /** O ÚNICO critério permitido — nunca XP, sementes, desempenho, ranking ou intensidade. */
+  /** O ÚNICO critério permitido — nunca FT, sementes, desempenho, ranking ou intensidade. */
   participatedInCycle: boolean;
 }
 

@@ -5,6 +5,7 @@ import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
 import { AppShell } from "@/app/shell/AppShell";
 import { Q1PreparationWorkspace } from "@/components/ivo/Q1PreparationWorkspace";
 import { Q1TechnicalReviewPanel } from "@/components/ivo/Q1TechnicalReviewPanel";
+import { Q1ManualLink } from "@/components/ivo/Q1ManualLink";
 import { Q1PreparationPractice } from "@/components/ivo/CopsoqPreparationNotice";
 import { cycleOfInstant, formatCycleKey } from "@/domain/ivo/cycle-key";
 import { cycleSchema, prepMessages } from "@/domain/survey/q1-preparation";
@@ -62,6 +63,7 @@ function PreparationPage() {
           </div>
         ) : (
           <>
+            <Q1ManualLink context="preparation" />
             {import.meta.env.DEV && (
               <aside className="rounded-xl border bg-primary/5 p-4">
                 <h2 className="font-semibold">Precisa de apoio técnico para o Q1?</h2>

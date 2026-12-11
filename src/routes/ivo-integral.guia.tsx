@@ -58,8 +58,13 @@ function MyJourneyPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-        <nav aria-label="Navegação da experiência IVO" className="text-sm">
+        <nav aria-label="Navegação da experiência IVO" className="flex flex-wrap gap-x-5 text-sm">
           <a href="/ivo-integral" className="inline-flex min-h-11 items-center text-primary underline-offset-2 hover:underline">← Visão IVO</a>
+          {ready && (
+            <a href="/manuais/index.html" referrerPolicy="no-referrer" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">
+              Biblioteca de Manuais
+            </a>
+          )}
         </nav>
         <div aria-live="polite">
           {page.state === "loading" ? <IvoLoading label="Verificando sua sessão e o seu momento no ciclo…" /> : null}

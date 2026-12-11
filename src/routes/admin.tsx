@@ -175,6 +175,7 @@ function AdminPage() {
 
       if ("error" in result && result.error) {
         setError(String(result.error));
+        if (result.waveId) void fetchWaves();
       } else if ("ok" in result && result.ok) {
         setCreated({
           waveId: result.waveId!,

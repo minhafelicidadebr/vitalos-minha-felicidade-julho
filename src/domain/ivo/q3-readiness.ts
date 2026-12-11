@@ -32,6 +32,13 @@ export const Q3_PRECONDITIONS: readonly Q3Precondition[] = [
   { id: "Q3-06", decision: "Habilitação empresarial: módulo Q3 em org_module_entitlements (exige migration autorizada)", owner: "operador", status: "decided", decisionRecord: "docs/vitalos/decisions/DECISOES_Q3_FUNDADOR_2026-11-19.md" },
   { id: "Q3-07", decision: "Papéis: quem aplica, lê agregado, conduz devolutiva e ações; nenhum acesso a respostas individuais", owner: "operador", status: "decided", decisionRecord: "docs/vitalos/decisions/DOSSIE_DECISOES_Q3_LINHAGEM_PILOTO_2026-11-19.md" },
   { id: "Q3-08", decision: "Conteúdo educativo de referência (unidade/atividade versionada) e sua revisão editorial", owner: "operador e responsável metodológico", status: "decided", decisionRecord: "docs/vitalos/decisions/DECISOES_Q3_FUNDADOR_2026-11-19.md" },
+  {
+    id: "Q3-09",
+    decision: "Devolutiva privada ao titular: forma de entrega e recuperação, vínculo necessário e separação das respostas brutas e do agregado publicado",
+    owner: "operador e responsável metodológico",
+    status: "pending",
+    decisionRecord: null,
+  },
 ];
 
 /** O Q3 só pode deixar de ser "planned" quando TODAS as pré-condições estiverem decididas e registradas. */

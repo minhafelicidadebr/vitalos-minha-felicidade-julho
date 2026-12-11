@@ -13,7 +13,7 @@ export const VISIBILITY_RULES: VisibilityRule[] = [
     audienceId: "voce",
     audienceLabel: "Você",
     canSee: [
-      "Tudo que é seu: check-ins, kudos, XP, badges, progresso",
+      "Tudo que é seu: check-ins, kudos, FT, badges, progresso",
       "Seus consentimentos e este painel",
     ],
     cannotSee: [],
@@ -42,7 +42,7 @@ export const VISIBILITY_RULES: VisibilityRule[] = [
     cannotSee: [
       "Suas respostas individuais — invisíveis por arquitetura",
       "Qualquer recorte que permita identificar você",
-      "Seu XP ou participação individual",
+      "Seu FT ou participação individual",
     ],
   },
   {
@@ -51,7 +51,7 @@ export const VISIBILITY_RULES: VisibilityRule[] = [
     canSee: ["IVO da organização e tendências", "Vitality P&L agregado"],
     cannotSee: [
       "Qualquer dado individual seu",
-      "XP, IVO ou participação jamais alimentam avaliação de desempenho, promoção ou remuneração",
+      "FT, IVO ou participação jamais alimentam avaliação de desempenho, promoção ou remuneração",
     ],
   },
 ];
@@ -73,8 +73,8 @@ export const CONSENT_ITEMS: ConsentItem[] = [
   },
   {
     id: "gamification",
-    label: "Gamificação (XP, missões, badges)",
-    description: "Participar da economia de XP e missões. Nunca afeta avaliação de desempenho.",
+    label: "Gamificação (FT, missões, badges)",
+    description: "Participar da economia de FT e missões. Nunca afeta avaliação de desempenho.",
     granted: true,
     policyVersion: CONSENT_POLICY_VERSION,
   },
@@ -127,6 +127,6 @@ export const DATA_RIGHTS: DataRight[] = [
 export const TRUST_PROMISES = [
   "Suas respostas individuais são invisíveis para todos — inclusive para o RH e para a sua liderança.",
   "Nenhum grupo com menos de 5 respondentes é exibido a ninguém.",
-  "XP e IVO jamais alimentam avaliação de desempenho, promoção ou remuneração.",
+  "FT e IVO jamais alimentam avaliação de desempenho, promoção ou remuneração.",
   "Participar é sempre voluntário. Não participar nunca gera punição.",
 ] as const;

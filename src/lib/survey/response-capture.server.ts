@@ -152,7 +152,7 @@ export async function captureSurveySubmission(
     if (!result.accepted) {
       logCloudRejection(result.reason ?? "db_error", { waveId: input.waveId });
       const reason =
-        result.reason === "wave_not_open" || result.reason === "already_used"
+        result.reason === "wave_not_open" || result.reason === "already_used" || result.reason === "expired_token"
           ? result.reason
           : "cloud_adapter_missing";
       return { accepted: false, reason };

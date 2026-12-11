@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { ArrowRight, HeartHandshake, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import networkPhoto from "@/assets/nr1-hero-people.jpg";
 import { PartnerInterestForm } from "./PartnerInterestForm";
 import { PartnerPhotoPreview } from "./PartnerPhotoPreview";
+import { PartnerNetworkWorkspace, PartnershipTerms } from "./PartnerNetworkWorkspace";
 
 type Track = "sst" | "development";
 
@@ -30,19 +32,38 @@ export function PartnerNetworkSection() {
       className="scroll-mt-24 border-y bg-primary/5 px-4 py-12 sm:px-6 sm:py-20"
     >
       <div className="mx-auto max-w-6xl space-y-8">
-        <header className="max-w-3xl space-y-3">
-          <p className="flex items-center gap-2 font-semibold text-primary">
-            <HeartHandshake aria-hidden className="size-5" />
-            Rede VitalOS · Prévia
-          </p>
-          <h2 id="partner-network-title" className="font-serif text-3xl sm:text-5xl">
-            Leve sua experiência a empresas que querem melhorar a forma de trabalhar
-          </h2>
-          <p className="text-base leading-relaxed text-muted-foreground">
-            Conheça uma proposta de parceria para profissionais e consultorias. A empresa explica de
-            que precisa, a curadoria considera a experiência de cada profissional e a indicação
-            acontece quando os escopos são compatíveis.
-          </p>
+        <header className="grid overflow-hidden rounded-3xl border-t-2 border-t-[#bf9042] bg-card shadow-sm md:grid-cols-[3fr_2fr]">
+          <div className="space-y-4 p-5 sm:p-8">
+            <p className="flex items-center gap-2 font-semibold text-primary">
+              <HeartHandshake aria-hidden className="size-5" />
+              Rede de Especialistas VitalOS
+            </p>
+            <h2 id="partner-network-title" className="font-serif text-3xl sm:text-5xl">
+              Encontre apoio para melhorar a forma de trabalhar
+            </h2>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              Compare serviços para mensurar, educar, transformar e evoluir. Profissionais e
+              consultorias podem experimentar como apresentar uma oferta à curadoria.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild className="min-h-11">
+                <a href="#rede-catalogo">
+                  Explorar especialistas <ArrowRight aria-hidden />
+                </a>
+              </Button>
+              <Button asChild variant="outline" className="min-h-11">
+                <a href="#rede-candidatura">Quero fazer parte da Rede</a>
+              </Button>
+              <PartnershipTerms />
+            </div>
+          </div>
+          <img
+            src={networkPhoto}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-48 w-full object-cover md:h-full md:min-h-72"
+          />
         </header>
         <div className="grid gap-4 sm:grid-cols-2">
           {Object.entries(services).map(([key, service]) => {
@@ -57,6 +78,7 @@ export function PartnerNetworkSection() {
           })}
         </div>
         <PartnerInterestForm />
+        <PartnerNetworkWorkspace />
         <details className="rounded-2xl border bg-card p-5">
           <summary className="min-h-11 cursor-pointer rounded-md pt-2 font-semibold text-primary focus-visible:outline-2 focus-visible:outline-ring">
             Experimentar uma indicação fictícia

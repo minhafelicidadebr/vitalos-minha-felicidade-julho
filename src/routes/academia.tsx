@@ -11,6 +11,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AppShell } from "@/app/shell/AppShell";
+import { ChallengePanel } from "@/app/game/ChallengePanel";
+import { RadarFelicidade } from "@/app/game/RadarFelicidade";
+import { offers } from "@/app/academia/lojinha-offers";
+import { offersForMission } from "@/engine/game/game-radar";
+import { gameCampaignDemo } from "@/mocks/game-campaign-demo";
 import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
 import { usePack } from "@/engine/pack";
 import {
@@ -172,6 +177,23 @@ function AcademiaPage() {
               : "As trilhas são filtradas para o seu papel e para o contexto do setor."}
           </p>
         </motion.header>
+
+        {packId === "enterprise" && !institutional && <ChallengePanel stage="educar" />}
+        {packId === "enterprise" && !institutional && (
+          <RadarFelicidade
+            state={{ kind: "ready", reading: gameCampaignDemo }}
+            benefitCount={offersForMission(offers, gameCampaignDemo.missionId).length}
+            from="academia"
+          />
+        )}
+
+        {packId === "enterprise" && (
+          <Link to="/bem-estar-tv" className="flex min-h-11 items-center gap-3 rounded-2xl border border-primary/25 bg-card p-4 font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring">
+            <PlayCircle className="size-5 shrink-0" aria-hidden />
+            Bem-Estar TV
+            <ArrowRight className="ml-auto size-4 shrink-0" aria-hidden />
+          </Link>
+        )}
 
         <section aria-label="Origem e limites da curadoria demonstrativa" className="min-w-0 space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-4 sm:p-5">
           <h2 className="flex items-center gap-2 text-base font-semibold"><HelpCircle aria-hidden="true" className="size-5 shrink-0 text-primary" />Como interpretar esta curadoria</h2>
