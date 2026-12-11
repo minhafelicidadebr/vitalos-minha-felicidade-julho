@@ -1,14 +1,16 @@
-// Central de Implementação · contexto montado NO SERVIDOR, só para o perfil RH.
+// Central de Implementação · contexto montado NO SERVIDOR, para qualquer perfil institucional.
 //
 // Reaproveita o contexto do Guia da Jornada (loadGuideJourney): sessão, papel, módulos,
-// tarefas e capacidades vêm dos fluxos existentes. A checagem de papel acontece ANTES de
-// qualquer leitura de módulo ou tarefa. Nada individual sai daqui: só o contexto da
-// própria sessão e o resumo editorial das etapas.
-import type { GuidePerspective } from "@/domain/guide/guide-types";
+// tarefas e capacidades vêm dos fluxos existentes, e a perspectiva vem do papel da sessão
+// (guide-role). Nada individual de outras pessoas sai daqui: só o contexto da própria
+// sessão e o resumo editorial das etapas, com a voz da PRÓPRIA perspectiva.
+import type { GuideLens, GuidePerspective } from "@/domain/guide/guide-types";
 import { loadGuideJourney, type GuideContextDeps } from "@/lib/guide/guide-context.server";
 import type { GuideServerContext } from "@/lib/guide/guide-entry";
-import { CENTRAL_DENIED_MESSAGE, isCentralRole } from "./central-access";
 import type { CentralLensSummary } from "./central-stations";
+
+/** Voz de cada perspectiva por etapa: só para quem demonstra (perspectiva "plataforma"). */
+export type CentralDemoVoices = Record<GuideLens, Partial<Record<GuidePerspective, string>>>;
 
 export type CentralOutcome =
   | {
@@ -16,23 +18,29 @@ export type CentralOutcome =
       context: GuideServerContext;
       lenses: CentralLensSummary[];
       perspectives: { id: GuidePerspective; label: string }[];
+      /** Presente só para a perspectiva "plataforma": habilita o "Ver como…" sem nova chamada. */
+      demoVoices?: CentralDemoVoices;
     }
   | { ok: false; category: string; error: string };
 
 export async function loadCentral(input: { accessToken?: string }, deps: GuideContextDeps = {}): Promise<CentralOutcome> {
-  const authorize =
-    deps.authorize ??
-    (async (t: string | undefined) => (await import("@/lib/ivo/ivo-q2-reading.server")).authorizeIvoSession(t, {}, { allowMember: true }));
-  const auth = await authorize(input.accessToken);
-  if (!auth.ok) return { ok: false, category: auth.category, error: auth.error };
-  if (!isCentralRole(auth.role)) return { ok: false, category: "forbidden", error: CENTRAL_DENIED_MESSAGE };
-
-  const journey = await loadGuideJourney(input, { ...deps, authorize: async () => auth });
+  const journey = await loadGuideJourney(input, deps);
   if (!journey.ok) return journey;
+  const perspective = journey.context.perspective;
+  const lenses: CentralLensSummary[] = journey.content.lenses.map((l) => ({
+    lens: l.lens,
+    title: l.title,
+    instrument: l.instrument,
+    question: l.question,
+    ...(l.voices[perspective] ? { voice: l.voices[perspective] } : {}),
+  }));
   return {
     ok: true,
     context: journey.context,
-    lenses: journey.content.lenses.map((l) => ({ lens: l.lens, title: l.title, instrument: l.instrument, question: l.question })),
+    lenses,
     perspectives: journey.content.perspectives,
+    ...(perspective === "plataforma"
+      ? { demoVoices: Object.fromEntries(journey.content.lenses.map((l) => [l.lens, l.voices])) as CentralDemoVoices }
+      : {}),
   };
 }

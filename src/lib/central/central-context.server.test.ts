@@ -1,66 +1,69 @@
 import { describe, expect, test } from "bun:test";
 import type { GuideContextDeps } from "@/lib/guide/guide-context.server";
 import { ENTERPRISE_GUIDE } from "@/domain/guide/enterprise-guide";
-import { CENTRAL_DENIED_MESSAGE, isCentralRole } from "./central-access";
+import type { GuidePerspective } from "@/domain/guide/guide-types";
 import { loadCentral } from "./central-context.server";
 import { buildStations, STATION_CAPABILITY } from "./central-stations";
 
-const deps = (role: string, calls: string[] = [], over: Partial<GuideContextDeps> = {}): GuideContextDeps => ({
-  authorize: async () => {
-    calls.push("authorize");
-    return { ok: true, userId: "u-ficticio", orgId: "o-ficticia", role };
-  },
-  readModules: async () => {
-    calls.push("modules");
-    return [{ module: "Q1", enabled: true }, { module: "Q2", enabled: false }];
-  },
-  loadLoop: async () => {
-    calls.push("loop");
-    return { ok: false };
-  },
-  loadFeedback: async () => {
-    calls.push("feedback");
-    return { ok: false };
-  },
+const deps = (role: string, over: Partial<GuideContextDeps> = {}): GuideContextDeps => ({
+  authorize: async () => ({ ok: true, userId: "u-ficticio", orgId: "o-ficticia", role }),
+  readModules: async () => [{ module: "Q1", enabled: true }, { module: "Q2", enabled: false }],
+  loadLoop: async () => ({ ok: false }),
+  loadFeedback: async () => ({ ok: false }),
   environment: () => "local",
   content: async () => ENTERPRISE_GUIDE,
   ...over,
 });
 
-describe("Central · acesso por papel", () => {
-  test("RH_ADMIN, DGP_RH e CHRO entram; os demais papéis e a ausência de papel não", () => {
-    for (const r of ["RH_ADMIN", "DGP_RH", "CHRO"]) expect(isCentralRole(r), r).toBe(true);
-    for (const r of ["LIDER_EQUIPE", "SST_PROFISSIONAL", "DIRETOR", "COLABORADOR", "C_LEVEL", "PLATFORM_ADMIN", "", null, undefined])
-      expect(isCentralRole(r as string | null | undefined), String(r)).toBe(false);
-  });
-});
+const ROLES: [string, GuidePerspective][] = [
+  ["RH_ADMIN", "rh"],
+  ["LIDER_EQUIPE", "lideranca"],
+  ["SST_PROFISSIONAL", "sst"],
+  ["DIRETOR", "direcao"],
+  ["COLABORADOR", "colaborador"],
+];
 
-describe("Central · contexto no servidor", () => {
-  test("papel fora do RH é recusado ANTES de ler módulos, tarefas ou devolutiva", async () => {
-    const calls: string[] = [];
-    const r = await loadCentral({ accessToken: "token-ficticio" }, deps("LIDER_EQUIPE", calls));
-    expect(r).toEqual({ ok: false, category: "forbidden", error: CENTRAL_DENIED_MESSAGE });
-    expect(calls).toEqual(["authorize"]);
+describe("Central · contexto no servidor, por perfil", () => {
+  for (const [role, perspective] of ROLES) {
+    test(`${role}: perspectiva ${perspective} e só a voz dela em cada etapa`, async () => {
+      const r = await loadCentral({ accessToken: "token-ficticio" }, deps(role));
+      if (!r.ok) throw new Error("esperado ok");
+      expect(r.context.perspective).toBe(perspective);
+      expect(r.lenses.map((l) => l.voice)).toEqual(ENTERPRISE_GUIDE.lenses.map((l) => l.voices[perspective]));
+      const json = JSON.stringify(r);
+      for (const l of ENTERPRISE_GUIDE.lenses)
+        for (const [other, voice] of Object.entries(l.voices))
+          if (other !== perspective && voice && voice !== l.voices[perspective]) expect(json.includes(voice), `${l.lens}/${other}`).toBe(false);
+      expect(r.demoVoices).toBeUndefined();
+    });
+  }
+
+  test("só a perspectiva 'plataforma' recebe as vozes de todos os perfis (para o 'Ver como…')", async () => {
+    const r = await loadCentral({ accessToken: "token-ficticio" }, deps("PLATFORM_ADMIN"));
+    if (!r.ok) throw new Error("esperado ok");
+    expect(r.context.perspective).toBe("plataforma");
+    expect(r.demoVoices!.Q2).toEqual(ENTERPRISE_GUIDE.lenses[1]!.voices);
   });
 
-  test("sem sessão válida: a recusa do servidor passa adiante, sem dado", async () => {
-    const r = await loadCentral({}, { authorize: async () => ({ ok: false, category: "unauthenticated", error: "Sessão inválida ou expirada. Entre novamente." }) });
+  test("sem sessão válida: a recusa do servidor passa adiante, sem dado nem leitura de módulos", async () => {
+    let modules = false;
+    const r = await loadCentral({}, {
+      authorize: async () => ({ ok: false, category: "unauthenticated", error: "Sessão inválida ou expirada. Entre novamente." }),
+      readModules: async () => { modules = true; return []; },
+    });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.category).toBe("unauthenticated");
     expect("context" in r).toBe(false);
+    expect(modules).toBe(false);
   });
 
-  test("RH: autoriza uma vez e devolve só o próprio contexto e o resumo editorial das etapas", async () => {
-    const calls: string[] = [];
-    const r = await loadCentral({ accessToken: "token-ficticio" }, deps("RH_ADMIN", calls));
+  test("RH: devolve só o próprio contexto e o resumo editorial das etapas", async () => {
+    const r = await loadCentral({ accessToken: "token-ficticio" }, deps("RH_ADMIN"));
     if (!r.ok) throw new Error("esperado ok");
-    expect(calls.filter((c) => c === "authorize").length).toBe(1);
-    expect(r.context.perspective).toBe("rh");
     expect(r.context.activeStage).toBe("Q1");
     expect(r.context.grantedCapabilities).toEqual(["q1.preparacao"]);
     expect(r.lenses.map((l) => l.lens)).toEqual(["Q1", "Q2", "Q3", "Q4", "Q5"]);
-    expect(Object.keys(r.lenses[0]!).sort()).toEqual(["instrument", "lens", "question", "title"]);
-    expect(r.lenses[0]!.question).toBe(ENTERPRISE_GUIDE.lenses[0]!.question);
+    expect(Object.keys(r.lenses[0]!).sort()).toEqual(["instrument", "lens", "question", "title", "voice"]);
     expect(Object.keys(r).sort()).toEqual(["context", "lenses", "ok", "perspectives"]);
   });
 });

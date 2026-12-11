@@ -36,8 +36,11 @@ export function libraryEntries(): readonly GuideLibraryEntry[] {
 }
 
 /** Filtro da biblioteca: etapa e perfil vazios não restringem. */
-export function filterLibrary(filter: { etapa?: GuideLens | null; perfil?: GuidePerspective | null }): GuideLibraryEntry[] {
-  return GUIDE_LIBRARY.entries.filter(
+export function filterLibrary(
+  filter: { etapa?: GuideLens | null; perfil?: GuidePerspective | null },
+  entries: readonly GuideLibraryEntry[] = GUIDE_LIBRARY.entries,
+): GuideLibraryEntry[] {
+  return entries.filter(
     (e) => (!filter.etapa || e.etapas.includes(filter.etapa)) && (!filter.perfil || e.perfis.includes(filter.perfil)),
   );
 }

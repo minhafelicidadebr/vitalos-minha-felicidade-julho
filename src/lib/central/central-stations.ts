@@ -23,6 +23,8 @@ export interface CentralLensSummary {
   title: string;
   instrument: string;
   question: string;
+  /** Voz da etapa para a perspectiva de quem lê (enterprise-guide.ts), quando houver. */
+  voice?: string;
 }
 
 export interface CentralStation extends CentralLensSummary {

@@ -20,6 +20,12 @@ export function CentralCycleMap({ stations }: { stations: CentralStation[] }) {
             <h3 className="break-words font-serif text-base leading-snug">{s.title}</h3>
             <p className="break-words text-xs text-muted-foreground">{s.instrument}</p>
             <p className="break-words text-sm">{s.question}</p>
+            {s.voice ? (
+              <p className="break-words rounded-md bg-muted/50 p-2 text-sm">
+                <span className="font-medium">Para você: </span>
+                {s.voice}
+              </p>
+            ) : null}
             <div className="flex flex-wrap gap-2">
               <CentralSealBadge seal={s.seal} />
             </div>
