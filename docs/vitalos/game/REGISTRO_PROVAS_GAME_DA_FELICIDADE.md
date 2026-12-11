@@ -149,3 +149,51 @@ a Lojinha mantém o fluxo de rascunho de benefício do CriativaMENTE junto com o
 por missão e a campanha do Game. Os quatro arquivos continuam com alterações locais no checkout
 do CriativaMENTE; nenhum merge foi feito. A validação no navegador da jornada Q1/Q2 dessa frente
 segue pendente, assim como a composição conjunta dos dois diffs.
+
+## Metodologia da Lojinha, rodada local de 2026-12-05
+
+Base conferida: `feat/game-felicidade` em `f9f46ae`. A decisão foi combinar uma
+explicação curta, três entradas por destino e uma janela sob demanda. Texto
+isolado não oferece uma ação. Uma visita guiada adicionaria etapas. Materiais
+externos funcionam como consulta. Economia persistente extrapola o piloto.
+
+Arquivos da rodada:
+
+- `src/app/game/LojinhaMetodologia.tsx`: entradas por destino, escolha de setor,
+  janela de regras, princípios e exercício de interpretação da meta.
+- `src/app/game/lojinha-experiencias.ts`: 14 opções fictícias, seis temas de
+  bem-estar e dois exemplos de missão setorial.
+- `src/app/game/LojinhaExperienciasDemo.tsx`: catálogo filtrável e estados de
+  seleção e vazio, com contagem e foco no título.
+- `lojinha-metodologia.local.html`, `lojinha-metodologia.vite.mts` e
+  `src/app/game/lojinha-metodologia.local.tsx`: prévia independente do
+  roteador institucional. Para iniciar no checkout, execute
+  `node node_modules/vite/bin/vite.js --config lojinha-metodologia.vite.mts`
+  e abra `http://127.0.0.1:8098/lojinha-metodologia.local.html`.
+
+Provas: typecheck e 22 testes existentes do Game passaram. A prévia no
+navegador do app mostrou 14 experiências. Enter ativou “Pra equipe”,
+filtrou para quatro itens e focou o título. Operações exibiu a missão de
+interrupções. Limpar restaurou os 14 itens. Enter abriu a janela, Espaço
+respondeu à checagem e Escape devolveu o foco ao botão. Larguras reais
+observadas de 500 e 1920 px sem rolagem horizontal. O navegador do app
+aplicou um mínimo de 500 px ao pedido de 375 px. Os testes existentes
+cobrem a redução de movimento no carrossel. O novo fluxo ainda requer
+prova visual a 375 px, leitor de tela e checagem com participantes.
+
+Encaixe do CriativaMENTE: montar `LojinhaMetodologia` logo após a faixa
+de abertura em `VitrineEditorial.tsx`, antes do radar. Ligar
+`onExplorar` ao catálogo com pessoa → Cuidar de mim, equipe → Cuidar de
+nós e comunidade → Cuidar da sociedade. Preservar a opção existente
+Cuidar de alguém no catálogo, os filtros existentes e o rascunho de
+benefício. Manter setor separado do destino. Preservar a navegação e o
+foco na composição com as rotas da Academia e da Lojinha. A prévia usa
+filtros em memória. Navegação de volta com filtros e radar na nova
+composição precisam de prova na rota integrada. Os quatro arquivos de
+composição permanecem sob responsabilidade daquela frente.
+
+Os materiais baixáveis ainda precisam ser produzidos e revisados.
+A apresentação de 15 slides e a estrutura editorial do PDF estão
+especificadas na conversa. Os estados operacionais, o resgate e as
+recompensas reais exigem validação própria. A referência editorial de
+Sailer et al. permanece limitada à mecânica e à motivação.
