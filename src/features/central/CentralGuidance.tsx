@@ -1,3 +1,4 @@
+import { GuidedLesson } from "./GuidedLesson";
 import { useId, useState } from "react";
 import { MessagesSquare } from "lucide-react";
 import { centralGuidance } from "@/lib/central/central-guidance";
@@ -11,11 +12,25 @@ export function CentralGuidance({ data }: { data: CentralReady }) {
   if (!operation || unavailable || data.context.environment === "demonstracao") return null;
   const guide = centralGuidance(perspective, operation.signal, !!operation.action);
   if (!guide) return null;
+  const lesson =
+    data.lesson?.perspective === perspective &&
+    data.lesson.lens === activeStage &&
+    data.context.availableLenses.includes(activeStage)
+      ? data.lesson
+      : null;
   const lens = data.lenses.find((l) => l.lens === activeStage);
   return (
     <Questions
-      key={JSON.stringify([perspective, activeStage, operation.signal, !!operation.action])}
+      key={JSON.stringify([
+        perspective,
+        activeStage,
+        operation.signal,
+        !!operation.action,
+        lesson?.version,
+        lesson?.check.id,
+      ])}
       guide={guide}
+      lesson={lesson}
       study={
         lens && (
           <>
@@ -36,10 +51,12 @@ export function CentralGuidance({ data }: { data: CentralReady }) {
 }
 function Questions({
   guide,
+  lesson,
   study,
   learner,
 }: {
   guide: NonNullable<ReturnType<typeof centralGuidance>>;
+  lesson: CentralReady["lesson"];
   study: React.ReactNode;
   learner: boolean;
 }) {
@@ -49,6 +66,7 @@ function Questions({
     { label: guide.question, body: guide.answer },
     { label: "Quais são os limites do meu papel?", body: guide.limit },
     ...(study ? [{ label: "Onde posso estudar?", body: study }] : []),
+    ...(lesson ? [{ label: "Testar uma decisão", body: <GuidedLesson lesson={lesson} /> }] : []),
     ...(learner ? [{ label: "Quero praticar", body: <PracticeBreak /> }] : []),
   ];
   return (

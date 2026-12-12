@@ -1,3 +1,4 @@
+import { projectLesson, type Lesson } from "./lesson.server";
 // Central de Implementação · contexto montado NO SERVIDOR, para qualquer perfil institucional.
 //
 // Reaproveita o contexto do Guia da Jornada (loadGuideJourney): sessão, papel, módulos,
@@ -16,6 +17,7 @@ export type CentralOutcome =
   | {
       ok: true;
       context: GuideServerContext;
+      lesson?: Lesson | null;
       lenses: CentralLensSummary[];
       perspectives: { id: GuidePerspective; label: string }[];
       /** Presente só para a perspectiva "plataforma": habilita o "Ver como…" sem nova chamada. */
@@ -37,6 +39,7 @@ export async function loadCentral(input: { accessToken?: string }, deps: GuideCo
   return {
     ok: true,
     context: journey.context,
+    lesson: await projectLesson(journey.content, journey.context),
     lenses,
     perspectives: journey.content.perspectives,
     ...(perspective === "plataforma"

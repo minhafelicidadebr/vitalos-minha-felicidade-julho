@@ -66,7 +66,7 @@ describe("Central · contexto no servidor, por perfil", () => {
     expect(r.context.grantedCapabilities).toEqual(["q1.preparacao"]);
     expect(r.lenses.map((l) => l.lens)).toEqual(["Q1", "Q2", "Q3", "Q4", "Q5"]);
     expect(Object.keys(r.lenses[0]!).sort()).toEqual(["instrument", "lens", "question", "title", "voice"]);
-    expect(Object.keys(r).sort()).toEqual(["context", "lenses", "ok", "perspectives"]);
+    expect(Object.keys(r).sort()).toEqual(["context", "lenses", "lesson", "ok", "perspectives"]);
   });
 });
 
@@ -91,4 +91,15 @@ describe("Central · estações do mapa", () => {
     expect(s.map((x) => x.seal)).toEqual(["Em liberação", "Em liberação", "Exemplo educativo", "Exemplo educativo", "Exemplo educativo"]);
     expect(s.some((x) => x.active)).toBe(false);
   });
+});
+
+test("tutoria usa somente a edição fixada e a etapa da sessão",async()=>{
+ const read=async(content=ENTERPRISE_GUIDE)=>{
+ const result=await loadCentral({accessToken:"synthetic"},deps("RH_ADMIN",{content:async()=>content}));
+ if(!result.ok)throw Error("sessão indisponível");
+ return result.lesson;
+ };
+ expect((await read())?.check.id).toBe("revisao-abre-coleta");
+ expect(await read({...ENTERPRISE_GUIDE,version:"outra"})).toBeNull();
+ expect(await read({...ENTERPRISE_GUIDE,checks:[]})).toBeNull();
 });
