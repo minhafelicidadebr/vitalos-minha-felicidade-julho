@@ -20,6 +20,7 @@ test("mesma sessão, dois cartões, uma decisão por publicação e escopo", asy
       if (!r.ok || !r.context.operation) throw Error("sem decisão");
       const operation = r.context.operation;
       expect(operation.signal).toBe(signal);
+      if (signal === "available") expect(r.context.activeStage).toBe("Q2");
       const ui = render(
         screen === "central" ? (
           <NextStepCard context={r.context} />
@@ -59,6 +60,7 @@ test("mesma sessão, dois cartões, uma decisão por publicação e escopo", asy
   await check("protected", null);
   await cycle.publish();
   await check("available", "/ivo-integral/q2");
+  await check("available", "/ivo-integral/q2", { readModules: both, loadFeedback: async () => ({ ok: false, category: "forbidden" }) });
   await check("available", null, { environment: () => "producao" });
   await check("error", null, {
     readQ2: async () => {

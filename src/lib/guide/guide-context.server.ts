@@ -178,6 +178,11 @@ export async function loadGuideJourney(
     granted.push("q1.revisao");
     context.activeStage="Q1";
   }
+  // Uma campanha confirmada orienta o estudo do Q2 mesmo sem devolutiva de membro.
+  if (q2 && perspective === "rh" &&
+      ["collecting", "no_data", "protected", "available", "draft", "active", "interrupted", "closed"].includes(signal)) {
+    context.activeStage = "Q2";
+  }
   if (signal === "available") granted.push("q2.leitura");
   context.operation = nextOperation(context, signal);
   const content = await (

@@ -1,0 +1,90 @@
+import { useId, useState } from "react";
+import { MessagesSquare } from "lucide-react";
+import { centralGuidance } from "@/lib/central/central-guidance";
+import { PracticeBreak } from "@/app/dashboards/colaborador/PracticeBreak";
+import { CentralStageGuides } from "./CentralStageGuides";
+import type { CentralReady } from "./CentralView";
+import { studyHref } from "./NextStepCard";
+
+export function CentralGuidance({ data }: { data: CentralReady }) {
+  const { operation, perspective, activeStage, unavailable } = data.context;
+  if (!operation || unavailable || data.context.environment === "demonstracao") return null;
+  const guide = centralGuidance(perspective, operation.signal, !!operation.action);
+  if (!guide) return null;
+  const lens = data.lenses.find((l) => l.lens === activeStage);
+  return (
+    <Questions
+      key={JSON.stringify([perspective, activeStage, operation.signal, !!operation.action])}
+      guide={guide}
+      study={
+        lens && (
+          <>
+            <p>{lens.voice || lens.question}</p>
+            <a
+              className="inline-flex min-h-11 items-center underline"
+              href={studyHref(lens.lens, data.context)}
+            >
+              Estudar {lens.lens} no guia do meu perfil
+            </a>
+            <CentralStageGuides lens={lens.lens} perfil={perspective} />
+          </>
+        )
+      }
+      learner={perspective === "colaborador"}
+    />
+  );
+}
+function Questions({
+  guide,
+  study,
+  learner,
+}: {
+  guide: NonNullable<ReturnType<typeof centralGuidance>>;
+  study: React.ReactNode;
+  learner: boolean;
+}) {
+  const [selected, select] = useState<string | null>(null);
+  const id = useId();
+  const topics = [
+    { label: guide.question, body: guide.answer },
+    { label: "Quais são os limites do meu papel?", body: guide.limit },
+    ...(study ? [{ label: "Onde posso estudar?", body: study }] : []),
+    ...(learner ? [{ label: "Quero praticar", body: <PracticeBreak /> }] : []),
+  ];
+  return (
+    <section
+      aria-labelledby={id}
+      className="min-w-0 space-y-3 rounded-xl border bg-card p-4 sm:p-5"
+    >
+      <h2 id={id} className="flex items-center gap-2 font-serif text-xl">
+        <MessagesSquare aria-hidden className="size-5 text-primary" />
+        FlorêncIA
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        Escolha uma pergunta. As orientações seguem o perfil e a etapa informados pela Central. As
+        respostas são pré-escritas.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {topics.map(({ label }) => (
+          <button
+            key={label}
+            type="button"
+            aria-expanded={selected === label}
+            aria-controls={id + "-answer"}
+            onClick={() => select(selected === label ? null : label)}
+            className="min-h-11 max-w-full rounded-xl border px-3 text-left text-sm font-medium aria-expanded:bg-primary aria-expanded:text-primary-foreground focus-visible:ring-2"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div
+        id={id + "-answer"}
+        aria-live="polite"
+        className="space-y-2 break-words text-sm leading-relaxed [&:not(:empty)]:rounded-xl [&:not(:empty)]:bg-muted/50 [&:not(:empty)]:p-4"
+      >
+        {topics.find((t) => t.label === selected)?.body}
+      </div>
+    </section>
+  );
+}

@@ -1,3 +1,4 @@
+import { CentralGuidance } from "./CentralGuidance";
 // Central de Implementação · casca da página. Só exibe dados quando o SERVIDOR devolveu o
 // contexto da sessão; todo outro estado mostra uma mensagem e nenhum dado.
 import type { ReactNode } from "react";
@@ -69,6 +70,7 @@ export function CentralView({
       {ready ? (
         <>
           {nextStep ? nextStep(ready) : null}
+          <CentralGuidance data={ready} />
           <CentralCycleMap stations={stations} perfil={ready.context.perspective} />
           <CentralLibrary key={ready.context.perspective} perspectives={ready.perspectives} perfil={ready.context.perspective} />
           <p className="text-xs text-muted-foreground">

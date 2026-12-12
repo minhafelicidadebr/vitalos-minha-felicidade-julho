@@ -115,3 +115,28 @@ describe("CentralView", () => {
     expect(screen.queryAllByRole("link", { name: /Baixar PDF/ })).toEqual([]);
   });
 });
+
+test("FlorêncIA explica a operação sem duplicar o botão e descarta a orientação anterior",()=>{
+ const view=(operation:NonNullable<GuideServerContext["operation"]>)=><CentralView state={{kind:"ready",data:ready({operation})}}/>;
+ const ui=render(view({signal:"available",reason:"Publicação confirmada",action:{label:"Analisar",href:"/ivo-integral/q2"}}));
+ const panel=within(screen.getByRole("region",{name:"FlorêncIA"}));
+ fireEvent.click(panel.getByRole("button",{name:"Como me preparar?"}));
+ expect(panel.getByText(/prioridade coletiva/)).toBeTruthy();
+ expect(panel.queryByRole("link")).toBeNull();
+ ui.rerender(view({signal:"protected",reason:"Leitura protegida",action:null}));
+ expect(screen.queryByText(/prioridade coletiva/)).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"Por que aguardar?"}));
+ expect(screen.getByText(/cruzar recortes/)).toBeTruthy();
+});
+
+test("orientação por perfil conecta prática e guia sem transportar a tarefa",()=>{
+ const state=ready({perspective:"colaborador",activeStage:"Q2",availableLenses:["Q2"],operation:{signal:"idle",reason:"Sem tarefa",action:null}});
+ const ui=render(<CentralView state={{kind:"ready",data:state}}/>);
+ const panel=within(screen.getByRole("region",{name:"FlorêncIA"}));
+ fireEvent.click(panel.getByText("Onde posso estudar?"));
+ expect(panel.getByText("Estudar Q2 no guia do meu perfil").getAttribute("href")).toBe("/ivo-integral/guia?etapa=Q2&perfil=colaborador");
+ fireEvent.click(panel.getByText("Quero praticar"));
+ expect(panel.getByText("Escuta")).toBeTruthy();
+ ui.rerender(<CentralView state={{kind:"network_error"}}/>);
+ expect(screen.queryByRole("region",{name:"FlorêncIA"})).toBeNull();
+});
