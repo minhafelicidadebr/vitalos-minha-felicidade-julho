@@ -63,3 +63,19 @@ describe("Guia · regra de CTA operacional (AC-06)", () => {
     expect(operationalCta("q2.devolutiva_coletiva", ctx({ grantedCapabilities: ["q2.devolutiva_coletiva"] }))?.href).toBe("/ivo-integral/q2");
   });
 });
+
+test("a orientação da liderança usa o primeiro prazo autorizado sem revelar títulos",async()=>{
+ const {nextOperation}=await import("./next-operation");
+ const tasks=["2027-01-01","2026-12-20"].map((dueOn,i)=>({
+   id:String(i), lens:"Q2" as const, title:"Título reservado",status:"planejada",
+   dueOn,capability:"q2.execucao_lideranca",recipient:"RH"
+ }));
+ const context={tasks, perspective:"lideranca" as const, roleLabel:"Liderança", availableLenses:[],activeStage:null,environment:"local",grantedCapabilities:["q2.execucao_lideranca"]};
+ const result=nextOperation(context,"assigned");
+ expect(result.reason).toContain("20/12/2026");
+ expect(result.reason).not.toContain("reservado");
+ expect(result.action?.href).toBe("/ivo-integral/acoes");
+ const blocked=nextOperation({...context,grantedCapabilities:[]},"assigned");
+ expect(blocked.action).toBeNull();
+ expect(blocked.reason).not.toContain("20/12/2026");
+});

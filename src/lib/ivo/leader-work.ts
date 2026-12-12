@@ -38,12 +38,13 @@ function reasonFor(a: FibtActionView, today: string): AttentionReason | null {
   return null;
 }
 
-const PRIORITY: AttentionReason[] = ["prazo_vencido", "interrompida", "sem_evidencia", "sem_prazo"];
+const PRIORITY: AttentionReason[] = ["interrompida", "prazo_vencido", "sem_evidencia", "sem_prazo"];
 
 export function buildLeaderWork(plans: readonly FibtActionPlanView[], today: string): LeaderWork {
-  const latest = [...plans].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))[0];
-  const cycleKey = latest ? (latest.cycleKeyCanonical ?? latest.cycleKey) : null;
-  const actions = latest ? latest.actions : [];
+  const active = plans.filter((p) => p.status === "active");
+  const cycles = new Set(active.map((p) => p.cycleKeyCanonical ?? p.cycleKey));
+  const cycleKey = cycles.size === 1 ? [...cycles][0] : null;
+  const actions = active.flatMap((p) => p.actions);
   const items: LeaderActionItem[] = actions.map((action) => {
     const reason = reasonFor(action, today);
     return {

@@ -77,6 +77,31 @@ export function nextOperation(ctx: GuideServerContext | null, signal: Signal) {
   }
   if (signal === "assigned" && resolveGuideEntry(ctx).kind === "map")
     label = "Conferir minhas ações";
+  if (signal === "assigned" && ctx?.perspective === "lideranca" && link) {
+    const open = ctx.tasks.filter((t) => t.status === "planejada" || t.status === "em_execucao");
+    const due = open
+      .map((t) => t.dueOn?.slice(0, 10))
+      .filter((d): d is string => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d))
+      .sort()[0];
+    if (open.length)
+      reason =
+        (open.length === 1
+          ? "Você tem uma medida em aberto."
+          : `Você tem ${open.length} medidas em aberto.`) +
+        (due
+          ? ` Primeiro prazo de revisão em ${due.split("-").reverse().join("/")}.`
+          : " Combine o prazo de revisão com o RH.") +
+        " Registre o que foi feito para orientar a revisão.";
+  }
+  if (signal === "idle" && ctx?.perspective === "colaborador")
+    reason =
+      "Ainda não há devolutiva coletiva disponível para você. Você pode estudar na Academia enquanto aguarda.";
+  if (signal === "idle" && ctx?.perspective === "sst")
+    reason =
+      "Não há tarefa de revisão atribuída a você nesta etapa. Aguarde o encaminhamento do RH.";
+  if (signal === "no_wave" && link)
+    reason =
+      "Ainda não há campanha do Q2. Confira o comunicado e os controles do Q1 antes da coleta.";
   if (capability && !link)
     reason += " O acesso operacional ainda não foi confirmado neste ambiente.";
   return { signal, reason, action: link && label ? { href: link.href, label } : null };

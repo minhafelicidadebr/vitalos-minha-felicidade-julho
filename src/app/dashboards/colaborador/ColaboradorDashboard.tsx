@@ -1,3 +1,4 @@
+import { PracticeBreak } from "./PracticeBreak";
 import { useState, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
@@ -77,6 +78,9 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
         <p className="mt-1 text-sm text-muted-foreground">{org.orgName}</p>
       </motion.div>
 
+      <InstitutionalMap role="colaborador" />
+      <PracticeBreak key={org.userId + "/" + org.orgId} />
+
       {summary ? (
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -118,7 +122,7 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
         </motion.div>
       )}
 
-      <InstitutionalMap role="colaborador" />
+
     </div>
   );
 }

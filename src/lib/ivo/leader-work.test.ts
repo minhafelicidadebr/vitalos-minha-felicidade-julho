@@ -80,8 +80,8 @@ describe("visão de trabalho da liderança", () => {
       TODAY,
     );
     expect(w.attention.map((i) => i.action.id)).toEqual([
-      "vencida",
       "parada",
+      "vencida",
       "sem-ev",
       "sem-prazo",
     ]);
@@ -94,4 +94,11 @@ describe("visão de trabalho da liderança", () => {
     expect(w.headline).toContain("síntese");
     expect(JSON.stringify(w)).not.toMatch(/ranking|pontua/i);
   });
+});
+
+test("a fila acompanha o mapa mesmo com um encerramento posterior", () => {
+  const active = plan([act({ dueOn: "2026-10-10" }), act({ id: "pausa", status: "interrompida" })]);
+  const closed = { ...plan([act({})]), status: "closed" as const, createdAt: "2026-11-28" };
+  expect(buildLeaderWork([closed, active], TODAY).attention[0]?.action.id).toBe("pausa");
+  expect(buildLeaderWork([closed], TODAY).total).toBe(0);
 });
