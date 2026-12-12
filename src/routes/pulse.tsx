@@ -9,6 +9,7 @@ import {
 } from "@/engine/gamification/gamification-engine";
 import { hasParticipationEvidence } from "@/engine/gamification/participation-ledger";
 import { useParticipationLedger } from "@/engine/gamification/participation-store";
+import { visibleScores } from "@/engine/index/index-coverage";
 import { calculateIVO } from "@/engine/index/ivo-engine";
 import { getPulseConfig, getResponseLabels, selectPulseItems } from "@/engine/index/pulse-engine";
 import { GAMIFICATION_TODAY } from "@/mocks/gamification-mock";
@@ -29,9 +30,7 @@ function PulsePage() {
   const { items, config, labels } = useMemo(() => {
     if (!index) return { items: [], config: null, labels: [] as string[] };
     const result = calculateIVO(ivoCurrentCycle, index);
-    const scores = new Map(
-      result.lenses.flatMap((l) => l.pillars.map((p) => [p.pillarId, p.score] as const)),
-    );
+    const scores = visibleScores(result);
     const config = getPulseConfig(index);
     return {
       items: selectPulseItems(index, scores, config.itemsPerPulse),
@@ -70,15 +69,23 @@ function PulsePage() {
   }, [alreadyCompleted, stage]);
 
   useEffect(() => {
-    if (stage !== "answering") return;
+    if (stage !== "answering" || !items.length) return;
     if (secondsLeft <= 0) {
       completePulse(); // tempo esgotado também conclui — respostas parciais valem
       return;
     }
     const t = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
     return () => clearTimeout(t);
-  }, [completePulse, stage, secondsLeft]);
+  }, [completePulse, stage, secondsLeft, items.length]);
 
+  if (index && config && !items.length)
+    return (
+      <AppShell>
+        <p role="status" className="p-6">
+          Sem pilares disponíveis para selecionar perguntas nesta demonstração.
+        </p>
+      </AppShell>
+    );
   if (!index || !config) {
     return (
       <AppShell>

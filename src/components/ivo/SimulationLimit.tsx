@@ -9,11 +9,12 @@ export function SimulationLimit({ cycles }: { cycles: IVOResult[] }) {
       <p className="text-sm font-semibold text-primary">Demonstração · dados fictícios</p>
       <h2 className="font-serif text-2xl">Por que a pontuação está indisponível?</h2>
       <p>
-        Há pilares sem leitura publicável no exemplo. Substituir uma lacuna pelo ponto médio da
-        escala poderia alterar a classificação. Por isso, a nota e a tendência ficam ocultas.
+        A base do exemplo está incompleta ou não permite comparação. Substituir uma lacuna pelo
+        ponto médio da escala poderia alterar a classificação. Por isso, a nota e a tendência ficam
+        ocultas.
       </p>
-      {cycles.map((c) => (
-        <div key={c.cycleId} className="space-y-2">
+      {cycles.map((c, i) => (
+        <div key={c.cycleId + i} className="space-y-2">
           <h3 className="font-semibold">Cobertura · {c.cycleId}</h3>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {c.lenses.map((l) => (

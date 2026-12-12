@@ -1,4 +1,4 @@
-import { completeSimulation } from "@/engine/index/index-coverage";
+import { comparableSimulations } from "@/engine/index/index-coverage";
 import { SimulationLimit } from "@/components/ivo/SimulationLimit";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -148,7 +148,7 @@ function IVOContent({ index, packId }: { index: ProprietaryIndex; packId: string
     return () => controls.stop();
   }, [currentResult.ivoScore, reduceMotion]);
 
-  if (!completeSimulation(currentResult) || !completeSimulation(previousResult)) {
+  if (!comparableSimulations([currentResult, previousResult])) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-10">
         <SimulationLimit cycles={[currentResult, previousResult]} />

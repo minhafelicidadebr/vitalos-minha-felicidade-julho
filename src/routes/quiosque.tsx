@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePack } from "@/engine/pack";
+import { visibleScores } from "@/engine/index/index-coverage";
 import { calculateIVO } from "@/engine/index/ivo-engine";
 import { getPulseConfig, getResponseLabels, selectPulseItems } from "@/engine/index/pulse-engine";
 import { ivoCurrentCycle } from "@/mocks/ivo-mock";
@@ -25,9 +26,7 @@ function QuiosquePage() {
   const { items, labels } = useMemo(() => {
     if (!index) return { items: [], labels: [] as string[] };
     const result = calculateIVO(ivoCurrentCycle, index);
-    const scores = new Map(
-      result.lenses.flatMap((l) => l.pillars.map((p) => [p.pillarId, p.score] as const)),
-    );
+    const scores = visibleScores(result);
     const config = getPulseConfig(index);
     return {
       items: selectPulseItems(index, scores, config.itemsPerPulse),
@@ -45,6 +44,14 @@ function QuiosquePage() {
     return () => clearTimeout(t);
   }, [stage]);
 
+  if (!items.length)
+    return (
+      <p className="p-6" role="status">
+        {index
+          ? "Sem pilares disponíveis para selecionar perguntas nesta demonstração."
+          : "Preparando o quiosque…"}
+      </p>
+    );
   function answer() {
     if (current + 1 >= items.length) setStage("done");
     else setCurrent((c) => c + 1);
@@ -83,8 +90,8 @@ function QuiosquePage() {
               </p>
               <h1 className="font-serif text-4xl leading-tight">Oi! Sua opinião vale muito.</h1>
               <p className="text-lg leading-relaxed text-muted-foreground">
-                São só {items.length || 3} perguntas. Ninguém fica sabendo o que você respondeu —
-                nem o chefe, nem o RH. É rápido e ajuda a melhorar o trabalho de todo mundo.
+                São só {items.length} perguntas. Ninguém fica sabendo o que você respondeu — nem o
+                chefe, nem o RH. É rápido e ajuda a melhorar o trabalho de todo mundo.
               </p>
               <button
                 onClick={() => setStage("answering")}

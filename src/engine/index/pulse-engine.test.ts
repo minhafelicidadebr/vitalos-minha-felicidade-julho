@@ -75,21 +75,50 @@ describe("selectPulseItems", () => {
   });
 
   test("ignora pilares sem sampleItems", () => {
-    const items = selectPulseItems(FRAMEWORK, new Map(), 10);
+    const items = selectPulseItems(
+      FRAMEWORK,
+      new Map([
+        ["energia", 200],
+        ["proposito", 100],
+        ["confianca", 500],
+        ["semitens", 0],
+      ]),
+      10,
+    );
     expect(items.every((i) => i.pillarId !== "semitens")).toBe(true);
     // só 3 pilares têm itens
     expect(items).toHaveLength(3);
   });
 
-  test("pilar sem score usa default 500", () => {
-    // energia sem score (→500), proposito 100 (menor)
+  test("sem pontuação válida não há pergunta priorizada", () => {
+    expect(selectPulseItems(FRAMEWORK, new Map(), 3)).toEqual([]);
+    expect(
+      selectPulseItems(
+        FRAMEWORK,
+        new Map([
+          ["energia", NaN],
+          ["proposito", -1],
+          ["confianca", 1001],
+        ]),
+        3,
+      ),
+    ).toEqual([]);
     const scores = new Map([["proposito", 100]]);
-    const items = selectPulseItems(FRAMEWORK, scores, 1);
+    const items = selectPulseItems(FRAMEWORK, scores, 3);
+    expect(items).toHaveLength(1);
     expect(items[0]!.pillarId).toBe("proposito");
   });
 
   test("count maior que itens disponíveis retorna todos", () => {
-    const items = selectPulseItems(FRAMEWORK, new Map(), 99);
+    const items = selectPulseItems(
+      FRAMEWORK,
+      new Map([
+        ["energia", 200],
+        ["proposito", 100],
+        ["confianca", 500],
+      ]),
+      99,
+    );
     expect(items).toHaveLength(3);
   });
 

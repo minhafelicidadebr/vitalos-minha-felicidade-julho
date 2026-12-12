@@ -22,13 +22,21 @@ const ready = (over: Partial<GuideServerContext> = {}): CentralReady => {
   return {
     ok: true,
     context: context(over),
-    lenses: ENTERPRISE_GUIDE.lenses.map((l) => ({ lens: l.lens, title: l.title, instrument: l.instrument, question: l.question, voice: l.voices[p] })),
+    lenses: ENTERPRISE_GUIDE.lenses.map((l) => ({
+      lens: l.lens,
+      title: l.title,
+      instrument: l.instrument,
+      question: l.question,
+      voice: l.voices[p],
+    })),
     perspectives: ENTERPRISE_GUIDE.perspectives,
   };
 };
 const guideTitles = () => {
   const list = screen.getByRole("list", { name: "Guias" });
-  return within(list).queryAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+  return within(list)
+    .queryAllByRole("heading", { level: 3 })
+    .map((h) => h.textContent);
 };
 
 const NO_DATA: CentralViewState[] = [
@@ -36,15 +44,25 @@ const NO_DATA: CentralViewState[] = [
   { kind: "loading" },
   { kind: "no_session" },
   { kind: "network_error" },
-  { kind: "denied", category: "forbidden", message: "Esta conta não está vinculada a uma organização." },
-  { kind: "denied", category: "unauthenticated", message: "Sessão inválida ou expirada. Entre novamente." },
+  {
+    kind: "denied",
+    category: "forbidden",
+    message: "Esta conta não está vinculada a uma organização.",
+  },
+  {
+    kind: "denied",
+    category: "unauthenticated",
+    message: "Sessão inválida ou expirada. Entre novamente.",
+  },
 ];
 
 describe("CentralView", () => {
   for (const state of NO_DATA) {
     test(`estado ${state.kind}${"category" in state ? `/${state.category}` : ""}: mensagem e nenhum dado`, () => {
       render(<CentralView state={state} nextStep={() => <p>cartão</p>} />);
-      expect(screen.getByRole("heading", { level: 1, name: "Central de Implementação" })).toBeDefined();
+      expect(
+        screen.getByRole("heading", { level: 1, name: "Central de Implementação" }),
+      ).toBeDefined();
       expect(screen.queryByRole("list", { name: "Etapas Q1 a Q5" })).toBeNull();
       expect(screen.queryByRole("list", { name: "Guias" })).toBeNull();
       expect(screen.queryByText("cartão")).toBeNull();
@@ -55,13 +73,17 @@ describe("CentralView", () => {
 
   test("sem sessão: a mensagem aparece numa região anunciada", () => {
     const { container } = render(<CentralView state={{ kind: "no_session" }} />);
-    expect(container.querySelector("[aria-live='polite']")!.textContent).toContain("Entre com a sua conta institucional");
+    expect(container.querySelector("[aria-live='polite']")!.textContent).toContain(
+      "Entre com a sua conta institucional",
+    );
   });
 
   test("pronto: mapa com cinco estações, selos do registro, coleta do Q1 separada e etapa ativa marcada", () => {
     render(<CentralView state={{ kind: "ready", data: ready() }} nextStep={() => <p>cartão</p>} />);
     expect(screen.getByText("cartão")).toBeDefined();
-    const items = (Array.from(screen.getByRole("list", { name: "Etapas Q1 a Q5" }).children) as HTMLElement[]);
+    const items = Array.from(
+      screen.getByRole("list", { name: "Etapas Q1 a Q5" }).children,
+    ) as HTMLElement[];
     expect(items.length).toBe(5);
     expect(items[0]!.getAttribute("aria-current")).toBe("step");
     expect(items[0]!.textContent).toContain("Coleta oficial do COPSOQ II-Br");
@@ -73,7 +95,13 @@ describe("CentralView", () => {
   const J = "Guia da Jornada Empresarial (web, Q1 a Q5)";
   const M = "Guia-mestre: jornada entre perfis";
   const EXPECTED: Record<string, string[]> = {
-    rh: ["Guia do RH Admin: conduzir o ciclo", "Guia do RH: convidar sua equipe", "Guia do CHRO", M, J],
+    rh: [
+      "Guia do RH Admin: conduzir o ciclo",
+      "Guia do RH: convidar sua equipe",
+      "Guia do CHRO",
+      M,
+      J,
+    ],
     lideranca: ["Guia da Liderança", M, J],
     sst: ["Guia do Profissional SST", M, J],
     direcao: ["Guia do C-Level", M, J],
@@ -87,12 +115,15 @@ describe("CentralView", () => {
       render(<CentralView state={{ kind: "ready", data: ready({ perspective }) }} />);
       expect(guideTitles()).toEqual(titles);
       expect(screen.queryByLabelText("Perfil")).toBeNull();
-      const items = (Array.from(screen.getByRole("list", { name: "Etapas Q1 a Q5" }).children) as HTMLElement[]);
+      const items = Array.from(
+        screen.getByRole("list", { name: "Etapas Q1 a Q5" }).children,
+      ) as HTMLElement[];
       ENTERPRISE_GUIDE.lenses.forEach((l, i) => {
         const own = l.voices[perspective];
         if (own) expect(items[i]!.textContent).toContain(own);
         for (const [other, voice] of Object.entries(l.voices))
-          if (other !== perspective && voice && voice !== own) expect(items[i]!.textContent?.includes(voice), `${l.lens}/${other}`).toBe(false);
+          if (other !== perspective && voice && voice !== own)
+            expect(items[i]!.textContent?.includes(voice), `${l.lens}/${other}`).toBe(false);
       });
     });
   }
@@ -100,7 +131,12 @@ describe("CentralView", () => {
   test("biblioteca: filtro por etapa dentro do perfil, com contagem anunciada", () => {
     render(<CentralView state={{ kind: "ready", data: ready() }} />);
     fireEvent.change(screen.getByLabelText("Etapa"), { target: { value: "Q5" } });
-    expect(guideTitles()).toEqual(["Guia do RH Admin: conduzir o ciclo", "Guia do CHRO", "Guia-mestre: jornada entre perfis", "Guia da Jornada Empresarial (web, Q1 a Q5)"]);
+    expect(guideTitles()).toEqual([
+      "Guia do RH Admin: conduzir o ciclo",
+      "Guia do CHRO",
+      "Guia-mestre: jornada entre perfis",
+      "Guia da Jornada Empresarial (web, Q1 a Q5)",
+    ]);
     expect(screen.getByText("4 guias com esse filtro.").getAttribute("aria-live")).toBe("polite");
   });
 
@@ -111,32 +147,68 @@ describe("CentralView", () => {
 
   test("guia web abre pela rota; com PDFs ainda pendentes, nenhum 'Baixar PDF' aparece", () => {
     render(<CentralView state={{ kind: "ready", data: ready() }} />);
-    expect(screen.getByRole("link", { name: /Abrir o guia web/ }).getAttribute("href")).toBe("/guia-empresarial");
+    expect(screen.getByRole("link", { name: /Abrir o guia web/ }).getAttribute("href")).toBe(
+      "/guia-empresarial",
+    );
     expect(screen.queryAllByRole("link", { name: /Baixar PDF/ })).toEqual([]);
   });
 });
 
-test("FlorêncIA explica a operação sem duplicar o botão e descarta a orientação anterior",()=>{
- const view=(operation:NonNullable<GuideServerContext["operation"]>)=><CentralView state={{kind:"ready",data:ready({operation})}}/>;
- const ui=render(view({signal:"available",reason:"Publicação confirmada",action:{label:"Analisar",href:"/ivo-integral/q2"}}));
- const panel=within(screen.getByRole("region",{name:"FlorêncIA"}));
- fireEvent.click(panel.getByRole("button",{name:"Como me preparar?"}));
- expect(panel.getByText(/prioridade coletiva/)).toBeTruthy();
- expect(panel.queryByRole("link")).toBeNull();
- ui.rerender(view({signal:"protected",reason:"Leitura protegida",action:null}));
- expect(screen.queryByText(/prioridade coletiva/)).toBeNull();
- fireEvent.click(screen.getByRole("button",{name:"Por que aguardar?"}));
- expect(screen.getByText(/cruzar recortes/)).toBeTruthy();
+test("FlorêncIA explica a operação sem duplicar o botão e descarta a orientação anterior", () => {
+  const view = (operation: NonNullable<GuideServerContext["operation"]>) => (
+    <CentralView state={{ kind: "ready", data: ready({ operation }) }} />
+  );
+  const ui = render(
+    view({
+      signal: "available",
+      reason: "Publicação confirmada",
+      action: { label: "Analisar", href: "/ivo-integral/q2" },
+    }),
+  );
+  const panel = within(screen.getByRole("region", { name: "FlorêncIA" }));
+  fireEvent.click(panel.getByRole("button", { name: "Como me preparar?" }));
+  expect(panel.getByText(/prioridade coletiva/)).toBeTruthy();
+  expect(panel.queryByRole("link")).toBeNull();
+  ui.rerender(view({ signal: "protected", reason: "Leitura protegida", action: null }));
+  expect(screen.queryByText(/prioridade coletiva/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Por que aguardar?" }));
+  expect(screen.getByText(/cruzar recortes/)).toBeTruthy();
 });
 
-test("orientação por perfil conecta prática e guia sem transportar a tarefa",()=>{
- const state=ready({perspective:"colaborador",activeStage:"Q2",availableLenses:["Q2"],operation:{signal:"idle",reason:"Sem tarefa",action:null}});
- const ui=render(<CentralView state={{kind:"ready",data:state}}/>);
- const panel=within(screen.getByRole("region",{name:"FlorêncIA"}));
- fireEvent.click(panel.getByText("Onde posso estudar?"));
- expect(panel.getByText("Estudar Q2 no guia do meu perfil").getAttribute("href")).toBe("/ivo-integral/guia?etapa=Q2&perfil=colaborador");
- fireEvent.click(panel.getByText("Quero praticar"));
- expect(panel.getByText("Escuta")).toBeTruthy();
- ui.rerender(<CentralView state={{kind:"network_error"}}/>);
- expect(screen.queryByRole("region",{name:"FlorêncIA"})).toBeNull();
+test("orientação por perfil conecta prática e guia sem transportar a tarefa", () => {
+  const state = ready({
+    perspective: "colaborador",
+    activeStage: "Q2",
+    availableLenses: ["Q2"],
+    operation: { signal: "idle", reason: "Sem tarefa", action: null },
+  });
+  const ui = render(<CentralView state={{ kind: "ready", data: state }} />);
+  const panel = within(screen.getByRole("region", { name: "FlorêncIA" }));
+  fireEvent.click(panel.getByText("Onde posso estudar?"));
+  expect(panel.getByText("Estudar Q2 no guia do meu perfil").getAttribute("href")).toBe(
+    "/ivo-integral/guia?etapa=Q2&perfil=colaborador",
+  );
+  fireEvent.click(panel.getByText("Quero praticar"));
+  expect(panel.getByText("Escuta")).toBeTruthy();
+  ui.rerender(<CentralView state={{ kind: "network_error" }} />);
+  expect(screen.queryByRole("region", { name: "FlorêncIA" })).toBeNull();
+});
+
+test("filtro de capacitação respeita a etapa e não sugere homologação por padrão", () => {
+  const view = render(
+    <CentralView state={{ kind: "ready", data: ready({ environment: "hml_staging" }) }} />,
+  );
+  expect(screen.getByText(/Homologação · Guias/)).toBeTruthy();
+  const toggle = screen.getByRole("button", { name: /Filtrar pela etapa atual/ });
+  fireEvent.click(toggle);
+  expect((screen.getByLabelText("Etapa") as HTMLSelectElement).value).toBe("Q1");
+  fireEvent.click(toggle);
+  expect((screen.getByLabelText("Etapa") as HTMLSelectElement).value).toBe("");
+  view.rerender(
+    <CentralView
+      state={{ kind: "ready", data: ready({ environment: "indefinido", availableLenses: [] }) }}
+    />,
+  );
+  expect(screen.queryByRole("button", { name: /Filtrar pela etapa atual/ })).toBeNull();
+  expect(screen.getByText(/Ambiente não confirmado/)).toBeTruthy();
 });
