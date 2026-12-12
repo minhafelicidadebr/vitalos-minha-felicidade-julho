@@ -1,0 +1,46 @@
+--- a/supabase/tests/06_cohort_temporal_release.sql
++++ b/supabase/tests/06_cohort_temporal_release.sql
+@@ -34,0 +35,4 @@
++  -- As duas organizações têm Q2 ativo. A negativa deve decorrer do vínculo.
++  INSERT INTO auth.users(id,email) VALUES(c_admin,'admin-release-lote@exemplo.invalid') ON CONFLICT(id) DO NOTHING;
++  INSERT INTO public.org_module_entitlements(org_id,module,enabled,revision,updated_by)
++  VALUES(c_org_a,'Q2',true,1,c_admin),(c_org_b,'Q2',true,1,c_admin);
+@@ -374,6 +378,9 @@
+-  -- 4.6 Cross-tenant: admin da org A não vê a coorte da org B.
+-  SELECT * INTO v_row FROM public.aggregate_cohort_responses(c_onda_b, c_coh_b);
+-  IF v_row.visible OR v_row.suppression_reason IS DISTINCT FROM 'not_authorized' THEN
+-    v_falhas := v_falhas || format('cross-tenant não bloqueado: visible=%s reason=%L',
+-      v_row.visible, v_row.suppression_reason);
+-  END IF;
++  -- 4.6 RH da org A não vê a coorte da org B.
++  PERFORM set_config('request.jwt.claims',
++    jsonb_build_object('sub', c_admin::TEXT, 'role', 'authenticated')::TEXT, true);
++  BEGIN
++    SELECT * INTO v_row FROM public.aggregate_cohort_responses(c_onda_b, c_coh_b);
++    RAISE EXCEPTION 'unexpected success';
++  EXCEPTION WHEN raise_exception THEN
++    IF SQLERRM <> 'module_forbidden' THEN RAISE; END IF;
++  END;
+@@ -381,4 +388 @@
+-  -- 4.7 service_role puro: comportamento EXPLÍCITO. Sem identidade
+-  -- organizacional (auth.uid() NULL) a RPC devolve not_authorized — o caminho
+-  -- de service role da aplicação NÃO usa esta função (capsule-aggregator lê
+-  -- wave_responses direto), então isso não é indisponibilidade.
++  -- 4.7 Sem vínculo, a camada de módulos recusa antes da leitura.
+@@ -386,5 +390,6 @@
+-  SELECT * INTO v_row FROM public.aggregate_cohort_responses(c_onda_a, c_coh_a);
+-  IF v_row.visible OR v_row.suppression_reason IS DISTINCT FROM 'not_authorized' THEN
+-    v_falhas := v_falhas || format('service_role puro deveria receber not_authorized, veio visible=%s reason=%L',
+-      v_row.visible, v_row.suppression_reason);
+-  END IF;
++  BEGIN
++    SELECT * INTO v_row FROM public.aggregate_cohort_responses(c_onda_a, c_coh_a);
++    RAISE EXCEPTION 'unexpected success';
++  EXCEPTION WHEN raise_exception THEN
++    IF SQLERRM <> 'module_forbidden' THEN RAISE; END IF;
++  END;
+@@ -399 +404 @@
+-  RAISE NOTICE 'PROVEN: ANON_RPC=DENIED · PERSISTENCE_TABLE_CLIENT_ACCESS=DENIED(read+write) · RH_ADMIN_BYPASS=BLOCKED · MEMBER_BYPASS=BLOCKED · CROSS_TENANT=BLOCKED · SERVICE_ROLE=EXPLICIT(not_authorized)';
++  RAISE NOTICE 'PROVEN: ANON_RPC=DENIED · PERSISTENCE_TABLE_CLIENT_ACCESS=DENIED(read+write) · RH_ADMIN_BYPASS=BLOCKED · MEMBER_BYPASS=BLOCKED · CROSS_TENANT=BLOCKED · SERVICE_ROLE=EXPLICIT(module_forbidden)';
+@@ -851,0 +857 @@
++DELETE FROM public.org_module_entitlements WHERE org_id IN ('a0000000-0000-4000-8000-0000000000a1','a0000000-0000-4000-8000-0000000000b1');
