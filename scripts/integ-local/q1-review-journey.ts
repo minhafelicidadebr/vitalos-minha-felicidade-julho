@@ -19,7 +19,9 @@ const { createClient } = await import(Bun.resolveSync("@supabase/supabase-js", r
 const { toJSONAsync, fromCrossJSON } = await import(Bun.resolveSync("seroval", repo));
 const origin = "http://localhost:8094";
 const PASSWORD = "Synthetic-local-only-2026!";
-const CYCLE = process.argv[2] ?? "2026-T4";
+const browserProof = process.env.VITALOS_CENTRAL_BROWSER === "1";
+const { cycleOfInstant, formatCycleKey } = await import(join(repo, "src/domain/ivo/cycle-key.ts"));
+const CYCLE = process.argv[2] ?? (browserProof ? formatCycleKey(cycleOfInstant(new Date().toISOString())) : "2026-T4");
 let failures = 0;
 const step = (id: string, papel: string, acao: string, ok: boolean, obs = "") => {
   console.log(`${ok ? "PASS" : "FAIL"} ${id} · ${papel} · ${acao}${obs ? " · " + obs : ""}`);
@@ -99,6 +101,34 @@ const sub = await review(rh, scope, { kind: "submit", preparationRevision: rev, 
 step("R7", "RH Alfa", "encaminha a preparação à revisão técnica", sub?.status === "ready", sub?.status);
 const sstRead = await review(sst, scope, { kind: "read" });
 step("R8", "SST Alfa", "lê o que foi encaminhado (estado reconstruído da preparação)", sstRead?.status === "ready" && sstRead?.memory?.controls?.length === 1 && !!sstRead.memory.notice, `status ${sstRead?.status}, controles ${sstRead?.memory?.controls?.length}`);
+if (browserProof) {
+  const ui = await import("./central-browser");
+  const admin = createClient(API, keys.SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const page = await ui.open(admin, "sst.alfa");
+  const path = "/ivo-integral/preparar-q1";
+  await ui.check(page, "/sst", "review", path, "Ler memória encaminhada");
+  const assign = (reviewerId: string | null, base: number) =>
+    review(platform, undefined, { kind: "assign", org: scope, reviewerId, base });
+  const removed = await assign(null, sstRead.sequence);
+  const denied = await review(sst, scope, { kind: "read" });
+  const stale = await review(sst, scope, { kind: "respond", preparationRevision: rev, decision: "review_recorded", rationale: "Resposta após retirada da designação" });
+  step("R8a", "SST Alfa", "sem leitura nem resposta após revogação", removed?.status === "ready" && denied?.status === "forbidden" && !denied.memory && stale?.status === "forbidden");
+  const assertRevoked = async () => {
+    await page.getByText("Sua sessão não tem acesso à revisão deste ciclo.", { exact: true }).waitFor();
+    if (await page.getByText(/Ler memória encaminhada|Registrar devolução/).count()) throw new Error("Revisão ainda visível");
+  };
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await assertRevoked();
+  await ui.check(page, "/sst", "idle", null);
+  await page.goto(origin + path);
+  await assertRevoked();
+  console.log("PASS Central SST sem memória ao recuperar foco e ao reabrir a rota");
+  await ui.close();
+  const restored = await assign(sst.userId, sstRead.sequence + 1);
+  const before = await review(sst, scope, { kind: "read" });
+  const forwarded = await review(rh, scope, { kind: "submit", preparationRevision: rev, reviewerId: sst.userId });
+  step("R8b", "RH Alfa", "redesignação exige novo encaminhamento", restored?.status === "ready" && before?.status === "ready" && !before.memory && forwarded?.status === "ready");
+}
 const own = await review(rh, scope, { kind: "respond", preparationRevision: rev, decision: "review_recorded", rationale: "Tentativa indevida do RH de responder" });
 step("X1", "RH Alfa", "não pode responder como revisor", own?.status === "forbidden", own?.status);
 const resp = await review(sst, scope, { kind: "respond", preparationRevision: rev, decision: "changes_requested", rationale: "Detalhar o indicador e a periodicidade da medida antes da coleta." });

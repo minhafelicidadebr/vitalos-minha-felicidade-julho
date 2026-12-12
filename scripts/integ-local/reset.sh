@@ -6,7 +6,13 @@ set -eu
 D="$(cd "$(dirname "$0")" && pwd)"
 E="$D/.env.integ"
 [ -f "$E" ] || { echo "rode antes: bun scripts/integ-local/keygen.ts"; exit 1; }
-dc() { docker compose -f "$D/compose.yml" --env-file "$E" "$@"; }
+dc() {
+  case "${VITALOS_INTEG_IMAGES:-ecr}" in
+    ecr) docker compose -f "$D/compose.yml" --env-file "$E" "$@" ;;
+    dockerhub) docker compose -f "$D/compose.yml" -f "$D/compose.hub.yml" --env-file "$E" "$@" ;;
+    *) echo "VITALOS_INTEG_IMAGES inválido" >&2; return 1 ;;
+  esac
+}
 dc down >/dev/null 2>&1 || true
 dc up -d db >/dev/null
 i=0

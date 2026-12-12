@@ -149,6 +149,10 @@ for (const t of ["alfa", "beta"] as const) {
   step("I4", "RH Alfa", "assentos administrativos cheios não bloqueiam convite de colaborador", okv(colabStill), brief(colabStill.value));
 }
 
+const ui = process.env.VITALOS_CENTRAL_BROWSER === "1" ? await import("./central-browser") : null;
+const rhPage = ui && await ui.open(admin, "rh.alfa");
+if (rhPage) await ui!.check(rhPage, "/rh", "no_wave", "/ivo-integral/preparar-q1");
+
 // Onda FIB-T + setor + respostas anônimas por link. Alfa: 5 (publica). Beta: 4 (abaixo do limiar).
 const { loadFibtManagerControlCenterAsAdmin } = await import(join(repo, "src/lib/fibt/fibt-manager-control-center.server.ts"));
 const { advanceCohortPublication } = await import(join(repo, "src/lib/fibt/fibt-cohort-publication.server.ts"));
@@ -172,8 +176,14 @@ for (const [t, n] of [["alfa", 5], ["beta", 4]] as const) {
     for (let i = 0; i < n; i++) if ((await call("sector-link", "submitSectorLinkResponse", { token: link.value?.token, answers, consentVersion: "2026.1" })).value?.accepted) accepted++;
     step("P4", "colaboradores (link anônimo)", `${n} respostas`, accepted === n, `${accepted}/${n}`);
   }
+  if (rhPage && t === "alfa") await ui!.check(rhPage, "/rh", "protected", null);
   await loadFibtManagerControlCenterAsAdmin(orgs[t], waveId!, { environment: "application", hmlAttested: false, publisherAccessToken: rh.accessToken }, { advancePublication: advanceCohortPublication });
+  if (ui && rhPage) {
+    if (t === "alfa") await ui.check(rhPage, "/rh", "available", "/ivo-integral/q2", "Definir prioridade");
+    else await ui.check(await ui.open(admin, "rh.beta"), "/rh", "protected", null);
+  }
 }
+
 
 // ── J · Jornada Q2 na Alfa ───────────────────────────────────────────────────
 const reading = await call("ivo-q2-reading", "loadIvoQ2Reading", { accessToken: rhA.accessToken, waveId: waves.alfa });
@@ -217,6 +227,7 @@ if (plan.status !== "active" && plan.status !== "closed") {
   const act = await call("ivo-action-loop", "activateFibtActionPlanFn", { accessToken: rhA.accessToken, planId: plan.id });
   step("J4", "RH Alfa", "plano ativado", okv(act), brief(act.value));
 }
+if (ui && rhPage) await ui.check(rhPage, "/rh", "active", "/ivo-integral/acoes");
 const today = new Date().toISOString().slice(0, 10);
 const st = await call("ivo-action-loop", "recordFibtActionStatusFn", { accessToken: lider.accessToken, itemId: action.id, toStatus: "em_execucao", note: "Início sintético." });
 step("J5", "Liderança Alfa", "execução iniciada pela própria tarefa", okv(st), brief(st.value));
@@ -317,5 +328,29 @@ const ledger = {
 };
 console.log("\nLeitura independente (service_role, contagens):", JSON.stringify(ledger));
 step("X7", "leitura independente", "Beta sem nenhum registro de plano da Alfa", ledger.beta.planos === 0 && ledger.beta.acoes === 0 && ledger.alfa.evidencias > 0, "");
+if (ui && rhPage) {
+  const moduleState = async (enabled: boolean) => {
+    const inv = await call("module-access", "listPlatformModulesFn", { accessToken: platform.accessToken });
+    const m = inv.value.organizations.find((o: { id: string }) => o.id === orgs.alfa).modules.find((x: { module: string }) => x.module === "Q2");
+    const change = await call("module-access", "changeModuleFn", {
+      accessToken: platform.accessToken, organizationId: orgs.alfa, module: "Q2", enabled,
+      expectedRevision: m.revision, requestId: randomUUID(),
+    });
+    if (!okv(change)) throw new Error("Falha ao alterar o módulo sintético");
+  };
+  await moduleState(false);
+  try {
+    await ui.check(rhPage, "/rh", "disabled", "/ivo-integral/preparar-q1");
+  } finally {
+    await moduleState(true);
+  }
+  await ui.failedLookup(rhPage);
+  const interrupted = await call("ivo-action-loop", "recordFibtActionStatusFn", {
+    accessToken: lider.accessToken, itemId: action.id, toStatus: "interrompida", note: "Revisão do prazo com a equipe sintética.",
+  });
+  step("J9", "Liderança Alfa", "interrompe a medida para revisão", okv(interrupted), brief(interrupted.value));
+  await ui.check(rhPage, "/rh", "interrupted", "/ivo-integral/acoes");
+  await ui.close();
+}
 console.log(failures === 0 ? "\nMO2: todas as verificações passaram." : `\nMO2: ${failures} verificação(ões) falharam.`);
 process.exit(failures === 0 ? 0 : 1);

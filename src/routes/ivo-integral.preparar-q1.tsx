@@ -19,7 +19,9 @@ export const Route = createFileRoute("/ivo-integral/preparar-q1")({
 });
 /** Volta à casa do papel (mesma tabela do login); sem papel conhecido, ao painel. */
 function backHome(role: string | undefined): string {
-  return role && Object.hasOwn(ENTERPRISE_LOGIN_HOME, role) ? ENTERPRISE_LOGIN_HOME[role] : "/painel";
+  return role && Object.hasOwn(ENTERPRISE_LOGIN_HOME, role)
+    ? ENTERPRISE_LOGIN_HOME[role]
+    : "/painel";
 }
 function PreparationPage() {
   const session = useRealOrgSession();
@@ -121,7 +123,11 @@ function PreparationPage() {
                 key={[session.org.userId, session.org.orgId, cycle].join("/")}
                 className="space-y-5"
               >
-                <Q1TechnicalReviewPanel scope={session.org.orgId} cycle={cycle} />
+                <Q1TechnicalReviewPanel
+                  isSst={session.org.role === "SST_PROFISSIONAL"}
+                  scope={session.org.orgId}
+                  cycle={cycle}
+                />
                 <Q1PreparationPractice />
                 <Q1PreparationWorkspace scope={session.org.orgId} cycle={cycle} />
               </div>
