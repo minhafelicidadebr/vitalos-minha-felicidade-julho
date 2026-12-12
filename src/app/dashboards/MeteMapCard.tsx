@@ -1,13 +1,8 @@
 // Mapa Mensurar · Educar · Transformar · Evoluir da visão geral (apresentação). Dados vêm de `buildMeteMap`.
 // O estado é dito em TEXTO ("Agora", "Concluído", "Disponível"), não só por cor; o passo atual leva `aria-current`.
-import { ArrowRight } from "lucide-react";
-import {
-  buildMeteMap,
-  type CycleProgress,
-  type MeteMap,
-  type MeteRole,
-  type MeteStepState,
-} from "@/engine/season/mete-map";
+import { OperationNotice } from "@/features/central/OperationNotice";
+import type { NextOperation } from "@/lib/guide/next-operation";
+import { buildMeteMap, type MeteRole, type MeteStepState } from "@/engine/season/mete-map";
 
 const STATE_LABEL: Record<MeteStepState, string> = {
   agora: "Agora",
@@ -15,7 +10,18 @@ const STATE_LABEL: Record<MeteStepState, string> = {
   disponivel: "Disponível",
 };
 
-export function MeteMapView({ map, heading = true }: { map: MeteMap; heading?: boolean }) {
+export function MeteMapCard({
+  role,
+  operation,
+  retry,
+  heading = true,
+}: {
+  role: MeteRole;
+  operation: NextOperation | null;
+  retry?: () => void;
+  heading?: boolean;
+}) {
+  const map = buildMeteMap(role, operation);
   return (
     <section aria-labelledby="mete-map-title" data-testid="mete-map" className="space-y-3">
       {heading ? (
@@ -27,19 +33,7 @@ export function MeteMapView({ map, heading = true }: { map: MeteMap; heading?: b
           Seu ciclo: Mensurar, Educar, Transformar e Evoluir
         </h2>
       )}
-      {map.next ? (
-        <p className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
-          <span className="font-semibold">
-            Sua próxima tarefa · {map.steps.find((s) => s.id === map.next!.step)?.label}:{" "}
-          </span>
-          <a
-            href={map.next.to}
-            className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            {map.next.label} <ArrowRight aria-hidden="true" className="size-4" />
-          </a>
-        </p>
-      ) : null}
+      {operation && <OperationNotice operation={operation} retry={retry} />}
       <ol className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
         {map.steps.map((s, i) => (
           <li
@@ -70,16 +64,4 @@ export function MeteMapView({ map, heading = true }: { map: MeteMap; heading?: b
       </ol>
     </section>
   );
-}
-
-export function MeteMapCard({
-  role,
-  progress,
-  heading = true,
-}: {
-  role: MeteRole;
-  progress: CycleProgress;
-  heading?: boolean;
-}) {
-  return <MeteMapView map={buildMeteMap(role, progress)} heading={heading} />;
 }

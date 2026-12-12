@@ -1,13 +1,8 @@
-// Mapa Mensurar · Educar · Transformar · Evoluir para a visão geral de cada papel.
-// Puro. Diz, para o papel da sessão, onde o ciclo está e qual é a PRÓXIMA TAREFA executável com seu destino.
-// Não calcula índice nem avalia pessoa; só orienta. Papel e progresso vêm do servidor/sessão, nunca do cliente
-// como autoridade: as rotas e os servidores continuam sendo quem autoriza.
+// O mapa situa a operação confirmada. Somente o servidor escolhe a ação.
+import type { NextOperation } from "@/lib/guide/next-operation";
 export type MeteStep = "mensurar" | "educar" | "transformar" | "evoluir";
 export type MeteRole = "rh" | "lideranca" | "sst" | "colaborador";
 export type MeteStepState = "agora" | "disponivel" | "feito";
-
-/** Onde o ciclo está, derivado dos planos de ação autorizados. `unknown`: ainda carregando ou indisponível. */
-export type CycleProgress = "unknown" | "none" | "open" | "done";
 
 export interface MeteTask {
   label: string;
@@ -29,8 +24,6 @@ export interface MeteMap {
   /** Passo em destaque; null quando o progresso é desconhecido (nada é destacado nem inventado). */
   current: MeteStep | null;
   steps: MeteStepView[];
-  /** A próxima tarefa executável, para o destaque da visão geral. */
-  next: (MeteTask & { step: MeteStep }) | null;
 }
 
 export const METE_ORDER: readonly MeteStep[] = ["mensurar", "educar", "transformar", "evoluir"];
@@ -50,7 +43,6 @@ const EDUCAR: MeteTask = {
 
 interface RoleSteps {
   summary: Record<MeteStep, string>;
-  task: Record<MeteStep, MeteTask | null>;
 }
 
 const BY_ROLE: Record<MeteRole, RoleSteps> = {
@@ -61,24 +53,6 @@ const BY_ROLE: Record<MeteRole, RoleSteps> = {
       transformar: "Priorize e pactue ações com responsável, prazo e sinal a observar.",
       evoluir: "Veja o que foi feito, o que foi observado e o que ainda precisa ser avaliado.",
     },
-    task: {
-      mensurar: {
-        label: "Ver a leitura do Q2",
-        to: "/ivo-integral/q2",
-        why: "A leitura só aparece com participação suficiente (mínimo de 5 pessoas).",
-      },
-      educar: EDUCAR,
-      transformar: {
-        label: "Priorizar e registrar ações",
-        to: "/ivo-integral/acoes",
-        why: "Cada ação precisa de responsável, prazo e um sinal de execução.",
-      },
-      evoluir: {
-        label: "Ver a síntese do ciclo",
-        to: "/ivo-integral/sintese",
-        why: "Execução, decisão, aprendizagem, mudança observada e efeito avaliado ficam em campos separados.",
-      },
-    },
   },
   lideranca: {
     summary: {
@@ -86,20 +60,6 @@ const BY_ROLE: Record<MeteRole, RoleSteps> = {
       educar: "Estudos curtos para conduzir a conversa com a equipe.",
       transformar: "Acompanhe as ações atribuídas a você e registre o que foi feito.",
       evoluir: "Veja a síntese das ações pelas quais você é responsável.",
-    },
-    task: {
-      mensurar: null,
-      educar: EDUCAR,
-      transformar: {
-        label: "Registrar nas ações do ciclo",
-        to: "/ivo-integral/acoes",
-        why: "Você vê e registra só as ações atribuídas a você.",
-      },
-      evoluir: {
-        label: "Ver a síntese do ciclo",
-        to: "/ivo-integral/sintese",
-        why: "Mostra o que foi executado e o que ainda precisa ser avaliado.",
-      },
     },
   },
   sst: {
@@ -109,20 +69,6 @@ const BY_ROLE: Record<MeteRole, RoleSteps> = {
       transformar: "O acompanhamento segue o processo institucional de SST.",
       evoluir: "A síntese do ciclo é do RH e da liderança.",
     },
-    task: {
-      mensurar: {
-        label: "Revisar a preparação do Q1",
-        to: "/ivo-integral/preparar-q1",
-        why: "A revisão técnica é uma etapa distinta da preparação.",
-      },
-      educar: EDUCAR,
-      transformar: {
-        label: "Abrir SST e NR-1",
-        to: "/sst",
-        why: "Processo institucional aplicável.",
-      },
-      evoluir: null,
-    },
   },
   colaborador: {
     summary: {
@@ -131,59 +77,33 @@ const BY_ROLE: Record<MeteRole, RoleSteps> = {
       transformar: "Veja o que a organização está fazendo a partir dos resultados.",
       evoluir: "Veja o que foi observado e o que ainda precisa ser avaliado.",
     },
-    task: {
-      mensurar: null,
-      educar: EDUCAR,
-      transformar: {
-        label: "Ver o que a organização está fazendo",
-        to: "/diario",
-        why: "Mostra as ações em andamento, sem dado de pessoa.",
-      },
-      evoluir: {
-        label: "Ver o que foi observado e o que falta avaliar",
-        to: "/diario",
-        why: "Mostra o que ainda não foi comparado nem avaliado, sem prometer melhora.",
-      },
-    },
   },
 };
 
-type PlanLike = { status: "draft" | "active" | "closed"; actions: readonly { status: string }[] };
-
-/** Progresso do ciclo a partir dos planos AUTORIZADOS para a sessão; `null` = ainda não carregado/indisponível. */
-export function cycleProgressFromPlans(
-  plans: readonly PlanLike[] | null | undefined,
-): CycleProgress {
-  if (!plans) return "unknown";
-  const active = plans.filter((p) => p.status === "active").flatMap((p) => p.actions);
-  if (!active.length) return "none";
-  const open = active.some((a) => a.status !== "concluida" && a.status !== "interrompida");
-  return open ? "open" : "done";
-}
-
-function currentFor(role: MeteRole, progress: CycleProgress): MeteStep | null {
-  if (role === "colaborador") return "educar";
-  if (role === "sst") return "mensurar";
-  if (progress === "unknown") return null;
-  if (progress === "open") return "transformar";
-  if (progress === "done") return "evoluir";
-  return role === "rh" ? "mensurar" : "educar";
-}
-
-export function buildMeteMap(role: MeteRole, progress: CycleProgress): MeteMap {
-  const cfg = BY_ROLE[role];
-  const current = currentFor(role, progress);
-  const hasPlan = progress === "open" || progress === "done";
-  const steps: MeteStepView[] = METE_ORDER.map((id) => {
-    let state: MeteStepState = "disponivel";
-    if (id === current) state = "agora";
-    else if (role === "rh" && id === "mensurar" && hasPlan) state = "feito";
-    else if (id === "transformar" && progress === "done") state = "feito";
-    return { id, label: LABEL[id], summary: cfg.summary[id], state, task: cfg.task[id] };
-  });
-  const focus = current ? steps.find((s) => s.id === current) : undefined;
-  const task = focus?.task ?? null;
-  return { role, current, steps, next: task && current ? { ...task, step: current } : null };
+export function buildMeteMap(role: MeteRole, operation: NextOperation | null): MeteMap {
+  const current: MeteStep | null = operation?.action
+    ? ["available", "review", "disabled", "no_wave"].includes(operation.signal)
+      ? "mensurar"
+      : "transformar"
+    : operation?.signal === "closed"
+      ? "evoluir"
+      : null;
+  return {
+    role,
+    current,
+    steps: METE_ORDER.map((id) => ({
+      id,
+      label: LABEL[id],
+      summary: BY_ROLE[role].summary[id],
+      state:
+        id === current
+          ? "agora"
+          : id === "mensurar" && current === "transformar"
+            ? "feito"
+            : "disponivel",
+      task: id === "educar" ? EDUCAR : null,
+    })),
+  };
 }
 
 /** Papel da sessão (id do pack empresarial) → papel do mapa; `null` quando o mapa não se aplica. */

@@ -2,7 +2,7 @@
 // O papel só evita pedir dados sem sessão; quem autoriza e define a perspectiva é o SERVIDOR.
 // "Ver como…" só existe quando o servidor entregou as vozes de demonstração (perspectiva
 // "plataforma"): ligar troca a tela para fixtures fictícias sem nenhuma chamada nova.
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { GuidePerspective } from "@/domain/guide/guide-types";
 import type { RoleContext } from "@/engine/rbac/rbac";
 import type { CentralOutcome } from "@/lib/central/central-context.server";
@@ -23,7 +23,9 @@ function DemoSwitch({
   return (
     <div className="min-w-0 space-y-2">
       <div className="space-y-1 sm:max-w-xs">
-        <label htmlFor={id} className="block text-sm font-medium">Ver como…</label>
+        <label htmlFor={id} className="block text-sm font-medium">
+          Ver como…
+        </label>
         <select
           id={id}
           value={value ?? ""}
@@ -32,30 +34,50 @@ function DemoSwitch({
         >
           <option value="">Minha sessão (dados reais)</option>
           {DEMO_PERSPECTIVES.map((p) => (
-            <option key={p} value={p}>{data.perspectives.find((x) => x.id === p)?.label ?? p} (demonstração)</option>
+            <option key={p} value={p}>
+              {data.perspectives.find((x) => x.id === p)?.label ?? p} (demonstração)
+            </option>
           ))}
         </select>
       </div>
       {value ? (
-        <p role="status" data-testid="central-demo-seal" className="rounded-md border-2 border-dashed border-accent bg-accent/15 p-3 text-sm">
-          <span className="font-semibold">{DEMO_SEAL}</span> · {DEMO_ORG}. Nada aqui é gravado nem chega a outras pessoas.
+        <p
+          role="status"
+          data-testid="central-demo-seal"
+          className="rounded-md border-2 border-dashed border-accent bg-accent/15 p-3 text-sm"
+        >
+          <span className="font-semibold">{DEMO_SEAL}</span> · {DEMO_ORG}. Nada aqui é gravado nem
+          chega a outras pessoas.
         </p>
       ) : null}
     </div>
   );
 }
 
-export function CentralScreen({ role, load }: { role: RoleContext; load: () => Promise<CentralOutcome> }) {
+export function CentralScreen({
+  role,
+  load,
+}: {
+  role: RoleContext;
+  load: () => Promise<CentralOutcome>;
+}) {
   const [state, setState] = useState<CentralViewState>({ kind: "checking" });
   const [demoAs, setDemoAs] = useState<GuidePerspective | null>(null);
 
+  const request = useRef(0);
   const fetchCentral = useCallback(async () => {
+    const id = ++request.current;
     setState({ kind: "loading" });
     try {
       const outcome = await load();
-      setState(outcome.ok ? { kind: "ready", data: outcome } : { kind: "denied", category: outcome.category, message: outcome.error });
+      if (id === request.current)
+        setState(
+          outcome.ok
+            ? { kind: "ready", data: outcome }
+            : { kind: "denied", category: outcome.category, message: outcome.error },
+        );
     } catch {
-      setState({ kind: "network_error" });
+      if (id === request.current) setState({ kind: "network_error" });
     }
   }, [load]);
 
@@ -64,6 +86,11 @@ export function CentralScreen({ role, load }: { role: RoleContext; load: () => P
     if (role.source === "pending") return setState({ kind: "checking" });
     if (role.source !== "session") return setState({ kind: "no_session" });
     void fetchCentral();
+    window.addEventListener("focus", fetchCentral);
+    return () => {
+      request.current++;
+      window.removeEventListener("focus", fetchCentral);
+    };
   }, [role.source, role.roleId, fetchCentral]);
 
   const real = state.kind === "ready" ? state.data : null;
@@ -74,8 +101,14 @@ export function CentralScreen({ role, load }: { role: RoleContext; load: () => P
     <CentralView
       state={shown}
       onRetry={() => void fetchCentral()}
-      banner={real?.demoVoices ? <DemoSwitch data={real} value={demo ? demoAs : null} onChange={setDemoAs} /> : null}
-      nextStep={(data) => <NextStepCard context={data.context} demo={Boolean(demo)} />}
+      banner={
+        real?.demoVoices ? (
+          <DemoSwitch data={real} value={demo ? demoAs : null} onChange={setDemoAs} />
+        ) : null
+      }
+      nextStep={(data) => (
+        <NextStepCard retry={fetchCentral} context={data.context} demo={Boolean(demo)} />
+      )}
     />
   );
 }

@@ -26,8 +26,7 @@ import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
 import { ContextualHelp } from "@/features/help/ContextualHelp";
 import { HELP_RH_JORNADA } from "@/domain/help/pilot-help";
 import { InstitutionalModules } from "@/components/identity/EnterpriseModules";
-import { MeteMapCard } from "@/app/dashboards/MeteMapCard";
-import { useCycleProgress } from "@/app/dashboards/useCycleProgress";
+import { InstitutionalMap } from "@/app/dashboards/InstitutionalMap";
 
 export function RHDashboard() {
   const { org: realOrg } = useRealOrgSession();
@@ -43,12 +42,6 @@ export function RHDashboard() {
 }
 
 // ─── Visão real (organização provisionada) ────────────────────────────────────
-
-/** Mapa Mensurar · Educar · Transformar · Evoluir do RH: a próxima tarefa vem do estado real das ações. */
-function RhMeteMap() {
-  const progress = useCycleProgress();
-  return <MeteMapCard role="rh" progress={progress} heading={false} />;
-}
 
 function RealRHDashboard({ org }: { org: { orgId: string; orgName: string; role: string } }) {
   return (
@@ -75,7 +68,7 @@ function RealRHDashboard({ org }: { org: { orgId: string; orgName: string; role:
           <h2 className="min-w-0 font-serif text-xl text-foreground">Da leitura à aplicação</h2>
           <ContextualHelp entry={HELP_RH_JORNADA} roleId={org.role} />
         </div>
-        <RhMeteMap />
+        <InstitutionalMap role="rh" />
       </section>
 
       <motion.div
@@ -89,7 +82,7 @@ function RealRHDashboard({ org }: { org: { orgId: string; orgName: string; role:
             <Waves className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-medium text-card-foreground">Organize a coleta da sua organização</p>
+            <p className="font-medium text-card-foreground">Gestão de ondas e convites</p>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               Acesse a gestão de ondas para preparar a coleta e os convites. A exibição de resultados depende das regras de privacidade, da geração dos resultados e da publicação aplicáveis a cada instrumento; a quantidade de respostas, sozinha, não garante sua disponibilidade.
             </p>
@@ -97,7 +90,7 @@ function RealRHDashboard({ org }: { org: { orgId: string; orgName: string; role:
               to="/admin"
               className="mt-4 inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              Criar onda de medição
+              Acessar gestão de ondas
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>

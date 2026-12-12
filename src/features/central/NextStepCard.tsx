@@ -1,24 +1,34 @@
-// Central · cartão "Próximo passo". Decide sobre o que já existe: resolveGuideEntry (ordem
-// tarefa → etapa ativa → mapa) e operationalCta (fluxo verificado NO AMBIENTE e capacidade
-// confirmada pelo SERVIDOR). No máximo UM botão primário.
+// A decisão operacional vem do servidor. O percurso editorial oferece apenas estudo.
 import type { GuideLens } from "@/domain/guide/guide-types";
-import { operationalCta, resolveGuideEntry, type GuideServerContext } from "@/lib/guide/guide-entry";
-import { STATION_CAPABILITY } from "@/lib/central/central-stations";
+import { resolveGuideEntry, type GuideServerContext } from "@/lib/guide/guide-entry";
+import { OperationNotice } from "./OperationNotice";
 
 const PRIMARY =
   "inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 text-center text-sm font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
-const SECONDARY = "inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const SECONDARY =
+  "inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Leva à etapa no Guia da minha jornada, no perfil da sessão. */
-export function studyHref(lens: GuideLens, ctx: Pick<GuideServerContext, "perspective"> | null): string {
+export function studyHref(
+  lens: GuideLens,
+  ctx: Pick<GuideServerContext, "perspective"> | null,
+): string {
   return `/ivo-integral/guia?etapa=${lens}${ctx ? `&perfil=${ctx.perspective}` : ""}`;
 }
 
-export function NextStepCard({ context, demo = false }: { context: GuideServerContext | null; demo?: boolean }) {
+export function NextStepCard({
+  context,
+  demo = false,
+  retry,
+}: {
+  retry?: () => void;
+  context: GuideServerContext | null;
+  demo?: boolean;
+}) {
+  if (!demo && context?.operation)
+    return <OperationNotice operation={context.operation} retry={retry} />;
   const entry = resolveGuideEntry(context);
-  // Na demonstração nunca há CTA operacional: só "Estudar este passo".
-  const ctaFor = (capability: string | undefined) => (demo ? null : operationalCta(capability, context));
-
+  // Demonstração ou contexto incompleto só oferece estudo.
   let kicker: string;
   let title: string;
   let text: string;
@@ -27,18 +37,18 @@ export function NextStepCard({ context, demo = false }: { context: GuideServerCo
   let options: { label: string; href: string }[] = [];
 
   if (entry.kind === "task") {
-    const cta = ctaFor(entry.task.capability);
     kicker = `Próximo passo · ${entry.task.lens}`;
     title = entry.task.title;
     text = `Quem recebe a entrega: ${entry.task.recipient}.`;
-    primary = cta ?? { label: "Estudar este passo", href: studyHref(entry.task.lens, context) };
-    if (!cta) note = demo ? "Demonstração: o botão leva ao estudo do passo, nunca à tela operacional." : "Neste ambiente o fluxo ainda está em liberação: por enquanto, estude o passo no guia.";
+    primary = { label: "Estudar este passo", href: studyHref(entry.task.lens, context) };
+    note = demo
+      ? "Demonstração: o botão leva ao estudo do passo, nunca à tela operacional."
+      : "Neste ambiente o fluxo ainda está em liberação: por enquanto, estude o passo no guia.";
   } else if (entry.kind === "stage") {
-    const cta = ctaFor(STATION_CAPABILITY[entry.lens]);
     kicker = `Etapa ativa · ${entry.lens}`;
     title = "Nada pendente para você agora";
     text = `Você não tem tarefa em aberto no ciclo. A etapa ativa da organização é o ${entry.lens}.`;
-    primary = cta ?? { label: "Estudar este passo", href: studyHref(entry.lens, context) };
+    primary = { label: "Estudar este passo", href: studyHref(entry.lens, context) };
   } else if (entry.reason === "several_tasks") {
     kicker = "Próximo passo";
     title = "Você tem mais de uma tarefa em aberto";
@@ -55,9 +65,16 @@ export function NextStepCard({ context, demo = false }: { context: GuideServerCo
   }
 
   return (
-    <section aria-labelledby="central-next-title" className="min-w-0 space-y-3 rounded-xl border border-border border-l-8 border-l-accent bg-card p-5">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{kicker}</p>
-      <h2 id="central-next-title" className="break-words font-serif text-xl">{title}</h2>
+    <section
+      aria-labelledby="central-next-title"
+      className="min-w-0 space-y-3 rounded-xl border border-border border-l-8 border-l-accent bg-card p-5"
+    >
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        {kicker}
+      </p>
+      <h2 id="central-next-title" className="break-words font-serif text-xl">
+        {title}
+      </h2>
       <p className="break-words text-sm">{text}</p>
       {primary ? (
         <div className="space-y-1">
@@ -71,7 +88,9 @@ export function NextStepCard({ context, demo = false }: { context: GuideServerCo
         <ul className="flex flex-wrap gap-x-4" aria-label="Etapas e tarefas para abrir">
           {options.map((o) => (
             <li key={`${o.label}-${o.href}`}>
-              <a href={o.href} className={SECONDARY}>{o.label}</a>
+              <a href={o.href} className={SECONDARY}>
+                {o.label}
+              </a>
             </li>
           ))}
         </ul>

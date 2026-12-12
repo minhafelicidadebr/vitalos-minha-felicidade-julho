@@ -150,7 +150,7 @@ const meteState = () =>
     if (!root) return { steps: [], current: null, next: null };
     const items = [...root.querySelectorAll('ol > li')];
     const cur = items.find((li) => li.getAttribute('aria-current') === 'step');
-    const nextLink = [...root.querySelectorAll('p a')][0];
+    const nextLink = [...root.querySelectorAll('[data-operation] a')][0];
     return {
       steps: items.map((li) => (li.textContent || '').replace(/^\\d+\\.\\s*/, '').split(/Agora|Conclu|Dispon/)[0].trim()),
       current: cur ? (cur.textContent || '').replace(/^\\d+\\.\\s*/, '').split(/Agora|Conclu|Dispon/)[0].trim() : null,
@@ -177,10 +177,10 @@ async function main() {
   const mapColab = await meteState();
   check(
     "M1",
-    "colaborador · mapa Mensurar, Educar, Transformar, Evoluir com Meu aprendizado como entrada",
+    "colaborador · mapa Mensurar, Educar, Transformar, Evoluir com estudo separado da operação",
     mapColab.steps.join("|") === "Mensurar|Educar|Transformar|Evoluir" &&
-      mapColab.current === "Educar" &&
-      mapColab.next === "/academia/ciencia",
+      (mapColab.next === null || mapColab.next === "/ivo-integral/q2") &&
+      await cdp.eval<boolean>("!!document.querySelector('[data-testid=mete-map] a[href=\"/academia/ciencia\"]')"),
     JSON.stringify(mapColab),
   );
   await go("/ivo-integral/sintese");

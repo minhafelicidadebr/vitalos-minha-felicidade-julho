@@ -9,8 +9,7 @@ import { buildLeaderWork, type LeaderActionItem, type LeaderWork } from "@/lib/i
 import { todayInSaoPaulo } from "@/lib/ivo/local-date";
 import type { LoadFibtActionLoopOutcome } from "@/lib/ivo/ivo-views";
 import type { RealOrgSession } from "@/app/identity/useRealOrgSession";
-import { MeteMapCard } from "@/app/dashboards/MeteMapCard";
-import type { CycleProgress } from "@/engine/season/mete-map";
+import { InstitutionalMap } from "@/app/dashboards/InstitutionalMap";
 
 // Entrada da liderança com conta institucional. Só ações atribuídas a esta pessoa (o servidor filtra),
 // o que registrar, o que acompanhar e o caminho da síntese. Nenhum dado de demonstração, nenhum IVO da
@@ -62,18 +61,14 @@ function ActionCard({ item, emphasis }: { item: LeaderActionItem; emphasis?: boo
   );
 }
 
-/** Progresso do ciclo a partir do que a liderança já vê (as ações atribuídas a ela). */
-function leaderProgress(work: LeaderWork): CycleProgress {
-  if (work.total === 0) return "none";
-  return work.attention.length + work.following.length > 0 ? "open" : "done";
-}
-
 export function LeaderWorkPanel({
   work,
   name,
   orgName,
   roleLabel,
+  map,
 }: {
+  map?: React.ReactNode;
   work: LeaderWork;
   name: string | null;
   orgName: string;
@@ -92,6 +87,7 @@ export function LeaderWorkPanel({
         </p>
       </header>
 
+      {map}
       <section
         aria-labelledby="lw-next"
         className="rounded-xl border border-primary/30 bg-primary/5 p-4"
@@ -102,7 +98,7 @@ export function LeaderWorkPanel({
           ) : (
             <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden />
           )}
-          Próximo passo
+          Resumo das atribuições
         </h2>
         <p className="mt-1 text-sm">{work.headline}</p>
         <div className="mt-3 flex flex-wrap gap-x-4">
@@ -110,7 +106,7 @@ export function LeaderWorkPanel({
             href="/ivo-integral/acoes"
             className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline"
           >
-            {work.total ? "Registrar nas ações do ciclo" : "Abrir ações do ciclo"}{" "}
+            Abrir ações do ciclo{" "}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </a>
           <a
@@ -127,7 +123,7 @@ export function LeaderWorkPanel({
         foi feito. Esta tela não mostra pontuação de pessoas nem compara equipes.
       </p>
 
-      <MeteMapCard role="lideranca" progress={leaderProgress(work)} />
+
 
       {work.attention.length > 0 && (
         <section aria-labelledby="lw-att" className="space-y-2">
@@ -233,7 +229,7 @@ export function RealLiderDashboard({ org, roleLabel }: { org: RealOrgSession; ro
         />
         {state.outcome.category !== "forbidden" && (
           <p className="text-sm text-muted-foreground">
-            Próximo passo:{" "}
+            Estudo opcional →{" "}
             <a className="text-primary underline" href="/academia">
               continue pela Academia
             </a>{" "}
@@ -245,6 +241,7 @@ export function RealLiderDashboard({ org, roleLabel }: { org: RealOrgSession; ro
   }
   return (
     <LeaderWorkPanel
+      map={<InstitutionalMap role="lideranca" />}
       work={work!}
       name={org.displayName}
       orgName={org.orgName}

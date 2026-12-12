@@ -8,6 +8,8 @@ import { buildStations, STATION_CAPABILITY } from "./central-stations";
 const deps = (role: string, over: Partial<GuideContextDeps> = {}): GuideContextDeps => ({
   authorize: async () => ({ ok: true, userId: "u-ficticio", orgId: "o-ficticia", role }),
   readModules: async () => [{ module: "Q1", enabled: true }, { module: "Q2", enabled: false }],
+  review:async()=>"idle",
+  preparationScope:async()=>"o-ficticia",
   loadLoop: async () => ({ ok: false }),
   loadFeedback: async () => ({ ok: false }),
   environment: () => "local",

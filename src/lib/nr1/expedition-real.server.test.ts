@@ -1,4 +1,4 @@
-import { describe, expect, test, mock, beforeEach } from "bun:test";
+import { describe, expect, test, mock, beforeEach, spyOn, afterAll } from "bun:test";
 import { getCapsuleHistory } from "@/mocks/capsule-history-mock";
 import type { PgrPlan } from "@/engine/nr1/pgr-engine";
 
@@ -12,13 +12,16 @@ let pgrPlanCalls: Array<{ orgId: string; exposures: unknown }> = [];
 let historyOptions: unknown[] = [];
 let historyError: Error | null = null;
 
-mock.module("@/lib/evolucao/cycle-history.server", () => ({
-  loadOrgCycleHistory: async (_orgId: string, _instrument: string, options?: unknown) => {
+// O mock global sobrevivia ao arquivo e invalidava a prova de falha fechada do histórico.
+const historyModule = await import("@/lib/evolucao/cycle-history.server");
+const historySpy = spyOn(historyModule, "loadOrgCycleHistory").mockImplementation(
+  async (_orgId: string, _instrument: string, options?: unknown) => {
     historyOptions.push(options);
     if (historyError) throw historyError;
     return mockHistory;
   },
-}));
+);
+afterAll(() => { historySpy.mockRestore(); });
 
 mock.module("@/lib/evolucao/pgr-from-plan.server", () => ({
   loadRealPgrPlan: async (orgId: string, exposures: unknown) => {

@@ -29,12 +29,12 @@ const task = (over: Partial<GuideTask> = {}): GuideTask => ({
 const primaries = (c: HTMLElement) => c.querySelectorAll("[data-primary='true']");
 
 describe("NextStepCard", () => {
-  test("etapa ativa com fluxo verificado e capacidade concedida: CTA operacional e 'nada pendente'", () => {
+  test("sem estado confirmado, etapa ativa só oferece estudo e 'nada pendente'", () => {
     const { container } = render(<NextStepCard context={ctx()} />);
     expect(screen.getByRole("heading", { name: "Nada pendente para você agora" })).toBeDefined();
     expect(primaries(container).length).toBe(1);
-    const link = screen.getByRole("link", { name: "Abrir a preparação do Q1" });
-    expect(link.getAttribute("href")).toBe("/ivo-integral/preparar-q1");
+    const link = screen.getByRole("link", { name: "Estudar este passo" });
+    expect(link.getAttribute("href")).toBe("/ivo-integral/guia?etapa=Q1&perfil=rh");
   });
 
   test("mesmo cenário em produção: sem CTA operacional, 'Estudar este passo' leva à etapa", () => {
@@ -51,13 +51,13 @@ describe("NextStepCard", () => {
     expect(screen.getByRole("link", { name: "Estudar este passo" })).toBeDefined();
   });
 
-  test("tarefa única com capacidade concedida: título da tarefa e CTA operacional", () => {
+  test("tarefa editorial sem decisão confirmada só oferece estudo", () => {
     const { container } = render(
       <NextStepCard context={ctx({ availableLenses: ["Q2"], activeStage: "Q2", tasks: [task()], grantedCapabilities: ["q2.leitura_plano"] })} />,
     );
     expect(screen.getByRole("heading", { name: "Alinhamento na troca de turno (fictício)" })).toBeDefined();
     expect(primaries(container).length).toBe(1);
-    expect(screen.getByRole("link", { name: "Abrir o plano de ação" }).getAttribute("href")).toBe("/ivo-integral/acoes");
+    expect(screen.getByRole("link", { name: "Estudar este passo" }).getAttribute("href")).toBe("/ivo-integral/guia?etapa=Q2&perfil=rh");
   });
 
   test("tarefa sem CTA possível (demonstrativo): 'Estudar este passo' com o aviso de liberação", () => {
