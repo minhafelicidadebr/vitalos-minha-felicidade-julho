@@ -1,0 +1,115 @@
+import { test, expect } from "bun:test";
+import { review } from "./florencia-curation";
+import { laboratory } from "./florencia-lab";
+import ledger from "../docs/ai/florencia/curadoria.json";
+const day = "2026-12-12";
+const rows = laboratory();
+const covered = rows.filter((r) => r.results.length);
+const people = ["author", "expert", "privacy", "authority"].map((role) => ({ role, id: role }));
+function scenario(row = covered[0]) {
+  const base = { id: row.id, fingerprint: row.fingerprint, date: day, reason: "ensaio sintético" };
+  const events = [
+    {
+      ...base,
+      actor: "author",
+      action: "submit",
+      admission: {
+        owner: "IFT exemplo",
+        license: "teste",
+        purpose: "teste",
+        locator: "seção",
+        personalData: false,
+        classification: "institutional",
+        studies: row.sources.map((study) => ({
+          study,
+          population: "grupo",
+          design: "exemplo",
+          limitations: "exemplo",
+          reference: "referência",
+        })),
+      },
+    },
+    { ...base, actor: "expert", action: "verify" },
+    { ...base, actor: "privacy", action: "clear" },
+    { ...base, actor: "authority", action: "approve", until: "2027-01-01" },
+    { ...base, actor: "authority", action: "publish" },
+  ];
+  return { people: [...people], events, withdrawnStudies: [] };
+}
+test("cobertura explícita e preservação de saídas válidas", () => {
+  const result = review(ledger, day, rows);
+  expect(result.filter((r) => r.evaluation === "uncovered")).toHaveLength(11);
+  expect(covered.flatMap((r) => r.results)).toHaveLength(28);
+  for (const r of covered) for (const c of r.results) expect(c.pass).toBe(true);
+});
+test("publicação é exclusiva da edição e expira no início da data limite", () => {
+  const r = covered[0],
+    data = scenario();
+  expect(review(data, day, [r])[0].editorialCurrent).toBe(true);
+  expect(review(data, "2027-01-01", [r])[0].reason).toBe("expired");
+  expect(review(data, day, [{ ...r, fingerprint: "0".repeat(64) }])[0].reason).toBe("draft");
+  expect(
+    review(data, day, [{ ...r, results: r.results.map((x) => ({ ...x, pass: false })) }])[0].reason,
+  ).toBe("regression");
+});
+test("separação de funções, bibliografia, privacidade e ordem", () => {
+  const check = (mutate: (s: ReturnType<typeof scenario>) => void) => {
+    const data = scenario();
+    mutate(data);
+    expect(() => review(data, day, rows)).toThrow();
+  };
+  check((d) => (d.events[3].actor = "author"));
+  check((d) => d.people.push({ role: "expert", id: "author" }));
+  check((d) => d.events.splice(2, 1));
+  check((d) =>
+    Object.assign(d.events[0], {
+      admission: {
+        ...("admission" in d.events[0] ? d.events[0].admission : {}),
+        personalData: true,
+      },
+    }),
+  );
+  check((d) =>
+    Object.assign(d.events[0], {
+      admission: { ...("admission" in d.events[0] ? d.events[0].admission : {}), studies: [] },
+    }),
+  );
+  check((d) => Object.assign(d.events[3], { until: day }));
+  check((d) => (d.events[1].date = "2026-12-11"));
+});
+test("retirada de TRU-006 suspende só suas duas dependentes", () => {
+  const data = {
+    people,
+    events: covered.flatMap((r) => scenario(r).events),
+    withdrawnStudies: [{ study: "TRU-006", actor: "authority", date: day, reason: "exemplo" }],
+  };
+  const report = review(data, day, rows);
+  expect(report.filter((r) => r.reason === "source_withdrawn")).toHaveLength(2);
+  expect(report.filter((r) => r.editorialCurrent).flatMap((r) => r.sources)).toEqual([
+    "LDR-007",
+    "LDR-007",
+  ]);
+});
+test("retirada impede republicação direta e exige novo fluxo após suspensão", () => {
+  for (const action of ["suspend", "replace", "revoke"]) {
+    const data = scenario();
+    data.events.push({ ...data.events[4], action });
+    expect(review(data, day, [covered[0]])[0].reason).toBe(action);
+    data.events.push(data.events[4]);
+    expect(() => review(data, day, rows)).toThrow();
+  }
+});
+
+test("retirada com chave desconhecida não produz relatório enganoso", () => {
+  expect(() =>
+    review(
+      {
+        people,
+        events: [],
+        withdrawnStudies: [{ study: "TRU-Errado", actor: "authority", date: day, reason: "teste" }],
+      },
+      day,
+      rows,
+    ),
+  ).toThrow("Fonte");
+});
