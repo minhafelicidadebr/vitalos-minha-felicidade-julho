@@ -398,8 +398,12 @@ function makeIntentInput(
     policyGate: Partial<PolicyGateResult>;
   }> = {},
 ): FlorenciaResponseTemplateInput {
+  const skills = [
+    intent === "create_team_mission" ? "SKILL-INTERVENTION-PLANNER" : "SKILL-ESG-TRACE-ARCHITECT",
+  ];
   return {
     context: makeContext({
+      candidateSkillIds: skills,
       section,
       intent,
       entityRefs: ["mechanism:MECH-VOICE-001", "study:LDR-007"],
@@ -407,11 +411,13 @@ function makeIntentInput(
       ...overrides.context,
     }),
     cta: makeCta({
+      candidateSkillIds: skills,
       intent,
       requestedClaimIds: [claimId],
       ...overrides.cta,
     }),
     policyGate: makePolicyGate({
+      allowedSkillIds: skills,
       allowedClaimIds: [claimId],
       ...overrides.policyGate,
     }),
@@ -502,9 +508,7 @@ describe("buildResponseTemplate — organize-evidence-v1 (prévia ESG)", () => {
 
 describe("buildResponseTemplate — requiresHumanReview repassado, nunca decidido aqui", () => {
   test("template comum com gate marcando revisão repassa true sem alterar o resto", () => {
-    const result = buildResponseTemplate(
-      makeInput({ policyGate: { requiresHumanReview: true } }),
-    );
+    const result = buildResponseTemplate(makeInput({ policyGate: { requiresHumanReview: true } }));
     if (result.status !== "allowed") throw new Error("esperado allowed");
     expect(result.requiresHumanReview).toBe(true);
     expect(result.templateId).toBe("prepare-safe-conversation-v1");
@@ -547,4 +551,13 @@ describe("getTemplateAnchors — vínculo canônico templateId → mechanismId/r
   test("nunca devolve objeto parcial — string vazia também é null", () => {
     expect(getTemplateAnchors("")).toBeNull();
   });
+});
+
+test("competência obrigatória ausente bloqueia mesmo com auxiliares disponíveis", () => {
+  for (const allowedSkillIds of [[], ["SKILL-EVIDENCE-CLAIM-GUARDIAN"]]) {
+    expect(buildResponseTemplate(makeInput({ policyGate: { allowedSkillIds } }))).toMatchObject({
+      status: "blocked",
+      reasonCode: "publication_unavailable",
+    });
+  }
 });
