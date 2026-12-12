@@ -1,4 +1,5 @@
 import { resolvePackBundle } from "@/domain/packs/registry";
+import { completeSimulation } from "@/engine/index/index-coverage";
 import { calculateIVO } from "@/engine/index/ivo-engine";
 import { publicAggregationToIndexInput } from "@/engine/index/public-index-engine";
 import type { ProprietaryIndex } from "@/engine/pack/pack-types";
@@ -29,8 +30,8 @@ export interface ServerIndexProof {
   indexName: string;
   indexLabel: string;
   indexVersion: string;
-  score: number;
-  maturity: {
+  score: number | null;
+  maturity: null | {
     name: string;
     badge: string;
   };
@@ -65,6 +66,11 @@ export function buildIndexProofFromAggregation(
   if (!converted.valid) return null;
 
   const result = calculateIVO(converted.input, index);
+  const pillars = result.lenses.flatMap((lens) => lens.pillars);
+  const complete =
+    completeSimulation(result) &&
+    converted.protectedPillarCount === 0 &&
+    converted.visiblePillarCount === pillars.length;
   const visibleIds = new Set(converted.input.aggregates.map((pillar) => pillar.pillarId));
 
   return {
@@ -76,13 +82,15 @@ export function buildIndexProofFromAggregation(
     indexName: index.name,
     indexLabel: String(bundle.pack.labels.index ?? index.id.toUpperCase()),
     indexVersion: index.version,
-    score: result.ivoScore,
-    maturity: {
-      name: result.maturityLevel.name,
-      badge: result.maturityLevel.badge,
-    },
+    score: complete ? result.ivoScore : null,
+    maturity: !complete
+      ? null
+      : {
+          name: result.maturityLevel.name,
+          badge: result.maturityLevel.badge,
+        },
     respondentCount: result.totalRespondents,
-    visiblePillarCount: converted.visiblePillarCount,
+    visiblePillarCount: pillars.filter((pillar) => pillar.visible).length,
     protectedPillarCount: converted.protectedPillarCount,
     totalFrameworkPillarCount: result.lenses.reduce(
       (total, lens) => total + lens.pillars.length,
@@ -92,14 +100,17 @@ export function buildIndexProofFromAggregation(
     source: "published_aggregates_only",
     rawResponsesReturned: false,
     disclaimer: result.disclaimer,
-    lenses: result.lenses.map((lens) => ({
-      lensId: lens.lensId,
-      lensName: lens.lensName,
-      color: lens.color,
-      score: lens.score,
-      visiblePillarCount: lens.pillars.filter((pillar) => visibleIds.has(pillar.pillarId)).length,
-      totalPillarCount: lens.pillars.length,
-    })),
+    lenses: !complete
+      ? []
+      : result.lenses.map((lens) => ({
+          lensId: lens.lensId,
+          lensName: lens.lensName,
+          color: lens.color,
+          score: lens.score,
+          visiblePillarCount: lens.pillars.filter((pillar) => visibleIds.has(pillar.pillarId))
+            .length,
+          totalPillarCount: lens.pillars.length,
+        })),
   };
 }
 

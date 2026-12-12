@@ -59,3 +59,30 @@ test("um sinal inconsistente não libera classificação com dimensão protegida
   expect(screen.getByText("Índice IVO: sem número")).toBeTruthy();
   expect(screen.getByText(/Preserve o sigilo/)).toBeTruthy();
 });
+
+test("sem método vigente, uma indicação de elegibilidade isolada não basta", () => {
+  const base = buildIvoCoverage(
+    buildIvoMatrix({
+      organizationId: null,
+      dimensions: ivoDimensionsForPack("enterprise"),
+      lenses: ivoLensCatalog(),
+      readings: [],
+      mappings: [],
+    }),
+  );
+  const coverage = {
+    ...base,
+    indexEligible: true,
+    indexBlockers: [],
+    methodState: "retirado" as const,
+    dimensions: base.dimensions.map((d) => ({
+      ...d,
+      state: "elegivel" as const,
+      numberAllowed: true,
+      contributingLenses: ["fibt"],
+    })),
+  };
+  render(<IvoCoveragePanel coverage={coverage} />);
+  expect(screen.getByText("Índice IVO: sem número")).toBeTruthy();
+  expect(screen.getByText(/Direção · Combine/)).toBeTruthy();
+});

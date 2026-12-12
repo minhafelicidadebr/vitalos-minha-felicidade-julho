@@ -106,16 +106,16 @@ export function buildMeteMap(role: MeteRole, operation: NextOperation | null): M
   };
 }
 
-/** Papel da sessão (id do pack empresarial) → papel do mapa; `null` quando o mapa não se aplica. */
+/** Papel institucional explícito (sem inferir equivalências do catálogo) → papel do mapa; `null` quando o mapa não se aplica. */
 export function meteRoleFor(roleId: string | null | undefined): MeteRole | null {
   switch (roleId) {
     case "RH_ADMIN":
-    case "CHRO":
+    case "DGP_RH":
       return "rh";
     case "LIDER_EQUIPE":
       return "lideranca";
     case "SST_PROFISSIONAL":
-    case "CIPA_MEMBRO":
+    case "SESMT_SAUDE":
       return "sst";
     case "COLABORADOR":
     case "EMBAIXADOR":

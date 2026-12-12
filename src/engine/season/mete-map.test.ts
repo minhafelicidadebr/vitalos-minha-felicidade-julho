@@ -39,7 +39,10 @@ describe("mapa Mensurar · Educar · Transformar · Evoluir", () => {
 
   test("papéis do pack empresarial; os demais ficam sem mapa", () => {
     expect(meteRoleFor("RH_ADMIN")).toBe("rh");
-    expect(meteRoleFor("CHRO")).toBe("rh");
+    expect(meteRoleFor("CHRO")).toBeNull();
+    expect(meteRoleFor("CIPA_MEMBRO")).toBeNull();
+    expect(meteRoleFor("DGP_RH")).toBe("rh");
+    expect(meteRoleFor("SESMT_SAUDE")).toBe("sst");
     expect(meteRoleFor("LIDER_EQUIPE")).toBe("lideranca");
     expect(meteRoleFor("SST_PROFISSIONAL")).toBe("sst");
     expect(meteRoleFor("COLABORADOR")).toBe("colaborador");

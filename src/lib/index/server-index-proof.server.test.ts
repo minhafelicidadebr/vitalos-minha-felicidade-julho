@@ -48,3 +48,26 @@ describe("server index proof", () => {
     expect(buildAggregationProof("unknown-pack")).toBeNull();
   });
 });
+
+test("a mesma base empresarial só recebe número com todos os pilares visíveis", async () => {
+  const proof = buildAggregationProof("enterprise")!;
+  const framework = (await import("@/domain/packs/enterprise/ivo-framework.json")).default;
+  const pillars = framework.lenses.flatMap((l) =>
+    l.pillars.map((p) => ({ pillarId: p.id, n: 8, mean: 3, visible: true })),
+  );
+  const project = (items: typeof proof.organization.pillars) =>
+    buildIndexProofFromAggregation({
+      ...proof,
+      organization: { ...proof.organization, pillars: items },
+    });
+  expect(project(pillars)?.score).toBe(500);
+  expect(project(pillars)?.maturity).not.toBeNull();
+  const missing = pillars.slice(1);
+  for (const items of [
+    missing,
+    [...missing, { ...pillars[0], visible: false, n: 2, mean: null }],
+    [...missing, { ...pillars[0], pillarId: "outro" }],
+  ]) {
+    expect(project(items)).toMatchObject({ score: null, maturity: null, lenses: [] });
+  }
+});

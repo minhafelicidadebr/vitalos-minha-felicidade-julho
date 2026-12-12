@@ -1,3 +1,5 @@
+import { completeSimulation } from "@/engine/index/index-coverage";
+import { SimulationLimit } from "@/components/ivo/SimulationLimit";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, animate, useReducedMotion, MotionConfig } from "framer-motion";
@@ -146,6 +148,14 @@ function IVOContent({ index, packId }: { index: ProprietaryIndex; packId: string
     return () => controls.stop();
   }, [currentResult.ivoScore, reduceMotion]);
 
+  if (!completeSimulation(currentResult) || !completeSimulation(previousResult)) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-10">
+        <SimulationLimit cycles={[currentResult, previousResult]} />
+      </div>
+    );
+  }
+
   const delta = currentResult.ivoScore - previousResult.ivoScore;
 
   function toggleGroup(lensId: string) {
@@ -160,7 +170,10 @@ function IVOContent({ index, packId }: { index: ProprietaryIndex; packId: string
   function scrollToLens(lensId: string) {
     setOpenGroups((prev) => new Set([...prev, lensId]));
     setTimeout(() => {
-      lensRefs.current[lensId]?.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
+      lensRefs.current[lensId]?.scrollIntoView({
+        behavior: reduceMotion ? "instant" : "smooth",
+        block: "start",
+      });
     }, 60);
   }
 
@@ -181,9 +194,12 @@ function IVOContent({ index, packId }: { index: ProprietaryIndex; packId: string
 
   return (
     <div className="mx-auto max-w-5xl space-y-16 px-4 py-10 sm:px-6 sm:py-14">
-      <IvoMethodHeader view="demo" title="Veja uma leitura de demonstração"
+      <IvoMethodHeader
+        view="demo"
+        title="Veja uma leitura de demonstração"
         description="Explore como a pontuação do exemplo se distribui entre as lentes. Abra a Visão IVO para consultar a cobertura e a leitura disponível para sua sessão."
-        status={`Demonstração · dados sintéticos · temporada ${data.currentCycle.cycleId}`} />
+        status={`Demonstração · dados sintéticos · temporada ${data.currentCycle.cycleId}`}
+      />
       {/* ── SEÇÃO A — Cabeçalho executivo ── */}
       <SectionA
         currentResult={currentResult}
@@ -222,7 +238,12 @@ function IVOContent({ index, packId }: { index: ProprietaryIndex; packId: string
       {/* ── SEÇÃO D — Disclaimer + CTAs ── */}
       <SectionD disclaimer={currentResult.disclaimer} onExploreCritical={scrollToLowest} />
       <IvoMethodSheet view="demo">
-        <Link to="/ivo-integral" className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">Abrir Visão IVO</Link>
+        <Link
+          to="/ivo-integral"
+          className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4"
+        >
+          Abrir Visão IVO
+        </Link>
       </IvoMethodSheet>
     </div>
   );

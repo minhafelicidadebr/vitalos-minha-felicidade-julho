@@ -39,3 +39,20 @@ test("prioridades passa do conflito de prazos à passagem de turno", () => {
   expect(ui.getByText(/qual entrega pode esperar/)).toBeTruthy();
   expect(ui.container.querySelector("a")).toBeNull();
 });
+
+test("progresso local exige aplicação e repetir um tema não duplica a conquista", () => {
+  const ui = render(<PracticeBreak />);
+  const click = (name: RegExp) => fireEvent.click(ui.getByRole("button", { name }));
+  click(/Responder mensagens/);
+  expect(ui.getByRole("button", { name: /Aplicar em outro/ }).hasAttribute("disabled")).toBe(true);
+  for (let i = 0; i < 2; i++) {
+    click(/Incluir uma pausa/);
+    click(/Aplicar em outro/);
+    click(/Combinar um revezamento/);
+    click(/Levar para/);
+    expect(ui.getByRole("status").textContent).toContain("1 de");
+    click(/Praticar novamente/);
+  }
+  ui.unmount();
+  expect(render(<PracticeBreak />).getByRole("status").textContent).toContain("0 de");
+});

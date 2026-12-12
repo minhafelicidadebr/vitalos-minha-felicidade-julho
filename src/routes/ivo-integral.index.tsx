@@ -31,7 +31,8 @@ export const Route = createFileRoute("/ivo-integral/")({
   component: IvoIntegralPage,
 });
 
-type ReadingState = { state: "loading" } | { state: "network_error" } | { state: "done"; outcome: IvoQ2Outcome };
+type ReadingState =
+  { state: "loading" } | { state: "network_error" } | { state: "done"; outcome: IvoQ2Outcome };
 
 const SUMMARY_LABEL = {
   available: "resultado publicado em parte dos setores",
@@ -59,7 +60,10 @@ function IvoIntegralPage() {
     void load();
   }, [load]);
 
-  const view = reading.state === "done" && reading.outcome.ok && reading.outcome.state === "ready" ? reading.outcome.view : null;
+  const view =
+    reading.state === "done" && reading.outcome.ok && reading.outcome.state === "ready"
+      ? reading.outcome.view
+      : null;
 
   const matrix = useMemo(
     () =>
@@ -78,9 +82,16 @@ function IvoIntegralPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-        <IvoMethodHeader view="coverage" title="O que os dados do ciclo mostram"
+        <IvoMethodHeader
+          view="coverage"
+          title="O que os dados do ciclo mostram"
           description="Acompanhe Eu, Nós, Liderança e Organização. Veja como a leitura orienta a aprendizagem, a transformação e a reavaliação."
-          status={view ? `Leitura da organização · ciclo ${view.cycleKey}` : "Cobertura por dimensão · leitura conforme a sessão"}>
+          status={
+            view
+              ? `Leitura da organização · ciclo ${view.cycleKey}`
+              : "Cobertura por dimensão · leitura conforme a sessão"
+          }
+        >
           <a
             href="/ivo-integral/guia"
             className="inline-flex min-h-11 items-center rounded-lg bg-[#f2d08a] px-3 text-sm font-semibold text-[#152c23] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -90,8 +101,12 @@ function IvoIntegralPage() {
         </IvoMethodHeader>
 
         <section aria-labelledby="ivo-org-title" aria-live="polite" className="space-y-3">
-          <h2 id="ivo-org-title" className="sr-only">Leitura da organização</h2>
-          {reading.state === "loading" ? <IvoLoading label="Verificando sua sessão e a leitura Q2 da organização…" /> : null}
+          <h2 id="ivo-org-title" className="sr-only">
+            Leitura da organização
+          </h2>
+          {reading.state === "loading" ? (
+            <IvoLoading label="Verificando sua sessão e a leitura Q2 da organização…" />
+          ) : null}
           {reading.state === "network_error" ? (
             <IvoAccessNotice
               category="backend"
@@ -112,7 +127,8 @@ function IvoIntegralPage() {
             <div role="note" className="rounded-md border border-border bg-muted/30 p-4 text-sm">
               <p className="font-medium text-foreground">A organização ainda não tem onda FIB-T</p>
               <p className="mt-1 text-muted-foreground">
-                Sem onda não há leitura Q2 — e ausência de dados não é zero. Crie a onda pelo painel administrativo.
+                Sem onda não há leitura Q2 — e ausência de dados não é zero. Confirme com a
+                administração quem pode preparar a próxima onda.
               </p>
             </div>
           ) : null}
@@ -144,13 +160,23 @@ function IvoIntegralPage() {
 
         <CopsoqPreparationNotice />
         <Q3ReadinessNotice />
-        <IvoLensMatrix matrix={matrix} />
-        <IvoCoveragePanel coverage={coverage} />
+        {reading.state === "done" && reading.outcome.ok && (
+          <>
+            <IvoLensMatrix matrix={matrix} />
+            <IvoCoveragePanel coverage={coverage} />
+          </>
+        )}
         <IvoMethodSheet view="coverage">
           <p className="text-sm text-muted-foreground">
-            Relacione a leitura à ação escolhida e à reavaliação. Execução, mudança observada e efeito avaliado têm evidências próprias.
+            Relacione a leitura à ação escolhida e à reavaliação. Execução, mudança observada e
+            efeito avaliado têm evidências próprias.
           </p>
-          {view ? <p className="text-sm text-muted-foreground">Leitura exibida: ciclo {view.cycleKey}, FIB-T {view.methodology.waveInstrumentVersion}, situação: {SUMMARY_LABEL[view.overall]}.</p> : null}
+          {view ? (
+            <p className="text-sm text-muted-foreground">
+              Leitura exibida: ciclo {view.cycleKey}, FIB-T {view.methodology.waveInstrumentVersion}
+              , situação: {SUMMARY_LABEL[view.overall]}.
+            </p>
+          ) : null}
         </IvoMethodSheet>
         <p className="text-sm">
           <a

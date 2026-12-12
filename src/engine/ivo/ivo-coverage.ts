@@ -10,10 +10,11 @@
 // Proposta: docs/vitalos/ivo-methodology-dossier.md §10. Os estados do método são
 // propostas (ADR-005); aprovar método ≠ validar o índice.
 
-import type { IvoDimensionId } from "./lens-contract";
+import { IVO_DIMENSION_IDS, type IvoDimensionId } from "./lens-contract";
 import type { IvoMatrix, IvoMatrixCell } from "./ivo-matrix";
 
-export type IvoMethodState = "nenhum" | "rascunho" | "aprovado_para_piloto" | "validado_para_uso_definido" | "retirado";
+export type IvoMethodState =
+  "nenhum" | "rascunho" | "aprovado_para_piloto" | "validado_para_uso_definido" | "retirado";
 
 export type DimensionCoverageState =
   | "sem_medicao"
@@ -64,7 +65,10 @@ export interface BuildCoverageOptions {
   staleAfterDays?: number;
 }
 
-const METHOD_READY: readonly IvoMethodState[] = ["aprovado_para_piloto", "validado_para_uso_definido"];
+const METHOD_READY: readonly IvoMethodState[] = [
+  "aprovado_para_piloto",
+  "validado_para_uso_definido",
+];
 
 const functional = (cell: IvoMatrixCell) => cell.availability === "functional";
 
@@ -74,14 +78,38 @@ function daysBetween(fromIso: string, toDate: string): number {
   return Math.floor((to - from) / 86_400_000);
 }
 
-export function buildIvoCoverage(matrix: IvoMatrix, options: BuildCoverageOptions = {}): IvoCoverage {
+function completeDimensions(dimensions: readonly DimensionCoverage[]) {
+  return (
+    dimensions.length === IVO_DIMENSION_IDS.length &&
+    IVO_DIMENSION_IDS.every((id) => dimensions.some((d) => d.dimension === id))
+  );
+}
+
+export function canDescribeEligibility(coverage: IvoCoverage): boolean {
+  return (
+    coverage.indexEligible &&
+    coverage.indexBlockers.length === 0 &&
+    METHOD_READY.includes(coverage.methodState) &&
+    completeDimensions(coverage.dimensions) &&
+    coverage.dimensions.every(
+      (d) => d.state === "elegivel" && d.numberAllowed && d.contributingLenses.length > 0,
+    )
+  );
+}
+
+export function buildIvoCoverage(
+  matrix: IvoMatrix,
+  options: BuildCoverageOptions = {},
+): IvoCoverage {
   const methodState = options.methodState ?? "nenhum";
   const stalenessDefined = typeof options.staleAfterDays === "number" && !!options.asOf;
   const methodReady = METHOD_READY.includes(methodState);
 
   const dimensions = matrix.rows.map(({ dimension, cells }): DimensionCoverage => {
     const live = cells.filter(functional);
-    const contributing = live.filter((c) => c.mapping === "approved" && c.evidence.length > 0);
+    const contributing = live.filter(
+      (c) => c.resultState === "available" && c.mapping === "approved" && c.evidence.length > 0,
+    );
     const make = (state: DimensionCoverageState, reason: string): DimensionCoverage => ({
       dimension: dimension.id,
       label: dimension.label,
@@ -93,35 +121,62 @@ export function buildIvoCoverage(matrix: IvoMatrix, options: BuildCoverageOption
 
     if (contributing.length > 0) {
       if (stalenessDefined) {
-        const fresh = contributing.some((c) => c.lastMeasuredAt && daysBetween(c.lastMeasuredAt, options.asOf!) <= options.staleAfterDays!);
-        if (!fresh) return make("desatualizado", "A última leitura está fora da janela de validade do método.");
+        const fresh = contributing.some(
+          (c) =>
+            c.lastMeasuredAt &&
+            daysBetween(c.lastMeasuredAt, options.asOf!) <= options.staleAfterDays!,
+        );
+        if (!fresh)
+          return make(
+            "desatualizado",
+            "A última leitura está fora da janela de validade do método.",
+          );
       }
       return methodReady
         ? make("elegivel", "Mapeamento aprovado, leitura publicada e método aprovado para piloto.")
-        : make("metodo_pendente", "Há leitura publicada e mapeamento aprovado, mas não há método do índice aprovado: nenhum valor é calculado.");
+        : make(
+            "metodo_pendente",
+            "Há leitura publicada e mapeamento aprovado, mas não há método do índice aprovado: nenhum valor é calculado.",
+          );
     }
 
     const available = live.filter((c) => c.resultState === "available");
     if (available.some((c) => c.mapping === "proposed")) {
-      return make("mapeamento_pendente", "A lente publicou resultado, mas a associação com esta dimensão ainda não foi aprovada.");
+      return make(
+        "mapeamento_pendente",
+        "A lente publicou resultado, mas a associação com esta dimensão ainda não foi aprovada.",
+      );
     }
     if (available.some((c) => c.mapping === "approved")) {
-      return make("sem_medicao", "O construto associado ainda não tem leitura publicada nesta dimensão.");
+      return make(
+        "sem_medicao",
+        "O construto associado ainda não tem leitura publicada nesta dimensão.",
+      );
     }
     if (available.length > 0) {
-      return make("nao_coberto", "A lente publicou resultado nativo, mas nenhuma associação com esta dimensão foi aprovada.");
+      return make(
+        "nao_coberto",
+        "A lente publicou resultado nativo, mas nenhuma associação com esta dimensão foi aprovada.",
+      );
     }
     if (live.some((c) => c.resultState === "protected")) {
-      return make("suprimido", "A leitura existe, mas está retida pela proteção de pequenos grupos: ausência não é zero.");
+      return make(
+        "suprimido",
+        "A leitura existe, mas está retida pela proteção de pequenos grupos: ausência não é zero.",
+      );
     }
     return make("sem_medicao", "Nenhuma leitura publicada sustenta esta dimensão.");
   });
 
   const blockers: string[] = [];
+  if (!completeDimensions(dimensions))
+    blockers.push("a matriz precisa conter cada uma das quatro dimensões exatamente uma vez");
   if (!methodReady) blockers.push("não há método do índice aprovado");
   const notEligible = dimensions.filter((d) => d.state !== "elegivel");
   if (notEligible.length > 0) {
-    blockers.push(`dimensões sem elegibilidade: ${notEligible.map((d) => `${d.label} (${DIMENSION_COVERAGE_LABEL[d.state].toLowerCase()})`).join(", ")}`);
+    blockers.push(
+      `dimensões sem elegibilidade: ${notEligible.map((d) => `${d.label} (${DIMENSION_COVERAGE_LABEL[d.state].toLowerCase()})`).join(", ")}`,
+    );
   }
 
   return {

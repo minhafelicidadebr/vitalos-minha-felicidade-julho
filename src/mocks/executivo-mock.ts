@@ -33,18 +33,19 @@ export const CLEVEL_NR1_RISK = {
 export const CLEVEL_PRIORITIES = [
   {
     id: "p1",
-    title: "Reverter zona crítica de Condições & Carga na Unidade Sul",
-    rationale: "Maior risco regulatório e de turnover. Protocolo de revisão de carga em piloto.",
+    title: "Qual condição de trabalho merece atenção?",
+    rationale: "RH apresenta o resultado coletivo publicado, a fonte e o que ficou sem cobertura.",
   },
   {
     id: "p2",
-    title: "Sustentar a alta de participação (78%)",
-    rationale: "Confiança é o oxigênio do dado. Trust Ledger e embaixadores são os motores.",
+    title: "Que mudança cabe à liderança?",
+    rationale: "Definam uma medida observável, quem responde por ela e uma data de revisão.",
   },
   {
     id: "p3",
-    title: "Escalar o protocolo 'Pausas Protegidas' se o piloto confirmar efeito",
-    rationale: "Equilíbrio & Autonomia é o pilar mais baixo da empresa (475 pts).",
+    title: "Como saber se a mudança ajudou?",
+    rationale:
+      "Separem o registro de execução da avaliação do efeito. Confiram se os períodos são comparáveis.",
   },
 ] as const;
 

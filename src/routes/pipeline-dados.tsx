@@ -81,7 +81,7 @@ function DataPipelinePage() {
           </div>
         </motion.header>
 
-        <PipelineStages />
+        <PipelineStages snapshot={load.state === "ready" ? load.snapshot : null} />
 
         {load.state === "loading" && (
           <section className="grid gap-4 lg:grid-cols-2" aria-busy="true">
@@ -128,7 +128,13 @@ function DataPipelinePage() {
   );
 }
 
-function PipelineStages() {
+function PipelineStages({
+  snapshot,
+}: {
+  snapshot: { index: ServerIndexProof; attestation: { status: string } } | null;
+}) {
+  const calculated = snapshot?.index.score != null;
+  const verified = snapshot?.attestation.status === "verified";
   const stages = [
     {
       icon: Server,
@@ -154,16 +160,16 @@ function PipelineStages() {
     {
       icon: DatabaseZap,
       title: "Calcular índice",
-      status: "Ativo",
+      status: !snapshot ? "Sem confirmação" : calculated ? "Ativo" : "Bloqueado",
       text: "Somente agregados publicáveis alimentam IVO ou IEV.",
-      tone: "active",
+      tone: calculated ? "active" : "blocked",
     },
     {
       icon: ShieldCheck,
       title: "Provar",
-      status: "Ativo",
+      status: !snapshot ? "Sem confirmação" : verified ? "Ativo" : "Bloqueado",
       text: "Manifesto público sanitizado e digest reproduzível.",
-      tone: "active",
+      tone: verified ? "active" : "blocked",
     },
   ] as const;
 
@@ -467,6 +473,17 @@ function AttestationCard({ attestation }: { attestation: SealedPipelineAttestati
 }
 
 function IndexProofCard({ proof }: { proof: ServerIndexProof }) {
+  if (proof.score === null || !proof.maturity) {
+    return (
+      <section className="space-y-2 rounded-2xl border bg-card p-5">
+        <h2 className="font-serif text-xl">Demonstração · cobertura parcial</h2>
+        <p>
+          {proof.visiblePillarCount} de {proof.totalFrameworkPillarCount} pilares disponíveis.
+        </p>
+        <p>Faltam agregados publicáveis para calcular e classificar o índice.</p>
+      </section>
+    );
+  }
   return (
     <section className="overflow-hidden rounded-3xl border border-emerald-300/40 bg-card shadow-sm">
       <div className="grid lg:grid-cols-[0.72fr_1.28fr]">

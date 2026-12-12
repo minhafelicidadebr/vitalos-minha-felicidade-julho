@@ -1,3 +1,5 @@
+import { completeSimulation } from "@/engine/index/index-coverage";
+import { SimulationLimit } from "@/components/ivo/SimulationLimit";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { motion } from "framer-motion";
@@ -58,76 +60,82 @@ function CLevelPage() {
           transition={{ duration: 0.45 }}
         >
           <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            Visão C-Level · uma tela, sem rolagem infinita
+            Visão executiva · demonstração com dados fictícios
           </p>
           <h1 className="mt-1 font-serif text-3xl text-foreground">
-            Vitalidade como indicador de negócio
+            Que decisão os dados sustentam?
           </h1>
         </motion.div>
 
-        {/* Row 1: IVO + tendência */}
-        <div className="grid gap-4 md:grid-cols-3">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.05 }}
-            className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm"
-          >
-            <p className="text-xs text-muted-foreground">IVO atual</p>
-            <p className="mt-1 font-serif text-5xl font-semibold text-foreground">
-              {result.ivoScore}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">{result.maturityLevel.name}</p>
-            <Link
-              to="/ivo"
-              className="mt-3 inline-block text-xs text-primary underline underline-offset-2"
+        <p role="note" className="rounded-xl border-l-4 border-primary bg-primary/5 p-4 text-sm">
+          Este cenário é educativo. Os custos, riscos e prioridades abaixo são simulados. Para
+          decidir, peça ao RH a fonte, o período e os limites de cada leitura publicada.
+        </p>
+        {!completeSimulation(result) ? (
+          <SimulationLimit cycles={[result]} />
+        ) : (
+          <div className="grid gap-4 md:grid-cols-3">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.05 }}
+              className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm"
             >
-              Ver radar completo →
-            </Link>
-          </motion.div>
+              <p className="text-xs text-muted-foreground">IVO simulado</p>
+              <p className="mt-1 font-serif text-5xl font-semibold text-foreground">
+                {result.ivoScore}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">{result.maturityLevel.name}</p>
+              <Link
+                to="/ivo"
+                className="mt-3 inline-block text-xs text-primary underline underline-offset-2"
+              >
+                Ver radar completo →
+              </Link>
+            </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.1 }}
-            className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm md:col-span-2"
-          >
-            <p className="text-xs text-muted-foreground">Tendência — 4 ciclos</p>
-            <div className="mt-2 h-32">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                  data={[...CLEVEL_TREND]}
-                  margin={{ top: 8, right: 12, bottom: 0, left: -18 }}
-                >
-                  <XAxis
-                    dataKey="cycle"
-                    tick={{ fontSize: 10, fill: "currentColor" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    domain={[450, 700]}
-                    tick={{ fontSize: 10, fill: "currentColor" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <RechartsTooltip
-                    contentStyle={{ fontSize: 12, borderRadius: 8 }}
-                    formatter={(v: number | string) => [`${v} pts`, "IVO"]}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="score"
-                    stroke="var(--chart-current)"
-                    strokeWidth={2.5}
-                    dot={{ r: 3 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </motion.div>
-        </div>
-
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.1 }}
+              className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm md:col-span-2"
+            >
+              <p className="text-xs text-muted-foreground">Tendência simulada — 4 ciclos</p>
+              <div className="mt-2 h-32">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart
+                    data={[...CLEVEL_TREND]}
+                    margin={{ top: 8, right: 12, bottom: 0, left: -18 }}
+                  >
+                    <XAxis
+                      dataKey="cycle"
+                      tick={{ fontSize: 10, fill: "currentColor" }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      domain={[450, 700]}
+                      tick={{ fontSize: 10, fill: "currentColor" }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <RechartsTooltip
+                      contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                      formatter={(v: number | string) => [`${v} pts`, "IVO"]}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="score"
+                      stroke="var(--chart-current)"
+                      strokeWidth={2.5}
+                      dot={{ r: 3 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </motion.div>
+          </div>
+        )}
         {/* Row 2: P&L + risco NR-1 */}
         <div className="grid gap-4 md:grid-cols-2">
           <motion.div
@@ -209,7 +217,9 @@ function CLevelPage() {
           transition={{ duration: 0.45, delay: 0.25 }}
           className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm"
         >
-          <p className="font-medium text-card-foreground">3 prioridades do trimestre</p>
+          <p className="font-medium text-card-foreground">
+            Três perguntas para a reunião de decisão
+          </p>
           <ol className="mt-3 space-y-3">
             {CLEVEL_PRIORITIES.map((p, i) => (
               <li key={p.id} className="flex gap-3">

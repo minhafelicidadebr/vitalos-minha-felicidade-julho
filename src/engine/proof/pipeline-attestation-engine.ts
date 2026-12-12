@@ -22,7 +22,7 @@ export interface PipelineAttestationInput {
   index: {
     indexId: string;
     indexLabel: string;
-    score: number;
+    score: number | null;
     respondentCount: number;
     visiblePillarCount: number;
     source: string;
@@ -67,7 +67,7 @@ export interface PipelineAttestationDraft {
     index: {
       indexId: string;
       indexLabel: string;
-      score: number;
+      score: number | null;
       respondentCount: number;
       visiblePillarCount: number;
       source: string;
@@ -176,8 +176,13 @@ export function buildPipelineAttestation(
       "index.score_range",
       "index",
       "Score dentro da escala declarada",
-      Number.isInteger(input.index.score) && input.index.score >= 0 && input.index.score <= 1000,
-      `${input.index.indexLabel}=${input.index.score} em escala 0–1000.`,
+      input.index.score !== null &&
+        Number.isInteger(input.index.score) &&
+        input.index.score >= 0 &&
+        input.index.score <= 1000,
+      input.index.score === null
+        ? "Cobertura insuficiente para publicar o índice."
+        : `${input.index.indexLabel}=${input.index.score} em escala 0–1000.`,
     ),
   ];
 

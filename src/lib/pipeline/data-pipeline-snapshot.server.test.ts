@@ -2,8 +2,23 @@ import { describe, expect, test } from "bun:test";
 import { buildDataPipelineSnapshot } from "./data-pipeline-snapshot.server";
 
 describe("data pipeline snapshot", () => {
+  test("enterprise bloqueia a prova parcial sem atribuir maturidade", () => {
+    const snapshot = buildDataPipelineSnapshot("enterprise");
+    expect(snapshot?.index).toMatchObject({
+      score: null,
+      maturity: null,
+      lenses: [],
+      visiblePillarCount: 9,
+      totalFrameworkPillarCount: 16,
+    });
+    expect(snapshot?.attestation.status).toBe("blocked");
+    expect(snapshot?.attestation.checks.filter((c) => !c.passed).map((c) => c.id)).toEqual([
+      "index.score_range",
+    ]);
+  });
+
   test("builds one coherent, verified snapshot", () => {
-    const snapshot = buildDataPipelineSnapshot("enterprise", "2026-06-19T12:00:00.000Z");
+    const snapshot = buildDataPipelineSnapshot("school", "2026-06-19T12:00:00.000Z");
 
     expect(snapshot).not.toBeNull();
     expect(snapshot?.attestation).toMatchObject({

@@ -6,6 +6,7 @@ export function PracticeBreak() {
   const [practice, select] = useState(practices[0]);
   const { cases } = practice;
   const [step, setStep] = useState(0);
+  const [completed, finish] = useState<string[]>([]);
   const [choice, choose] = useState<number | null>(null);
   const item = cases[step];
   const scenario = useRef<HTMLDivElement>(null);
@@ -15,12 +16,16 @@ export function PracticeBreak() {
       className="space-y-3 rounded-2xl border border-primary/30 bg-card p-5 text-sm"
     >
       <p className="font-semibold text-primary">Academia · Prática opcional · 2 min</p>
+      <p role="status" className="text-sm text-muted-foreground">
+        Temas praticados nesta tela · {completed.length} de {practices.length}
+      </p>
       <div role="group" aria-label="Escolha um tema" className="flex flex-wrap gap-2">
         {practices.map((entry) => (
           <button
             key={entry.topic}
             type="button"
             aria-pressed={entry === practice}
+            aria-description={completed.includes(entry.topic) ? "Praticado nesta tela" : undefined}
             className="min-h-11 rounded-full border px-3 aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:ring-2"
             onClick={() => {
               if (entry === practice) return;
@@ -30,6 +35,7 @@ export function PracticeBreak() {
             }}
           >
             {entry.topic}
+            {completed.includes(entry.topic) && <span aria-hidden> ✓</span>}
           </button>
         ))}
       </div>
@@ -60,7 +66,7 @@ export function PracticeBreak() {
             </fieldset>
             {choice !== null && (
               <p>
-                {choice === item.best ? "Boa escolha. " : "Vale reconsiderar. "}
+                {choice === item.best ? "Boa escolha. " : "Vale reconsiderar. Tente outra opção. "}
                 {item.why}
               </p>
             )}
@@ -71,9 +77,14 @@ export function PracticeBreak() {
       </div>
       <button
         type="button"
-        disabled={!!item && choice === null}
+        disabled={!!item && choice !== item.best}
         className="min-h-11 font-medium text-primary underline disabled:opacity-50"
         onClick={() => {
+          if (step === 1 && choice === item?.best) {
+            finish((topics) =>
+              topics.includes(practice.topic) ? topics : [...topics, practice.topic],
+            );
+          }
           choose(null);
           setStep(item ? step + 1 : 0);
           scenario.current?.focus();

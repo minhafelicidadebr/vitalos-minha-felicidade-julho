@@ -1,5 +1,6 @@
 import {
   DIMENSION_COVERAGE_LABEL,
+  canDescribeEligibility,
   type DimensionCoverageState,
   type IvoCoverage,
 } from "@/engine/ivo/ivo-coverage";
@@ -19,11 +20,7 @@ const TONE: Record<DimensionCoverageState, string> = {
 };
 
 export function IvoCoveragePanel({ coverage }: { coverage: IvoCoverage }) {
-  const eligible =
-    coverage.indexEligible &&
-    coverage.indexBlockers.length === 0 &&
-    coverage.dimensions.length > 0 &&
-    coverage.dimensions.every((d) => d.state === "elegivel");
+  const eligible = canDescribeEligibility(coverage);
   const protectedGroup = coverage.dimensions.some((d) => d.state === "suprimido");
   return (
     <section
@@ -57,6 +54,27 @@ export function IvoCoveragePanel({ coverage }: { coverage: IvoCoverage }) {
             : "Use apenas os resultados publicados de cada instrumento. Aguarde a elegibilidade do índice para classificar ou comparar a vitalidade da organização."}
         </p>
       </div>
+      <details className="rounded-lg border px-4 text-sm">
+        <summary className="cursor-pointer py-3 font-semibold focus-visible:ring-2">
+          Como preparar a reunião de decisão
+        </summary>
+        <dl className="grid gap-3 pb-4 sm:grid-cols-2">
+          <div>
+            <dt className="font-semibold">RH · Delimite a leitura</dt>
+            <dd>
+              Identifique instrumento, período e cobertura. Separe os achados publicados das
+              hipóteses que ainda exigem verificação.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold">Direção · Combine a revisão</dt>
+            <dd>
+              Para cada medida, definam responsável, prazo e evidência de execução. Marquem quando
+              será possível avaliar o efeito.
+            </dd>
+          </div>
+        </dl>
+      </details>
       <ul className="grid gap-3 md:grid-cols-2">
         {coverage.dimensions.map((d) => (
           <li
