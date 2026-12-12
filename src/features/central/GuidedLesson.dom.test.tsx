@@ -59,3 +59,40 @@ test("recusa contexto incompatível ou leitura protegida", async () => {
     }),
   ).toBeNull();
 });
+
+for (const activeStage of ["Q1", "Q2"] as const) {
+  test(activeStage + " · desafio distingue acerto inicial de revisão com pista", async () => {
+    const lesson = await projectLesson(ENTERPRISE_GUIDE, {
+      ...scope,
+      activeStage,
+      availableLenses: [activeStage],
+    });
+    if (!lesson) throw Error("lição ausente");
+    const ui = render(<GuidedLesson lesson={lesson} />);
+    const click = (name: string) => fireEvent.click(ui.getByRole("button", { name }));
+    const challenge = lesson.transfer.independent;
+    const correct = challenge.choices[challenge.correct];
+    const wrong = challenge.choices.filter((_, i) => i !== challenge.correct);
+    function advance() {
+      click(lesson!.check.options.find((o) => o.id === lesson!.check.correctOptionId)!.label);
+      click("Testar em outro cenário");
+      click(lesson!.transfer.choices[lesson!.transfer.correct]);
+      click("Ver aplicação no meu papel");
+    }
+    advance();
+    expect(ui.queryByText(/Tente outra opção/)).toBeNull();
+    click(wrong[0]);
+    click(wrong[0]);
+    expect(ui.getByRole("status").textContent).toContain(challenge.hint);
+    click(wrong[1]);
+    expect(ui.getByRole("status").textContent).toContain(challenge.why);
+    click(correct);
+    click(wrong[0]);
+    expect(ui.getByRole("status").textContent).toContain("após revisar");
+    click("Recomeçar");
+    advance();
+    click(correct);
+    expect(ui.getByRole("status").textContent).toContain("primeira tentativa");
+    ui.unmount();
+  });
+}

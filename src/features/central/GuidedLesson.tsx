@@ -60,16 +60,18 @@ export function GuidedLesson({ lesson }: { lesson: Lesson }) {
               </button>
             ))}
           </fieldset>
-          {answer && (
-            <>
-              <p>{answer.feedback}</p>
-              {!answer.correct && (
-                <p className="border-l-2 border-primary pl-3">
-                  Antes de tentar outra vez, confira a condição do seu perfil. {lesson.limit}
-                </p>
-              )}
-            </>
-          )}
+          <div role="status" aria-atomic="true">
+            {answer && (
+              <>
+                <p>{answer.feedback}</p>
+                {!answer.correct && (
+                  <p className="border-l-2 border-primary pl-3">
+                    Antes de tentar outra vez, confira a condição do seu perfil. {lesson.limit}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
         </>
       ) : (
         <div className="space-y-2">
@@ -77,6 +79,7 @@ export function GuidedLesson({ lesson }: { lesson: Lesson }) {
           <p>{lesson.role}</p>
           <p>{lesson.handOff}</p>
           <p>{lesson.evidence}</p>
+          <IndependentCase key={lesson.exerciseVersion} lesson={lesson} />
           {support && (
             <p>
               Para revisar, tente explicar a uma pessoa da equipe o que ainda precisa ser
@@ -95,5 +98,60 @@ export function GuidedLesson({ lesson }: { lesson: Lesson }) {
         </button>
       )}
     </div>
+  );
+}
+
+// A primeira tentativa é preservada separadamente do acerto depois da pista.
+function IndependentCase({ lesson }: { lesson: Lesson }) {
+  const exercise = lesson.transfer.independent;
+  const [attempts, setAttempts] = useState<number[]>([]);
+  const solved = attempts.at(-1) === exercise.correct;
+  const usedHint = attempts.length > 0 && attempts[0] !== exercise.correct;
+  const last = attempts.at(-1);
+  return (
+    <section className="rounded-xl border bg-background p-4 space-y-3">
+      <p className="text-xs font-semibold text-muted-foreground">
+        Desafio opcional · Caso fictício · {lesson.lens}
+      </p>
+      <fieldset className="grid min-w-0 gap-2">
+        <legend className="mb-2 font-semibold">Como você decidiria? {exercise.question}</legend>
+        {exercise.choices.map((label, i) => (
+          <button
+            type="button"
+            key={label}
+            aria-pressed={last === i}
+            aria-disabled={solved || attempts.includes(i)}
+            className="min-h-11 rounded-lg border p-3 text-left focus-visible:ring-2 aria-pressed:border-primary aria-pressed:bg-primary/10 aria-disabled:cursor-default aria-disabled:text-muted-foreground"
+            onClick={() =>
+              setAttempts((prev) =>
+                prev.includes(i) || prev.includes(exercise.correct) ? prev : [...prev, i],
+              )
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </fieldset>
+      <div role="status" aria-atomic="true" className="space-y-2">
+        {solved ? (
+          <>
+            <p className="font-semibold">
+              {usedHint
+                ? "Você resolveu o caso após revisar a pista."
+                : "Você resolveu o caso na primeira tentativa."}
+            </p>
+            <p>{exercise.why}</p>
+            <p>Para praticar na equipe, explique qual evidência mudaria sua decisão.</p>
+          </>
+        ) : usedHint ? (
+          <p>
+            {attempts.length === 1
+              ? "Tente outra opção. " + exercise.hint
+              : "Revise o critério. " + exercise.why}
+          </p>
+        ) : null}
+      </div>
+      <p className="text-xs text-muted-foreground">Prática local · sem nota ou certificação</p>
+    </section>
   );
 }

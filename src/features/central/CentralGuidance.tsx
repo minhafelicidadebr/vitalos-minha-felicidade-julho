@@ -28,6 +28,7 @@ export function CentralGuidance({ data }: { data: CentralReady }) {
         !!operation.action,
         lesson?.version,
         lesson?.check.id,
+        lesson?.exerciseVersion,
       ])}
       guide={guide}
       lesson={lesson}

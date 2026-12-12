@@ -8,8 +8,8 @@ const edition = {
   version: "2.1.0",
   digest: "98d82fb0fd5b9d21c956631c1addd5e51634b53aed018f42b5f3ff855c03d40a",
   transferDigest: {
-    Q1: "f4a37a8c7553b4a349363f3cba5d05e109735bbff0f750945fab84f2a17fb9c9",
-    Q2: "b1e84ad80ea86e19b45e0540224c1b8cc583d0ef6ce72cd714ea0c7d7d08e631",
+    Q1: "f4e8397ae7a67fc01806267af61a520139cc79d6f0cb1e496d2756d48f4e60b7",
+    Q2: "08bbf136b03aadf2993a765155463984e9d07ea972e59b41a1339074657a7376",
   },
   checks: { Q1: "revisao-abre-coleta", Q2: "quem-recebe" },
 };
@@ -52,6 +52,7 @@ export async function projectLesson(
     if (!cell || !check) return null;
     return {
       perspective,
+      exerciseVersion: exerciseDigest.slice(0, 12),
       transfer: JSON.parse(exercise) as (typeof transfer)[typeof activeStage],
       lens: activeStage as "Q1" | "Q2",
       version: guide.version,

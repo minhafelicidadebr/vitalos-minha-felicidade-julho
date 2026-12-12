@@ -33,3 +33,16 @@ test("alterar gabarito Q1 suspende apenas Q1 até restauro", async () => {
   }
   expect((await read("Q1"))?.role).toContain("sem tarefa atribuída");
 });
+
+test("a integridade cobre a pista do desafio e preserva a outra lente", async () => {
+  const exercise = transfer.Q2.independent;
+  const original = exercise.hint;
+  try {
+    exercise.hint = "pista divergente";
+    expect(await read("Q2")).toBeNull();
+    expect(await read("Q1")).not.toBeNull();
+  } finally {
+    exercise.hint = original;
+  }
+  expect((await read("Q2"))?.exerciseVersion).toMatch(/^[0-9a-f]{12}$/);
+});

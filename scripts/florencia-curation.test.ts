@@ -1,3 +1,5 @@
+import { retrieveForReview } from "./florencia-retrieve";
+import { compileLibrary } from "./florencia-library";
 import { test, expect } from "bun:test";
 import { review } from "./florencia-curation";
 import { laboratory } from "./florencia-lab";
@@ -112,4 +114,60 @@ test("retirada com chave desconhecida não produz relatório enganoso", () => {
       rows,
     ),
   ).toThrow("Fonte");
+});
+
+test("consulta editorial revalida cada leitura, sem gabarito ou reutilização após retirada", () => {
+  const library = compileLibrary();
+  for (const row of covered) {
+    const r = library.cards.find((c) => c.skill_id === row.id)!.responses[0];
+    const query = {
+      action: r.action,
+      profile: "lider",
+      segment: "enterprise",
+      route: "/voz-segura",
+      privacy: "aggregate_only",
+      mode: "DEMO",
+    };
+    const synthetic = scenario(row);
+    expect(
+      retrieveForReview(query, { people: [], events: [], withdrawnStudies: [] }, day),
+    ).toBeNull();
+    const result = retrieveForReview(query, synthetic, day);
+    expect(result?.statement).toBe(r.claim.safe_claim);
+    expect(result?.source.id).toBe(r.studyId);
+    expect(result?.fingerprint).toBe(row.fingerprint);
+    expect(Object.keys(result!).sort()).toEqual([
+      "caveat",
+      "claim",
+      "edition",
+      "fingerprint",
+      "source",
+      "statement",
+      "until",
+    ]);
+    for (const change of [
+      { profile: "rh" },
+      { segment: "school" },
+      { route: "/" },
+      { privacy: "self_private" },
+      { mode: "REAL" },
+      { action: "?" },
+      { tenant: "outro" },
+    ]) {
+      expect(retrieveForReview({ ...query, ...change }, synthetic, day)).toBeNull();
+    }
+    expect(retrieveForReview(query, synthetic, "2027-01-01")).toBeNull();
+    expect(
+      retrieveForReview(
+        query,
+        {
+          ...synthetic,
+          withdrawnStudies: [{ actor: "authority", date: day, study: r.studyId, reason: "ensaio" }],
+        },
+        day,
+      ),
+    ).toBeNull();
+    synthetic.events.push({ ...synthetic.events[4], action: "revoke" });
+    expect(retrieveForReview(query, synthetic, day)).toBeNull();
+  }
 });
