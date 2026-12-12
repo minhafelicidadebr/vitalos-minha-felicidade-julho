@@ -16,3 +16,14 @@ test("a prática geral explica as alternativas, transfere e reinicia", () => {
   click(/Praticar novamente/);
   expect(view.getByText(/Aplicar em outro/).hasAttribute("disabled")).toBe(true);
 });
+
+test("mudar de tema reinicia a decisão e mantém a origem explícita", () => {
+  const view = render(<PracticeBreak />);
+  fireEvent.click(view.getByText(/Incluir uma pausa/));
+  for (const theme of ["Escuta", "Reconhecimento", "Pausas"]) {
+    fireEvent.click(view.getByRole("button", { name: theme }));
+    expect(view.getByText(/Aplicar em outro/).hasAttribute("disabled")).toBe(true);
+    expect(view.getByText(/independente de pesquisas/)).toBeTruthy();
+    expect(view.queryByText(/Boa escolha/)).toBeNull();
+  }
+});

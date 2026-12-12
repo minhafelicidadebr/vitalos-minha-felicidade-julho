@@ -102,3 +102,19 @@ test("a fila acompanha o mapa mesmo com um encerramento posterior", () => {
   expect(buildLeaderWork([closed, active], TODAY).attention[0]?.action.id).toBe("pausa");
   expect(buildLeaderWork([closed], TODAY).total).toBe(0);
 });
+
+test("janela de revisão atravessa a virada do ano sem ocultar evidência pendente", () => {
+  const w = buildLeaderWork(
+    [
+      plan([
+        act({ dueOn: "2027-01-02" }),
+        act({ dueOn: "2026-12-30", evidence: { execution: [], learning: [] } }),
+        act({ dueOn: "2027-01-03" }),
+      ]),
+    ],
+    "2026-12-30",
+  );
+  expect(w.attention.map((i) => i.reason)).toEqual(["hoje", "proxima"]);
+  expect(w.attention[0].nextStep).toContain("anote");
+  expect(w.following.length).toBe(1);
+});

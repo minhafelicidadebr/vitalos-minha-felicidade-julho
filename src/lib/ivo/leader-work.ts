@@ -2,7 +2,8 @@
 // usuário). Pura. Não mede desempenho de pessoas: fala de ações, prazos e registros, nunca de ranking.
 import type { FibtActionPlanView, FibtActionView } from "./ivo-views";
 
-export type AttentionReason = "prazo_vencido" | "interrompida" | "sem_evidencia" | "sem_prazo";
+export type AttentionReason =
+  "hoje" | "proxima" | "prazo_vencido" | "interrompida" | "sem_evidencia" | "sem_prazo";
 
 export interface LeaderActionItem {
   action: FibtActionView;
@@ -22,6 +23,9 @@ export interface LeaderWork {
 }
 
 const STEP: Record<AttentionReason, string> = {
+  hoje: "A revisão é hoje. Confira o que foi executado e o que ainda depende da equipe.",
+  proxima:
+    "A revisão está prevista para os próximos três dias. Prepare os registros e identifique pendências.",
   prazo_vencido:
     "O momento de revisão passou: registre o que aconteceu ou combine um novo prazo com o RH.",
   interrompida: "Está interrompida: registre o motivo ou combine com o RH se ajusta ou encerra.",
@@ -33,12 +37,22 @@ function reasonFor(a: FibtActionView, today: string): AttentionReason | null {
   if (a.status === "concluida") return null;
   if (a.status === "interrompida") return "interrompida";
   if (a.dueOn && a.dueOn.slice(0, 10) < today) return "prazo_vencido";
+  const due = a.dueOn?.slice(0, 10);
+  if (due === today) return "hoje";
+  if (due && Date.parse(due) - Date.parse(today) <= 3 * 86400000) return "proxima";
   if (a.status === "em_execucao" && a.evidence.execution.length === 0) return "sem_evidencia";
   if (a.status === "planejada" && !a.dueOn) return "sem_prazo";
   return null;
 }
 
-const PRIORITY: AttentionReason[] = ["interrompida", "prazo_vencido", "sem_evidencia", "sem_prazo"];
+const PRIORITY: AttentionReason[] = [
+  "interrompida",
+  "prazo_vencido",
+  "hoje",
+  "proxima",
+  "sem_evidencia",
+  "sem_prazo",
+];
 
 export function buildLeaderWork(plans: readonly FibtActionPlanView[], today: string): LeaderWork {
   const active = plans.filter((p) => p.status === "active");
@@ -51,7 +65,12 @@ export function buildLeaderWork(plans: readonly FibtActionPlanView[], today: str
       action,
       reason,
       nextStep: reason
-        ? STEP[reason]
+        ? STEP[reason] +
+          (["hoje", "proxima", "prazo_vencido"].includes(reason) &&
+          action.status === "em_execucao" &&
+          !action.evidence.execution.length
+            ? " Se já houve execução, anote o que foi feito."
+            : "")
         : action.status === "concluida"
           ? "Concluída: veja na síntese do ciclo o que ela deixa para o próximo."
           : "Em dia: continue acompanhando e registrando.",
@@ -61,7 +80,9 @@ export function buildLeaderWork(plans: readonly FibtActionPlanView[], today: str
     .filter((i) => i.reason)
     .sort(
       (a, b) =>
-        PRIORITY.indexOf(a.reason!) - PRIORITY.indexOf(b.reason!) || a.action.rank - b.action.rank,
+        PRIORITY.indexOf(a.reason!) - PRIORITY.indexOf(b.reason!) ||
+        (a.action.dueOn ?? "").localeCompare(b.action.dueOn ?? "") ||
+        a.action.rank - b.action.rank,
     );
   const done = items.filter((i) => i.action.status === "concluida");
   const following = items.filter((i) => !i.reason && i.action.status !== "concluida");

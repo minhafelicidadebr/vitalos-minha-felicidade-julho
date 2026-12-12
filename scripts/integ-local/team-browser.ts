@@ -2,7 +2,7 @@
 import { strict as assert } from "node:assert";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
-import type { Page } from "playwright";
+import { checkPractices } from "./practice-browser";
 
 assert.equal(Bun.spawnSync(["sh", import.meta.dir + "/guard.sh"]).exitCode, 0);
 const key = readFileSync(import.meta.dir + "/.env.integ", "utf8").match(
@@ -15,48 +15,13 @@ const admin = createClient("http://127.0.0.1:57921", key, {
 const ui = await import("./central-browser");
 const title = "Ritual semanal de prioridades da equipe";
 const app = "http://localhost:8094";
-async function practice(page: Page) {
-  await page.goto(app + "/colaborador");
-  const section = page.getByRole("region", { name: "Como abrir espaço para uma pausa?" });
-  await section.waitFor();
-  await page.keyboard.press("Escape");
-  const first = section.getByRole("button").first();
-  await first.focus();
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
-  for (const text of [
-    "Incluir",
-    "Responder",
-    "Aplicar",
-    "Pedir",
-    "Combinar",
-    "Levar",
-    "Praticar",
-  ]) {
-    const focused = section.locator("button:focus");
-    assert((await focused.innerText()).startsWith(text));
-    assert(
-      await focused.evaluate(
-        (el) => el.getBoundingClientRect().height >= 44 && el.matches(":focus-visible"),
-      ),
-    );
-    if (text !== "Responder" && text !== "Pedir") await page.keyboard.press("Enter");
-    if (text !== "Praticar") await page.keyboard.press("Tab");
-  }
-  assert(await section.getByText("Aplicar em outro cenário").isDisabled());
-  assert(
-    await section.evaluate(
-      (el) => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth,
-    ),
-  );
-  console.log("PASS prática, transferência e reinício", page.viewportSize()?.width);
-}
 try {
   const member = await ui.open(admin, "colab.alfa");
   const leader = await ui.open(admin, "lider.alfa");
   for (const width of [360, 1280]) {
     for (const page of [member, leader]) await page.setViewportSize({ width, height: 812 });
-    await practice(member);
+    await member.goto(app + "/colaborador");
+    await checkPractices(member);
     await ui.check(member, "/colaborador", "feedback", "/ivo-integral/q2", title);
     const feedback = member.locator("section[aria-labelledby=member-feedback-title]");
     assert((await feedback.innerText()).includes(title));

@@ -1,28 +1,10 @@
 import { useRef, useState } from "react";
 
-const cases = [
-  {
-    question:
-      "Duas reuniões em sequência deixaram você sem tempo para se reorganizar. O que experimentar?",
-    choices: [
-      "Incluir uma pausa curta entre as próximas reuniões",
-      "Responder mensagens enquanto troca de sala",
-    ],
-    best: 0,
-    why: "Trocar uma tarefa por outra mantém a demanda. Uma pausa breve pode ajudar a recuperar energia.",
-  },
-  {
-    question: "No atendimento, a fila impede as pausas da equipe. Como aplicar a mesma ideia?",
-    choices: [
-      "Pedir que cada pessoa encontre tempo sozinha",
-      "Combinar um revezamento com a liderança",
-    ],
-    best: 1,
-    why: "Quando a barreira é a organização do trabalho, a equipe precisa de cobertura e tempo para fazer a pausa.",
-  },
-];
+import { practices } from "@/app/academia/quick-practices";
 
 export function PracticeBreak() {
+  const [practice, select] = useState(practices[0]);
+  const { cases } = practice;
   const [step, setStep] = useState(0);
   const [choice, choose] = useState<number | null>(null);
   const item = cases[step];
@@ -33,8 +15,26 @@ export function PracticeBreak() {
       className="space-y-3 rounded-2xl border border-primary/30 bg-card p-5 text-sm"
     >
       <p className="font-semibold text-primary">Academia · Prática opcional · 2 min</p>
+      <div role="group" aria-label="Escolha um tema" className="flex flex-wrap gap-2">
+        {practices.map((entry) => (
+          <button
+            key={entry.topic}
+            type="button"
+            aria-pressed={entry === practice}
+            className="min-h-11 rounded-full border px-3 aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:ring-2"
+            onClick={() => {
+              if (entry === practice) return;
+              select(entry);
+              setStep(0);
+              choose(null);
+            }}
+          >
+            {entry.topic}
+          </button>
+        ))}
+      </div>
       <h2 id="practice-title" className="font-serif text-xl">
-        Como abrir espaço para uma pausa?
+        {practice.title}
       </h2>
       <p className="text-muted-foreground">
         Sugestão geral, independente de pesquisas. Suas escolhas ficam apenas nesta tela.
@@ -66,10 +66,7 @@ export function PracticeBreak() {
             )}
           </>
         ) : (
-          <p>
-            Na próxima troca de tarefa, experimente um minuto sem mensagens. Se a rotina impedir a
-            pausa, converse com a equipe sobre como garantir esse tempo.
-          </p>
+          <p>{practice.apply}</p>
         )}
       </div>
       <button

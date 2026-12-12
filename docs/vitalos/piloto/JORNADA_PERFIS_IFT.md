@@ -37,3 +37,13 @@ Branch `codex/prova-quatro-perfis` sobre `8b38160`. A pilha local e o [roteiro d
 Os testes de teclado partem de um foco programático próximo ao controle e usam Shift+Tab, Tab e Enter. Conferem foco visível e altura mínima de 44 px nos links de destino exercitados. A prova de privacidade verifica campos específicos das contas sintéticas. Ela não substitui auditoria de segurança, avaliação com usuários ou homologação da oferta empresarial.
 
 Resultado em 360 px para os quatro perfis. Em 1280 px, repetimos a prática com transferência e reinício, a devolutiva do colaborador e a medida interrompida da liderança. Ao voltar da execução, a liderança encontrou o título atribuído e não viu a medida exclusiva do RH. Foram 15 pares Central e painel, contando as repetições por largura. A suíte de regressão passou com 5.155 testes. O ensaio com vários planos ativos permanece pendente.
+
+## Academia, liderança e cobertura do IVO
+
+Branch `codex/academia-revisao-ivo` sobre `549b948`. A versão de homologação permanece separada.
+
+- A biblioteca `src/app/academia/quick-practices.ts` reúne Pausas, Escuta e Reconhecimento. Cada tema tem uma decisão inicial, uma situação nova e uma aplicação cotidiana. A troca de tema limpa as escolhas. O conteúdo é editorial e aguarda curadoria do IFT. Não há coleta de respostas ou concessão de FTs.
+- A liderança vê avisos na fila para a revisão de hoje e dos próximos três dias corridos, usando a data civil de São Paulo. A janela é uma proposta de produto. Interrupções e atrasos têm precedência. Na ausência de evidência de execução o aviso conserva a orientação para registrar. Não há disparo externo.
+- O painel de cobertura exige o sinal de elegibilidade, ausência de bloqueios e uma lista não vazia de dimensões elegíveis. O teste de inconsistência usa uma dimensão protegida com sinal positivo simulado. A interface mantém o índice sem número e orienta preservar o sigilo. Nenhum método, peso ou autorização foi alterado.
+
+O roteiro `scripts/integ-local/practice-browser.ts` percorreu os três temas no componente isolado em Chromium a 360 e 1280 px, com Tab e Enter. Ele também integra o roteiro autenticado para a próxima execução. Ainda é preciso validar a versão atual na jornada institucional completa e avaliar a aprendizagem com participantes.

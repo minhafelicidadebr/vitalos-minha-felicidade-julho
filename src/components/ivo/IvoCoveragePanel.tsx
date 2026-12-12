@@ -1,4 +1,8 @@
-import { DIMENSION_COVERAGE_LABEL, type DimensionCoverageState, type IvoCoverage } from "@/engine/ivo/ivo-coverage";
+import {
+  DIMENSION_COVERAGE_LABEL,
+  type DimensionCoverageState,
+  type IvoCoverage,
+} from "@/engine/ivo/ivo-coverage";
 import { Layers, Info } from "lucide-react";
 
 // Cobertura por dimensão (ADR-005). Mostra ESTADO e MOTIVO, nunca número: enquanto
@@ -15,33 +19,73 @@ const TONE: Record<DimensionCoverageState, string> = {
 };
 
 export function IvoCoveragePanel({ coverage }: { coverage: IvoCoverage }) {
+  const eligible =
+    coverage.indexEligible &&
+    coverage.indexBlockers.length === 0 &&
+    coverage.dimensions.length > 0 &&
+    coverage.dimensions.every((d) => d.state === "elegivel");
+  const protectedGroup = coverage.dimensions.some((d) => d.state === "suprimido");
   return (
-    <section aria-labelledby="ivo-cobertura-title" className="min-w-0 space-y-4 rounded-xl border border-border bg-background p-4 sm:p-6">
+    <section
+      aria-labelledby="ivo-cobertura-title"
+      className="min-w-0 space-y-4 rounded-xl border border-border bg-background p-4 sm:p-6"
+    >
       <div>
-        <h2 id="ivo-cobertura-title" className="flex items-center gap-2 font-serif text-xl text-foreground">
+        <h2
+          id="ivo-cobertura-title"
+          className="flex items-center gap-2 font-serif text-xl text-foreground"
+        >
           <Layers aria-hidden="true" className="size-5 shrink-0 text-primary" />
           Cobertura por dimensão
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Mostra o que a leitura publicada permite afirmar sobre cada dimensão. Ausência, proteção e pendência não são zero.
+          Mostra o que a leitura publicada permite afirmar sobre cada dimensão. Ausência, proteção e
+          pendência não são zero.
+        </p>
+      </div>
+      <div className="rounded-lg border-l-4 border-primary bg-primary/5 p-4 text-sm">
+        <h3 className="font-semibold">Como usar esta leitura</h3>
+        {protectedGroup && (
+          <p>
+            Preserve o sigilo dos grupos protegidos. Evite cruzar recortes para tentar identificar
+            respostas.
+          </p>
+        )}
+        <p>
+          {eligible
+            ? "Confira o método aprovado antes de interpretar o índice. A elegibilidade por si só não indica evolução."
+            : "Use apenas os resultados publicados de cada instrumento. Aguarde a elegibilidade do índice para classificar ou comparar a vitalidade da organização."}
         </p>
       </div>
       <ul className="grid gap-3 md:grid-cols-2">
         {coverage.dimensions.map((d) => (
-          <li key={d.dimension} className={`min-w-0 space-y-2 break-words rounded-lg border bg-muted/10 p-4 text-sm leading-relaxed ${TONE[d.state]}`}>
+          <li
+            key={d.dimension}
+            className={`min-w-0 space-y-2 break-words rounded-lg border bg-muted/10 p-4 text-sm leading-relaxed ${TONE[d.state]}`}
+          >
             <p className="font-medium text-foreground">{d.label}</p>
             <p className="mt-1 text-foreground">
-              <span className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Situação: </span>
+              <span className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                Situação:{" "}
+              </span>
               {DIMENSION_COVERAGE_LABEL[d.state]}
             </p>
             <p className="mt-1 text-muted-foreground">{d.reason}</p>
           </li>
         ))}
       </ul>
-      <div role="note" className="space-y-2 rounded-lg border border-dashed border-muted-foreground/40 bg-muted/20 p-4 text-sm leading-relaxed">
-        <div className="flex items-center gap-2 font-semibold"><Info aria-hidden="true" className="size-4 shrink-0 text-primary" />Limites de interpretação</div>
+      <div
+        role="note"
+        className="space-y-2 rounded-lg border border-dashed border-muted-foreground/40 bg-muted/20 p-4 text-sm leading-relaxed"
+      >
+        <div className="flex items-center gap-2 font-semibold">
+          <Info aria-hidden="true" className="size-4 shrink-0 text-primary" />
+          Limites de interpretação
+        </div>
         <p className="font-medium text-foreground">
-          {coverage.indexEligible ? "Índice IVO: elegível para cálculo pelo método aprovado" : "Índice IVO: sem número"}
+          {eligible
+            ? "Índice IVO: elegível para cálculo pelo método aprovado"
+            : "Índice IVO: sem número"}
         </p>
         {coverage.indexBlockers.length > 0 ? (
           <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted-foreground">

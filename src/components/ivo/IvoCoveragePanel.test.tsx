@@ -19,12 +19,43 @@ describe("IvoCoveragePanel", () => {
     });
     render(<IvoCoveragePanel coverage={buildIvoCoverage(matrix)} />);
     const section = screen.getByRole("region", { name: "Cobertura por dimensão" });
-    expect(within(section).getAllByRole("listitem").filter((li) => li.textContent?.includes("Situação:")).length).toBe(4);
+    expect(
+      within(section)
+        .getAllByRole("listitem")
+        .filter((li) => li.textContent?.includes("Situação:")).length,
+    ).toBe(4);
     expect(within(section).getAllByText("Sem medição").length).toBe(4);
     expect(within(section).getByText("Índice IVO: sem número")).toBeTruthy();
     expect(within(section).getByText(/não há método do índice aprovado/)).toBeTruthy();
-    expect(within(section).getByText(/janela de validade das leituras ainda não foi definida/)).toBeTruthy();
+    expect(
+      within(section).getByText(/janela de validade das leituras ainda não foi definida/),
+    ).toBeTruthy();
     // Nenhum dígito de pontuação: só rótulos de estado.
     expect(/\b\d{1,4}\s*\/\s*(100|1000)\b/.test(section.textContent ?? "")).toBe(false);
   });
+});
+
+test("um sinal inconsistente não libera classificação com dimensão protegida", () => {
+  const base = buildIvoCoverage(
+    buildIvoMatrix({
+      organizationId: null,
+      dimensions: ivoDimensionsForPack("enterprise"),
+      lenses: ivoLensCatalog(),
+      readings: [],
+      mappings: getDimensionMappings(),
+    }),
+  );
+  const coverage = {
+    ...base,
+    indexEligible: true,
+    indexBlockers: [],
+    dimensions: base.dimensions.map((d) => ({
+      ...d,
+      state: "suprimido" as const,
+      reason: "Proteção do grupo",
+    })),
+  };
+  render(<IvoCoveragePanel coverage={coverage} />);
+  expect(screen.getByText("Índice IVO: sem número")).toBeTruthy();
+  expect(screen.getByText(/Preserve o sigilo/)).toBeTruthy();
 });
