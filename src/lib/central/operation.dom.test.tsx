@@ -1,8 +1,8 @@
 import { reviewSignal } from "@/lib/guide/operation.server";
 import { test, expect } from "bun:test";
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { NextStepCard } from "@/features/central/NextStepCard";
-import { MeteMapCard } from "@/app/dashboards/MeteMapCard";
+import { DashboardCycle } from "@/app/dashboards/DashboardCycle";
 import { syntheticCycle } from "./operation.fixture";
 import type { GuideContextDeps } from "@/lib/guide/guide-context.server";
 import { ID } from "@/lib/ivo/ivo-journey.fixture";
@@ -25,7 +25,7 @@ test("mesma sessão, dois cartões, uma decisão por publicação e escopo", asy
         screen === "central" ? (
           <NextStepCard context={r.context} />
         ) : (
-          <MeteMapCard
+          <DashboardCycle
             role={
               r.context.perspective === "lideranca"
                 ? "lideranca"
@@ -33,10 +33,21 @@ test("mesma sessão, dois cartões, uma decisão por publicação e escopo", asy
                   ? "sst"
                   : "rh"
             }
-            operation={operation}
+            data={r}
           />
         ),
       );
+      if (screen === "map") {
+        expect(ui.container.querySelectorAll("[data-operation]")).toHaveLength(1);
+        if (signal === "available" && href === "/ivo-integral/q2") {
+          fireEvent.click(ui.getByRole("button", { name: "Testar uma decisão" }));
+          expect(ui.getByText(/Exercício opcional/)).toBeTruthy();
+          expect(ui.container.querySelectorAll("[data-primary]")).toHaveLength(1);
+        }
+        if (["protected", "denied", "error"].includes(signal)) {
+          expect(ui.queryByText("Testar uma decisão")).toBeNull();
+        }
+      }
       const card = ui.container.querySelector("[data-operation]")!;
       expect(card.querySelector("a")?.getAttribute("href") ?? null).toBe(href);
       expect(ui.container.textContent).not.toMatch(/Financeiro|Logística|2\.71875/);
@@ -60,7 +71,10 @@ test("mesma sessão, dois cartões, uma decisão por publicação e escopo", asy
   await check("protected", null);
   await cycle.publish();
   await check("available", "/ivo-integral/q2");
-  await check("available", "/ivo-integral/q2", { readModules: both, loadFeedback: async () => ({ ok: false, category: "forbidden" }) });
+  await check("available", "/ivo-integral/q2", {
+    readModules: both,
+    loadFeedback: async () => ({ ok: false, category: "forbidden" }),
+  });
   await check("available", null, { environment: () => "producao" });
   await check("error", null, {
     readQ2: async () => {
@@ -151,4 +165,53 @@ test("só o designado com cópia vigente e sem devolução recebe revisão", () 
   ])
     expect(reviewSignal({ ...pending, ...delta }, "sst")).toBe("idle");
   expect(reviewSignal({ status: "unavailable" }, "sst")).toBe("error");
+});
+
+test("alterar o papel ou perder o acesso remove a tutoria anterior", async () => {
+  const cycle = syntheticCycle();
+  await cycle.publish();
+  const data = await cycle.load({});
+  if (!data.ok) throw Error("sessão");
+  const ui = render(<DashboardCycle data={data} role="rh" />);
+  fireEvent.click(ui.getByRole("button", { name: "Testar uma decisão" }));
+  ui.rerender(<DashboardCycle data={data} role="lideranca" />);
+  expect(ui.queryByText(/Exercício opcional/)).toBeNull();
+  expect(ui.queryByText(/FlorêncIA/)).toBeNull();
+  expect(ui.container.querySelector("[data-primary]")).toBeNull();
+  expect(ui.getByRole("link").getAttribute("href")).toBe("/central");
+  let count = 0;
+  ui.rerender(
+    <DashboardCycle
+      role="rh"
+      data={{ ok: false, category: "backend", error: "interno" }}
+      retry={() => count++}
+    />,
+  );
+  fireEvent.click(ui.getByRole("button", { name: "Tentar novamente" }));
+  expect(count).toBe(1);
+  expect(ui.container.querySelector("[data-primary]")).toBeNull();
+  expect(ui.container.textContent).not.toContain("interno");
+});
+
+test("perfis empresariais recebem limites próprios e o mapa não duplica a prática geral", async () => {
+  const cycle = syntheticCycle();
+  for (const [role, perspective, limit] of [
+    ["RH_ADMIN", "rh", "resultados coletivos"],
+    ["LIDER_EQUIPE", "lideranca", "medida atribuída"],
+    ["SST_PROFISSIONAL", "sst", "durante sua designação"],
+    ["COLABORADOR", "colaborador", "iniciativas coletivas"],
+  ] as const) {
+    const data = await cycle.load({
+      authorize: async () => ({ ok: true, role, userId: "pessoa", orgId: "org-alfa" }),
+      preparationScope: async () => null,
+      readModules: async () => [{ module: "Q1", enabled: true }],
+      review: async () => "idle",
+    });
+    if (!data.ok) throw Error("contexto");
+    const ui = render(<DashboardCycle data={data} role={perspective} />);
+    fireEvent.click(ui.getByRole("button", { name: "Quais são os limites do meu papel?" }));
+    expect(ui.container.textContent).toContain(limit);
+    expect(ui.queryByText("Quero praticar")).toBeNull();
+    ui.unmount();
+  }
 });

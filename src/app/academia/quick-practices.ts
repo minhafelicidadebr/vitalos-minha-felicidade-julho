@@ -81,4 +81,31 @@ export const practices: [Practice, ...Practice[]] = [
     apply:
       "Agradeça por uma contribuição concreta e explique o efeito dela. Antes de fazer isso em público, confira a preferência de quem vai receber o agradecimento.",
   },
+  {
+    topic: "Prioridades",
+    title: "Quando tudo parece urgente, o que combinar?",
+    apply:
+      "Na próxima demanda inesperada, experimente perguntar qual entrega pode esperar e quem precisa saber da mudança.",
+    cases: [
+      {
+        question: "Dois pedidos chegaram com o mesmo prazo. Como tornar o conflito visível?",
+        choices: [
+          "Prometer os dois e tentar compensar depois",
+          "Explicar o tempo disponível e negociar a ordem das entregas",
+        ],
+        best: 1,
+        why: "Explicitar a capacidade disponível ajuda a equipe a decidir o que pode esperar.",
+      },
+      {
+        question:
+          "No plantão, uma urgência interrompeu uma tarefa combinada. Como evitar que ela se perca?",
+        choices: [
+          "Combinar quem retoma a tarefa e quando",
+          "Contar que alguém lembre ao final do turno",
+        ],
+        best: 0,
+        why: "Uma passagem de responsabilidade clara ajuda a equipe a retomar o trabalho interrompido.",
+      },
+    ],
+  },
 ];

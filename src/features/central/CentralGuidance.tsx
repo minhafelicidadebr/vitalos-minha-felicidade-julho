@@ -7,7 +7,13 @@ import { CentralStageGuides } from "./CentralStageGuides";
 import type { CentralReady } from "./CentralView";
 import { studyHref } from "./NextStepCard";
 
-export function CentralGuidance({ data }: { data: CentralReady }) {
+export function CentralGuidance({
+  data,
+  dashboard = false,
+}: {
+  data: CentralReady;
+  dashboard?: boolean;
+}) {
   const { operation, perspective, activeStage, unavailable } = data.context;
   if (!operation || unavailable || data.context.environment === "demonstracao") return null;
   const guide = centralGuidance(perspective, operation.signal, !!operation.action);
@@ -46,7 +52,10 @@ export function CentralGuidance({ data }: { data: CentralReady }) {
           </>
         )
       }
-      learner={perspective === "colaborador"}
+      learner={!dashboard && perspective === "colaborador"}
+      caption={
+        dashboard ? [data.context.roleLabel, activeStage].filter(Boolean).join(" · ") : undefined
+      }
     />
   );
 }
@@ -55,11 +64,13 @@ function Questions({
   lesson,
   study,
   learner,
+  caption,
 }: {
   guide: NonNullable<ReturnType<typeof centralGuidance>>;
   lesson: CentralReady["lesson"];
   study: React.ReactNode;
   learner: boolean;
+  caption?: string;
 }) {
   const [selected, select] = useState<string | null>(null);
   const id = useId();
@@ -78,10 +89,14 @@ function Questions({
       <h2 id={id} className="flex items-center gap-2 font-serif text-xl">
         <MessagesSquare aria-hidden className="size-5 text-primary" />
         FlorêncIA
+        {caption && (
+          <span className="font-sans text-sm font-medium text-muted-foreground">{caption}</span>
+        )}
       </h2>
       <p className="text-sm text-muted-foreground">
-        Escolha uma pergunta. As orientações seguem o perfil e a etapa informados pela Central. As
-        respostas são pré-escritas.
+        {caption
+          ? "Orientação da Central para o seu papel. Estudar é opcional e não altera a tarefa do ciclo. Respostas pré-escritas."
+          : "Escolha uma pergunta. As orientações seguem o perfil e a etapa informados pela Central. As respostas são pré-escritas."}
       </p>
       <div className="flex flex-wrap gap-2">
         {topics.map(({ label }) => (
