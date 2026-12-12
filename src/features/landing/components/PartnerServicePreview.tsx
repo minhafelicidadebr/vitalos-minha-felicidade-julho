@@ -1,3 +1,5 @@
+import { NetworkDesk } from "./NetworkDesk";
+import { educationalReference, context, type Ticket } from "./network-requests";
 import { useState } from "react";
 import { BadgeCheck, BookOpen, ClipboardList, Compass, Info } from "lucide-react";
 import { InstructionalDialog, LearningPanel } from "@/components/ui/InstructionalDialog";
@@ -10,28 +12,20 @@ import {
 
 const modes = [
   {
-    id: "platform",
-    title: "Plataforma",
-    summary: "Sua equipe opera",
-    scope:
-      "Acesso SaaS e suporte de uso. A organização conduz o ciclo com equipe ou profissional próprio.",
-    price: "Licença SaaS sob proposta.",
-  },
-  {
     id: "assisted",
-    title: "Implantação assistida",
-    summary: "Comece com apoio",
+    title: "Assinar com co-atuação do IFT",
+    summary: "Sua equipe e o Instituto Felicidade para Todos trabalham juntos.",
     scope:
-      "Acesso SaaS e escopo de implantação, como preparar a escuta, capacitar responsáveis ou desenhar o primeiro ciclo.",
-    price: "Licença SaaS e implantação discriminadas.",
+      "O IFT prepara e acompanha as etapas contratadas. Sua equipe fornece contexto, decide e valida as entregas.",
+    price: "Licença, horas técnicas do IFT e complementos separados.",
   },
   {
-    id: "managed",
-    title: "Gestão acompanhada",
-    summary: "Contrate acompanhamento",
+    id: "platform",
+    title: "Assinar e gerir com a própria equipe",
+    summary: "Seus profissionais conduzem o ciclo.",
     scope:
-      "Acesso SaaS e acompanhamento por marcos. O escopo pode prever revisão e assinatura dos documentos aplicáveis por profissional com atribuição conferida.",
-    price: "Licença, escopo técnico e acompanhamento discriminados.",
+      "A VitalOS oferece a plataforma e suporte de uso. Peça um complemento especializado quando precisar.",
+    price: "Licença SaaS e eventuais complementos discriminados.",
   },
 ] as const;
 
@@ -101,10 +95,14 @@ const fieldClass =
 
 export function PartnerServicePreview({
   offers = referenceOffers,
+  tickets,
+  update,
 }: {
   offers?: readonly PartnerOffer[];
+  tickets: Ticket[];
+  update: (tickets: Ticket[]) => void;
 }) {
-  const [mode, setMode] = useState<Mode>("platform");
+  const [mode, setMode] = useState<Mode>("assisted");
   const [selection, setSelection] = useState<Partial<Record<Stage, Support>>>({
     Mensurar: "Orientação",
   });
@@ -131,6 +129,24 @@ export function PartnerServicePreview({
           para discutir o escopo.
         </p>
       </header>
+      <div className="space-y-2 p-5 sm:px-8">
+        <h4 className="font-semibold">O que o IFT pode fazer em cada ciclo?</h4>
+        <p>
+          Escopos para discussão. Confirme a disponibilidade dos instrumentos e as permissões antes
+          de aplicar.
+        </p>
+        {[
+          "Q1 · Preparar a avaliação das condições de trabalho com instrumentos, escuta e observação quando aplicável. Entrega: plano de prevenção para revisão técnica.",
+          "Q2 · Planejar a escuta de bem-estar e governança. FIB-T em piloto condicionado à habilitação. Entrega: roteiro de prioridades.",
+          "Q3 · Facilitar uma oficina de engajamento e vitalidade com PERMA-V. Entrega demonstrativa: plano de práticas.",
+          "Q4 · Explorar forças VIA em equipe. Entrega demonstrativa: acordo de aplicação no trabalho.",
+          "Q5 · Organizar evidências para a síntese ESG. Entrega proposta: relatório para revisão, sem certificação automática.",
+        ].map((row) => (
+          <p className="text-sm" key={row}>
+            {row}
+          </p>
+        ))}
+      </div>
       <form
         className="space-y-6 p-5 sm:p-8"
         onSubmit={(event) => {
@@ -150,7 +166,7 @@ export function PartnerServicePreview({
                 support: mode === "platform" ? "Execução pela organização" : support,
                 outcome:
                   mode === "platform"
-                    ? stageGuide[stage].purpose
+                    ? stageGuide[stage].outcomes[0]
                     : stageGuide[stage].outcomes[supportLevels.indexOf(support)],
                 profiles,
               };
@@ -160,7 +176,7 @@ export function PartnerServicePreview({
       >
         <fieldset className="space-y-3">
           <legend className="font-semibold">1. Escolha como operar</legend>
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2">
             {modes.map((option) => (
               <label
                 key={option.id}
@@ -190,7 +206,8 @@ export function PartnerServicePreview({
           <legend className="mb-3 font-semibold">2. O que você quer fazer?</legend>
           <p className="text-sm text-muted-foreground">
             Selecione as frentes necessárias. Você pode combinar uma ou várias. Em cada uma, escolha
-            quem executará e qual participação espera do parceiro.
+            o entregável desejado. A gestão da VitalOS pode buscar um especialista complementar nos
+            dois planos.
           </p>
           {mode !== "platform" && (
             <p className="text-sm">
@@ -251,7 +268,7 @@ export function PartnerServicePreview({
                   </InstructionalDialog>
                   {support && mode !== "platform" && (
                     <label className="block space-y-1 text-sm">
-                      <span>Como o parceiro participa em {stage}?</span>
+                      <span>Como o IFT participa em {stage}?</span>
                       <select
                         className={fieldClass}
                         value={support}
@@ -328,12 +345,12 @@ export function PartnerServicePreview({
             </select>
           </label>
         </fieldset>
-        {mode !== "platform" && selected.length > 0 && (
+        {selected.length > 0 && (
           <fieldset className="space-y-3">
-            <legend className="font-semibold">3. Escolha ofertas compatíveis</legend>
+            <legend className="font-semibold">3. Quer complementar o escopo?</legend>
             <p className="text-sm text-muted-foreground">
               Selecione todas as atuações que gostaria de combinar. Cada preferência entra nas
-              frentes compatíveis. As frentes sem preferência ficam com a curadoria do IFT.
+              frentes compatíveis. A escolha é opcional e depende de confirmação pela gestão.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               {matches.map((item) => (
@@ -382,12 +399,24 @@ export function PartnerServicePreview({
                         {item.name} · {item.area} · {item.modality}
                       </p>
                     </LearningPanel>
-                    {item.id === "design" && (
+                    <LearningPanel icon={BookOpen} title="Como investigar">
+                      <p>
+                        {context(item.front).source} · {context(item.front).driver} ·{" "}
+                        {context(item.front).lens}
+                      </p>
+                      <p>
+                        Sem leitura autorizada. Que mudança você quer observar?{" "}
+                        {context(item.front).question} Confirme o entregável com a gestão. As lentes
+                        são temas relacionados, sem equivalência de escores ou atribuição técnica.
+                      </p>
+                    </LearningPanel>
+                    {educationalReference(item.id) && (
                       <LearningPanel icon={BookOpen} title="Evidência e limites">
                         <p>
-                          A revisão de Daniels e colegas reúne intervenções de desenho do trabalho
-                          em contextos distintos. Ela orienta a análise da prática e não prevê o
-                          efeito da mudança nesta equipe.
+                          Passaporte educativo · RH fictício · Registro v
+                          {educationalReference(item.id)?.version} ·{" "}
+                          {educationalReference(item.id)?.id}. {educationalReference(item.id)?.text}{" "}
+                          A revisão não prevê o efeito nesta equipe.
                         </p>
                         <a
                           className="font-semibold text-primary underline"
@@ -431,7 +460,7 @@ export function PartnerServicePreview({
                 Minuta fictícia para conversar sobre o escopo
               </h4>
               <p>
-                {draft.mode.title} · Q1 · {draft.scope}
+                {draft.mode.title} · {draft.scope}
               </p>
               <ul className="space-y-2">
                 {draft.fronts.map((front) => (
@@ -439,12 +468,10 @@ export function PartnerServicePreview({
                     <strong>{front.stage}</strong> · {front.support}
                     <span className="block text-sm text-muted-foreground">{front.outcome}</span>
                     <span className="block text-sm">
-                      {draft.mode.id === "platform"
-                        ? "Profissional da própria organização"
-                        : front.profiles
-                            .filter((profile) => offers.includes(profile))
-                            .map((profile) => profile.title)
-                            .join(" + ") || "Curadoria do IFT a definir"}
+                      {front.profiles
+                        .filter((profile) => offers.includes(profile))
+                        .map((profile) => profile.title)
+                        .join(" + ") || "Sem complemento"}
                     </span>
                   </li>
                 ))}
@@ -456,10 +483,38 @@ export function PartnerServicePreview({
                 A minuta é exibida nesta sessão. Contratação, designação e eventual assinatura
                 seguem avaliação e proposta formal.
               </p>
+              <p>
+                Responsáveis: a organização aprova e acompanha.{" "}
+                {draft.mode.id === "assisted"
+                  ? "O IFT executa o apoio pactuado."
+                  : "A equipe própria executa."}{" "}
+                A VitalOS coordena a seleção. Parceiros executam apenas o complemento formalizado.
+              </p>
             </section>
           )}
         </div>
       </form>
+      {draft && (
+        <div className="px-5 pb-6 sm:px-8">
+          {draft.fronts.some((f) => f.profiles.some((p) => !offers.includes(p))) ? (
+            <p role="alert">Oferta suspensa. Refaça a minuta.</p>
+          ) : (
+            <NetworkDesk
+              role="Cliente"
+              tickets={tickets}
+              update={update}
+              ids={draft.fronts.flatMap((f) => f.profiles.map((p) => p.id))}
+              scope={[
+                draft.mode.title,
+                draft.scope,
+                ...draft.fronts.map((f) =>
+                  [f.stage, f.support, f.outcome, ...f.profiles.map((p) => p.title)].join(" · "),
+                ),
+              ].join(" / ")}
+            />
+          )}
+        </div>
+      )}
     </section>
   );
 }

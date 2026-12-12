@@ -1,3 +1,5 @@
+import { History, NetworkDesk } from "./NetworkDesk";
+import { categories, context, type Actor, type Ticket } from "./network-requests";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   BadgeCheck,
@@ -33,6 +35,8 @@ const statusLabels = {
 };
 
 export function PartnerNetworkWorkspace() {
+  const [role, setRole] = useState<Actor>("Cliente");
+  const [tickets, update] = useState<Ticket[]>([]);
   const [query, setQuery] = useState("");
   const [front, setFront] = useState("");
   const [kind, setKind] = useState("");
@@ -48,96 +52,122 @@ export function PartnerNetworkWorkspace() {
     (offer) =>
       (!front || offer.front === front) &&
       (!kind || offer.kind === kind) &&
-      normalize([offer.title, offer.name, offer.area, offer.outcome].join(" ")).includes(
-        normalize(query.trim()),
-      ),
+      normalize(
+        [
+          offer.title,
+          offer.name,
+          offer.area,
+          offer.outcome,
+          context(offer.front).lens,
+          context(offer.front).driver,
+        ].join(" "),
+      ).includes(normalize(query.trim())),
   );
 
   return (
     <>
-      <section
-        id="rede-catalogo"
-        aria-labelledby="rede-catalogo-title"
-        className={panel + " scroll-mt-24"}
-      >
-        <header>
-          <h3 id="rede-catalogo-title" className="font-serif text-2xl sm:text-3xl">
-            Explore serviços e entregáveis
-          </h3>
-          <p className="mt-2 text-muted-foreground">
-            Catálogo demonstrativo. Os perfis representam possibilidades de atuação.
-          </p>
-        </header>
-        <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
-          <label className="grid gap-1 text-sm font-medium">
-            <span className="flex items-center gap-2">
-              <Search aria-hidden size={16} /> Buscar serviços
-            </span>
-            <input
-              type="search"
-              className={field}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
-          <label className="grid gap-1 text-sm font-medium">
-            Frente do método
-            <select
-              className={field}
-              value={front}
-              onChange={(event) => setFront(event.target.value)}
-            >
-              <option value="">Todas as frentes</option>
-              {partnerFronts.map((item) => (
-                <option key={item}>{item}</option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-sm font-medium">
-            Tipo de parceiro
-            <select
-              className={field}
-              value={kind}
-              onChange={(event) => setKind(event.target.value)}
-            >
-              <option value="">Todos os tipos</option>
-              <option value="PF">Profissional independente</option>
-              <option value="PJ">Empresa ou consultoria</option>
-            </select>
-          </label>
-        </div>
-        <p role="status" className="text-sm text-muted-foreground">
-          {visible.length === 1 ? "1 serviço encontrado" : `${visible.length} serviços encontrados`}
-        </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {visible.map((offer) => (
-            <OfferCard key={offer.id} offer={offer} />
-          ))}
-        </div>
-        {!visible.length && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setQuery("");
-              setFront("");
-              setKind("");
-            }}
-          >
-            Limpar filtros
-          </Button>
-        )}
-        <a
-          href="#rede-solicitacao"
-          className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
-        >
-          Preparar solicitação por frente
-        </a>
-      </section>
-      <div id="rede-solicitacao" className="scroll-mt-24">
-        <PartnerServicePreview offers={offers} />
+      <div className="flex flex-wrap items-center gap-4">
+        <label>
+          Simular papel
+          <select className={field} value={role} onChange={(e) => setRole(e.target.value as Actor)}>
+            {["Cliente", "Parceiro", "Gestão IFT"].map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
+        </label>
+        <PartnershipTerms />
       </div>
-      <PartnerApplicationPreview application={application} onChange={setApplication} />
+      {role === "Cliente" && (
+        <div id="rede-solicitacao" className="scroll-mt-24">
+          <PartnerServicePreview offers={offers} tickets={tickets} update={update} />
+        </div>
+      )}
+      {role === "Gestão IFT" && <NetworkDesk role={role} tickets={tickets} update={update} />}
+      <History tickets={tickets} update={update} role={role} offers={offers} />
+      {role !== "Parceiro" && (
+        <section
+          id="rede-catalogo"
+          aria-labelledby="rede-catalogo-title"
+          className={panel + " scroll-mt-24"}
+        >
+          <header>
+            <h3 id="rede-catalogo-title" className="font-serif text-2xl sm:text-3xl">
+              Explore serviços e entregáveis
+            </h3>
+            <p className="mt-2 text-muted-foreground">
+              Catálogo demonstrativo. Os perfis representam possibilidades de atuação.
+            </p>
+          </header>
+          <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
+            <label className="grid gap-1 text-sm font-medium">
+              <span className="flex items-center gap-2">
+                <Search aria-hidden size={16} /> Buscar serviços
+              </span>
+              <input
+                type="search"
+                className={field}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              Frente do método
+              <select
+                className={field}
+                value={front}
+                onChange={(event) => setFront(event.target.value)}
+              >
+                <option value="">Todas as frentes</option>
+                {partnerFronts.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              Tipo de parceiro
+              <select
+                className={field}
+                value={kind}
+                onChange={(event) => setKind(event.target.value)}
+              >
+                <option value="">Todos os tipos</option>
+                <option value="PF">Profissional independente</option>
+                <option value="PJ">Empresa ou consultoria</option>
+              </select>
+            </label>
+          </div>
+          <p role="status" className="text-sm text-muted-foreground">
+            {visible.length === 1
+              ? "1 serviço encontrado"
+              : `${visible.length} serviços encontrados`}
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {visible.map((offer) => (
+              <OfferCard key={offer.id} offer={offer} />
+            ))}
+          </div>
+          {!visible.length && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setQuery("");
+                setFront("");
+                setKind("");
+              }}
+            >
+              Limpar filtros
+            </Button>
+          )}
+          {role === "Cliente" && (
+            <a className="inline-block py-3 text-primary underline" href="#rede-solicitacao">
+              Escolher frentes e montar pedido
+            </a>
+          )}
+        </section>
+      )}
+
+      <PartnerApplicationPreview role={role} application={application} onChange={setApplication} />
     </>
   );
 }
@@ -147,7 +177,11 @@ function OfferCard({ offer }: { offer: PartnerOffer }) {
   return (
     <article className="min-w-0 space-y-3 rounded-xl border bg-background p-4">
       <p className="flex items-center gap-2 text-sm font-semibold text-primary">
-        <Icon aria-hidden size={17} /> {offer.front} · {offer.modality}
+        <Icon aria-hidden size={17} /> Parceiro · {offer.front} · {offer.modality}
+      </p>
+      <p className="text-sm">
+        {offer.modality === "Online" ? "Brasil" : "Cobertura regional a confirmar"} ·{" "}
+        {offer.verifiedBy ? "Credencial conferida no ensaio" : "Qualificação conforme escopo"}
       </p>
       <h4 className="break-words font-serif text-xl">{offer.title}</h4>
       <p className="break-words text-sm">{offer.outcome}</p>
@@ -196,21 +230,24 @@ const emptyDraft: Draft = {
 };
 
 function PartnerApplicationPreview({
+  role,
   application,
   onChange,
 }: {
+  role: Actor;
   application: PartnerApplication | null;
   onChange: (application: PartnerApplication | null) => void;
 }) {
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [preview, setPreview] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const [person, setPerson] = useState("");
   const stepFocus = useRef<HTMLHeadingElement>(null);
   const started = useRef(false);
   const status = application?.status;
   useEffect(() => {
-    if (started.current) stepFocus.current?.focus();
-  }, [preview, status]);
+    if (started.current && role !== "Cliente") stepFocus.current?.focus();
+  }, [preview, status, role]);
   const offer: PartnerOffer = {
     id: "visit-demo",
     name: draft.name.trim(),
@@ -221,7 +258,7 @@ function PartnerApplicationPreview({
     front: draft.front,
     modality: draft.modality,
   };
-  const editing = !status || status === "changes";
+  const editing = role === "Parceiro" && (!status || status === "changes");
   function change<Key extends keyof Draft>(key: Key, value: Draft[Key]) {
     setDraft((current) => ({ ...current, [key]: value }));
   }
@@ -233,14 +270,18 @@ function PartnerApplicationPreview({
   }
   function sendForReview() {
     const revised = {
+      profile: { id: "candidate", name: offer.name, kind: offer.kind },
+      history: [...(application?.history ?? []), "submitted" as const],
       offer,
       requiresCredential: draft.requiresCredential,
       status: "submitted",
-    } as const;
+    } satisfies PartnerApplication;
     onChange(revised);
     setPreview(false);
     setConfirmed(false);
+    setPerson("");
   }
+  if (role === "Cliente") return null;
   return (
     <section
       id="rede-candidatura"
@@ -249,11 +290,16 @@ function PartnerApplicationPreview({
     >
       <header>
         <h3 id="rede-candidatura-title" className="font-serif text-2xl sm:text-3xl">
-          Experimente cadastrar sua primeira oferta
+          {role === "Gestão IFT"
+            ? "Curadoria de ofertas"
+            : "Experimente cadastrar sua primeira oferta"}
         </h3>
         <p className="mt-2 text-muted-foreground">
-          Use dados fictícios. Você pode experimentar a candidatura e a curadoria nesta visita. Ao
-          recarregar a página, o ensaio recomeça.
+          {role === "Gestão IFT"
+            ? application
+              ? "Confira a qualificação para esta oferta antes de publicar."
+              : "Nenhuma oferta recebida. Simule o papel de parceiro para enviar uma candidatura."
+            : "Apresente uma oferta fictícia e revise os campos que autoriza publicar. A equipe fará a curadoria."}
         </p>
       </header>
       {editing && !preview && (
@@ -358,14 +404,15 @@ function PartnerApplicationPreview({
           </Button>
         </form>
       )}
-      {preview && (
+      {role === "Parceiro" && preview && (
         <section className="max-w-3xl space-y-3" aria-label="Prévia pública">
           <h4 ref={stepFocus} tabIndex={-1} className="font-semibold">
             Confira a apresentação pública
           </h4>
           <OfferCard offer={offer} />
           <p className="text-sm text-muted-foreground">
-            Estes são os campos visíveis no catálogo desta visita após aprovação e publicação.
+            Ao enviar, você autoriza estes campos no catálogo desta visita após aprovação e
+            publicação.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" onClick={() => setPreview(false)}>
@@ -386,54 +433,94 @@ function PartnerApplicationPreview({
           >
             {statusLabels[application.status]}
           </h4>
-          <p className="text-sm text-muted-foreground">Simulação do ponto de vista da curadoria.</p>
-          {status === "submitted" && application.requiresCredential && (
-            <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={confirmed}
-                onChange={(event) => setConfirmed(event.target.checked)}
-              />{" "}
-              Simular credencial válida e compatível
-            </label>
+          <p>{application.history?.map((step) => statusLabels[step]).join(" → ")}</p>
+          <p>
+            {application.profile?.name} · {application.offer.title} · {application.offer.outcome}
+          </p>
+          {role === "Gestão IFT" && (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {application.offer.verifiedBy
+                  ? "Profissional habilitado no ensaio · " + application.offer.verifiedBy
+                  : application.requiresCredential
+                    ? "Credencial exigida para esta oferta"
+                    : "Sem credencial específica no ensaio"}
+              </p>
+              {status === "submitted" &&
+                application.requiresCredential &&
+                application.offer.kind === "PJ" && (
+                  <label>
+                    Pessoa habilitada para esta oferta
+                    <select
+                      className={field}
+                      value={person}
+                      onChange={(e) => {
+                        setPerson(e.target.value);
+                        setConfirmed(false);
+                      }}
+                    >
+                      <option value="">Escolher profissional fictício</option>
+                      <option>Profissional A</option>
+                      <option>Profissional B</option>
+                    </select>
+                  </label>
+                )}
+              {status === "submitted" && application.requiresCredential && (
+                <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={confirmed}
+                    onChange={(event) => setConfirmed(event.target.checked)}
+                  />{" "}
+                  Simular credencial válida e compatível
+                </label>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {status === "submitted" && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() =>
+                        onChange(reviewDemoApplication(application, "request-changes"))
+                      }
+                    >
+                      Solicitar ajustes
+                    </Button>
+                    <Button
+                      type="button"
+                      disabled={
+                        application.requiresCredential &&
+                        (!confirmed || (application.offer.kind === "PJ" && !person))
+                      }
+                      onClick={() =>
+                        onChange(reviewDemoApplication(application, "approve", confirmed, person))
+                      }
+                    >
+                      Aprovar oferta
+                    </Button>
+                  </>
+                )}
+                {status === "approved" && (
+                  <Button
+                    type="button"
+                    onClick={() => onChange(reviewDemoApplication(application, "publish"))}
+                  >
+                    Publicar no catálogo do ensaio
+                  </Button>
+                )}
+                {status === "published" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => onChange(reviewDemoApplication(application, "suspend"))}
+                  >
+                    Suspender oferta
+                  </Button>
+                )}
+              </div>
+            </>
           )}
-          <div className="flex flex-wrap gap-2">
-            {status === "submitted" && (
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => onChange(reviewDemoApplication(application, "request-changes"))}
-                >
-                  Solicitar ajustes
-                </Button>
-                <Button
-                  type="button"
-                  disabled={application.requiresCredential && !confirmed}
-                  onClick={() => onChange(reviewDemoApplication(application, "approve", confirmed))}
-                >
-                  Aprovar oferta
-                </Button>
-              </>
-            )}
-            {status === "approved" && (
-              <Button
-                type="button"
-                onClick={() => onChange(reviewDemoApplication(application, "publish"))}
-              >
-                Publicar no catálogo do ensaio
-              </Button>
-            )}
-            {status === "published" && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onChange(reviewDemoApplication(application, "suspend"))}
-              >
-                Suspender oferta
-              </Button>
-            )}
-          </div>
         </div>
       )}
     </section>
@@ -441,6 +528,7 @@ function PartnerApplicationPreview({
 }
 
 export function PartnershipTerms() {
+  const [category, setCategory] = useState<keyof typeof categories>("general");
   return (
     <InstructionalDialog
       label="Ver modelo do termo de parceria"
@@ -461,9 +549,31 @@ export function PartnershipTerms() {
         </p>
       </LearningPanel>
       <LearningPanel title="Condições comerciais" icon={Compass}>
+        <label className="grid gap-1">
+          Natureza do serviço
+          <select
+            value={category}
+            className={field}
+            onChange={(e) => setCategory(e.target.value as keyof typeof categories)}
+          >
+            <option value="general">Serviço ou produto</option>
+            <option value="regulated">Atividade regulada</option>
+            <option value="psychology">Encaminhamento em psicologia</option>
+          </select>
+        </label>
+        <p role="status">{categories[category]}</p>
+        {category === "general" && (
+          <p>
+            Faixa proposta de 9% a 18% do valor do contrato elegível conforme categoria e termo
+            validado. A VitalOS cobraria do parceiro pela gestão documental e operacional, sem
+            influência na seleção. Em cancelamentos, a gestão recalcula a parcela executada e
+            estorna o excedente.
+          </p>
+        )}
         <p>
-          Cada proposta formal informa preço, faturamento, condições de cancelamento e serviços
-          operacionais aplicáveis. A minuta demonstrativa não prevê cobrança ou adesão automática.
+          Serviços regulados exigem análise da atividade e das regras profissionais. Encaminhamento
+          remunerado em psicologia é vedado e fica excluído. Cobrança desativada até aprovação
+          comercial e ética aplicável.
         </p>
       </LearningPanel>
     </InstructionalDialog>

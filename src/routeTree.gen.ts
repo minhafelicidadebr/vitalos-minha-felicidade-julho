@@ -75,6 +75,7 @@ import { Route as PulseRouteImport } from './routes/pulse'
 import { Route as Q3DemoRouteImport } from './routes/q3-demo'
 import { Route as QuiosqueRouteImport } from './routes/quiosque'
 import { Route as ReconhecimentoRouteImport } from './routes/reconhecimento'
+import { Route as RedeRouteImport } from './routes/rede'
 import { Route as RelatorioGlobalRouteImport } from './routes/relatorio-global'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
 import { Route as ResponderRouteImport } from './routes/responder'
@@ -440,6 +441,11 @@ const ReconhecimentoRoute = ReconhecimentoRouteImport.update({
   path: '/reconhecimento',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RedeRoute = RedeRouteImport.update({
+  id: '/rede',
+  path: '/rede',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RelatorioGlobalRoute = RelatorioGlobalRouteImport.update({
   id: '/relatorio-global',
   path: '/relatorio-global',
@@ -678,6 +684,7 @@ export interface FileRoutesByFullPath {
   '/q3-demo': typeof Q3DemoRoute
   '/quiosque': typeof QuiosqueRoute
   '/reconhecimento': typeof ReconhecimentoRoute
+  '/rede': typeof RedeRoute
   '/relatorio-global': typeof RelatorioGlobalRoute
   '/relatorios': typeof RelatoriosRoute
   '/responder': typeof ResponderRoute
@@ -780,6 +787,7 @@ export interface FileRoutesByTo {
   '/q3-demo': typeof Q3DemoRoute
   '/quiosque': typeof QuiosqueRoute
   '/reconhecimento': typeof ReconhecimentoRoute
+  '/rede': typeof RedeRoute
   '/relatorio-global': typeof RelatorioGlobalRoute
   '/relatorios': typeof RelatoriosRoute
   '/responder': typeof ResponderRoute
@@ -883,6 +891,7 @@ export interface FileRoutesById {
   '/q3-demo': typeof Q3DemoRoute
   '/quiosque': typeof QuiosqueRoute
   '/reconhecimento': typeof ReconhecimentoRoute
+  '/rede': typeof RedeRoute
   '/relatorio-global': typeof RelatorioGlobalRoute
   '/relatorios': typeof RelatoriosRoute
   '/responder': typeof ResponderRoute
@@ -987,6 +996,7 @@ export interface FileRouteTypes {
     | '/q3-demo'
     | '/quiosque'
     | '/reconhecimento'
+    | '/rede'
     | '/relatorio-global'
     | '/relatorios'
     | '/responder'
@@ -1089,6 +1099,7 @@ export interface FileRouteTypes {
     | '/q3-demo'
     | '/quiosque'
     | '/reconhecimento'
+    | '/rede'
     | '/relatorio-global'
     | '/relatorios'
     | '/responder'
@@ -1191,6 +1202,7 @@ export interface FileRouteTypes {
     | '/q3-demo'
     | '/quiosque'
     | '/reconhecimento'
+    | '/rede'
     | '/relatorio-global'
     | '/relatorios'
     | '/responder'
@@ -1294,6 +1306,7 @@ export interface RootRouteChildren {
   Q3DemoRoute: typeof Q3DemoRoute
   QuiosqueRoute: typeof QuiosqueRoute
   ReconhecimentoRoute: typeof ReconhecimentoRoute
+  RedeRoute: typeof RedeRoute
   RelatorioGlobalRoute: typeof RelatorioGlobalRoute
   RelatoriosRoute: typeof RelatoriosRoute
   ResponderRoute: typeof ResponderRoute
@@ -1794,6 +1807,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReconhecimentoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rede': {
+      id: '/rede'
+      path: '/rede'
+      fullPath: '/rede'
+      preLoaderRoute: typeof RedeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/relatorio-global': {
       id: '/relatorio-global'
       path: '/relatorio-global'
@@ -2102,6 +2122,7 @@ const rootRouteChildren: RootRouteChildren = {
   Q3DemoRoute: Q3DemoRoute,
   QuiosqueRoute: QuiosqueRoute,
   ReconhecimentoRoute: ReconhecimentoRoute,
+  RedeRoute: RedeRoute,
   RelatorioGlobalRoute: RelatorioGlobalRoute,
   RelatoriosRoute: RelatoriosRoute,
   ResponderRoute: ResponderRoute,

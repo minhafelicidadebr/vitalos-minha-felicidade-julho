@@ -3,6 +3,7 @@ export type PartnerFront = (typeof partnerFronts)[number];
 export type PartnerKind = "PF" | "PJ";
 
 export type PartnerOffer = {
+  verifiedBy?: string;
   id: string;
   name: string;
   kind: PartnerKind;
@@ -45,6 +46,16 @@ export const referenceOffers: readonly PartnerOffer[] = [
     outcome: "Proposta de mudança com responsáveis, prazo e indicador de execução.",
   },
   {
+    id: "kit",
+    kind: "PJ",
+    name: "Estúdio de Organização do Trabalho",
+    title: "Kit digital de facilitação",
+    front: "Educar",
+    modality: "Online",
+    area: "Aprendizagem",
+    outcome: "Produto digital com cartões de discussão e guia para a liderança.",
+  },
+  {
     id: "review",
     name: "Facilitador de melhoria contínua",
     kind: "PF",
@@ -57,6 +68,8 @@ export const referenceOffers: readonly PartnerOffer[] = [
 ];
 
 export type PartnerApplication = {
+  profile?: { id: string; name: string; kind: PartnerKind };
+  history?: PartnerApplication["status"][];
   offer: PartnerOffer;
   requiresCredential: boolean;
   status: "submitted" | "changes" | "approved" | "published" | "suspended";
@@ -68,19 +81,28 @@ export function reviewDemoApplication(
   application: PartnerApplication,
   action: ReviewAction,
   credentialConfirmed = false,
+  person = "",
 ): PartnerApplication {
   const { status, requiresCredential } = application;
-  if (status === "submitted" && action === "request-changes")
-    return { ...application, status: "changes" };
+  const move = (next: PartnerApplication["status"]): PartnerApplication => ({
+    ...application,
+    status: next,
+    history: [...(application.history ?? [status]), next],
+  });
+  if (status === "submitted" && action === "request-changes") return move("changes");
   if (
     status === "submitted" &&
     action === "approve" &&
     (!requiresCredential || credentialConfirmed)
   ) {
-    return { ...application, status: "approved" };
+    if (requiresCredential) {
+      const responsible = application.offer.kind === "PJ" ? person.trim() : application.offer.name;
+      if (!responsible) return application;
+      return { ...move("approved"), offer: { ...application.offer, verifiedBy: responsible } };
+    }
+    return move("approved");
   }
-  if (status === "approved" && action === "publish") return { ...application, status: "published" };
-  if (status === "published" && action === "suspend")
-    return { ...application, status: "suspended" };
+  if (status === "approved" && action === "publish") return move("published");
+  if (status === "published" && action === "suspend") return move("suspended");
   return application;
 }

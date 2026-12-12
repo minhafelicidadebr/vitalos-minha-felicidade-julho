@@ -77,6 +77,7 @@ function Painel() {
 
   return (
     <AppShell>
+      {import.meta.env.DEV && <Link to="/rede" className="inline-flex min-h-11 items-center font-semibold text-primary underline">Comparar planos e solicitar apoio da Rede</Link>}
       <Q1PreparationEntry />
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border/40">
