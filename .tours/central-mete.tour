@@ -1,0 +1,11 @@
+{
+  "title": "Como a VitalOS orienta o próximo passo",
+  "steps": [
+    {"file":"src/features/central/NextStepCard.tsx","line":19,"description":"A Central recebe o contexto institucional. Compare a operação confirmada com a alternativa de estudo na demonstração."},
+    {"file":"src/lib/guide/guide-context.server.ts","line":68,"description":"O servidor identifica a sessão e reúne módulos, atribuições e capacidades. Siga o sinal que ele entrega à regra de decisão."},
+    {"file":"src/lib/guide/operation.server.ts","line":54,"description":"A publicação e a designação são verificadas separadamente. Observe como uma onda protegida ou um SST sem atribuição deixam de oferecer ação."},
+    {"file":"src/lib/guide/next-operation.ts","line":62,"description":"A regra combina o sinal e a capacidade disponível no ambiente. Confira em que circunstâncias a ação fica nula."},
+    {"file":"src/app/dashboards/MeteMapCard.tsx","line":13,"description":"O painel situa a operação no mapa. A mesma OperationNotice é usada pela Central."},
+    {"file":"src/lib/central/operation.dom.test.tsx","line":10,"description":"A prova compara as duas interfaces na mesma sessão sintética. Identifique os limites da simulação antes de concluir sobre homologação."}
+  ]
+}
