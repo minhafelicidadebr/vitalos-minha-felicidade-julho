@@ -228,6 +228,8 @@ if (plan.status !== "active" && plan.status !== "closed") {
   step("J4", "RH Alfa", "plano ativado", okv(act), brief(act.value));
 }
 if (ui && rhPage) await ui.check(rhPage, "/rh", "active", "/ivo-integral/acoes");
+const leaderPage = ui && await ui.open(admin, "lider.alfa");
+if (ui && leaderPage) await ui.check(leaderPage, "/lider", "assigned", "/ivo-integral/acoes", "Ritual semanal de prioridades");
 const today = new Date().toISOString().slice(0, 10);
 const st = await call("ivo-action-loop", "recordFibtActionStatusFn", { accessToken: lider.accessToken, itemId: action.id, toStatus: "em_execucao", note: "Início sintético." });
 step("J5", "Liderança Alfa", "execução iniciada pela própria tarefa", okv(st), brief(st.value));

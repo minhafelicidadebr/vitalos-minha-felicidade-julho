@@ -22,3 +22,18 @@ IFT_CONTRACTED=true IFT_Q2=true VITE_FIBT_PILOT_ENABLED=true IFT_VERIFIED=true b
 ```
 
 Mesmo nesse cenário simulado, pilot bloqueia FIB-T. Growth e enterprise incluem o instrumento. A ferramenta aplica o catálogo técnico e a flag, sem consultar uma empresa nem atestar contrato ou homologação. Ela não verifica identidade, quotas, publicação, elegibilidade de recortes ou autorização de operação. Essas decisões continuam com o servidor.
+
+## Prova integrada dos quatro perfis · 12/12/2026
+
+Branch `codex/prova-quatro-perfis` sobre `8b38160`. A pilha local e o [roteiro de reprodução](../../../scripts/integ-local/README.md#central-e-mete-no-chromium) usam apenas organizações fictícias e sessões GoTrue. A aplicação lê o PostgreSQL local via PostgREST. O roteiro executa as mudanças de estado pelo servidor e abre a Central e os painéis no Chromium.
+
+| Perfil | Evidência observada na pilha local |
+| --- | --- |
+| RH | Preparação, proteção, publicação, plano ativo, bloqueio do Q2, falha de leitura com recuperação e revisão da interrupção |
+| SST | Acesso à versão encaminhada, recusa de leitura e escrita após revogação, novo encaminhamento obrigatório |
+| Liderança | A medida atribuída abriu por ambas as origens. O painel passou a mostrar o título da ação para diferenciar medidas no mesmo fator |
+| Colaborador | O cartão de devolutiva abriu a projeção coletiva. O título da medida apareceu sem o texto privado de execução nem a descrição sintética |
+
+Os testes de teclado partem de um foco programático próximo ao controle e usam Shift+Tab, Tab e Enter. Conferem foco visível e altura mínima de 44 px nos links de destino exercitados. A prova de privacidade verifica campos específicos das contas sintéticas. Ela não substitui auditoria de segurança, avaliação com usuários ou homologação da oferta empresarial.
+
+Resultado em 360 px para os quatro perfis. Em 1280 px, repetimos a prática com transferência e reinício, a devolutiva do colaborador e a medida interrompida da liderança. Ao voltar da execução, a liderança encontrou o título atribuído e não viu a medida exclusiva do RH. Foram 15 pares Central e painel, contando as repetições por largura. A suíte de regressão passou com 5.155 testes. O ensaio com vários planos ativos permanece pendente.

@@ -9,9 +9,12 @@ const api = "http://127.0.0.1:57921";
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 export const close = () => browser.close();
 
-export async function open(admin: SupabaseClient, actor: "rh.alfa" | "rh.beta" | "sst.alfa") {
+export async function open(
+  admin: SupabaseClient,
+  actor: "rh.alfa" | "rh.beta" | "sst.alfa" | "lider.alfa" | "colab.alfa",
+) {
   const email = actor + "@integ.test";
-  const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  const page = await browser.newPage({ viewport: { width: 360, height: 812 } });
   await page.route("**/*", (route) => {
     const origin = new URL(route.request().url()).origin;
     return [app, api].includes(origin) ? route.continue() : route.abort();
@@ -44,7 +47,7 @@ export async function open(admin: SupabaseClient, actor: "rh.alfa" | "rh.beta" |
 
 export async function check(
   page: Page,
-  dashboard: "/rh" | "/sst",
+  dashboard: "/rh" | "/sst" | "/lider" | "/colaborador",
   signal: Signal,
   href: string | null,
   destination?: string,
@@ -70,6 +73,13 @@ export async function check(
     if (destination && href) {
       await page.keyboard.press("Escape");
       await link.focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+      assert(
+        await link.evaluate(
+          (el) => el.matches(":focus-visible") && el.getBoundingClientRect().height >= 44,
+        ),
+      );
       await page.keyboard.press("Enter");
       await page.waitForURL(app + href);
       await page.getByText(destination).first().waitFor();

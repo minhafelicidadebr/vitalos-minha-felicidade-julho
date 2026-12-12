@@ -55,6 +55,7 @@ describe("LeaderWorkPanel", () => {
       <LeaderWorkPanel work={work} name="Lia" orgName="Empresa Alfa" roleLabel="Líder de Equipe" />,
     );
     expect(screen.getByText("Olá, Lia")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "T", level: 3 })).toBeTruthy();
     expect(screen.getByText("1 ação pede sua atenção agora.")).toBeTruthy();
     expect(screen.getByText("Pede atenção")).toBeTruthy();
     expect(screen.getByText("20/11/2026")).toBeTruthy();

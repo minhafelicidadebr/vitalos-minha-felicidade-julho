@@ -29,7 +29,8 @@ function ActionCard({ item, emphasis }: { item: LeaderActionItem; emphasis?: boo
     <li
       className={`rounded-xl border p-4 text-sm ${emphasis ? "border-amber-500/50 bg-amber-500/5" : "border-border bg-card"}`}
     >
-      <p className="flex flex-wrap items-center gap-2 font-medium text-foreground">
+      <h3 className="break-words text-base font-semibold text-foreground">{a.title}</h3>
+      <p className="mt-1 flex flex-wrap items-center gap-2 font-medium text-foreground">
         <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
           {STATUS_LABEL[a.status] ?? a.status}
         </span>
@@ -106,8 +107,7 @@ export function LeaderWorkPanel({
             href="/ivo-integral/acoes"
             className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline"
           >
-            Abrir ações do ciclo{" "}
-            <ArrowRight className="h-4 w-4" aria-hidden />
+            Abrir ações do ciclo <ArrowRight className="h-4 w-4" aria-hidden />
           </a>
           <a
             href="/ivo-integral/sintese"
@@ -122,8 +122,6 @@ export function LeaderWorkPanel({
         Sua responsabilidade aqui: acompanhar as ações que o RH atribuiu a você e registrar o que
         foi feito. Esta tela não mostra pontuação de pessoas nem compara equipes.
       </p>
-
-
 
       {work.attention.length > 0 && (
         <section aria-labelledby="lw-att" className="space-y-2">

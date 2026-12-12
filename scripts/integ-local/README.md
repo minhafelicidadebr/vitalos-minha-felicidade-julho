@@ -81,7 +81,8 @@ rode uma vez por base limpa. Ajuste o caminho do Chromium se necessário.
 ```sh
 export CHROMIUM_PATH=/usr/bin/chromium VITALOS_CENTRAL_BROWSER=1
 bun --no-env-file scripts/integ-local/mo2-journey.ts &&
-bun --no-env-file scripts/integ-local/q1-review-journey.ts
+bun --no-env-file scripts/integ-local/q1-review-journey.ts &&
+bun --no-env-file scripts/integ-local/team-browser.ts
 ```
 
 O ensaio estendido termina com a medida interrompida. Durante a injeção de
