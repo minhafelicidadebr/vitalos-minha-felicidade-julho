@@ -40,11 +40,17 @@ describe("integração ECC enxuta", () => {
     const codexSkill = join(CODEX_DIR, skill);
     expect(existsSync(join(claudeSkill, "SKILL.md"))).toBe(true);
     expect(existsSync(join(codexSkill, "SKILL.md"))).toBe(true);
-    const claudeFiles = filesUnder(claudeSkill).map((f) => relative(claudeSkill, f)).sort();
-    const codexFiles = filesUnder(codexSkill).map((f) => relative(codexSkill, f)).sort();
+    const claudeFiles = filesUnder(claudeSkill)
+      .map((f) => relative(claudeSkill, f))
+      .sort();
+    const codexFiles = filesUnder(codexSkill)
+      .map((f) => relative(codexSkill, f))
+      .sort();
     expect(codexFiles).toEqual(claudeFiles);
     for (const file of claudeFiles) {
-      expect(readFileSync(join(codexSkill, file), "utf8")).toBe(readFileSync(join(claudeSkill, file), "utf8"));
+      expect(readFileSync(join(codexSkill, file), "utf8")).toBe(
+        readFileSync(join(claudeSkill, file), "utf8"),
+      );
     }
   });
 
