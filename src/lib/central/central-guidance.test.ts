@@ -30,23 +30,9 @@ test("a explicação só confirma orientações operacionais compatíveis com o 
   ] as const) {
     expect(centralGuidance(profile, signal, true)?.explanation).toContain(phrase);
     expect(centralGuidance(profile, signal, false)?.explanation).not.toContain(phrase);
-    expect(centralGuidance(profile, signal, true)?.exercise).toBeNull();
+    expect(centralGuidance(profile, signal, true)).not.toHaveProperty("exercise");
   }
   expect(centralGuidance("colaborador", "review", true)?.explanation).not.toContain(
     "versão vigente",
   );
-});
-
-test("prática editorial por perfil não substitui leitura, permissão ou consulta", () => {
-  for (const [role, keyword] of [
-    ["rh", "recortes"],
-    ["sst", "versão"],
-    ["lideranca", "indicador"],
-    ["colaborador", "escute"],
-    ["direcao", "comparabilidade"],
-  ] as const) {
-    expect(centralGuidance(role, "idle", false)?.exercise?.response).toContain(keyword);
-    for (const signal of ["protected", "denied", "error", "disabled"] as const)
-      expect(centralGuidance(role, signal, false)?.exercise).toBeNull();
-  }
 });

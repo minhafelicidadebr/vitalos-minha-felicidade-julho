@@ -213,16 +213,26 @@ test("filtro de capacitação respeita a etapa e não sugere homologação por p
   expect(screen.getByText(/Ambiente não confirmado/)).toBeTruthy();
 });
 
-test("a origem e o ensaio não replicam dados da operação e somem ao mudar o estado", () => {
+test("a origem e o ensaio não replicam dados da operação e somem ao mudar o estado", async () => {
+  const practice = await projectPractice(
+    context({
+      activeStage: "Q2",
+      availableLenses: ["Q2"],
+      operation: { signal: "idle", reason: "", action: null },
+    }),
+  );
   const view = (signal: "idle" | "error") => (
     <CentralView
       state={{
         kind: "ready",
-        data: ready({
-          activeStage: "Q2",
-          availableLenses: ["Q2"],
-          operation: { signal, reason: "Detalhe exclusivo do cartão", action: null },
-        }),
+        data: {
+          ...ready({
+            activeStage: "Q2",
+            availableLenses: ["Q2"],
+            operation: { signal, reason: "Detalhe exclusivo do cartão", action: null },
+          }),
+          practice,
+        },
       }}
     />
   );
@@ -250,7 +260,7 @@ test("sem etapa confirmada, a orientação não oferece ensaio", () => {
   expect(screen.queryByText("Ensaiar uma situação")).toBeNull();
 });
 
-import { centralGuidance } from "@/lib/central/central-guidance";
+import { projectPractice } from "@/lib/central/practice.server";
 
 for (const [perspective, expected] of [
   ["rh", "andamento coletivo autorizado"],
@@ -259,7 +269,7 @@ for (const [perspective, expected] of [
   ["colaborador", "disponível amanhã"],
   ["direcao", "mudança de cobertura"],
 ] as const) {
-  test(perspective + " · ensaio dá pistas por escolha e descarta tentativas ao sair", () => {
+  test(perspective + " · ensaio dá pistas por escolha e descarta tentativas ao sair", async () => {
     const activeStage = perspective === "sst" ? "Q1" : "Q2";
     const data = ready({
       activeStage,
@@ -267,7 +277,8 @@ for (const [perspective, expected] of [
       perspective,
       operation: { signal: "idle", reason: "Sem tarefa", action: null },
     });
-    const exercise = centralGuidance(perspective, "idle", false)!.exercise!.transfer;
+    data.practice = await projectPractice(data.context);
+    const exercise = data.practice!.content.transfer;
     render(<CentralView state={{ kind: "ready", data }} />);
     const panel = within(screen.getByRole("region", { name: "FlorêncIA" }));
     const click = (name: string) => fireEvent.click(panel.getByRole("button", { name }));

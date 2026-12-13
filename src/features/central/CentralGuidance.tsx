@@ -1,4 +1,4 @@
-import { canPublish, publications } from "@/engine/florencia/publication";
+import { practiceScope } from "@/lib/central/practice-scope";
 import { IndependentCase } from "./IndependentCase";
 import { GuidedLesson } from "./GuidedLesson";
 import { useId, useState } from "react";
@@ -26,6 +26,11 @@ export function CentralGuidance({
     data.context.availableLenses.includes(activeStage)
       ? data.lesson
       : null;
+  const scope = practiceScope(data.context);
+  const practice =
+    scope && !data.lesson && data.practice?.role === scope.role && data.practice.lens === scope.lens
+      ? data.practice
+      : null;
   const lens = data.lenses.find((l) => l.lens === activeStage);
   return (
     <Questions
@@ -34,19 +39,13 @@ export function CentralGuidance({
         activeStage,
         operation.signal,
         !!operation.action,
+        practice?.version,
         lesson?.version,
         lesson?.check.id,
         lesson?.exerciseVersion,
       ])}
-      guide={{
-        ...guide,
-        exercise:
-          (activeStage === "Q1" || activeStage === "Q2") &&
-          data.context.availableLenses.includes(activeStage) &&
-          canPublish(publications[`central-2.1.0-${activeStage}`])
-            ? guide.exercise
-            : null,
-      }}
+      guide={guide}
+      practice={practice}
       lesson={lesson}
       study={
         lens && (
@@ -71,11 +70,13 @@ export function CentralGuidance({
 }
 function Questions({
   guide,
+  practice,
   lesson,
   study,
   learner,
   caption,
 }: {
+  practice: CentralReady["practice"];
   guide: NonNullable<ReturnType<typeof centralGuidance>>;
   lesson: CentralReady["lesson"];
   study: React.ReactNode;
@@ -100,22 +101,24 @@ function Questions({
     },
     { label: "Quais são os limites do meu papel?", body: guide.limit },
     ...(study ? [{ label: "Onde posso estudar?", body: study }] : []),
-    ...(!lesson && guide.exercise
+    ...(!lesson && practice
       ? [
           {
             label: "Ensaiar uma situação",
             body: (
               <>
-                <p className="font-medium">Caso fictício · prática opcional</p>
-                <p>{guide.exercise.prompt}</p>
+                <p className="font-medium">
+                  Caso fictício · prática opcional · em revisão v{practice.version}
+                </p>
+                <p>{practice.content.prompt}</p>
                 <details>
                   <summary className="min-h-11 cursor-pointer py-3 font-medium underline focus-visible:ring-2">
                     Conferir uma resposta possível
                   </summary>
-                  <p>{guide.exercise.response}</p>
+                  <p>{practice.content.response}</p>
                 </details>
                 <IndependentCase
-                  exercise={guide.exercise.transfer}
+                  exercise={practice.content.transfer}
                   topic="Aplicação em outro cenário"
                 />
                 <p>Esta prática não registra uma tarefa nem altera o ciclo.</p>

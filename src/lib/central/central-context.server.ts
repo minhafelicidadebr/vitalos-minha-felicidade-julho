@@ -1,3 +1,4 @@
+import { projectPractice, type Practice } from "./practice.server";
 import { projectLesson, type Lesson } from "./lesson.server";
 // Central de Implementação · contexto montado NO SERVIDOR, para qualquer perfil institucional.
 //
@@ -17,6 +18,7 @@ export type CentralOutcome =
   | {
       ok: true;
       context: GuideServerContext;
+      practice?: Practice | null;
       lesson?: Lesson | null;
       lenses: CentralLensSummary[];
       perspectives: { id: GuidePerspective; label: string }[];
@@ -25,7 +27,10 @@ export type CentralOutcome =
     }
   | { ok: false; category: string; error: string };
 
-export async function loadCentral(input: { accessToken?: string }, deps: GuideContextDeps = {}): Promise<CentralOutcome> {
+export async function loadCentral(
+  input: { accessToken?: string },
+  deps: GuideContextDeps = {},
+): Promise<CentralOutcome> {
   const journey = await loadGuideJourney(input, deps);
   if (!journey.ok) return journey;
   const perspective = journey.context.perspective;
@@ -36,14 +41,21 @@ export async function loadCentral(input: { accessToken?: string }, deps: GuideCo
     question: l.question,
     ...(l.voices[perspective] ? { voice: l.voices[perspective] } : {}),
   }));
+  const lesson = await projectLesson(journey.content, journey.context);
+  const practice = lesson ? null : await projectPractice(journey.context);
   return {
     ok: true,
     context: journey.context,
-    lesson: await projectLesson(journey.content, journey.context),
+    lesson,
+    ...(practice ? { practice } : {}),
     lenses,
     perspectives: journey.content.perspectives,
     ...(perspective === "plataforma"
-      ? { demoVoices: Object.fromEntries(journey.content.lenses.map((l) => [l.lens, l.voices])) as CentralDemoVoices }
+      ? {
+          demoVoices: Object.fromEntries(
+            journey.content.lenses.map((l) => [l.lens, l.voices]),
+          ) as CentralDemoVoices,
+        }
       : {}),
   };
 }

@@ -1,3 +1,4 @@
+import { sha256 } from "./editorial-digest.server";
 import { transfer } from "./transfer";
 import { canPublish, publications } from "@/engine/florencia/publication";
 import type { GuideContent } from "@/domain/guide/guide-types";
@@ -72,8 +73,3 @@ export async function projectLesson(
   }
 }
 export type Lesson = NonNullable<Awaited<ReturnType<typeof projectLesson>>>;
-
-async function sha256(value: string) {
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
-}

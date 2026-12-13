@@ -52,3 +52,19 @@ Base `0303eeb`. Em **Ensaiar uma situação**, a pessoa pode ler o primeiro caso
 A aula projetada pelo servidor continua prioritária. Quando presente, usa os desafios próprios da edição Q1 ou Q2, com seus gabaritos e verificações de integridade originais. Os cinco casos acima são conteúdo editorial local separado, disponível apenas na espera elegível sem aula e com a edição habilitada. Não fazem parte do resumo criptográfico da aula. A curadoria do IFT e a validação com usuários permanecem pendentes.
 
 Na homologação, distinguir o acerto inicial na interface da aprendizagem demonstrada. A pessoa pode consultar a resposta do primeiro caso. Para avaliar transferência sem ajuda, apresentar posteriormente uma terceira situação inédita, pedir uma justificativa e verificar se ela identifica o limite da evidência e a decisão adequada.
+
+## Controle editorial dos cinco ensaios · edição 1.0.0
+
+Base `bb9806d`. Esta seção atualiza as condições de disponibilidade acima. Os casos de espera têm registro próprio e permanecem em revisão local. A publicação da etapa é necessária, mas insuficiente para liberar um ensaio. A Central não entrega os rascunhos em HML, produção, demonstração ou ambiente indefinido.
+
+### Fluxo de revisão
+
+1. Revisar em `src/lib/central/practice-cases.server.ts` o cenário, a resposta de referência, as alternativas, o gabarito, a justificativa e as duas pistas. Verificar se o perfil pode tomar a decisão proposta e se cada pista ajuda a distinguir evidência de suposição.
+2. Registrar no processo de revisão do IFT a edição, o perfil, o responsável, a data, a decisão e sua justificativa. Esta entrega não contém aprovações institucionais.
+3. Para uma nova edição local, incrementar a versão do perfil em `practice.server.ts`. Conferir o SHA-256 em hexadecimal do UTF-8 de `JSON.stringify({ role, version, content: exercises[role] })`. O resumo detecta divergências entre código e registro. Não autentica o autor nem substitui revisão independente.
+4. Para retirar o caso, mudar apenas seu estado de `review` para `withdrawn`. A alteração vale no código atualizado, na próxima consulta. Não invalida cópias já abertas. Não existe publicação automática em ambiente institucional.
+5. Executar `bun test src/lib/central src/features/central`. Verificar retirada com conteúdo íntegro, adulteração de pista, troca de versão, isolamento por perfil e prioridade da aula.
+
+### Limites observados
+
+A aula válida continua prioritária. Na sessão sintética do colaborador com Q2 habilitado, a troca da versão do guia por uma incompatível simulou ausência da aula. Somente o caso local daquele perfil foi entregue. A simulação não autoriza substituir uma aula institucional. No teste exploratório de SST com apenas Q1 e sem revisão atribuída, a etapa ativa ficou ausente e o ensaio permaneceu oculto. Não atribuir uma tarefa apenas para apresentar material de estudo.
