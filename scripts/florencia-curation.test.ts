@@ -134,6 +134,7 @@ test("consulta editorial revalida cada leitura, sem gabarito ou reutilização a
     ).toBeNull();
     const result = retrieveForReview(query, synthetic, day);
     expect(result?.statement).toBe(r.claim.safe_claim);
+    if (r.claim.caveat) expect(result?.caveat).toContain(r.claim.caveat);
     expect(result?.source.id).toBe(r.studyId);
     expect(result?.fingerprint).toBe(row.fingerprint);
     expect(Object.keys(result!).sort()).toEqual([
@@ -170,4 +171,35 @@ test("consulta editorial revalida cada leitura, sem gabarito ou reutilização a
     synthetic.events.push({ ...synthetic.events[4], action: "revoke" });
     expect(retrieveForReview(query, synthetic, day)).toBeNull();
   }
+});
+
+import { center } from "./florencia-center";
+import { editorialCaveat } from "./florencia-library";
+
+test("centro local separa cobertura, vigência e gabaritos de revisão", async () => {
+  const { html, failed } = await center(day);
+  expect(failed).toBe(false);
+  expect(html).toContain("28 de 28 testes técnicos aprovados");
+  expect(html).toContain("Sem respostas avaliadas · 11");
+  expect(html.match(/em revisão local/g)).toHaveLength(5);
+  expect(html).toContain("Correspondência adequada (C2)");
+  expect(html).not.toContain("<script");
+  expect(editorialCaveat({ claim: { caveat: "A" }, caveat: "B" })).toBe("A B");
+  expect(editorialCaveat({ claim: { caveat: "A" }, caveat: "A" })).toBe("A");
+});
+test("centro prioriza fontes retiradas e mantém justificativas como texto", async () => {
+  const record = scenario();
+  record.events[0].reason = "<script>teste</script>";
+  const { html } = await center(day, {
+    ...record,
+    withdrawnStudies: [
+      { actor: "authority", date: day, study: covered[0].sources[0], reason: "retração sintética" },
+    ],
+  });
+  expect(html).toContain("Impedimentos · 2");
+  expect(html).toContain("retração sintética");
+  expect(html).toContain("&lt;script&gt;");
+  expect(html).not.toContain("<script>");
+  expect(html).toContain("0 de 15 competências com vigência");
+  await expect(center(day, { ...record, people: [] })).rejects.toThrow();
 });

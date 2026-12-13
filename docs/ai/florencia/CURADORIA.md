@@ -42,3 +42,20 @@ Para reavaliar conteúdo vencido publicado, suspender e reiniciar o fluxo. Para 
 Por resposta, exige sucesso de referência e preservação sem auxiliares. Exige bloqueio pelo motivo correto ao retirar a principal, esvaziar o catálogo, alterar privacidade, alterar rota ou remover alegações. Confere edição, classificação DEMO, referência à alegação, presença de limites e sinal de revisão humana. Falha técnica retorna código de saída diferente de zero. A edição editorial vigente não concede permissão no produto. Uma ficha sem resposta avaliada continua marcada como sem cobertura mesmo que passe por revisão documental.
 
 Esses casos verificam contratos determinísticos. Ainda faltam avaliação independente do texto, transferência de aprendizagem, identidade autenticada dos revisores e revogação distribuída. O relatório não substitui a autorização do servidor. Antes de qualquer recuperação de conteúdo, verificar vigência, escopo, acesso e retirada em uma fonte confiável. Não indexar este relatório, os gabaritos ou material pendente.
+
+## Centro de Curadoria local
+
+Na raiz do projeto, gerar uma fotografia interna da revisão. Usar o dia de corte desejado ou omitir a data para usar o dia UTC da máquina.
+
+```sh
+bun scripts/florencia-center.ts 2026-12-13 > /tmp/florencia-curadoria.html
+```
+
+Abrir o HTML localmente. O arquivo contém gabaritos e justificativas editoriais. Guardar em área interna restrita, fora de public, dos canais de clientes e de índices de recuperação. Recriar após cada mudança. Uma cópia antiga não acompanha retiradas.
+
+1. Conferir os impedimentos. A fila prioriza regressões, retirada de fontes, vencimento, suspensão, revogação e substituição. Uma fila vazia não significa que as fichas tenham aprovação.
+2. Nas respostas avaliadas, comparar a afirmação, as ressalvas e o estudo original. Cada teste apresenta o resultado esperado e o observado. O painel e a consulta editorial preservam as ressalvas da alegação e do mecanismo de confiança.
+3. Para fichas sem resposta avaliada, usar o cenário e o resultado esperado para preparar os próximos testes. Conferir a impressão atual antes de registrar qualquer evento conforme o fluxo acima.
+4. Revisar separadamente os cinco [ensaios locais por perfil](EVIDENCIAS_TRANSVERSAIS.md). A simulação usa um contexto sintético de espera para inspecionar o conteúdo. Ela não comprova que a sessão de uma empresa tenha tarefa ou etapa habilitada.
+
+O painel é uma visualização offline de leitura. Decisões continuam no arquivo validado. O histórico mostra os eventos registrados por impressão, sem identificar revisores. Não há autenticação própria, alteração de estado pelo navegador ou publicação na plataforma.

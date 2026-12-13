@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { review } from "./florencia-curation";
 import { laboratory } from "./florencia-lab";
-import { compileLibrary } from "./florencia-library";
+import { compileLibrary, editorialCaveat } from "./florencia-library";
 
 const scope = z
   .object({
@@ -40,7 +40,7 @@ export function retrieveForReview(query: unknown, ledger: unknown, day: string) 
         fingerprint: row.fingerprint,
         until: row.until,
         statement: r.claim.safe_claim,
-        caveat: r.caveat,
+        caveat: editorialCaveat(r),
         claim: r.requiredClaimId,
         source: {
           id: r.studyId,

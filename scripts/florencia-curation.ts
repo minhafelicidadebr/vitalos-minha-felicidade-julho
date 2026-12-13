@@ -41,7 +41,7 @@ const event = z
     until: date.optional(),
   })
   .strict();
-const schema = z
+export const schema = z
   .object({
     people: z.array(z.object({ id: z.string().regex(/^[a-z0-9_-]+$/), role: roles }).strict()),
     events: z.array(event),

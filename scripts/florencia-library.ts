@@ -184,3 +184,12 @@ export function compileLibrary(skills = registry.skills, ctas = actions.ctas) {
   return { version: "1.0.0", registryVersion: registry.version, review: "pending_IFT", cards };
 }
 if (import.meta.main) writeFileSync(output, JSON.stringify(compileLibrary(), null, 2) + "\n");
+
+// A ressalva da alegação também vale quando o mecanismo não exige texto adicional.
+export function editorialCaveat(response: {
+  claim: { caveat?: string | null };
+  caveat: string | null;
+}) {
+  const limits = new Set([response.claim.caveat?.trim(), response.caveat?.trim()].filter(Boolean));
+  return [...limits].join(" ") || null;
+}

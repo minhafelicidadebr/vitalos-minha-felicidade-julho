@@ -11,8 +11,7 @@ import { buildResponseTemplate } from "../src/engine/florencia/response-template
 export const digest = (data: unknown) =>
   createHash("sha256").update(JSON.stringify(data)).digest("hex");
 const cases = ["baseline", "principal", "empty", "privacy", "route", "claim", "auxiliary"] as const;
-export function laboratory() {
-  const library = compileLibrary();
+export function laboratory(library = compileLibrary()) {
   return library.cards.map((card) => {
     const results = card.responses.flatMap((r) => {
       const c = registry.ctas.find((x) => x.cta_id === r.action)!;
