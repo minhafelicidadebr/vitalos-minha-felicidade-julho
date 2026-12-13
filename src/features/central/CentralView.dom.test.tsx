@@ -249,3 +249,48 @@ test("sem etapa confirmada, a orientação não oferece ensaio", () => {
   render(<CentralView state={{ kind: "ready", data }} />);
   expect(screen.queryByText("Ensaiar uma situação")).toBeNull();
 });
+
+import { centralGuidance } from "@/lib/central/central-guidance";
+
+for (const [perspective, expected] of [
+  ["rh", "andamento coletivo autorizado"],
+  ["lideranca", "data para avaliar o efeito"],
+  ["sst", "confirmação do encaminhamento"],
+  ["colaborador", "disponível amanhã"],
+  ["direcao", "mudança de cobertura"],
+] as const) {
+  test(perspective + " · ensaio dá pistas por escolha e descarta tentativas ao sair", () => {
+    const activeStage = perspective === "sst" ? "Q1" : "Q2";
+    const data = ready({
+      activeStage,
+      availableLenses: [activeStage],
+      perspective,
+      operation: { signal: "idle", reason: "Sem tarefa", action: null },
+    });
+    const exercise = centralGuidance(perspective, "idle", false)!.exercise!.transfer;
+    render(<CentralView state={{ kind: "ready", data }} />);
+    const panel = within(screen.getByRole("region", { name: "FlorêncIA" }));
+    const click = (name: string) => fireEvent.click(panel.getByRole("button", { name }));
+    click("Ensaiar uma situação");
+    const status = () => panel.getByRole("status").textContent;
+    expect(status()).toBe("");
+    expect(exercise.choices[exercise.correct]).toContain(expected);
+    const wrong = exercise.choices.map((_, i) => i).filter((i) => i !== exercise.correct);
+    expect(new Set(wrong.map((i) => exercise.hints[i])).size).toBe(2);
+    for (const i of wrong) {
+      click(exercise.choices[i]);
+      expect(exercise.hints[i].length).toBeGreaterThan(10);
+      expect(status()).toContain(exercise.hints[i]);
+      expect(status()).not.toContain(exercise.why);
+    }
+    click(exercise.choices[exercise.correct]);
+    expect(status()).toContain("após revisar");
+    expect(status()).toContain(exercise.why);
+    click("Ensaiar uma situação");
+    click("Ensaiar uma situação");
+    expect(status()).toBe("");
+    click(exercise.choices[exercise.correct]);
+    expect(status()).toContain("primeira tentativa");
+    expect(panel.queryByRole("link")).toBeNull();
+  });
+}

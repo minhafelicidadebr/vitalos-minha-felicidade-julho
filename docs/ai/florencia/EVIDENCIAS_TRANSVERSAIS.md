@@ -36,3 +36,19 @@ Base `937b4a3`. O painel compartilhado explica a seleção editorial com o perfi
 4. Conferir a troca de perfil. RH pratica confidencialidade, SST verifica versão, liderança separa execução e efeito, colaboradores praticam escuta e direção avalia comparabilidade.
 
 Os testes de lógica e DOM cobrem seleção, troca de estado e presença de botões. Os exemplos são propostas editoriais para revisão do IFT. Antes de afirmar ganho pedagógico, apresentar um segundo caso inédito por perfil e verificar se a pessoa identifica a evidência disponível, o limite da conclusão e a ação permitida sem ajuda.
+
+## Aplicação em outro cenário por perfil
+
+Base `0303eeb`. Em **Ensaiar uma situação**, a pessoa pode ler o primeiro caso, consultar uma resposta possível e escolher entre três decisões em um segundo caso fictício. Cada alternativa inadequada oferece uma pista própria. A tela distingue a primeira escolha correta da solução após uma pista. Fechar o ensaio descarta as tentativas. O exercício não calcula nota, envia respostas ou certifica competências.
+
+| Perfil | Decisão trabalhada no segundo caso |
+|---|---|
+| RH | Atualizar a equipe sem reconstruir a participação por listas ou horários |
+| Liderança | Separar adesão às pausas da avaliação da fadiga |
+| SST | Confirmar a atribuição da versão alterada do anexo |
+| Colaborador | Respeitar a escolha de adiar uma conversa |
+| Direção | Reconhecer uma alteração na composição da população antes de comparar períodos |
+
+A aula projetada pelo servidor continua prioritária. Quando presente, usa os desafios próprios da edição Q1 ou Q2, com seus gabaritos e verificações de integridade originais. Os cinco casos acima são conteúdo editorial local separado, disponível apenas na espera elegível sem aula e com a edição habilitada. Não fazem parte do resumo criptográfico da aula. A curadoria do IFT e a validação com usuários permanecem pendentes.
+
+Na homologação, distinguir o acerto inicial na interface da aprendizagem demonstrada. A pessoa pode consultar a resposta do primeiro caso. Para avaliar transferência sem ajuda, apresentar posteriormente uma terceira situação inédita, pedir uma justificativa e verificar se ela identifica o limite da evidência e a decisão adequada.

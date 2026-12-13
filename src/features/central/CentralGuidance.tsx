@@ -1,3 +1,5 @@
+import { canPublish, publications } from "@/engine/florencia/publication";
+import { IndependentCase } from "./IndependentCase";
 import { GuidedLesson } from "./GuidedLesson";
 import { useId, useState } from "react";
 import { MessagesSquare } from "lucide-react";
@@ -40,7 +42,8 @@ export function CentralGuidance({
         ...guide,
         exercise:
           (activeStage === "Q1" || activeStage === "Q2") &&
-          data.context.availableLenses.includes(activeStage)
+          data.context.availableLenses.includes(activeStage) &&
+          canPublish(publications[`central-2.1.0-${activeStage}`])
             ? guide.exercise
             : null,
       }}
@@ -111,6 +114,10 @@ function Questions({
                   </summary>
                   <p>{guide.exercise.response}</p>
                 </details>
+                <IndependentCase
+                  exercise={guide.exercise.transfer}
+                  topic="Aplicação em outro cenário"
+                />
                 <p>Esta prática não registra uma tarefa nem altera o ciclo.</p>
               </>
             ),
