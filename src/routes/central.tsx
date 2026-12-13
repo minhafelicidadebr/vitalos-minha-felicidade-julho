@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { AppShell } from "@/app/shell/AppShell";
 import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
-import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
+import { resolveRoleContext } from "@/engine/rbac/rbac";
 import { currentIvoAccessToken } from "@/components/ivo/ivo-session";
 import { CentralScreen } from "@/features/central/CentralScreen";
 import { loadCentralFn } from "@/lib/api/central.functions";
@@ -20,8 +20,8 @@ export const Route = createFileRoute("/central")({
 });
 
 function CentralPage() {
-  const { org } = useRealOrgSession();
-  const role = useEffectiveRole();
+  const { org, status } = useRealOrgSession();
+  const role = resolveRoleContext(status, org?.role, "");
   const load = useCallback(
     async () => loadCentralFn({ data: { accessToken: await currentIvoAccessToken() } }),
     [],

@@ -1,3 +1,4 @@
+import { perspectiveForRole } from "@/domain/guide/guide-role";
 // Central de Implementação · estados da página a partir do papel da sessão e do servidor.
 // O papel só evita pedir dados sem sessão; quem autoriza e define a perspectiva é o SERVIDOR.
 // "Ver como…" só existe quando o servidor entregou as vozes de demonstração (perspectiva
@@ -64,20 +65,20 @@ export function CentralScreen({
   const [state, setState] = useState<CentralViewState>({ kind: "checking" });
   const [demoAs, setDemoAs] = useState<GuidePerspective | null>(null);
 
-  const request = useRef(0);
+  const request = useRef({ revision: 0 });
   const fetchCentral = useCallback(async () => {
-    const id = ++request.current;
+    const id = ++request.current.revision;
     setState({ kind: "loading" });
     try {
       const outcome = await load();
-      if (id === request.current)
+      if (id === request.current.revision)
         setState(
           outcome.ok
             ? { kind: "ready", data: outcome }
             : { kind: "denied", category: outcome.category, message: outcome.error },
         );
     } catch {
-      if (id === request.current) setState({ kind: "network_error" });
+      if (id === request.current.revision) setState({ kind: "network_error" });
     }
   }, [load]);
 
@@ -85,14 +86,36 @@ export function CentralScreen({
     setDemoAs(null);
     if (role.source === "pending") return setState({ kind: "checking" });
     if (role.source !== "session") return setState({ kind: "no_session" });
+    const pending = request.current;
     void fetchCentral();
     window.addEventListener("focus", fetchCentral);
     return () => {
-      request.current++;
+      pending.revision++;
       window.removeEventListener("focus", fetchCentral);
     };
   }, [role.source, role.roleId, fetchCentral]);
 
+  if (
+    state.kind === "ready" &&
+    (role.source !== "session" ||
+      !role.roleId ||
+      perspectiveForRole(role.roleId) !== state.data.context.perspective)
+  ) {
+    return (
+      <div role="alert" className="mx-auto max-w-xl space-y-3 p-5">
+        <p>A Central precisa confirmar o perfil da sessão antes de mostrar o ciclo.</p>
+        {role.source === "session" && (
+          <button
+            type="button"
+            className="min-h-11 underline focus-visible:ring-2"
+            onClick={() => void fetchCentral()}
+          >
+            Consultar novamente
+          </button>
+        )}
+      </div>
+    );
+  }
   const real = state.kind === "ready" ? state.data : null;
   const demo = real && demoAs ? buildDemoReady(real, demoAs) : null;
   const shown: CentralViewState = demo ? { kind: "ready", data: demo } : state;

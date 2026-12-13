@@ -68,3 +68,22 @@ Base `bb9806d`. Esta seção atualiza as condições de disponibilidade acima. O
 ### Limites observados
 
 A aula válida continua prioritária. Na sessão sintética do colaborador com Q2 habilitado, a troca da versão do guia por uma incompatível simulou ausência da aula. Somente o caso local daquele perfil foi entregue. A simulação não autoriza substituir uma aula institucional. No teste exploratório de SST com apenas Q1 e sem revisão atribuída, a etapa ativa ficou ausente e o ensaio permaneceu oculto. Não atribuir uma tarefa apenas para apresentar material de estudo.
+
+## Preparar uma conversa sobre a próxima decisão
+
+Base `f0e3ea6`. A rota da Central deriva a chave de organização e o papel de uma única observação da sessão. Se o perfil informado pelo servidor divergir da perspectiva esperada, a tela pede uma nova consulta e oculta o conteúdo. A mudança da chave desmonta a tela. Uma resposta atrasada de uma consulta anterior não deve restaurar a orientação.
+
+Na Central e no dashboard, **Como conversar sobre isso?** reúne o fundamento da orientação, uma pergunta e o limite do perfil. A pergunta é editorial e não contém nomes, números, identificadores ou texto da tarefa. Não envia mensagens, não grava decisões e não cria um novo destino. O servidor continua responsável por autorizar cada operação.
+
+| Perfil | Situações com pergunta quando a ação está confirmada |
+|---|---|
+| RH | Preparação Q1 sem campanha ou com Q2 desabilitado, leitura publicada, plano em elaboração, ativo ou interrompido |
+| SST | Revisão encaminhada da versão vigente |
+| Liderança | Medida atribuída ou interrompida |
+| Colaborador | Devolutiva coletiva disponível |
+
+A seleção exige etapa habilitada, ação presente e destino correspondente à regra compartilhada. O direcionamento para a direção executiva continua restrito à orientação anterior. Não há nova autorização de operação. Os modelos de conversa são propostas para revisão do IFT e não consomem as respostas experimentais da bancada de curadoria.
+
+### Verificação
+
+Executar `bun test src/lib/central src/features/central`. A jornada em memória compara as perguntas após a publicação sintética e volta ao estado protegido com a conversa aberta. O teste de perfil simula divergência, nova consulta e chegada tardia da resposta anterior. Ainda é preciso conferir troca de organização com o mesmo papel, perda da designação e publicação real no ambiente autorizado. O teste de sessão não comprova isolamento no banco.

@@ -1,3 +1,4 @@
+import { conversationPrompt } from "@/lib/central/conversation-prompt";
 import { practiceScope } from "@/lib/central/practice-scope";
 import { IndependentCase } from "./IndependentCase";
 import { GuidedLesson } from "./GuidedLesson";
@@ -18,6 +19,7 @@ export function CentralGuidance({
 }) {
   const { operation, perspective, activeStage, unavailable } = data.context;
   if (!operation || unavailable || data.context.environment === "demonstracao") return null;
+  const prompt = conversationPrompt(data.context);
   const guide = centralGuidance(perspective, operation.signal, !!operation.action);
   if (!guide) return null;
   const lesson =
@@ -39,11 +41,13 @@ export function CentralGuidance({
         activeStage,
         operation.signal,
         !!operation.action,
+        prompt,
         practice?.version,
         lesson?.version,
         lesson?.check.id,
         lesson?.exerciseVersion,
       ])}
+      prompt={prompt}
       guide={guide}
       practice={practice}
       lesson={lesson}
@@ -69,6 +73,7 @@ export function CentralGuidance({
   );
 }
 function Questions({
+  prompt,
   guide,
   practice,
   lesson,
@@ -76,6 +81,7 @@ function Questions({
   learner,
   caption,
 }: {
+  prompt: string | null;
   practice: CentralReady["practice"];
   guide: NonNullable<ReturnType<typeof centralGuidance>>;
   lesson: CentralReady["lesson"];
@@ -99,6 +105,26 @@ function Questions({
         </>
       ),
     },
+    ...(prompt
+      ? [
+          {
+            label: "Como conversar sobre isso?",
+            body: (
+              <div className="space-y-3">
+                <p className="font-medium">O que a Central confirmou</p>
+                <p>{guide.explanation}</p>
+                <blockquote className="border-l-2 border-primary pl-3 font-medium">
+                  “{prompt}”
+                </blockquote>
+                <p>{guide.limit}</p>
+                <p className="text-xs text-muted-foreground">
+                  Sugestão para a conversa. Nenhuma mensagem foi enviada.
+                </p>
+              </div>
+            ),
+          },
+        ]
+      : []),
     { label: "Quais são os limites do meu papel?", body: guide.limit },
     ...(study ? [{ label: "Onde posso estudar?", body: study }] : []),
     ...(!lesson && practice
