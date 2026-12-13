@@ -64,6 +64,10 @@ const steps: Partial<Record<GuidePerspective, Partial<Record<Signal, string>>>> 
     review:
       "Leia a memória encaminhada. Confira a cobertura dos controles e justifique sua devolução com base na versão recebida.",
   },
+  direcao: {
+    feedback:
+      "Confira os compromissos divulgados e peça ao RH que diferencie execução registrada de efeito avaliado.",
+  },
   colaborador: {
     feedback:
       "Veja o que a organização decidiu fazer e o que já está em andamento. Se algo não estiver claro, pergunte ao RH quando haverá nova atualização.",

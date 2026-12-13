@@ -1,3 +1,4 @@
+import { executiveDecision, type ExecutiveSummary } from "@/lib/guide/executive-summary";
 import { rhChecks, rhPriorities, type RhAttention } from "@/lib/guide/rh-attention";
 import type { NextOperation } from "@/lib/guide/next-operation";
 
@@ -17,6 +18,9 @@ export function OperationNotice({
       aria-live="polite"
     >
       <h2 className="text-sm font-semibold">Próximo passo</h2>
+      {action && signal === "feedback" && operation.executive && (
+        <ExecutiveReview summary={operation.executive} />
+      )}
       {action && operation.attention && (signal === "assigned" || signal === "interrupted") && (
         <Attention attention={operation.attention} />
       )}
@@ -101,6 +105,51 @@ function RhReview({ summary }: { summary: RhAttention }) {
       {summary.done > 0 && (
         <p>Medidas concluídas · {summary.done}. A conclusão não comprova eficácia.</p>
       )}
+    </div>
+  );
+}
+
+function ExecutiveReview({ summary }: { summary: ExecutiveSummary }) {
+  const { cycles, total, counts, recorded } = summary;
+  return (
+    <div className="space-y-4 rounded-xl border bg-background p-4 text-sm">
+      <h3 className="font-semibold text-primary">Q2 · Devolutiva coletiva</h3>
+      {total > 0 && (
+        <>
+          <p>
+            Planos ativos · {cycles} {cycles === 1 ? "ciclo" : "ciclos"} · {total}{" "}
+            {total === 1 ? "medida" : "medidas"}
+          </p>
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {(
+              [
+                ["Planejadas", counts.planejada],
+                ["Em execução", counts.em_execucao],
+                ["Interrompidas", counts.interrompida],
+                ["Em vigilância", counts.em_vigilancia],
+                ["Concluídas", counts.concluida],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label} className="min-w-0 rounded-lg bg-muted/60 p-3">
+                <dt className="break-words text-xs">{label}</dt>
+                <dd className="font-serif text-2xl tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>
+            Com registro de execução · {recorded} de {total}. Esta contagem pode incluir medidas em
+            diferentes etapas.
+          </p>
+        </>
+      )}
+      <div className="border-l-2 border-primary pl-3">
+        <p className="font-semibold">Pauta sugerida para a direção</p>
+        <p>{executiveDecision(summary)}</p>
+      </div>
+      <p className="text-muted-foreground">
+        Esta síntese não comprova eficácia. Para avaliar mudanças, confira o indicador, a cobertura
+        e os períodos comparados.
+      </p>
     </div>
   );
 }

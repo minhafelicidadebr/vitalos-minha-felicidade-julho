@@ -126,3 +126,13 @@ Em elaboração, conferir responsável, prazo válido e indicador de execução.
 A ordem editorial proposta para a pergunta inicial da FlorêncIA prioriza interrupção, vencimento, revisão hoje, responsável, prazo, indicador, revisão nos próximos três dias e registro. Essa ordem orienta uma conversa e não altera o botão, o plano ou a permissão de acesso. Uma lista de execução vazia indica falta de registro. Um campo não fornecido não autoriza essa conclusão. O mesmo cuidado vale para indicador desconhecido.
 
 A projeção adicional contém somente contagens, estado do plano e data da consulta em São Paulo. Não avalia a qualidade dos registros ou a eficácia das medidas. O cenário sintético em `src/lib/central/rh-attention.dom.test.tsx` compara as duas telas e verifica a retirada do resumo diante de proteção, falha, módulo indisponível ou escopo incompatível. Na homologação, conferir essas transições com duas campanhas no ambiente autorizado e validar a prioridade com o RH do IFT.
+
+## Direção e devolutiva coletiva do Q2
+
+Base `c0f7900`. A sessão `C_LEVEL` usa a perspectiva de direção. Na rota `/clevel`, a simulação fica reservada ao estado anônimo. Na sessão institucional, a Central e o painel usam a mesma operação de leitura e o mesmo destino `/ivo-integral/q2`. A autorização é reavaliada no destino. Nenhuma permissão de gestão foi acrescentada.
+
+O servidor agrega medidas dos planos ativos de todos os ciclos presentes na devolutiva de membros. A unidade é a medida no plano. A contagem de registros atravessa as etapas e não deve ser somada a elas. O histórico encerrado isolado produz orientação de consulta sem painel de zeros. Dados incompletos suspendem a síntese. A projeção executiva omite identificadores de ciclo, títulos, setores e pessoas.
+
+A pauta proposta para a FlorêncIA prioriza impedimentos, depois recursos para iniciar medidas e por fim revisão dos indicadores. A regra é determinística. Registro e conclusão não permitem inferir impacto, IVO ou retorno financeiro.
+
+O teste sintético em `src/lib/central/executive-summary.dom.test.tsx` compara os componentes e o destino do botão. Na homologação, abrir as duas rotas com a mesma sessão, conferir os totais contra planos ativos e encerrados, seguir o botão e revogar o acesso. Conferir a recusa no destino e atualizar ambas as telas. Confirmar com o IFT se a pauta deve abranger todos os ciclos ativos.

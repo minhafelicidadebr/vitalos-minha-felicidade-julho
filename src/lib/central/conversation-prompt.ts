@@ -25,6 +25,9 @@ const questions: Partial<Record<GuidePerspective, Partial<Record<Signal, string>
     interrupted:
       "Que impedimento precisamos levar ao RH e quem vai revisar o prazo antes de decidirmos sobre a retomada?",
   },
+  direcao: {
+    feedback: "Que decisão precisa do nosso apoio e qual evidência permitirá rever essa decisão?",
+  },
   colaborador: {
     feedback:
       "Qual iniciativa coletiva já começou e quando a equipe receberá a próxima atualização?",

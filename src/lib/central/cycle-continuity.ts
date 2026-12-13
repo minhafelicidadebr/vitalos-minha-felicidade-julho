@@ -1,3 +1,4 @@
+import { executiveDecision } from "../guide/executive-summary";
 import { rhChecks, rhPriorities } from "../guide/rh-attention";
 import type { GuideServerContext } from "@/lib/guide/guide-entry";
 import { operationalCta } from "@/lib/guide/guide-entry";
@@ -77,6 +78,14 @@ export function cycleContinuity(ctx: GuideServerContext) {
       };
     }
   }
+  if (signal === "feedback" && perspective === "direcao" && operation.executive)
+    return {
+      progress: "A devolutiva coletiva do Q2 está disponível para consulta.",
+      decision: executiveDecision(operation.executive),
+      evidence:
+        "Para avaliar o efeito, peça a fonte, o período, a cobertura e o indicador acordado.",
+      revisit: "Antes de comparar períodos, confirme se a população e o método são comparáveis.",
+    };
   const point = signal && checkpoints[signal];
   if (point && perspective === "rh" && operation.rhAttention) {
     const priority = rhPriorities(operation.rhAttention)[0];

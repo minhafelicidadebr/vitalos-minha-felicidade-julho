@@ -1,3 +1,4 @@
+import { executiveSummary } from "./executive-summary";
 import { summarizeAttention, type AttentionInput } from "../ivo/leader-work";
 import { todayInSaoPaulo } from "../ivo/local-date";
 // Guia da Jornada · contexto de "Meu percurso" montado NO SERVIDOR.
@@ -103,6 +104,7 @@ export async function loadGuideJourney(
   const ownActions: AttentionInput[] = [];
   let plans: Plan[] = [];
   let hasFeedback = false;
+  let executive: ReturnType<typeof executiveSummary> = null;
   let q2ActivePlan = false;
   let q2ReadFailed = false;
 
@@ -147,6 +149,14 @@ export async function loadGuideJourney(
     )(token).catch(() => ({ ok: false, category: "backend" }));
     if (feedback.ok) {
       hasFeedback = "plans" in feedback && Boolean(feedback.plans?.length);
+      if (auth.role === "C_LEVEL") {
+        const plans = "plans" in feedback ? feedback.plans : undefined;
+        if (!Array.isArray(plans)) q2ReadFailed = true;
+        else if (plans.length) {
+          executive = executiveSummary(plans);
+          if (!executive) q2ReadFailed = true;
+        }
+      }
       granted.push("q2.devolutiva_coletiva");
     }
     if (!feedback.ok && feedback.category === "backend") q2ReadFailed = true;
@@ -205,6 +215,14 @@ export async function loadGuideJourney(
   }
   if (signal === "available") granted.push("q2.leitura");
   context.operation = nextOperation(context, signal);
+  if (
+    executive &&
+    signal === "feedback" &&
+    context.operation.action &&
+    context.activeStage === "Q2" &&
+    !context.unavailable
+  )
+    context.operation.executive = executive;
   if (
     typeof decision !== "string" &&
     decision.summary &&

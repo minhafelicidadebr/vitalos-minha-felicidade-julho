@@ -1,3 +1,4 @@
+import type { ExecutiveSummary } from "./executive-summary";
 import type { RhAttention } from "./rh-attention";
 import type { LeaderAttention } from "../ivo/leader-work";
 import { leaderProgress } from "./leader-progress";
@@ -87,6 +88,9 @@ export function nextOperation(ctx: GuideServerContext | null, signal: Signal) {
         (open === 1 ? "Você tem uma medida em aberto." : `Você tem ${open} medidas em aberto.`) +
         ` ${review} Registre o que foi feito para orientar a revisão.`;
   }
+  if (signal === "idle" && ctx?.perspective === "direcao")
+    reason =
+      "Ainda não há devolutiva coletiva disponível para esta sessão. Confirme com o RH a próxima atualização.";
   if (signal === "idle" && ctx?.perspective === "colaborador")
     reason =
       "Ainda não há devolutiva coletiva disponível para você. Você pode estudar na Academia enquanto aguarda.";
@@ -101,6 +105,7 @@ export function nextOperation(ctx: GuideServerContext | null, signal: Signal) {
   return { signal, reason, action: link && label ? { href: link.href, label } : null };
 }
 export type NextOperation = ReturnType<typeof nextOperation> & {
+  executive?: ExecutiveSummary;
   rhAttention?: RhAttention;
   attention?: LeaderAttention;
 };
