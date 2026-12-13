@@ -1,3 +1,4 @@
+import { validDay } from "./local-date";
 // Visão de trabalho da liderança, calculada só do que o servidor já autorizou (ações atribuídas ao próprio
 // usuário). Pura. Não mede desempenho de pessoas: fala de ações, prazos e registros, nunca de ranking.
 import type { FibtActionPlanView, FibtActionView } from "./ivo-views";
@@ -33,15 +34,29 @@ const STEP: Record<AttentionReason, string> = {
   sem_prazo: "Ainda sem prazo de revisão: combine a data com o RH.",
 };
 
-function reasonFor(a: FibtActionView, today: string): AttentionReason | null {
-  if (a.status === "concluida") return null;
+export interface AttentionInput {
+  status: string;
+  dueOn: string | null;
+  // Ausência de informação não comprova ausência de registro.
+  evidence?: { execution: readonly unknown[] };
+}
+
+export function reasonFor(a: AttentionInput, today: string): AttentionReason | null {
   if (a.status === "interrompida") return "interrompida";
-  if (a.dueOn && a.dueOn.slice(0, 10) < today) return "prazo_vencido";
-  const due = a.dueOn?.slice(0, 10);
-  if (due === today) return "hoje";
-  if (due && Date.parse(due) - Date.parse(today) <= 3 * 86400000) return "proxima";
-  if (a.status === "em_execucao" && a.evidence.execution.length === 0) return "sem_evidencia";
-  if (a.status === "planejada" && !a.dueOn) return "sem_prazo";
+  if (a.status !== "planejada" && a.status !== "em_execucao") return null;
+  const due = validDay(a.dueOn) ? a.dueOn : null;
+  if (due && validDay(today)) {
+    if (due < today) return "prazo_vencido";
+    if (due === today) return "hoje";
+    if (Date.parse(due) - Date.parse(today) <= 3 * 86400000) return "proxima";
+  }
+  if (
+    a.status === "em_execucao" &&
+    Array.isArray(a.evidence?.execution) &&
+    a.evidence.execution.length === 0
+  )
+    return "sem_evidencia";
+  if (!due) return "sem_prazo";
   return null;
 }
 
@@ -53,6 +68,32 @@ const PRIORITY: AttentionReason[] = [
   "sem_evidencia",
   "sem_prazo",
 ];
+
+export interface LeaderAttention {
+  priority: AttentionReason;
+  count: number;
+  total: number;
+  asOf: string;
+}
+
+export function summarizeAttention(
+  items: readonly AttentionInput[],
+  today: string,
+): LeaderAttention | null {
+  if (!validDay(today)) return null;
+  const reasons = items
+    .map((a) => reasonFor(a, today))
+    .filter((r): r is AttentionReason => r !== null);
+  const priority = PRIORITY.find((r) => reasons.includes(r));
+  return priority
+    ? {
+        priority,
+        count: reasons.filter((r) => r === priority).length,
+        total: reasons.length,
+        asOf: today,
+      }
+    : null;
+}
 
 export function buildLeaderWork(plans: readonly FibtActionPlanView[], today: string): LeaderWork {
   const active = plans.filter((p) => p.status === "active");

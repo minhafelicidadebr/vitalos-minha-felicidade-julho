@@ -99,3 +99,20 @@ Base `5f90c41`. A pergunta inicial da FlorêncIA na Central e no dashboard organ
 - Sem autorização, com falha de consulta ou proteção, não se apresenta o resumo das medidas. A mensagem do estado continua disponível.
 
 Reproduzir com `bun test src/lib/central src/features/central src/lib/guide`. O cenário sintético combina ações de donos diferentes, prazo inválido, conclusão, interrupção e remoção da capacidade. Na homologação, conferir a atribuição no banco e a atualização das duas telas depois de mudar o responsável.
+
+## Acompanhamento preventivo da liderança no Q2
+
+Base `856f1bb`. O servidor usa as medidas próprias dos planos ativos que já recebeu na consulta autorizada. A Central e o mapa METE exibem o mesmo resumo no cartão de próximo passo. O resumo acrescenta apenas a prioridade, a quantidade correspondente, o total de medidas que pedem atenção e a data civil da consulta em São Paulo. O botão e seu destino continuam sob a regra de operação.
+
+Cada medida entra uma vez, pelo primeiro critério aplicável. A mesma regra ordena a fila da liderança.
+
+1. Medida interrompida, para revisão com o RH.
+2. Prazo de revisão vencido.
+3. Revisão no dia da consulta.
+4. Revisão nos três dias corridos seguintes.
+5. Medida em execução com lista de registros de execução confirmada como vazia.
+6. Medida aberta sem prazo válido.
+
+A existência de um registro não garante qualidade da evidência ou eficácia. Se o campo de evidência não veio, a regra não deduz ausência de registro. As quantidades se referem a medidas, sem classificar pessoas. Um prazo inválido fica pendente de confirmação. A prioridade reflete a última consulta e pode mudar ao recuperar o foco ou reabrir a página. Não há notificações externas nem previsão estatística.
+
+Para reproduzir, executar `bun test src/lib/central/attention.dom.test.tsx src/lib/ivo/leader-work.test.ts src/lib/ivo/local-date.test.ts`. Antes do piloto, validar com duas contas de liderança na mesma organização, mudança de responsável, interrupção e inclusão de registro no banco autorizado. Conferir também a legibilidade em tela estreita.

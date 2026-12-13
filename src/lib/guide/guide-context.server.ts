@@ -1,3 +1,5 @@
+import { summarizeAttention, type AttentionInput } from "../ivo/leader-work";
+import { todayInSaoPaulo } from "../ivo/local-date";
 // Guia da Jornada · contexto de "Meu percurso" montado NO SERVIDOR.
 //
 // Reutiliza os contratos existentes: sessão e papel (authorizeIvoSession), módulos da
@@ -27,9 +29,8 @@ export interface GuideContextDeps {
     | { ok: false; category: string; error: string }
   >;
   readModules?: (orgId: string) => Promise<{ module: string; enabled: boolean }[] | null>;
-  loadLoop?: (
-    token: string,
-  ) => Promise<
+  now?: () => Date;
+  loadLoop?: (token: string) => Promise<
     | {
         ok: true;
         plans: {
@@ -40,6 +41,7 @@ export interface GuideContextDeps {
             title: string;
             status: string;
             dueOn: string | null;
+            evidence?: AttentionInput["evidence"];
             owner: { isCurrentUser: boolean } | null;
           }[];
         }[];
@@ -96,6 +98,7 @@ export async function loadGuideJourney(
   ];
   const granted: string[] = [];
   const tasks: GuideTask[] = [];
+  const ownActions: AttentionInput[] = [];
   let plans: Plan[] = [];
   let hasFeedback = false;
   let q2ActivePlan = false;
@@ -115,7 +118,8 @@ export async function loadGuideJourney(
         granted.push("q2.execucao_lideranca");
         for (const plan of loop.plans.filter((p) => p.status === "active"))
           for (const a of plan.actions)
-            if (a.owner?.isCurrentUser)
+            if (a.owner?.isCurrentUser) {
+              ownActions.push(a);
               tasks.push({
                 lens: "Q2",
                 id: a.id,
@@ -125,6 +129,7 @@ export async function loadGuideJourney(
                 capability: "q2.execucao_lideranca",
                 recipient: "RH",
               });
+            }
       }
       if (perspective === "rh" && loop.viewerScope !== "own_actions")
         granted.push("q2.leitura_plano");
@@ -171,20 +176,42 @@ export async function loadGuideJourney(
     const scope = await (deps.preparationScope ?? preparationScope)(token).catch(() => null);
     if (scope === auth.orgId) {
       granted.push("q1.preparacao");
-      context.activeStage="Q1";
+      context.activeStage = "Q1";
     }
   }
   if (signal === "review") {
     granted.push("q1.revisao");
-    context.activeStage="Q1";
+    context.activeStage = "Q1";
   }
   // Uma campanha confirmada orienta o estudo do Q2 mesmo sem devolutiva de membro.
-  if (q2 && perspective === "rh" &&
-      ["collecting", "no_data", "protected", "available", "draft", "active", "interrupted", "closed"].includes(signal)) {
+  if (
+    q2 &&
+    perspective === "rh" &&
+    [
+      "collecting",
+      "no_data",
+      "protected",
+      "available",
+      "draft",
+      "active",
+      "interrupted",
+      "closed",
+    ].includes(signal)
+  ) {
     context.activeStage = "Q2";
   }
   if (signal === "available") granted.push("q2.leitura");
   context.operation = nextOperation(context, signal);
+  if (
+    perspective === "lideranca" &&
+    context.operation.action &&
+    !context.unavailable &&
+    context.activeStage === "Q2" &&
+    (signal === "assigned" || signal === "interrupted")
+  ) {
+    const attention = summarizeAttention(ownActions, todayInSaoPaulo(deps.now?.()));
+    if (attention) context.operation.attention = attention;
+  }
   const content = await (
     deps.content ?? (async () => (await import("@/domain/guide/enterprise-guide")).ENTERPRISE_GUIDE)
   )();
