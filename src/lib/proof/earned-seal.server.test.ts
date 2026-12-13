@@ -24,12 +24,9 @@ describe("buildEarnedSeal — Domínio B ganho da Prova de Ciclo", () => {
   test("o selo é computado (tier definido) e traz critérios", () => {
     const earned = buildEarnedSeal("enterprise");
     expect(earned.seal.criteria.length).toBeGreaterThan(0);
-    expect([
-      "nao_elegivel",
-      "em_jornada",
-      "empresa_viva",
-      "referencia",
-    ]).toContain(earned.seal.tier);
+    expect(["nao_elegivel", "em_jornada", "empresa_viva", "referencia"]).toContain(
+      earned.seal.tier,
+    );
   });
 
   test("a proveniência é auditável e cita a evidência (não declaração)", () => {
@@ -90,8 +87,12 @@ describe("buildEarnedSealFromHistory — Selo real, honesto sobre Domínio A", (
     expect(earned.provenanceNote).toContain("nunca finge");
   });
 
-  test("sem IVO real (ivoScore=0), C1 nunca cumprido → selo nunca 'concedido' no real", () => {
+  test("sem IVO real, C1 nunca cumprido → selo nunca 'concedido' no real", () => {
     const earned = buildEarnedSealFromHistory("enterprise", history);
+    const value = (id: string) => earned.seal.criteria.find((c) => c.id === id)?.value;
+    expect(value("medicao_viva")).toContain("participação não aferida");
+    expect(value("maturidade")).toBe("IVO indisponível");
+    expect(value("confianca")).toContain("consentimento não aferido");
     // O Selo pleno exige Domínio A; sem ele, granted é sempre false — honesto.
     expect(earned.seal.granted).toBe(false);
   });

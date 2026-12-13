@@ -23,7 +23,9 @@ import { isCapabilityEnabled } from "@/lib/capabilities/registry";
 import { loadCycleHistory, type LoadCycleHistoryResult } from "@/lib/api/cycle-history.functions";
 import { projectForecast } from "@/engine/forecast/forecast-engine";
 import { calculatePnL, DEFAULT_INPUTS } from "@/engine/pnl/pnl-engine";
-import { deriveEsgReadiness, type PillarScore } from "@/engine/esg/esg-engine";
+import { assessEsg } from "@/engine/esg/evidence-coverage";
+import { comparableSimulations } from "@/engine/index/index-coverage";
+import { SimulationLimit } from "@/components/ivo/SimulationLimit";
 import { rankPriorities } from "@/engine/priority/priority-engine";
 import { evaluateEvidence } from "@/engine/lab/evidence-engine";
 import { computeSeasonOverview } from "@/engine/season/season-engine";
@@ -129,7 +131,7 @@ function PanoramaPage() {
   }, [fetchRealCycleProof]);
 
   const panorama = useMemo(() => {
-    if (!current) return null;
+    if (!current || !previous || !comparableSimulations([current, previous])) return null;
 
     const pillars = pillarsFromIvo(current);
 
@@ -149,17 +151,9 @@ function PanoramaPage() {
     ).avoidedCost;
 
     // ESG agora × projetado
-    const toScore = (p: (typeof pillars)[number]): PillarScore => ({
-      pillarId: p.pillarId,
-      name: p.name,
-      score: p.score,
-      visible: p.visible,
-    });
-    const esgNow = deriveEsgReadiness(pillars.map(toScore), ESG_MAPPING).overallScore;
-    const esgNext = deriveEsgReadiness(
-      forecast.projectedPillars.map(toScore),
-      ESG_MAPPING,
-    ).overallScore;
+    const esgNow = assessEsg(pillars, ESG_MAPPING).readiness?.overallScore ?? null;
+    const esgNext =
+      assessEsg(forecast.projectedPillars, ESG_MAPPING).readiness?.overallScore ?? null;
 
     // Agir (prioridade #1)
     const priorities = rankPriorities(pillars, FORECAST_LEVERS, { scenario: "medio" });
@@ -197,6 +191,28 @@ function PanoramaPage() {
       phaseLabel: season.currentPhase.label,
     });
   }, [current, previous, delta, org.participationPct]);
+
+  const institutional = isRealMode && (
+    <>
+      <RealCycleProofCard result={realCycleResult} loading={realCycleLoading} />
+      {realBrief && <RealBoardBriefCard brief={realBrief} />}
+    </>
+  );
+
+  if (current && !panorama) {
+    return (
+      <AppShell>
+        <div className="mx-auto max-w-4xl space-y-6 p-4">
+          <h1 className="font-serif text-2xl">Panorama · cobertura do exemplo</h1>
+          <SimulationLimit cycles={previous ? [current, previous] : [current]} />
+          <a href="/esg" className="inline-flex min-h-11 items-center underline">
+            Conferir evidências por referencial ESG
+          </a>
+          {institutional}
+        </div>
+      </AppShell>
+    );
+  }
 
   if (!panorama) {
     return (
@@ -314,13 +330,7 @@ function PanoramaPage() {
           <p className="text-base leading-relaxed text-muted-foreground">{panorama.narrative}</p>
         </section>
 
-        {/* Prova de Ciclo REAL desta organização (Cofre de Ciclos, S6.75) */}
-        {isRealMode && (
-          <RealCycleProofCard result={realCycleResult} loading={realCycleLoading} />
-        )}
-
-        {/* Board Brief REAL (E4, S8): os 5 céticos sobre os ciclos DESTA org */}
-        {isRealMode && realBrief && <RealBoardBriefCard brief={realBrief} />}
+        {institutional}
 
         {/* Prova de Ciclo — o arco lido pelos cinco céticos (medir→provar→custo→selo) */}
         {brief && <BoardBriefCard brief={brief} isRealMode={isRealMode} />}
@@ -511,8 +521,8 @@ function RealCycleProofCard({
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-muted-foreground">Investidor · Selo</p>
                 <p className="text-xs text-muted-foreground">
-                  Pendente — exige IVO, participação e consentimento reais desta organização,
-                  ainda não computados. Não afirmado até existir.
+                  Pendente — exige IVO, participação e consentimento reais desta organização, ainda
+                  não computados. Não afirmado até existir.
                 </p>
               </div>
             </li>
@@ -583,22 +593,25 @@ function BoardBriefCard({
           return (
             <li
               key={s.id}
-              className={`relative flex items-start gap-3.5 overflow-hidden rounded-xl border px-4 py-3.5 transition-colors ${s.satisfied
-                ? "border-emerald-300/50 bg-emerald-50/40 dark:border-emerald-800/40 dark:bg-emerald-950/20"
-                : "border-border/50 bg-muted/20"
-                }`}
+              className={`relative flex items-start gap-3.5 overflow-hidden rounded-xl border px-4 py-3.5 transition-colors ${
+                s.satisfied
+                  ? "border-emerald-300/50 bg-emerald-50/40 dark:border-emerald-800/40 dark:bg-emerald-950/20"
+                  : "border-border/50 bg-muted/20"
+              }`}
             >
               <span
                 aria-hidden
-                className={`absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full ${s.satisfied ? "bg-emerald-500/70" : "bg-border"
-                  }`}
+                className={`absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full ${
+                  s.satisfied ? "bg-emerald-500/70" : "bg-border"
+                }`}
               />
               <span
                 aria-hidden
-                className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full ring-1 ${s.satisfied
-                  ? "bg-emerald-100 text-emerald-700 ring-emerald-300/60 dark:bg-emerald-900/40 dark:text-emerald-200 dark:ring-emerald-700/50"
-                  : "bg-card text-muted-foreground ring-border/60"
-                  }`}
+                className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full ring-1 ${
+                  s.satisfied
+                    ? "bg-emerald-100 text-emerald-700 ring-emerald-300/60 dark:bg-emerald-900/40 dark:text-emerald-200 dark:ring-emerald-700/50"
+                    : "bg-card text-muted-foreground ring-border/60"
+                }`}
               >
                 <Icon className="h-[18px] w-[18px]" />
               </span>

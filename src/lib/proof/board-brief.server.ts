@@ -56,7 +56,7 @@ export function buildBoardBrief(packId: string): BoardBrief {
 
   const measured = proof.cycleCount >= 2;
   const hasRoi = (proof.preventionRoi?.avoidedCostYear ?? 0) > 0;
-  const sealEarned = earned.seal.tier !== "nao_elegivel";
+  const sealEarned = earned.seal.granted;
 
   const skeptics: SkepticVerdict[] = [
     {

@@ -1,4 +1,4 @@
-import { evidenceCoverage } from "@/engine/esg/evidence-coverage";
+import { assessEsg } from "@/engine/esg/evidence-coverage";
 import { DemonstrationContext } from "@/components/DemonstrationContext";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
@@ -7,7 +7,6 @@ import { AppShell } from "@/app/shell/AppShell";
 import { usePack } from "@/engine/pack";
 import { calculateIVO } from "@/engine/index/ivo-engine";
 import {
-  deriveEsgReadiness,
   type EsgBand,
   type EsgReadiness,
   type FrameworkCoverage,
@@ -42,10 +41,7 @@ function EsgPage() {
         visible: p.visible,
       })),
     );
-    const coverage = evidenceCoverage(ESG_MAPPING, pillars);
-    const ready =
-      coverage.length > 0 && coverage.every((f) => f.total > 0 && f.complete === f.total);
-    return { coverage, readiness: ready ? deriveEsgReadiness(pillars, ESG_MAPPING) : null };
+    return assessEsg(pillars, ESG_MAPPING);
   }, [index]);
 
   if (!model) {

@@ -9,12 +9,12 @@ export type CriterionStatus = "cumprido" | "parcial" | "nao_cumprido";
 export type SealTier = "nao_elegivel" | "em_jornada" | "empresa_viva" | "referencia";
 
 export interface CertificationInput {
-  ivoScore: number;
-  previousIvoScore: number; // ciclo anterior (para "sustentado em 2 temporadas")
-  participationPct: number;
+  ivoScore: number | null;
+  previousIvoScore: number | null; // ciclo anterior (para "sustentado em 2 temporadas")
+  participationPct: number | null;
   experimentsConfirmed: number; // do evidence-engine (confirmado/superou)
   domainBReady: boolean; // trilha GRO/NR-1 com evidências
-  consentCoveragePct: number; // adesão do Trust Ledger
+  consentCoveragePct: number | null; // adesão do Trust Ledger
   kAnonRespected: boolean;
 }
 
@@ -65,19 +65,27 @@ export function certify(
 ): CertificationResult {
   const criteria: CriterionResult[] = [];
 
+  const valid = (n: number | null, max: number) =>
+    n !== null && Number.isFinite(n) && n >= 0 && n <= max ? n : null;
+  const ivoScore = valid(input.ivoScore, 1000);
+  const previousIvoScore = valid(input.previousIvoScore, 1000);
+  const participationPct = valid(input.participationPct, 100);
+  const consentCoveragePct = valid(input.consentCoveragePct, 100);
+  const comparable = ivoScore !== null && previousIvoScore !== null;
   // C1 — Medição viva (essencial): mede em ≥2 ciclos + participação.
-  const measured = input.ivoScore > 0 && input.previousIvoScore > 0;
-  const c1: CriterionStatus = !measured
-    ? "nao_cumprido"
-    : input.participationPct >= config.minParticipation
-      ? "cumprido"
-      : "parcial";
+  const measured = comparable && ivoScore > 0 && previousIvoScore > 0;
+  const c1: CriterionStatus =
+    !measured || participationPct === null
+      ? "nao_cumprido"
+      : participationPct >= config.minParticipation
+        ? "cumprido"
+        : "parcial";
   criteria.push({
     id: "medicao_viva",
     label: "Medição viva em 2 ciclos",
     essential: true,
     status: c1,
-    value: `${measured ? "2 ciclos" : "1 ciclo"} · participação ${input.participationPct}%`,
+    value: `${measured ? "2 ciclos" : "2 ciclos não confirmados"} · participação ${participationPct === null ? "não aferida" : participationPct + "%"}`,
     target: `≥ 2 ciclos · participação ≥ ${config.minParticipation}%`,
     note:
       c1 === "cumprido"
@@ -87,10 +95,10 @@ export function certify(
 
   // C2 — Maturidade sustentada (essencial): IVO na faixa em 2 temporadas.
   const bothInRange =
-    input.ivoScore >= config.maturityMin && input.previousIvoScore >= config.maturityMin;
+    comparable && ivoScore >= config.maturityMin && previousIvoScore >= config.maturityMin;
   const c2: CriterionStatus = bothInRange
     ? "cumprido"
-    : input.ivoScore >= config.maturityMin || input.ivoScore >= config.maturityMin - 50
+    : comparable && ivoScore >= config.maturityMin - 50
       ? "parcial"
       : "nao_cumprido";
   criteria.push({
@@ -98,13 +106,15 @@ export function certify(
     label: `IVO ≥ ${config.maturityMin} sustentado`,
     essential: true,
     status: c2,
-    value: `IVO ${input.ivoScore} (anterior ${input.previousIvoScore})`,
+    value: !comparable ? "IVO indisponível" : `IVO ${ivoScore} (anterior ${previousIvoScore})`,
     target: `≥ ${config.maturityMin} por 2 temporadas`,
-    note: bothInRange
-      ? "Maturidade na faixa, sustentada entre temporadas."
-      : input.ivoScore >= config.maturityMin
-        ? "1ª temporada na faixa — falta sustentar no próximo ciclo."
-        : `Faltam ${Math.max(0, config.maturityMin - input.ivoScore)} pts para entrar na faixa.`,
+    note: !comparable
+      ? "São necessárias duas leituras comparáveis do IVO."
+      : bothInRange
+        ? "Maturidade na faixa, sustentada entre temporadas."
+        : ivoScore >= config.maturityMin
+          ? "1ª temporada na faixa — falta sustentar no próximo ciclo."
+          : `Faltam ${Math.max(0, config.maturityMin - ivoScore)} pts para entrar na faixa.`,
   });
 
   // C3 — Transformação comprovada (essencial, âncora): experimento com efeito.
@@ -138,22 +148,25 @@ export function certify(
   });
 
   // C5 — Confiança e consentimento — eleva ao tier Referência.
-  const c5: CriterionStatus = !input.kAnonRespected
-    ? "nao_cumprido"
-    : input.consentCoveragePct >= config.minConsentCoverage
-      ? "cumprido"
-      : "parcial";
+  const c5: CriterionStatus =
+    consentCoveragePct === null || !input.kAnonRespected
+      ? "nao_cumprido"
+      : consentCoveragePct >= config.minConsentCoverage
+        ? "cumprido"
+        : "parcial";
   criteria.push({
     id: "confianca",
     label: "Confiança e consentimento ativos",
     essential: false,
     status: c5,
-    value: `consentimento ${input.consentCoveragePct}% · k-anonimato ${input.kAnonRespected ? "ok" : "violado"}`,
+    value: `consentimento ${consentCoveragePct === null ? "não aferido" : consentCoveragePct + "%"} · k-anonimato ${input.kAnonRespected ? "ok" : "violado"}`,
     target: `consentimento ≥ ${config.minConsentCoverage}% · k-anon sempre`,
     note:
-      c5 === "cumprido"
-        ? "Trust Ledger ativo e privacidade preservada por arquitetura."
-        : "Ampliar a adesão ao consentimento fortalece a confiança e o selo.",
+      consentCoveragePct === null
+        ? "Cobertura de consentimento indisponível."
+        : c5 === "cumprido"
+          ? "Trust Ledger ativo e privacidade preservada por arquitetura."
+          : "Ampliar a adesão ao consentimento fortalece a confiança e o selo.",
   });
 
   const essentials = criteria.filter((c) => c.essential);

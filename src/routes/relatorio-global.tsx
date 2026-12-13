@@ -7,7 +7,9 @@ import { motion } from "framer-motion";
 import { CheckCircle2, Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 import { AppShell } from "@/app/shell/AppShell";
 import { useIvo, useOrg } from "@/mocks/hooks";
-import { deriveEsgReadiness, type PillarScore } from "@/engine/esg/esg-engine";
+import { assessEsg } from "@/engine/esg/evidence-coverage";
+import { comparableSimulations } from "@/engine/index/index-coverage";
+import { SimulationLimit } from "@/components/ivo/SimulationLimit";
 import { evaluateEvidence } from "@/engine/lab/evidence-engine";
 import { certify } from "@/engine/certification/certification-engine";
 import {
@@ -16,7 +18,10 @@ import {
   type EsgKpi,
   type MaterialityDeclaration,
 } from "@/engine/esg-report/esg-report-engine";
-import { buildAssuranceAnnex, type AssuranceAnnex } from "@/engine/esg-report/assurance-annex-engine";
+import {
+  buildAssuranceAnnex,
+  type AssuranceAnnex,
+} from "@/engine/esg-report/assurance-annex-engine";
 import { pillarsFromIvo } from "@/mocks/forecast-mock";
 import { ESG_MAPPING } from "@/mocks/esg-mock";
 import { FIBT_ORG_RESULT } from "@/mocks/fibt-mock";
@@ -82,17 +87,12 @@ function RelatorioGlobalPage() {
   const org = useOrg();
 
   const report = useMemo(() => {
-    if (!current) return null;
+    if (!current || !previous || !comparableSimulations([current, previous])) return null;
     const pillars = pillarsFromIvo(current);
 
-    const toScore = (p: (typeof pillars)[number]): PillarScore => ({
-      pillarId: p.pillarId,
-      name: p.name,
-      score: p.score,
-      visible: p.visible,
-    });
-    const esgReadiness = deriveEsgReadiness(pillars.map(toScore), ESG_MAPPING).overallScore;
-    const pillarScore = (id: string) => pillars.find((p) => p.pillarId === id)?.score ?? 0;
+    const esgReadiness = assessEsg(pillars, ESG_MAPPING).readiness?.overallScore ?? null;
+    const justice = pillars.find((p) => p.pillarId === "justica_coerencia" && p.visible);
+    if (!justice) return null;
     const trend: EsgKpi["trend"] = delta > 0 ? "up" : delta < 0 ? "down" : "flat";
 
     // KPIs por dimensão — cada um rastreável ao instrumento + ODS.
@@ -167,8 +167,8 @@ function RelatorioGlobalPage() {
       {
         id: "ivo-justica",
         label: "Justiça e coerência (IVO)",
-        valueNorm: pillarScore("justica_coerencia"),
-        display: `${pillarScore("justica_coerencia")} / 1000`,
+        valueNorm: justice.score,
+        display: `${justice.score} / 1000`,
         source: "IVO",
         dim: "G",
         ods: "ODS 16",
@@ -184,7 +184,7 @@ function RelatorioGlobalPage() {
     const consentCoverage = CONSENT_CHANNELS.find((c) => c.id === "pulses")?.orgConsentPct ?? 0;
     const cert = certify({
       ivoScore: current.ivoScore,
-      previousIvoScore: previous?.ivoScore ?? 0,
+      previousIvoScore: previous.ivoScore,
       participationPct: org.participationPct,
       experimentsConfirmed: confirmed,
       domainBReady: DOMAIN_B_READY,
@@ -217,10 +217,12 @@ function RelatorioGlobalPage() {
   const [annexError, setAnnexError] = useState<string | null>(null);
   const [realKpi, setRealKpi] = useState<EsgKpi | null>(null);
   const [registeredCycleCount, setRegisteredCycleCount] = useState(0);
-  const [snapshots, setSnapshots] = useState<Array<{ id: string; contentHash: string; generatedAt: string }>>([]);
-  const [materiality, setMateriality] = useState<Record<string, { impact: number; financial: number; role: string }>>(
-    {},
-  );
+  const [snapshots, setSnapshots] = useState<
+    Array<{ id: string; contentHash: string; generatedAt: string }>
+  >([]);
+  const [materiality, setMateriality] = useState<
+    Record<string, { impact: number; financial: number; role: string }>
+  >({});
   const [savingSnapshot, setSavingSnapshot] = useState(false);
 
   const fetchAssuranceData = useCallback(async () => {
@@ -242,7 +244,9 @@ function RelatorioGlobalPage() {
 
       if (capsuleResult.found) {
         const dims = Object.values(capsuleResult.dimensions);
-        const avgHighRisk = dims.length ? dims.reduce((s, d) => s + d.high_risk_pct, 0) / dims.length : 0;
+        const avgHighRisk = dims.length
+          ? dims.reduce((s, d) => s + d.high_risk_pct, 0) / dims.length
+          : 0;
         const readiness = Math.max(0, Math.min(1000, Math.round(1000 - avgHighRisk * 10)));
 
         let trend: EsgKpi["trend"] | undefined;
@@ -250,7 +254,12 @@ function RelatorioGlobalPage() {
           cycleResult.cloudReady && "registeredCycles" in cycleResult
             ? cycleResult.registeredCycles.length
             : 0;
-        if (cycleCount >= 2 && cycleResult.cloudReady && "proof" in cycleResult && cycleResult.proof) {
+        if (
+          cycleCount >= 2 &&
+          cycleResult.cloudReady &&
+          "proof" in cycleResult &&
+          cycleResult.proof
+        ) {
           trend =
             cycleResult.proof.overallDirection === "melhorando"
               ? "up"
@@ -353,6 +362,36 @@ function RelatorioGlobalPage() {
     }
   }
 
+  const institutional = isRealMode && (
+    <AssuranceAnnexSection
+      loading={annexLoading}
+      error={annexError}
+      realKpi={realKpi}
+      annex={annex}
+      registeredCycleCount={registeredCycleCount}
+      snapshots={snapshots}
+      materiality={materiality}
+      onMaterialityChange={setMateriality}
+      onGenerateSnapshot={handleGenerateSnapshot}
+      savingSnapshot={savingSnapshot}
+    />
+  );
+
+  if (current && !report) {
+    return (
+      <AppShell>
+        <div className="mx-auto max-w-4xl space-y-6 p-4">
+          <h1 className="font-serif text-2xl">Relatório global ESG · cobertura do exemplo</h1>
+          <SimulationLimit cycles={previous ? [current, previous] : [current]} />
+          <a href="/esg" className="inline-flex min-h-11 items-center underline">
+            Conferir evidências por referencial ESG
+          </a>
+          {institutional}
+        </div>
+      </AppShell>
+    );
+  }
+
   if (!report) {
     return (
       <AppShell>
@@ -366,7 +405,11 @@ function RelatorioGlobalPage() {
   return (
     <AppShell>
       <div className="mx-auto min-w-0 space-y-7 break-words px-4 py-8 sm:px-6 max-w-4xl print:max-w-none print:px-0 print:py-0 print:space-y-5">
-        {demoSearch.percurso === "q2" && <div className="print:hidden"><Q2DemoWalkthrough step="q5" search={demoSearch} /></div>}
+        {demoSearch.percurso === "q2" && (
+          <div className="print:hidden">
+            <Q2DemoWalkthrough step="q5" search={demoSearch} />
+          </div>
+        )}
         {/* Capa do documento — só na impressão (1ª folha A4) */}
         <section
           className="print-only print-cover"
@@ -390,8 +433,17 @@ function RelatorioGlobalPage() {
               </h1>
               <p className="mt-6 text-base text-foreground">{report.orgName}</p>
               <p className="mt-1 text-sm text-muted-foreground">Ano {report.year}</p>
-              <img src="/brand/instituto/instituto-full-original.png" width={1198} height={481} alt="Instituto Felicidade para Todos — organização idealizadora" className="mx-auto mt-6 h-auto w-52 object-contain" />
-              <p className="mt-4 text-sm font-semibold">Corpo demonstrativo — dados de exemplo. Anexo institucional separado, quando disponível. Este documento não comprova certificação ou asseguração.</p>
+              <img
+                src="/brand/instituto/instituto-full-original.png"
+                width={1198}
+                height={481}
+                alt="Instituto Felicidade para Todos — organização idealizadora"
+                className="mx-auto mt-6 h-auto w-52 object-contain"
+              />
+              <p className="mt-4 text-sm font-semibold">
+                Corpo demonstrativo — dados de exemplo. Anexo institucional separado, quando
+                disponível. Este documento não comprova certificação ou asseguração.
+              </p>
               <div className="mx-auto mt-10 h-px w-24 bg-border" />
               <p className="mt-6 text-[11px] uppercase tracking-[0.22em] text-primary">
                 Confidencial — uso interno do conselho
@@ -426,7 +478,9 @@ function RelatorioGlobalPage() {
         {/* Capa */}
         <GlobalReportContext institutionalEnabled={isRealMode} />
         <details className="min-w-0 space-y-4 rounded-xl border border-border p-4 print:hidden">
-          <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">Explorar o protótipo editorial da Matriz IFT · dados sintéticos</summary>
+          <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+            Explorar o protótipo editorial da Matriz IFT · dados sintéticos
+          </summary>
           <InstitutionalEditorialPreview />
         </details>
         <motion.section
@@ -525,21 +579,7 @@ function RelatorioGlobalPage() {
           ))}
         </section>
 
-        {/* Anexo de Asseguração (I-E1) — dados reais desta organização */}
-        {isRealMode && (
-          <AssuranceAnnexSection
-            loading={annexLoading}
-            error={annexError}
-            realKpi={realKpi}
-            annex={annex}
-            registeredCycleCount={registeredCycleCount}
-            snapshots={snapshots}
-            materiality={materiality}
-            onMaterialityChange={setMateriality}
-            onGenerateSnapshot={handleGenerateSnapshot}
-            savingSnapshot={savingSnapshot}
-          />
-        )}
+        {institutional}
 
         {/* Prova consolidada */}
         <section className="grid gap-4 sm:grid-cols-2">
@@ -553,7 +593,9 @@ function RelatorioGlobalPage() {
                 /{report.proof.experimentsConcluded}
               </span>
             </p>
-            <p className="text-xs text-muted-foreground">experimentos com resultados nos dados demonstrativos</p>
+            <p className="text-xs text-muted-foreground">
+              experimentos com resultados nos dados demonstrativos
+            </p>
             <Link
               to="/experimentos"
               className="mt-2 inline-block text-xs text-primary underline underline-offset-2"
@@ -567,7 +609,9 @@ function RelatorioGlobalPage() {
             </p>
             <p className="mt-1 font-serif text-2xl text-foreground">{report.proof.sealLabel}</p>
             <p className="text-xs text-muted-foreground">
-              {report.proof.sealGranted ? "Selo Empresa Viva concedido no exemplo" : "Selo em jornada no exemplo"}
+              {report.proof.sealGranted
+                ? "Selo Empresa Viva concedido no exemplo"
+                : "Selo em jornada no exemplo"}
             </p>
             <Link
               to="/selo"
@@ -692,7 +736,10 @@ function AssuranceAnnexSection({
     >
       <h2 className="font-serif text-xl text-foreground">Anexo de Asseguração</h2>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-        Esta seção consulta dados institucionais e apresenta a linhagem disponível (onda → cápsula → fórmula), materialidade declarada e verificações implementadas. Confira os estados abaixo: habilitação da consulta não garante disponibilidade. Os demais KPIs do corpo usam dados demonstrativos; as verificações não equivalem a asseguração independente.
+        Esta seção consulta dados institucionais e apresenta a linhagem disponível (onda → cápsula →
+        fórmula), materialidade declarada e verificações implementadas. Confira os estados abaixo:
+        habilitação da consulta não garante disponibilidade. Os demais KPIs do corpo usam dados
+        demonstrativos; as verificações não equivalem a asseguração independente.
       </p>
 
       {loading && !realKpi && (
@@ -709,8 +756,8 @@ function AssuranceAnnexSection({
 
       {!loading && !realKpi && !error && (
         <p className="mt-3 text-xs text-muted-foreground">
-          Nenhuma cápsula selada ainda nesta organização — o Anexo aparece assim que a
-          primeira onda fechar.
+          Nenhuma cápsula selada ainda nesta organização — o Anexo aparece assim que a primeira onda
+          fechar.
         </p>
       )}
 
@@ -753,7 +800,10 @@ function AssuranceAnnexSection({
               {MATERIALITY_THEMES.map((theme) => {
                 const v = materiality[theme] ?? { impact: 3, financial: 3, role: "" };
                 return (
-                  <div key={theme} className="grid gap-2 xl:grid-cols-[1fr_auto_auto_1fr] xl:items-center">
+                  <div
+                    key={theme}
+                    className="grid gap-2 xl:grid-cols-[1fr_auto_auto_1fr] xl:items-center"
+                  >
                     <span className="text-xs text-card-foreground">{theme}</span>
                     <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                       Impacto
@@ -768,7 +818,9 @@ function AssuranceAnnexSection({
                         className="min-h-11 rounded-lg border border-border/60 bg-background px-2 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
                       >
                         {[1, 2, 3, 4, 5].map((n) => (
-                          <option key={n} value={n}>{n}</option>
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
                         ))}
                       </select>
                     </label>
@@ -785,17 +837,23 @@ function AssuranceAnnexSection({
                         className="min-h-11 rounded-lg border border-border/60 bg-background px-2 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
                       >
                         {[1, 2, 3, 4, 5].map((n) => (
-                          <option key={n} value={n}>{n}</option>
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
                         ))}
                       </select>
                     </label>
                     <input
                       value={v.role}
                       onChange={(e) =>
-                        onMaterialityChange((prev) => ({ ...prev, [theme]: { ...v, role: e.target.value } }))
+                        onMaterialityChange((prev) => ({
+                          ...prev,
+                          [theme]: { ...v, role: e.target.value },
+                        }))
                       }
                       placeholder="Papel de quem declara"
-                      aria-label={`Papel de quem declara — ${theme}`} className="min-h-11 min-w-0 rounded-lg border border-border/60 bg-background px-3 py-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                      aria-label={`Papel de quem declara — ${theme}`}
+                      className="min-h-11 min-w-0 rounded-lg border border-border/60 bg-background px-3 py-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
                     />
                   </div>
                 );
@@ -810,10 +868,11 @@ function AssuranceAnnexSection({
                 Regras anti-greenwashing (§F3)
               </p>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${annex.allChecksPassed
-                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                  : "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-                  }`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                  annex.allChecksPassed
+                    ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                    : "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                }`}
               >
                 {annex.allChecksPassed ? (
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
@@ -827,9 +886,15 @@ function AssuranceAnnexSection({
               {annex.checks.map((c) => (
                 <li key={c.rule} className="flex items-start gap-2 text-xs">
                   {c.passed ? (
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+                    <CheckCircle2
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                      aria-hidden
+                    />
                   ) : (
-                    <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+                    <ShieldAlert
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                      aria-hidden
+                    />
                   )}
                   <div>
                     <span className="font-medium text-card-foreground">{c.label}</span>
@@ -862,7 +927,10 @@ function AssuranceAnnexSection({
               </p>
               <ul className="mt-1.5 space-y-1">
                 {snapshots.slice(0, 5).map((s) => (
-                  <li key={s.id} className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                  <li
+                    key={s.id}
+                    className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground"
+                  >
                     <span>{new Date(s.generatedAt).toLocaleString("pt-BR")}</span>
                     <span className="break-all font-mono">hash {s.contentHash.slice(0, 16)}…</span>
                   </li>
@@ -939,4 +1007,3 @@ function DimensionCard({ dimension }: { dimension: EsgDimensionReport }) {
     </div>
   );
 }
-

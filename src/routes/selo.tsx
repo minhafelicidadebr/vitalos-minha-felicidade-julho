@@ -1,3 +1,4 @@
+import { comparableSimulations } from "@/engine/index/index-coverage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -47,12 +48,14 @@ function SeloPage() {
       .map((c) => evaluateEvidence(c.observed!))
       .filter((v) => v.verdict === "confirmado" || v.verdict === "superou").length;
 
+    const comparable = current && previous && comparableSimulations([current, previous]);
     // Cobertura de consentimento ≈ canal de percepção (pulses), o Trust Ledger ativo.
-    const consentCoveragePct = CONSENT_CHANNELS.find((c) => c.id === "pulses")?.orgConsentPct ?? 0;
+    const consentCoveragePct =
+      CONSENT_CHANNELS.find((c) => c.id === "pulses")?.orgConsentPct ?? null;
 
     return certify({
-      ivoScore: current.ivoScore,
-      previousIvoScore: previous?.ivoScore ?? 0,
+      ivoScore: comparable ? current.ivoScore : null,
+      previousIvoScore: comparable ? previous.ivoScore : null,
       participationPct: org.participationPct,
       experimentsConfirmed,
       domainBReady: DOMAIN_B_READY,
@@ -68,7 +71,9 @@ function SeloPage() {
     return (
       <AppShell>
         <div className="flex min-h-[50vh] items-center justify-center">
-          <p role="status" className="text-muted-foreground">Preparando a prévia demonstrativa…</p>
+          <p role="status" className="text-muted-foreground">
+            Preparando a prévia demonstrativa…
+          </p>
         </div>
       </AppShell>
     );
@@ -77,7 +82,9 @@ function SeloPage() {
   const style = TIER_STYLE[result.tier];
   const essentialCriteria = result.criteria.filter((criterion) => criterion.essential);
   const complementaryCriteria = result.criteria.filter((criterion) => !criterion.essential);
-  const complementaryMet = complementaryCriteria.filter((criterion) => criterion.status === "cumprido").length;
+  const complementaryMet = complementaryCriteria.filter(
+    (criterion) => criterion.status === "cumprido",
+  ).length;
   const essentialProgress = essentialCriteria.length
     ? Math.round((result.essentialMet / essentialCriteria.length) * 100)
     : 0;
@@ -116,7 +123,8 @@ function SeloPage() {
             </p>
             <h1 className="mt-1 font-serif text-3xl text-foreground">Selo Empresa Viva</h1>
             <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
-              Explore como os critérios organizam uma avaliação. Os dados atuais são demonstrativos e não representam uma certificação emitida para uma organização.
+              Explore como os critérios organizam uma avaliação. Os dados atuais são demonstrativos
+              e não representam uma certificação emitida para uma organização.
             </p>
           </div>
           <button
@@ -129,28 +137,59 @@ function SeloPage() {
           </button>
         </motion.div>
 
-        <aside aria-label="Aviso sobre os dados" className="flex items-start gap-3 rounded-xl border border-sky-300/50 bg-sky-50/60 p-4 text-sm leading-relaxed text-sky-950 dark:border-sky-800/50 dark:bg-sky-950/20 dark:text-sky-100">
+        <aside
+          aria-label="Aviso sobre os dados"
+          className="flex items-start gap-3 rounded-xl border border-sky-300/50 bg-sky-50/60 p-4 text-sm leading-relaxed text-sky-950 dark:border-sky-800/50 dark:bg-sky-950/20 dark:text-sky-100"
+        >
           <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-          <p><strong>Ambiente demonstrativo.</strong> Os cálculos abaixo usam dados simulados. Não comprovam resultados, não concedem selo e não podem ser apresentados como certificação.</p>
+          <p>
+            <strong>Ambiente demonstrativo.</strong> Os cálculos abaixo usam dados simulados. Não
+            comprovam resultados, não concedem selo e não podem ser apresentados como certificação.
+          </p>
         </aside>
 
-        <section aria-label="Resumo da elegibilidade demonstrativa" className="grid gap-3 sm:grid-cols-3">
+        <section
+          aria-label="Resumo da elegibilidade demonstrativa"
+          className="grid gap-3 sm:grid-cols-3"
+        >
           <div className="rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-muted-foreground">Critérios essenciais</p>
-            <p className="mt-1 font-serif text-2xl tabular-nums text-foreground">{result.essentialMet} <span className="text-base text-muted-foreground">de {essentialCriteria.length}</span></p>
-            <div role="progressbar" aria-label="Critérios essenciais cumpridos no exemplo" aria-valuemin={0} aria-valuemax={essentialCriteria.length} aria-valuenow={result.essentialMet} className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-              <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${essentialProgress}%` }} />
+            <p className="mt-1 font-serif text-2xl tabular-nums text-foreground">
+              {result.essentialMet}{" "}
+              <span className="text-base text-muted-foreground">de {essentialCriteria.length}</span>
+            </p>
+            <div
+              role="progressbar"
+              aria-label="Critérios essenciais cumpridos no exemplo"
+              aria-valuemin={0}
+              aria-valuemax={essentialCriteria.length}
+              aria-valuenow={result.essentialMet}
+              className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
+            >
+              <div
+                className="h-full rounded-full bg-primary transition-[width]"
+                style={{ width: `${essentialProgress}%` }}
+              />
             </div>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-muted-foreground">Critérios complementares</p>
-            <p className="mt-1 font-serif text-2xl tabular-nums text-foreground">{complementaryMet} <span className="text-base text-muted-foreground">de {complementaryCriteria.length}</span></p>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Diferenciam o nível de referência dentro desta simulação.</p>
+            <p className="mt-1 font-serif text-2xl tabular-nums text-foreground">
+              {complementaryMet}{" "}
+              <span className="text-base text-muted-foreground">
+                de {complementaryCriteria.length}
+              </span>
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              Diferenciam o nível de referência dentro desta simulação.
+            </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-muted-foreground">Nível calculado no exemplo</p>
             <p className={`mt-1 font-serif text-xl ${style.color}`}>{result.tierLabel}</p>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Regra demonstrativa, sem validade de certificação.</p>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              Regra demonstrativa, sem validade de certificação.
+            </p>
           </div>
         </section>
 
@@ -191,7 +230,8 @@ function SeloPage() {
             {result.tierLabel}
           </p>
           <p className="relative mt-1 text-xs text-muted-foreground">
-            Exemplo institucional · {result.essentialMet}/{result.essentialTotal} critérios essenciais no exemplo
+            Exemplo institucional · {result.essentialMet}/{result.essentialTotal} critérios
+            essenciais no exemplo
           </p>
           <span
             className={`relative mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${style.bg} ${style.color}`}
@@ -202,10 +242,13 @@ function SeloPage() {
                 result.granted ? "bg-emerald-500" : "bg-muted-foreground/60"
               }`}
             />
-            {result.granted ? "Elegibilidade atingida no exemplo" : "Elegibilidade não atingida no exemplo"}
+            {result.granted
+              ? "Elegibilidade atingida no exemplo"
+              : "Elegibilidade não atingida no exemplo"}
           </span>
           <p className="relative mt-3 max-w-md text-xs leading-relaxed text-muted-foreground">
-            O nível exibido ilustra a regra de cálculo. Uma emissão real exigiria dados verificados, governança aprovada e processo formal de certificação.
+            O nível exibido ilustra a regra de cálculo. Uma emissão real exigiria dados verificados,
+            governança aprovada e processo formal de certificação.
           </p>
 
           {/* Linha de assinatura/validade — só impressão */}
@@ -230,12 +273,19 @@ function SeloPage() {
           <header className="border-b border-border/50 px-5 py-4">
             <h2 className="font-serif text-lg text-foreground">Como o exemplo é avaliado</h2>
             <p className="text-xs text-muted-foreground">
-              Os critérios mostram a regra e o estado na simulação. As fontes desta versão são dados de demonstração, não evidências auditáveis de uma organização.
+              Os critérios mostram a regra e o estado na simulação. As fontes desta versão são dados
+              de demonstração, não evidências auditáveis de uma organização.
             </p>
           </header>
           <div className="divide-y divide-border/40">
-            <CriterionGroup title="Essenciais para o nível Empresa Viva (no exemplo)" criteria={essentialCriteria} />
-            <CriterionGroup title="Complementares para o nível Referência (no exemplo)" criteria={complementaryCriteria} />
+            <CriterionGroup
+              title="Essenciais para o nível Empresa Viva (no exemplo)"
+              criteria={essentialCriteria}
+            />
+            <CriterionGroup
+              title="Complementares para o nível Referência (no exemplo)"
+              criteria={complementaryCriteria}
+            />
           </div>
         </section>
 
@@ -266,7 +316,10 @@ function SeloPage() {
 
         {/* Nota pública + honestidade */}
         <div className="rounded-2xl border border-border/60 bg-muted/30 p-5">
-          <p className="text-xs leading-relaxed text-muted-foreground">Esta demonstração não é certificação, não tem validade pública ou comercial e não deve ser usada para declarar conformidade ou impacto.</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Esta demonstração não é certificação, não tem validade pública ou comercial e não deve
+            ser usada para declarar conformidade ou impacto.
+          </p>
         </div>
 
         {/* Rodapé institucional — só na impressão */}
@@ -335,18 +388,23 @@ function ProvenanceCard({ earned }: { earned: EarnedSeal }) {
         </span>
       </div>
 
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Este resultado foi calculado com dados demonstrativos disponíveis no aplicativo. Não comprova a execução de intervenções nem efeitos em uma organização real.</p>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        Este resultado foi calculado com dados demonstrativos disponíveis no aplicativo. Não
+        comprova a execução de intervenções nem efeitos em uma organização real.
+      </p>
 
       {ready && (
         <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Metric label="Intervenções no exemplo" value={String(earned.interventionsWithEffect)} />
-          <Metric label="Redução calculada no exemplo" value={`${earned.attributableReductionPts}`} suffix="pts" />
+          <Metric
+            label="Redução calculada no exemplo"
+            value={`${earned.attributableReductionPts}`}
+            suffix="pts"
+          />
           <Metric
             label="Estimativa ilustrativa de custo anual"
             value={
-              earned.avoidedCostYear != null
-                ? earned.avoidedCostYear.toLocaleString("pt-BR")
-                : "—"
+              earned.avoidedCostYear != null ? earned.avoidedCostYear.toLocaleString("pt-BR") : "—"
             }
             prefix={earned.avoidedCostYear != null ? "R$" : undefined}
             suffix={earned.avoidedCostYear != null ? "/ano" : undefined}
@@ -356,7 +414,8 @@ function ProvenanceCard({ earned }: { earned: EarnedSeal }) {
       )}
 
       <p className="mt-4 border-t border-border/40 pt-3 text-[11px] leading-relaxed text-muted-foreground">
-        Os indicadores acima ilustram a apresentação visual e não representam evidência, eficácia ou economia comprovadas.
+        Os indicadores acima ilustram a apresentação visual e não representam evidência, eficácia ou
+        economia comprovadas.
       </p>
     </motion.section>
   );
@@ -395,13 +454,9 @@ function Metric({
           highlight ? "text-accent" : "text-foreground"
         }`}
       >
-        {prefix && (
-          <span className="text-base font-medium opacity-80">{prefix}</span>
-        )}
+        {prefix && <span className="text-base font-medium opacity-80">{prefix}</span>}
         <span className="text-3xl sm:text-4xl">{value}</span>
-        {suffix && (
-          <span className="text-sm font-medium opacity-70">{suffix}</span>
-        )}
+        {suffix && <span className="text-sm font-medium opacity-70">{suffix}</span>}
       </dd>
     </div>
   );
@@ -436,8 +491,12 @@ function CriterionRow({ criterion }: { criterion: CriterionResult }) {
 function CriterionGroup({ title, criteria }: { title: string; criteria: CriterionResult[] }) {
   return (
     <section aria-label={title}>
-      <h3 className="bg-muted/30 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
-      {criteria.map((criterion) => <CriterionRow key={criterion.id} criterion={criterion} />)}
+      <h3 className="bg-muted/30 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        {title}
+      </h3>
+      {criteria.map((criterion) => (
+        <CriterionRow key={criterion.id} criterion={criterion} />
+      ))}
     </section>
   );
 }

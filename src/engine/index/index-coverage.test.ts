@@ -4,7 +4,7 @@ import { calculateIVO } from "./ivo-engine";
 import { ivoCurrentCycle } from "@/mocks/ivo-mock";
 import framework from "@/domain/packs/enterprise/ivo-framework.json";
 import type { ProprietaryIndex } from "../pack/pack-types";
-import { evidenceCoverage } from "../esg/evidence-coverage";
+import { assessEsg, evidenceCoverage } from "../esg/evidence-coverage";
 import { ESG_MAPPING } from "@/mocks/esg-mock";
 
 const index = framework as unknown as ProprietaryIndex;
@@ -44,4 +44,42 @@ test("ESG conta somente indicadores com todos os pilares visíveis", () => {
   expect(evidenceCoverage(mapping, [a, b])[0].complete).toBe(1);
   for (const pillars of [[a], [a, { ...b, visible: false }], [a, { ...b, score: NaN }]])
     expect(evidenceCoverage(mapping, pillars)[0].complete).toBe(0);
+});
+
+import { coveredLevers } from "../priority/priority-engine";
+import { FORECAST_LEVERS, pillarsFromIvo } from "@/mocks/forecast-mock";
+
+test("prontidão ESG exige cobertura única de cada evidência declarada", () => {
+  const valid = pillarsFromIvo(full);
+  expect(assessEsg(valid, ESG_MAPPING).readiness?.overallScore).toBe(500);
+  const partialBase = pillarsFromIvo(partial);
+  const protectedItem = partialBase.find((p) => !p.visible)!;
+  const observed = valid.find((p) => p.pillarId === protectedItem.pillarId)!;
+  for (const p of [
+    partialBase,
+    [...valid, observed],
+    valid.filter((x) => x !== observed),
+    [...valid, protectedItem],
+  ]) {
+    expect(assessEsg(p, ESG_MAPPING).readiness).toBeNull();
+  }
+  expect(assessEsg(valid, { frameworks: [] }).readiness).toBeNull();
+});
+
+test("a retirada de um alvo afeta apenas as intervenções dependentes", () => {
+  const valid = pillarsFromIvo(full);
+  const supported = coveredLevers(valid, FORECAST_LEVERS);
+  expect(supported).toHaveLength(7);
+  const partialBase = pillarsFromIvo(partial);
+  const before = coveredLevers(partialBase, FORECAST_LEVERS);
+  expect(before).toHaveLength(6);
+  expect(before.map((x) => x.id)).not.toContain("inclusao");
+  const hidden = partialBase.find((p) => !p.visible)!;
+  const removed = partialBase.filter((p) => p !== hidden);
+  expect(coveredLevers(removed, FORECAST_LEVERS)).toEqual(before);
+  expect(
+    coveredLevers([...removed, { ...hidden, visible: true, score: NaN }], FORECAST_LEVERS),
+  ).toEqual(before);
+  expect(coveredLevers([...valid, hidden], FORECAST_LEVERS)).toEqual(before);
+  expect(coveredLevers(valid, [{ ...supported[0], targetPillarIds: [] }])).toEqual([]);
 });
