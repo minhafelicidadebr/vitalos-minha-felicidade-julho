@@ -1,10 +1,10 @@
+import { simulationSignals } from "@/engine/signals/simulation-signals";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { AppShell } from "@/app/shell/AppShell";
 import { useIvo } from "@/mocks/hooks";
 import {
-  reconcileSignals,
   visibleSignals,
   type Quadrant,
   type ReconciledPair,
@@ -20,7 +20,9 @@ import {
 import { CONSENT_CHANNELS } from "@/mocks/consent-mock";
 
 export const Route = createFileRoute("/sinais")({
-  head: () => ({ meta: [{ title: "Sinais Vivos · Percepção × Comportamento — 4 Lentes VitalOS™" }] }),
+  head: () => ({
+    meta: [{ title: "Sinais Vivos · Percepção × Comportamento — 4 Lentes VitalOS™" }],
+  }),
   component: SinaisPage,
 });
 
@@ -38,19 +40,10 @@ function SinaisPage() {
   const signalsChannel = CONSENT_CHANNELS.find((c) => c.id === "signals")!;
   const available = orgChannelAvailable(signalsChannel);
 
-  const data = useMemo(() => {
-    // Percepção vem do IVO ao vivo (override sobre o mock); comportamento, dos sinais.
-    const perceptionByPillar = new Map(
-      (current?.lenses ?? []).flatMap((l) => l.pillars.map((p) => [p.pillarId, p.score] as const)),
-    );
-    const pairs = PERCEPTION_BEHAVIOR_INPUT.map((p) => ({
-      pillarId: p.pillarId,
-      pillarName: p.pillarName,
-      perceptionScore: perceptionByPillar.get(p.pillarId) ?? p.perceptionScore,
-      behaviorValue: p.behaviorValue,
-    }));
-    return reconcileSignals(pairs);
-  }, [current]);
+  const data = useMemo(
+    () => simulationSignals(current, available, PERCEPTION_BEHAVIOR_INPUT, SIGNALS),
+    [current, available],
+  );
 
   const allSignals = SIGNALS;
   const shown = visibleSignals(SIGNALS);
@@ -91,52 +84,62 @@ function SinaisPage() {
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
         <Header />
 
-        {/* Índice de alinhamento */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:col-span-1">
-            <p className="text-xs text-muted-foreground">Alinhamento percepção × comportamento</p>
-            <p className="mt-1 font-serif text-5xl text-foreground">{data.alignmentIndex}</p>
-            <p className="text-xs text-muted-foreground">
-              0 = dizem e fazem o oposto · 100 = idênticos
-            </p>
-          </div>
-          <div className="rounded-2xl border border-border/60 bg-card p-5 sm:col-span-2">
-            <p className="text-xs text-muted-foreground">
-              Onde percepção e comportamento mais divergem
-            </p>
-            {data.topDivergence ? (
-              <>
-                <p className="mt-1 font-medium text-card-foreground">
-                  {data.topDivergence.pillarName}
+        {!data ? (
+          <p role="status">
+            Demonstração · Alinhamento indisponível. Faltam pares válidos de percepção e
+            comportamento. Os sinais disponíveis aparecem separadamente.
+          </p>
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:col-span-1">
+                <p className="text-xs text-muted-foreground">
+                  Alinhamento percepção × comportamento
                 </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {QUADRANT_COPY[data.topDivergence.quadrant]!.action}
+                <p className="mt-1 font-serif text-5xl text-foreground">{data.alignmentIndex}</p>
+                <p className="text-xs text-muted-foreground">
+                  0 = dizem e fazem o oposto · 100 = idênticos
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  percepção {data.topDivergence.perceptionScore} · comportamento{" "}
-                  {data.topDivergence.behaviorValue} · {data.divergentCount} divergência(s) no total
+              </div>
+              <div className="rounded-2xl border border-border/60 bg-card p-5 sm:col-span-2">
+                <p className="text-xs text-muted-foreground">
+                  Onde percepção e comportamento mais divergem
                 </p>
-              </>
-            ) : (
-              <p className="mt-1 text-sm text-muted-foreground">Sem divergências relevantes.</p>
-            )}
-          </div>
-        </div>
+                {data.topDivergence ? (
+                  <>
+                    <p className="mt-1 font-medium text-card-foreground">
+                      {data.topDivergence.pillarName}
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {QUADRANT_COPY[data.topDivergence.quadrant]!.action}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      percepção {data.topDivergence.perceptionScore} · comportamento{" "}
+                      {data.topDivergence.behaviorValue} · {data.divergentCount} divergência(s) no
+                      total
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-1 text-sm text-muted-foreground">Sem divergências relevantes.</p>
+                )}
+              </div>
+            </div>
 
-        {/* Matriz de quadrantes */}
-        <section>
-          <h2 className="mb-3 font-serif text-xl text-foreground">A matriz da interseção</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {QUADRANT_ORDER.map((q) => (
-              <QuadrantCard
-                key={q}
-                quadrant={q}
-                pairs={data.pairs.filter((p) => p.quadrant === q)}
-              />
-            ))}
-          </div>
-        </section>
-
+            {/* Matriz de quadrantes */}
+            <section>
+              <h2 className="mb-3 font-serif text-xl text-foreground">A matriz da interseção</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {QUADRANT_ORDER.map((q) => (
+                  <QuadrantCard
+                    key={q}
+                    quadrant={q}
+                    pairs={data.pairs.filter((p) => p.quadrant === q)}
+                  />
+                ))}
+              </div>
+            </section>
+          </>
+        )}
         {/* Sinais de comportamento (com k-anon) */}
         <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
           <h2 className="mb-3 font-serif text-lg text-foreground">Sinais de comportamento</h2>
@@ -197,7 +200,7 @@ function SinaisPage() {
           <Link to="/privacidade" className="underline underline-offset-2 hover:text-foreground">
             Privacidade
           </Link>
-          , e a divergência vira proposta na{" "}
+          , e uma divergência pode orientar uma proposta na{" "}
           <Link to="/copiloto" className="underline underline-offset-2 hover:text-foreground">
             FlorescerIA
           </Link>

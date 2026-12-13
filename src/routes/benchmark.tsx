@@ -1,3 +1,5 @@
+import { SimulationLimit } from "@/components/ivo/SimulationLimit";
+import { completeSimulation } from "@/engine/index/index-coverage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -23,21 +25,20 @@ function BenchmarkPage() {
   const [cohortId, setCohortId] = useState(SECTOR_COHORTS[0]!.cohortId);
 
   const result = useMemo(() => {
-    if (!current) return null;
+    if (!current || !completeSimulation(current)) return null;
     const cohort = SECTOR_COHORTS.find((c) => c.cohortId === cohortId) ?? SECTOR_COHORTS[0]!;
     return buildBenchmark(orgMetricsFromIvo(current), cohort);
   }, [current, cohortId]);
 
-  if (!result) {
+  if (!result)
     return (
       <AppShell>
-        <div className="flex min-h-[50vh] items-center justify-center">
-          <p className="animate-pulse text-muted-foreground">Comparando com o setor…</p>
+        <div className="mx-auto max-w-3xl px-4 py-8">
+          <h1 className="mb-4 font-serif text-3xl">Comparação setorial</h1>
+          <SimulationLimit cycles={current ? [current] : []} />
         </div>
       </AppShell>
     );
-  }
-
   return (
     <AppShell>
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">

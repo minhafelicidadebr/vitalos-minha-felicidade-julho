@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { visibleScores, comparableSimulations } from "./index-coverage";
+import { visibleScores, comparablePair, comparableSimulations } from "./index-coverage";
 import { calculateIVO } from "./ivo-engine";
 import { ivoCurrentCycle } from "@/mocks/ivo-mock";
 import framework from "@/domain/packs/enterprise/ivo-framework.json";
@@ -82,4 +82,56 @@ test("a retirada de um alvo afeta apenas as intervenções dependentes", () => {
   ).toEqual(before);
   expect(coveredLevers([...valid, hidden], FORECAST_LEVERS)).toEqual(before);
   expect(coveredLevers(valid, [{ ...supported[0], targetPillarIds: [] }])).toEqual([]);
+});
+
+import { simulationSignals } from "../signals/simulation-signals";
+import { SIGNALS, PERCEPTION_BEHAVIOR_INPUT } from "@/mocks/signals-mock";
+import { completeSimulation } from "./index-coverage";
+
+test("Sinais e copiloto usam apenas pares observados, consentidos e inequívocos", () => {
+  const read = (signals = SIGNALS) =>
+    simulationSignals(full, true, PERCEPTION_BEHAVIOR_INPUT, signals);
+  expect(read()?.pairs.map((p) => p.perceptionScore)).toEqual([500, 500, 500, 500]);
+  expect(simulationSignals(full, false, PERCEPTION_BEHAVIOR_INPUT, SIGNALS)).toBeNull();
+  expect(simulationSignals(null, true, PERCEPTION_BEHAVIOR_INPUT, SIGNALS)).toBeNull();
+  const [first, ...rest] = SIGNALS;
+  for (const signals of [
+    rest,
+    [...SIGNALS, first],
+    [{ ...first, n: 4 }, ...rest],
+    [{ ...first, value: NaN }, ...rest],
+  ])
+    expect(read(signals)).toBeNull();
+  const bad = {
+    ...full,
+    lenses: full.lenses.map((l) => ({
+      ...l,
+      pillars: l.pillars.map((p) =>
+        p.pillarId === first.relatedPillarId ? { ...p, visible: false } : p,
+      ),
+    })),
+  };
+  expect(simulationSignals(bad, true, PERCEPTION_BEHAVIOR_INPUT, SIGNALS)).toBeNull();
+});
+test("duplicação e valores fora da escala suspendem a classificação", () => {
+  const [lens, ...rest] = full.lenses;
+  const [first, ...others] = lens.pillars;
+  for (const pillars of [
+    [...lens.pillars, { ...first, visible: false }],
+    [{ ...first, score: 1001 }, ...others],
+    [{ ...first, score: NaN }, ...others],
+  ]) {
+    const bad = { ...full, lenses: [{ ...lens, pillars }, ...rest] };
+    expect(completeSimulation(bad)).toBe(false);
+    expect(visibleScores(bad).has(first.pillarId)).toBe(false);
+  }
+});
+
+test("copiloto, fechamento e prévia de privacidade exigem o mesmo par", () => {
+  const previous = { ...full, cycleId: "anterior" };
+  expect(comparablePair(full, previous)).toBe(true);
+  expect(comparablePair(null, previous)).toBe(false);
+  expect(comparablePair(full, null)).toBe(false);
+  expect(comparablePair(partial, previous)).toBe(false);
+  expect(comparablePair(full, { ...partial, cycleId: "anterior" })).toBe(false);
 });
