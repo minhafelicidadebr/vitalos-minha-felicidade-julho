@@ -1,3 +1,4 @@
+import { leaderProgress } from "./leader-progress";
 import { operationalCta, resolveGuideEntry, type GuideServerContext } from "./guide-entry";
 
 export type Signal =
@@ -78,20 +79,11 @@ export function nextOperation(ctx: GuideServerContext | null, signal: Signal) {
   if (signal === "assigned" && resolveGuideEntry(ctx).kind === "map")
     label = "Conferir minhas ações";
   if (signal === "assigned" && ctx?.perspective === "lideranca" && link) {
-    const open = ctx.tasks.filter((t) => t.status === "planejada" || t.status === "em_execucao");
-    const due = open
-      .map((t) => t.dueOn?.slice(0, 10))
-      .filter((d): d is string => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d))
-      .sort()[0];
-    if (open.length)
+    const { open, review } = leaderProgress(ctx);
+    if (open)
       reason =
-        (open.length === 1
-          ? "Você tem uma medida em aberto."
-          : `Você tem ${open.length} medidas em aberto.`) +
-        (due
-          ? ` Primeiro prazo de revisão em ${due.split("-").reverse().join("/")}.`
-          : " Combine o prazo de revisão com o RH.") +
-        " Registre o que foi feito para orientar a revisão.";
+        (open === 1 ? "Você tem uma medida em aberto." : `Você tem ${open} medidas em aberto.`) +
+        ` ${review} Registre o que foi feito para orientar a revisão.`;
   }
   if (signal === "idle" && ctx?.perspective === "colaborador")
     reason =

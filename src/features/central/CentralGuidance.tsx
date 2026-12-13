@@ -1,3 +1,4 @@
+import { cycleContinuity } from "@/lib/central/cycle-continuity";
 import { conversationPrompt } from "@/lib/central/conversation-prompt";
 import { practiceScope } from "@/lib/central/practice-scope";
 import { IndependentCase } from "./IndependentCase";
@@ -19,6 +20,7 @@ export function CentralGuidance({
 }) {
   const { operation, perspective, activeStage, unavailable } = data.context;
   if (!operation || unavailable || data.context.environment === "demonstracao") return null;
+  const continuity = cycleContinuity(data.context);
   const prompt = conversationPrompt(data.context);
   const guide = centralGuidance(perspective, operation.signal, !!operation.action);
   if (!guide) return null;
@@ -42,11 +44,13 @@ export function CentralGuidance({
         operation.signal,
         !!operation.action,
         prompt,
+        continuity,
         practice?.version,
         lesson?.version,
         lesson?.check.id,
         lesson?.exerciseVersion,
       ])}
+      continuity={continuity}
       prompt={prompt}
       guide={guide}
       practice={practice}
@@ -73,6 +77,7 @@ export function CentralGuidance({
   );
 }
 function Questions({
+  continuity,
   prompt,
   guide,
   practice,
@@ -81,6 +86,7 @@ function Questions({
   learner,
   caption,
 }: {
+  continuity: ReturnType<typeof cycleContinuity>;
   prompt: string | null;
   practice: CentralReady["practice"];
   guide: NonNullable<ReturnType<typeof centralGuidance>>;
@@ -92,7 +98,26 @@ function Questions({
   const [selected, select] = useState<string | null>(null);
   const id = useId();
   const topics = [
-    { label: guide.question, body: guide.answer },
+    {
+      label: guide.question,
+      body: continuity ? (
+        <dl className="grid gap-3">
+          {[
+            ["O que sabemos", continuity.progress ?? guide.explanation],
+            ["Próximo passo", guide.answer],
+            ["Evidência a conferir", continuity.evidence],
+            ["Quando revisar", continuity.revisit],
+          ].map(([title, body]) => (
+            <div key={title} className="min-w-0 border-l-2 border-primary/50 pl-3">
+              <dt className="font-semibold">{title}</dt>
+              <dd>{body}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        guide.answer
+      ),
+    },
     {
       label: "Por que recebi esta orientação?",
       body: (

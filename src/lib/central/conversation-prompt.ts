@@ -31,7 +31,7 @@ const questions: Partial<Record<GuidePerspective, Partial<Record<Signal, string>
   },
 };
 
-export function conversationPrompt(ctx: GuideServerContext): string | null {
+export function confirmedGuidanceSignal(ctx: GuideServerContext): Signal | null {
   const { operation, perspective, activeStage } = ctx;
   if (!operation?.action || ctx.unavailable || !Object.hasOwn(questions, perspective)) return null;
   const { signal } = operation;
@@ -41,5 +41,10 @@ export function conversationPrompt(ctx: GuideServerContext): string | null {
   if (activeStage !== stage || !ctx.availableLenses.includes(stage)) return null;
   const expected = nextOperation(ctx, signal).action;
   if (!expected || expected.href !== operation.action.href) return null;
-  return options[signal] ?? null;
+  return signal;
+}
+
+export function conversationPrompt(ctx: GuideServerContext): string | null {
+  const signal = confirmedGuidanceSignal(ctx);
+  return signal ? (questions[ctx.perspective]?.[signal] ?? null) : null;
 }

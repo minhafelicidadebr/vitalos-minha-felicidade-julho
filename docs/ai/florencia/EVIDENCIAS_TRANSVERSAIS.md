@@ -87,3 +87,15 @@ A seleção exige etapa habilitada, ação presente e destino correspondente à 
 ### Verificação
 
 Executar `bun test src/lib/central src/features/central`. A jornada em memória compara as perguntas após a publicação sintética e volta ao estado protegido com a conversa aberta. O teste de perfil simula divergência, nova consulta e chegada tardia da resposta anterior. Ainda é preciso conferir troca de organização com o mesmo papel, perda da designação e publicação real no ambiente autorizado. O teste de sessão não comprova isolamento no banco.
+
+## Continuidade da jornada Q1–Q2
+
+Base `5f90c41`. A pergunta inicial da FlorêncIA na Central e no dashboard organiza a orientação em quatro partes. O estado confirmado vem da sessão. O próximo passo, a evidência a conferir e o momento de revisão são orientações editoriais. Nenhum novo botão operacional, registro permanente ou lembrete é criado.
+
+- RH acompanha a preparação, a leitura publicada e o plano. SST confere a versão e a designação antes de devolver o parecer.
+- A liderança vê a contagem das próprias medidas em planos ativos. O resumo pode abranger mais de um plano e não representa o histórico inteiro da empresa. Uma medida concluída ainda exige avaliação de efeito.
+- O colaborador pode conferir as iniciativas na devolutiva autorizada. A direção mantém a orientação anterior, sem nova operação.
+- Quando há interrupção, revisar o impedimento precede qualquer retomada. A data exibida para medidas abertas é o primeiro prazo válido informado, inclusive se já passou. A interface não infere uma nova data de avaliação de eficácia.
+- Sem autorização, com falha de consulta ou proteção, não se apresenta o resumo das medidas. A mensagem do estado continua disponível.
+
+Reproduzir com `bun test src/lib/central src/features/central src/lib/guide`. O cenário sintético combina ações de donos diferentes, prazo inválido, conclusão, interrupção e remoção da capacidade. Na homologação, conferir a atribuição no banco e a atualização das duas telas depois de mudar o responsável.
