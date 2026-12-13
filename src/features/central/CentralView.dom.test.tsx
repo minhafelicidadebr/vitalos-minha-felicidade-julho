@@ -212,3 +212,40 @@ test("filtro de capacitação respeita a etapa e não sugere homologação por p
   expect(screen.queryByRole("button", { name: /Filtrar pela etapa atual/ })).toBeNull();
   expect(screen.getByText(/Ambiente não confirmado/)).toBeTruthy();
 });
+
+test("a origem e o ensaio não replicam dados da operação e somem ao mudar o estado", () => {
+  const view = (signal: "idle" | "error") => (
+    <CentralView
+      state={{
+        kind: "ready",
+        data: ready({
+          activeStage: "Q2",
+          availableLenses: ["Q2"],
+          operation: { signal, reason: "Detalhe exclusivo do cartão", action: null },
+        }),
+      }}
+    />
+  );
+  const ui = render(view("idle"));
+  const panel = () => within(screen.getByRole("region", { name: "FlorêncIA" }));
+  fireEvent.click(panel().getByText("Por que recebi esta orientação?"));
+  expect(panel().getByText(/não indicou tarefa/)).toBeTruthy();
+  expect(panel().queryByText(/Detalhe exclusivo/)).toBeNull();
+  fireEvent.click(panel().getByText("Ensaiar uma situação"));
+  expect(panel().getByText(/Um setor pede/)).toBeTruthy();
+  expect(panel().queryByRole("link")).toBeNull();
+  ui.rerender(view("error"));
+  expect(panel().queryByText("Ensaiar uma situação")).toBeNull();
+  expect(panel().queryByText(/Um setor pede/)).toBeNull();
+  fireEvent.click(panel().getByText("Por que recebi esta orientação?"));
+  expect(panel().getByText(/resultado permanece desconhecido/)).toBeTruthy();
+});
+
+test("sem etapa confirmada, a orientação não oferece ensaio", () => {
+  const data = ready({
+    activeStage: null,
+    operation: { signal: "idle", reason: "Sem tarefa", action: null },
+  });
+  render(<CentralView state={{ kind: "ready", data }} />);
+  expect(screen.queryByText("Ensaiar uma situação")).toBeNull();
+});

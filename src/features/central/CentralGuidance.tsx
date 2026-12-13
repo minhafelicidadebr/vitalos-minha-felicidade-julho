@@ -36,7 +36,14 @@ export function CentralGuidance({
         lesson?.check.id,
         lesson?.exerciseVersion,
       ])}
-      guide={guide}
+      guide={{
+        ...guide,
+        exercise:
+          (activeStage === "Q1" || activeStage === "Q2") &&
+          data.context.availableLenses.includes(activeStage)
+            ? guide.exercise
+            : null,
+      }}
       lesson={lesson}
       study={
         lens && (
@@ -76,8 +83,40 @@ function Questions({
   const id = useId();
   const topics = [
     { label: guide.question, body: guide.answer },
+    {
+      label: "Por que recebi esta orientação?",
+      body: (
+        <>
+          <p className="font-medium">
+            Fonte · Estado do ciclo informado pela Central e perfil da sessão
+          </p>
+          <p>{guide.explanation}</p>
+          <p>Esta orientação não usa respostas individuais nem concede acesso.</p>
+        </>
+      ),
+    },
     { label: "Quais são os limites do meu papel?", body: guide.limit },
     ...(study ? [{ label: "Onde posso estudar?", body: study }] : []),
+    ...(!lesson && guide.exercise
+      ? [
+          {
+            label: "Ensaiar uma situação",
+            body: (
+              <>
+                <p className="font-medium">Caso fictício · prática opcional</p>
+                <p>{guide.exercise.prompt}</p>
+                <details>
+                  <summary className="min-h-11 cursor-pointer py-3 font-medium underline focus-visible:ring-2">
+                    Conferir uma resposta possível
+                  </summary>
+                  <p>{guide.exercise.response}</p>
+                </details>
+                <p>Esta prática não registra uma tarefa nem altera o ciclo.</p>
+              </>
+            ),
+          },
+        ]
+      : []),
     ...(lesson ? [{ label: "Testar uma decisão", body: <GuidedLesson lesson={lesson} /> }] : []),
     ...(learner ? [{ label: "Quero praticar", body: <PracticeBreak /> }] : []),
   ];

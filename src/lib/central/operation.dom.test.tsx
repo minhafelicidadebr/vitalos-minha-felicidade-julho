@@ -40,6 +40,9 @@ test("mesma sessão, dois cartões, uma decisão por publicação e escopo", asy
       if (screen === "map") {
         expect(ui.container.querySelectorAll("[data-operation]")).toHaveLength(1);
         if (signal === "available" && href === "/ivo-integral/q2") {
+          fireEvent.click(ui.getByRole("button", { name: "Por que recebi esta orientação?" }));
+          expect(ui.getByText(/O Q2 tem uma leitura publicada/)).toBeTruthy();
+          expect(ui.queryByText("Ensaiar uma situação")).toBeNull();
           fireEvent.click(ui.getByRole("button", { name: "Testar uma decisão" }));
           expect(ui.getByText(/Exercício opcional/)).toBeTruthy();
           expect(ui.container.querySelectorAll("[data-primary]")).toHaveLength(1);
