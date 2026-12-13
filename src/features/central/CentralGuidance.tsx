@@ -104,7 +104,7 @@ function Questions({
         <dl className="grid gap-3">
           {[
             ["O que sabemos", continuity.progress ?? guide.explanation],
-            ["Próximo passo", guide.answer],
+            ["Próximo passo", "decision" in continuity ? continuity.decision : guide.answer],
             ["Evidência a conferir", continuity.evidence],
             ["Quando revisar", continuity.revisit],
           ].map(([title, body]) => (

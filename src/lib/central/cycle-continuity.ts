@@ -1,3 +1,4 @@
+import { rhChecks, rhPriorities } from "../guide/rh-attention";
 import type { GuideServerContext } from "@/lib/guide/guide-entry";
 import { operationalCta } from "@/lib/guide/guide-entry";
 import { leaderProgress } from "@/lib/guide/leader-progress";
@@ -77,5 +78,9 @@ export function cycleContinuity(ctx: GuideServerContext) {
     }
   }
   const point = signal && checkpoints[signal];
+  if (point && perspective === "rh" && operation.rhAttention) {
+    const priority = rhPriorities(operation.rhAttention)[0];
+    if (priority) return { ...point, progress: null, decision: rhChecks[priority][1] };
+  }
   return point ? { ...point, progress: null } : null;
 }

@@ -1,3 +1,4 @@
+import type { RhAttention } from "./rh-attention";
 import type { LeaderAttention } from "../ivo/leader-work";
 import { leaderProgress } from "./leader-progress";
 import { operationalCta, resolveGuideEntry, type GuideServerContext } from "./guide-entry";
@@ -99,4 +100,7 @@ export function nextOperation(ctx: GuideServerContext | null, signal: Signal) {
     reason += " O acesso operacional ainda não foi confirmado neste ambiente.";
   return { signal, reason, action: link && label ? { href: link.href, label } : null };
 }
-export type NextOperation = ReturnType<typeof nextOperation> & { attention?: LeaderAttention };
+export type NextOperation = ReturnType<typeof nextOperation> & {
+  rhAttention?: RhAttention;
+  attention?: LeaderAttention;
+};

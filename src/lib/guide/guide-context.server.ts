@@ -11,7 +11,8 @@ import { perspectiveForRole } from "@/domain/guide/guide-role";
 import type { GuideServerContext, GuideTask } from "./guide-entry";
 
 import { nextOperation } from "./next-operation";
-import { operationSignal, preparationScope, type Plan } from "./operation.server";
+import type { Plan } from "./rh-attention";
+import { operationSignal, preparationScope } from "./operation.server";
 export { perspectiveForRole };
 
 export interface GuideContextDeps {
@@ -42,6 +43,7 @@ export interface GuideContextDeps {
             status: string;
             dueOn: string | null;
             evidence?: AttentionInput["evidence"];
+            executionMetric?: object | null;
             owner: { isCurrentUser: boolean } | null;
           }[];
         }[];
@@ -169,9 +171,10 @@ export async function loadGuideJourney(
     environment: (deps.environment ?? (() => process.env.VITALOS_RUNTIME_ENV ?? "unknown"))(),
     ...(modules === null ? { unavailable: "modules" } : q2ReadFailed ? { unavailable: "q2" } : {}),
   };
-  const signal = await operationSignal(context, auth, token, plans, hasFeedback, deps).catch(
+  const decision = await operationSignal(context, auth, token, plans, hasFeedback, deps).catch(
     () => "error" as const,
   );
+  const signal = typeof decision === "string" ? decision : decision.signal;
   if (q1 && perspective === "rh" && (signal === "disabled" || signal === "no_wave")) {
     const scope = await (deps.preparationScope ?? preparationScope)(token).catch(() => null);
     if (scope === auth.orgId) {
@@ -202,6 +205,16 @@ export async function loadGuideJourney(
   }
   if (signal === "available") granted.push("q2.leitura");
   context.operation = nextOperation(context, signal);
+  if (
+    typeof decision !== "string" &&
+    decision.summary &&
+    perspective === "rh" &&
+    context.operation.action &&
+    context.activeStage === "Q2" &&
+    !context.unavailable
+  ) {
+    context.operation.rhAttention = decision.summary;
+  }
   if (
     perspective === "lideranca" &&
     context.operation.action &&

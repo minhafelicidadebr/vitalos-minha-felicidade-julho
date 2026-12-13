@@ -3,7 +3,8 @@ import type { GuideServerContext } from "./guide-entry";
 import type { Signal } from "./next-operation";
 import type { GuideContextDeps } from "./guide-context.server";
 
-export type Plan = { status: string; actions: { status: string; source?: { waveId: string } }[] };
+import { summarizeRh, type Plan, type RhAttention } from "./rh-attention";
+import { todayInSaoPaulo } from "../ivo/local-date";
 type Actor = { orgId: string; userId: string; role: string };
 
 export async function preparationScope(token: string) {
@@ -58,7 +59,7 @@ export async function operationSignal(
   plans: Plan[],
   feedback: boolean,
   deps: GuideContextDeps,
-): Promise<Signal> {
+): Promise<Signal | { signal: "active" | "draft" | "interrupted"; summary: RhAttention | null }> {
   if (ctx.unavailable === "modules") return "error";
   if (ctx.perspective === "sst") {
     if (!ctx.availableLenses.includes("Q1")) return "disabled";
@@ -99,6 +100,15 @@ export async function operationSignal(
   if (overall !== "available")
     return sectors.some((s) => s.group === "unavailable") ? "error" : overall;
   const matching = plans.filter((p) => p.actions.some((a) => a.source?.waveId === wave.id));
+  const planDecision = (signal: "active" | "draft" | "interrupted") => ({
+    signal,
+    summary: summarizeRh(
+      matching,
+      wave.id,
+      signal === "draft" ? "draft" : "active",
+      todayInSaoPaulo(deps.now?.()),
+    ),
+  });
   if (
     matching.some(
       (p) =>
@@ -106,9 +116,9 @@ export async function operationSignal(
         p.actions.some((a) => a.source?.waveId === wave.id && a.status === "interrompida"),
     )
   )
-    return "interrupted";
-  if (matching.some((p) => p.status === "active")) return "active";
-  if (matching.some((p) => p.status === "draft")) return "draft";
+    return planDecision("interrupted");
+  if (matching.some((p) => p.status === "active")) return planDecision("active");
+  if (matching.some((p) => p.status === "draft")) return planDecision("draft");
   if (matching.some((p) => p.status === "closed")) return "closed";
   return "available";
 }

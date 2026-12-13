@@ -1,3 +1,4 @@
+import { rhChecks, rhPriorities, type RhAttention } from "@/lib/guide/rh-attention";
 import type { NextOperation } from "@/lib/guide/next-operation";
 
 export function OperationNotice({
@@ -19,6 +20,11 @@ export function OperationNotice({
       {action && operation.attention && (signal === "assigned" || signal === "interrupted") && (
         <Attention attention={operation.attention} />
       )}
+      {action &&
+        operation.rhAttention &&
+        (signal === "active" || signal === "draft" || signal === "interrupted") && (
+          <RhReview summary={operation.rhAttention} />
+        )}
       <p className="break-words text-sm">{reason}</p>
       {action && (
         <a
@@ -61,6 +67,40 @@ function Attention({ attention }: { attention: NonNullable<NextOperation["attent
         {total > count ? `Outras medidas que pedem atenção · ${total - count}. ` : ""}Consulta de{" "}
         <time dateTime={asOf}>{asOf.split("-").reverse().join("/")}</time>
       </p>
+    </div>
+  );
+}
+
+function RhReview({ summary }: { summary: RhAttention }) {
+  const priorities = rhPriorities(summary);
+  if (!summary.pending && !summary.done) return null;
+  return (
+    <div className="space-y-2 rounded-lg border-l-4 border-primary bg-background p-3 text-sm">
+      <p className="text-xs text-muted-foreground">
+        Campanha publicada · {summary.stage === "draft" ? "Plano em elaboração" : "Plano ativo"} ·{" "}
+        <time dateTime={summary.asOf}>{summary.asOf.split("-").reverse().join("/")}</time>
+      </p>
+      {summary.pending > 0 && (
+        <>
+          <p className="font-semibold">
+            {summary.pending}{" "}
+            {summary.pending === 1 ? "medida pede atenção" : "medidas pedem atenção"}
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {priorities.map((key) => (
+              <li key={key} className="rounded-md bg-muted px-2 py-1">
+                {rhChecks[key][0]} · <strong>{summary.counts[key]}</strong>
+              </li>
+            ))}
+          </ul>
+          {priorities.reduce((sum, key) => sum + summary.counts[key], 0) > summary.pending && (
+            <p className="text-xs text-muted-foreground">Uma medida pode ter várias pendências.</p>
+          )}
+        </>
+      )}
+      {summary.done > 0 && (
+        <p>Medidas concluídas · {summary.done}. A conclusão não comprova eficácia.</p>
+      )}
     </div>
   );
 }

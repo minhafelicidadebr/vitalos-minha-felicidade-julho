@@ -116,3 +116,13 @@ Cada medida entra uma vez, pelo primeiro critério aplicável. A mesma regra ord
 A existência de um registro não garante qualidade da evidência ou eficácia. Se o campo de evidência não veio, a regra não deduz ausência de registro. As quantidades se referem a medidas, sem classificar pessoas. Um prazo inválido fica pendente de confirmação. A prioridade reflete a última consulta e pode mudar ao recuperar o foco ou reabrir a página. Não há notificações externas nem previsão estatística.
 
 Para reproduzir, executar `bun test src/lib/central/attention.dom.test.tsx src/lib/ivo/leader-work.test.ts src/lib/ivo/local-date.test.ts`. Antes do piloto, validar com duas contas de liderança na mesma organização, mudança de responsável, interrupção e inclusão de registro no banco autorizado. Conferir também a legibilidade em tela estreita.
+
+## Acompanhamento preventivo do RH no Q2
+
+Base `3e16ecd`. A Central e o mapa METE exibem a mesma síntese quando a leitura da campanha está disponível, há plano correspondente e a sessão recebe o botão de acesso ao plano. O servidor filtra cada medida pela campanha publicada e seleciona o estado do plano usado na decisão operacional. Um plano ativo prevalece sobre rascunhos. Identificadores duplicados ou ausentes no recorte suspendem a síntese.
+
+Em elaboração, conferir responsável, prazo válido e indicador de execução. Em execução, conferir também os prazos de revisão e a ausência confirmada de registro. Cada medida conta uma vez no total, mesmo quando há várias pendências. Medidas interrompidas entram só na revisão do impedimento. Concluídas ficam separadas das pendências. Medidas em vigilância ficam fora dessa contagem operacional.
+
+A ordem editorial proposta para a pergunta inicial da FlorêncIA prioriza interrupção, vencimento, revisão hoje, responsável, prazo, indicador, revisão nos próximos três dias e registro. Essa ordem orienta uma conversa e não altera o botão, o plano ou a permissão de acesso. Uma lista de execução vazia indica falta de registro. Um campo não fornecido não autoriza essa conclusão. O mesmo cuidado vale para indicador desconhecido.
+
+A projeção adicional contém somente contagens, estado do plano e data da consulta em São Paulo. Não avalia a qualidade dos registros ou a eficácia das medidas. O cenário sintético em `src/lib/central/rh-attention.dom.test.tsx` compara as duas telas e verifica a retirada do resumo diante de proteção, falha, módulo indisponível ou escopo incompatível. Na homologação, conferir essas transições com duas campanhas no ambiente autorizado e validar a prioridade com o RH do IFT.
