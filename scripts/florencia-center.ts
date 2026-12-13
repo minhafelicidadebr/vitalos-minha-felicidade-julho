@@ -1,3 +1,4 @@
+import { probes } from "./florencia-probes";
 import { compileLibrary, editorialCaveat } from "./florencia-library";
 import { laboratory } from "./florencia-lab";
 import { review, schema } from "./florencia-curation";
@@ -82,6 +83,7 @@ export async function center(day: string, raw: unknown = ledger) {
   const library = compileLibrary();
   const rows = review(data, day, laboratory(library));
   const cases = await practices();
+  const diagnostics = probes(library);
   const checks = rows.flatMap((r) => r.results);
   const groups = [
     {
@@ -100,13 +102,22 @@ export async function center(day: string, raw: unknown = ledger) {
     if (!groups[0].items.includes(row)) groups[row.results.length ? 1 : 2].items.push(row);
   function card(row: (typeof rows)[number]) {
     const source = library.cards.find((c) => c.skill_id === row.id)!;
+    const probe = diagnostics.find((p) => p.id === row.id);
     const [label, next] = states[row.reason];
     const events = data.events.filter((e) => e.id === row.id);
     const withdrawals = data.withdrawnStudies.filter((w) => row.sources.includes(w.study));
     return `<details><summary>${esc(row.name)} <span>${label} · v${esc(row.version)}</span></summary>
  <p>${esc(source.contract.purpose)}</p>
- <aside>${next}${!row.results.length ? " Definir um caso de teste e a resposta esperada." : ""}</aside>
+ <aside>${next}${!row.results.length ? " Conferir a proposta abaixo antes de criar uma resposta para a aplicação." : ""}</aside>
  <h3>Critério de avaliação</h3><p>${esc(source.evaluation.scenario)}</p><p><b>Esperado</b> · ${esc(source.evaluation.expected)}</p>
+ ${
+   probe
+     ? `<h3>Ensaio interno · sem validação da resposta no produto</h3>
+ <p><b>Texto para revisão</b> · ${esc(probe.answer)}</p>
+ <p><b>${probe.pass ? "Regra verificada" : "Falha na verificação"}</b> · ${esc(probe.check)}</p>
+ <aside>Falta verificar · ${esc(probe.pending)}</aside><small>Impressão do ensaio · ${probe.hash}</small>`
+     : ""
+ }
  ${source.responses.map((r) => `<h3>${esc(r.studyId)} · ${esc(r.profile)} · ${esc(r.scope)}</h3><p>${esc(r.claim.safe_claim)}</p><p><b>Limite</b> · ${esc(editorialCaveat(r) ?? "Sem ressalva cadastrada. Conferir o estudo original.")}</p><small>${esc(r.citation)} · DOI ${esc(r.doi ?? "indisponível")}</small>`).join("")}
  ${row.results.length ? `<h3>Testes da resposta</h3><ul>${row.results.map((c) => `<li>${c.pass ? "Passou" : "Falhou"} · ${esc(c.edition)} · ${esc(c.name)} · esperado ${esc(c.expected)} · observado ${esc(c.actual)}</li>`).join("")}</ul>` : ""}
  <h3>Histórico editorial</h3><small>SHA-256 · ${row.fingerprint}</small>
@@ -128,11 +139,18 @@ export async function center(day: string, raw: unknown = ledger) {
  </style><main><header>VITALOS / FlorêncIA · Revisão local · ${esc(day)}
  <h1>Centro de Curadoria</h1>
  <p>${rows.filter((r) => r.editorialCurrent).length} de ${rows.length} competências com vigência editorial · ${checks.filter((c) => c.pass).length} de ${checks.length} testes técnicos aprovados</p>
+ <p>${diagnostics.filter((p) => p.pass).length} de ${diagnostics.length} verificações complementares passaram. Os ensaios ficam fora do catálogo de respostas.</p>
  <nav>${groups.map((g) => `<a href="#${g.id}">${g.title} · ${g.items.length}</a>`).join("")}<a href="#cases">Ensaios · ${cases.length}</a></nav></header>
  <p>Consulta interna. Os testes verificam regras de resposta. A validade científica, a aprendizagem e a autorização de uso exigem verificações próprias.</p>
  ${groups.map((g) => `<section id="${g.id}"><h2>${g.title} · ${g.items.length}</h2>${g.items.map(card).join("") || "<p>Nenhuma ficha nesta fila.</p>"}</section>`).join("")}
  <section id="cases"><h2>Ensaios por perfil</h2><p>Material de revisão com gabaritos. Mantenha fora dos canais de clientes.</p>${cases.map((c) => c.html).join("")}</section></main></html>`;
-  return { html, failed: checks.some((c) => !c.pass) || cases.some((c) => c.failed) };
+  return {
+    html,
+    failed:
+      diagnostics.some((p) => !p.pass) ||
+      checks.some((c) => !c.pass) ||
+      cases.some((c) => c.failed),
+  };
 }
 if (import.meta.main) {
   const report = await center(process.argv[2] ?? new Date().toISOString().slice(0, 10));

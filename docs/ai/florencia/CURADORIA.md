@@ -59,3 +59,20 @@ Abrir o HTML localmente. O arquivo contém gabaritos e justificativas editoriais
 4. Revisar separadamente os cinco [ensaios locais por perfil](EVIDENCIAS_TRANSVERSAIS.md). A simulação usa um contexto sintético de espera para inspecionar o conteúdo. Ela não comprova que a sessão de uma empresa tenha tarefa ou etapa habilitada.
 
 O painel é uma visualização offline de leitura. Decisões continuam no arquivo validado. O histórico mostra os eventos registrados por impressão, sem identificar revisores. Não há autenticação própria, alteração de estado pelo navegador ou publicação na plataforma.
+
+## Verificações complementares das onze competências
+
+Executar `bun scripts/florencia-probes.ts` para reproduzir a rodada. O Centro inclui o texto proposto, o escopo da regra verificada e a próxima evidência necessária em cada ficha sem resposta integrada. O comando termina com erro se uma das regras falhar ou se a lista deixar de corresponder às lacunas da biblioteca.
+
+| Grupo | O que o teste observa | Prova ainda necessária |
+|---|---|---|
+| Governança central e desenho de governança | Rejeição de aprovação direta e separação entre autor e especialista no registro local | Identidade e atribuição de revisores na operação |
+| Contexto, privacidade e tradução de dados em ação | Comparação entre organizações, limiar de visibilidade e orientação sobre proteção | Troca de sessão, inferência entre filtros e comportamento do painel |
+| Evidência | Associação e ressalva em uma ficha de demonstração | Adequação ao estudo e ao público |
+| Aprendizagem e acessibilidade | Variação de cenário, presença de pista e marcação HTML dos botões | Transferência sem ajuda e navegação assistida |
+| Projetos ágeis e empresa | Orientação de RH e liderança diante de interrupção ou módulo desabilitado | Responsabilidade pelo prazo e autorização efetiva |
+| Escola | Ausência de perfil empresarial para o segmento escolar | Governança e fluxo escolar específicos |
+
+As verificações exercitam componentes relacionados. A qualidade semântica das propostas permanece pendente. A impressão do ensaio vincula a ficha ao texto proposto, à descrição da regra e à pendência. Não altera a impressão da ficha nem transfere aprovação. Para promover uma proposta, revisar o texto, documentar suas fontes e limites, implementar a resposta com o escopo autorizado e cobrir o caminho real de entrega e recusa. Remover a verificação complementar da fila de lacunas somente quando houver cobertura correspondente.
+
+O laboratório mantém os ensaios fora da recuperação editorial. Nenhum desses textos concede acesso a dados ou habilita operações.
