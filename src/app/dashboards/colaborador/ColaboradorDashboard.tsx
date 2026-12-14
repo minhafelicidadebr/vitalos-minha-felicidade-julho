@@ -1,6 +1,7 @@
 import { DiscoveryMap } from "@/features/florencia/DiscoveryMap";
 import { DashboardSession } from "../DashboardSession";
 import { LearningMoment } from "./LearningMoment";
+import { AftHighlight } from "@/components/academia/AftHighlight";
 import { PracticeBreak } from "./PracticeBreak";
 import { useState, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
@@ -98,7 +99,11 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
 
       <InstitutionalMap role="colaborador" />
       {org.orgPackId === "enterprise" ? (
-        <LearningMoment key={org.userId + "/" + org.orgId} />
+        <>
+          <LearningMoment key={org.userId + "/" + org.orgId} />
+          {/* Destaque escolhido pelo RH; some enquanto ACADEMIA_DISTRIBUTION estiver desligada. */}
+          <AftHighlight key={"aft/" + org.userId + "/" + org.orgId} />
+        </>
       ) : (
         <PracticeBreak key={org.userId + "/" + org.orgId} />
       )}
