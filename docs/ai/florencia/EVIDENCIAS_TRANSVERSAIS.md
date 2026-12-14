@@ -221,3 +221,17 @@ O servidor exige ambiente local, sinal de espera sem tarefa nem botão operacion
 Mensurar apresenta uma observação fictícia. Educar explica o critério. Transformar propõe uma escolha em outra situação. Evoluir abre uma pergunta após a resolução. Acerto inicial e correção após pista recebem mensagens distintas. Ao fechar o exercício, as tentativas são descartadas. Não há avaliação individual persistente nem liberação de FT.
 
 Reproduzir com `bun test src/lib/central/mete-study.dom.test.tsx`. Para revisar a aprendizagem, pedir uma decisão justificada antes do exercício e aplicar a pergunta de transferência depois, sem opções. Verificar se a pessoa identifica o limite do próprio papel, propõe uma ação segura e indica uma evidência útil. O teste automatizado não mede retenção ou eficácia pedagógica. A proposta aguarda revisão do IFT.
+
+## Navegação da FlorêncIA por teclado
+
+Base `4a7f333`. Os grupos “Entender o ciclo” e “Estudo opcional” separam interpretação de aprendizagem. Uma pergunta aberta por vez. A resposta aparece logo após o controle e sai da árvore ao fechar. Escape devolve o foco à pergunta. Fechar uma atividade descarta a tentativa local.
+
+Na raiz, executar `python3 scripts/integ-local/florencia-browser.py` com Bun, Node, Playwright Python e Chromium em `/usr/bin/chromium`. O ensaio monta o componente compartilhado com os estilos do projeto, sem servidor HTTP ou acesso externo. Usa os 11 cenários sintéticos da matriz nas variantes Central e painel. Cada interação percorre uma pergunta, sem executar operações.
+
+| Esperado | Observado | Evidência | Limite |
+| --- | --- | --- | --- |
+| Tab alcança a pergunta, Enter abre a resposta adjacente e Escape retorna ao controle | 155 interações em 360 px e 155 em 1280 px | Chromium, foco e seletor focus-visible | Não mede contraste ou experiência com leitor de tela |
+| Botões de pergunta com pelo menos 44 px de altura e documento sem rolagem horizontal ao abrir | Passou nas duas larguras | Geometria no navegador | Componente isolado, sem a navegação global |
+| Uma resposta por vez e vínculos acessíveis distintos | Passou no teste de componente | `CentralGuidance.dom.test.tsx` | Não mede redução de esforço cognitivo |
+
+Na homologação, repetir com perfis autenticados nas páginas completas, inclusive após revogação e falha de consulta. Confirmar que as pessoas distinguem estudo de tarefa e encontram a próxima ação sem ajuda.

@@ -6,7 +6,7 @@ import { practiceScope } from "@/lib/central/practice-scope";
 import { IndependentCase } from "./IndependentCase";
 import { GuidedLesson } from "./GuidedLesson";
 import { useId, useState } from "react";
-import { MessagesSquare } from "lucide-react";
+import { MessagesSquare, ChevronDown, BookOpen, Compass } from "lucide-react";
 import { centralGuidance } from "@/lib/central/central-guidance";
 import { PracticeBreak } from "@/app/dashboards/colaborador/PracticeBreak";
 import { CentralStageGuides } from "./CentralStageGuides";
@@ -115,7 +115,7 @@ function Questions({
 }) {
   const [selected, select] = useState<string | null>(null);
   const id = useId();
-  const topics = [
+  const guidance = [
     {
       label: guide.question,
       body: continuity ? (
@@ -189,6 +189,8 @@ function Questions({
         ]
       : []),
     { label: "Quais são os limites do meu papel?", body: guide.limit },
+  ];
+  const learning = [
     ...(study ? [{ label: "Onde posso estudar?", body: study }] : []),
     ...(!lesson && practice
       ? [
@@ -251,44 +253,86 @@ function Questions({
       : []),
     ...(learner ? [{ label: "Quero praticar", body: <PracticeBreak /> }] : []),
   ];
+  const groups = [
+    { title: "Entender o ciclo", icon: Compass, items: guidance },
+    { title: "Estudo opcional", icon: BookOpen, items: learning },
+  ];
   return (
     <section
       aria-labelledby={id}
-      className="min-w-0 space-y-3 rounded-xl border bg-card p-4 sm:p-5"
+      className="min-w-0 space-y-4 rounded-2xl border bg-card p-4 sm:p-5"
     >
-      <h2 id={id} className="flex items-center gap-2 font-serif text-xl">
-        <MessagesSquare aria-hidden className="size-5 text-primary" />
-        FlorêncIA
-        {caption && (
-          <span className="font-sans text-sm font-medium text-muted-foreground">{caption}</span>
-        )}
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        {caption
-          ? "Orientação da Central para o seu papel. Estudar é opcional e não altera a tarefa do ciclo. Respostas pré-escritas."
-          : "Escolha uma pergunta. As orientações seguem o perfil e a etapa informados pela Central. As respostas são pré-escritas."}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {topics.map(({ label }) => (
-          <button
-            key={label}
-            type="button"
-            aria-expanded={selected === label}
-            aria-controls={id + "-answer"}
-            onClick={() => select(selected === label ? null : label)}
-            className="min-h-11 max-w-full rounded-xl border px-3 text-left text-sm font-medium aria-expanded:bg-primary aria-expanded:text-primary-foreground focus-visible:ring-2"
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div
-        id={id + "-answer"}
-        aria-live="polite"
-        className="space-y-2 break-words text-sm leading-relaxed [&:not(:empty)]:rounded-xl [&:not(:empty)]:bg-muted/50 [&:not(:empty)]:p-4"
-      >
-        {topics.find((t) => t.label === selected)?.body}
-      </div>
+      <header className="flex items-start gap-3">
+        <span className="shrink-0 rounded-xl bg-primary/10 p-2.5 text-primary">
+          <MessagesSquare aria-hidden className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <h2 id={id} className="flex flex-wrap items-center gap-x-3 gap-y-1 font-serif text-xl">
+            FlorêncIA
+            {caption && (
+              <span className="font-sans text-sm font-medium text-muted-foreground">{caption}</span>
+            )}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Respostas pré-escritas para seu perfil e etapa. Estudar não altera sua tarefa.
+          </p>
+        </div>
+      </header>
+      {groups.map(
+        ({ title, icon: Icon, items }, group) =>
+          items.length > 0 && (
+            <div key={title} className="min-w-0 space-y-2">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
+                <Icon aria-hidden className="size-4" />
+                {title}
+              </h3>
+              <div className="divide-y rounded-xl border">
+                {items.map(({ label, body }, index) => {
+                  const expanded = selected === label;
+                  const trigger = id + "-" + group + "-" + index;
+                  const panel = trigger + "-answer";
+                  return (
+                    <div
+                      key={label}
+                      className="min-w-0"
+                      onKeyDown={(event) => {
+                        if (expanded && event.key === "Escape" && !event.defaultPrevented) {
+                          event.preventDefault();
+                          select(null);
+                          document.getElementById(trigger)?.focus();
+                        }
+                      }}
+                    >
+                      <button
+                        id={trigger}
+                        type="button"
+                        aria-expanded={expanded}
+                        aria-controls={panel}
+                        onClick={() => select(expanded ? null : label)}
+                        className="group flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium hover:bg-muted/60 aria-expanded:bg-primary/10 aria-expanded:text-primary focus-visible:ring-2 focus-visible:ring-primary"
+                      >
+                        <span className="min-w-0 break-words">{label}</span>
+                        <ChevronDown
+                          aria-hidden
+                          className="size-4 shrink-0 group-aria-expanded:rotate-180 motion-safe:transition-transform"
+                        />
+                      </button>
+                      <div
+                        id={panel}
+                        hidden={!expanded}
+                        aria-labelledby={trigger}
+                        role="group"
+                        className="min-w-0 space-y-3 p-3 text-sm leading-relaxed [overflow-wrap:anywhere] sm:p-4"
+                      >
+                        {expanded && body}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ),
+      )}
     </section>
   );
 }
