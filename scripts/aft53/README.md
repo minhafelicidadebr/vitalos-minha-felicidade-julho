@@ -20,7 +20,7 @@ O teste de navegador termina com suspensão global. A última etapa usa seis cap
 ## Escopo das provas
 
 - DIST-01/02/04 e DIST-09 cobrem seleção, janela inclusiva no início e exclusiva no fim, retirada independente da biblioteca e bloqueio da ingestão. Agenda acelerada em segundos.
-- DIST-03/05 parciais. Perfis Beta e outra equipe não recebem aula, biblioteca ou mídia nas rotas testadas. A suspensão global interrompe aula aberta na próxima consulta e descarta a conclusão tardia. Busca, tutoria, suspensão por edição, sessões reais e armazenamento privado ainda precisam de integração.
+- DIST-03/05 parciais. Perfis Beta e outra equipe não recebem aula, biblioteca ou mídia nas rotas testadas. A suspensão global interrompe aula aberta na próxima consulta. O ensaio não registra conclusão: "Desafio concluído" vale só para a tela. Busca, tutoria, suspensão por edição, sessões reais e armazenamento privado ainda precisam de integração.
 - MID-01 usa vídeo sintético sem áudio, legenda simulando fala e slide conflitante. O adaptador reproduz apenas o caso conhecido. Sem upload arbitrário, transcrição real ou geração externa. A edição textual separada requer outro papel.
 - LAB-01/02/03 e EXP-01 usam os componentes do caderno adaptados ao ensaio. O roteiro exercita o Radar e a aula textual por teclado, inclusive com 320 px. Acessibilidade integral requer avaliação adicional.
 
