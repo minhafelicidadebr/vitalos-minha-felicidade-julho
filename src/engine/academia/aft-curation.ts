@@ -274,7 +274,7 @@ const fail = (
   error,
 });
 
-function actorKey(actor: Actor) {
+export function actorKey(actor: Actor) {
   return actor.kind === "member"
     ? `m:${actor.orgId}:${actor.userId}`
     : actor.kind === "origin"
@@ -292,10 +292,132 @@ function scopeOf(state: AftState, actor: Actor, command: Command): string | null
   return actor.kind === "member" ? `org:${actor.orgId}` : null;
 }
 
+export type AftMutation =
+  | { kind: "edition"; edition: Edition }
+  | { kind: "event"; event: EditionEvent }
+  | { kind: "selection"; orgId: string; editionId: string; by: string; at: number }
+  | { kind: "distribution"; distribution: Distribution }
+  | { kind: "withdraw"; id: string; orgId: string; by: string; at: number };
+
+/** Unidade de gravação: compare-and-swap por escopo + guardas, idempotente por ator e pedido. */
+export interface AftCommit {
+  scope: string;
+  expectedRevision: number;
+  guards: { scope: string; revision: number }[];
+  actorKey: string;
+  requestId: string;
+  fingerprint: string;
+  id: string;
+  mutation: AftMutation;
+}
+
+export type AftPlan =
+  | { kind: "replay"; result: CommandResult }
+  | { kind: "reject"; result: Extract<CommandResult, { ok: false }> }
+  | { kind: "commit"; commit: AftCommit };
+
 /**
- * Aplica um comando. Muta `state` só quando o resultado é ok (e registra a idempotência).
- * Repetir o mesmo requestId com o mesmo corpo devolve o mesmo resultado; com outro corpo, conflito.
+ * Decide um comando sobre o estado lido, sem alterá-lo. Repetir o mesmo requestId com o mesmo corpo
+ * devolve o resultado gravado; com outro corpo, conflito. Falhas não consomem o requestId.
  */
+export function planCommand(
+  state: AftState,
+  policy: AftPolicy,
+  actor: Actor,
+  envelope: Envelope,
+  facts: CommandFacts,
+): AftPlan {
+  const reject = (code: Extract<CommandResult, { ok: false }>["code"], error: string): AftPlan => ({
+    kind: "reject",
+    result: { ok: false, code, error },
+  });
+  if (!facts.capabilityEnabled)
+    return reject("disabled", "A curadoria AFT está desligada neste ambiente.");
+  const key = actorKey(actor);
+  const fingerprint = JSON.stringify(envelope);
+  const prior = state.requests[`${key}:${envelope.requestId}`];
+  if (prior)
+    return prior.fingerprint === fingerprint
+      ? { kind: "replay", result: prior.result }
+      : reject("conflict", "Este pedido já foi usado com outro conteúdo. Recarregue.");
+  if (actor.kind === "system")
+    return reject(
+      "forbidden",
+      "A FlorêncIA e os processos automáticos sugerem; não aprovam nem publicam.",
+    );
+
+  const scope = scopeOf(state, actor, envelope.command);
+  if (!scope) return reject("not_found", "Edição indisponível.");
+  const current = state.revisions[scope] ?? 0;
+  if (envelope.expectedRevision !== current)
+    return reject("conflict", "A curadoria mudou desde a sua última leitura. Recarregue.");
+
+  const outcome = execute(state, policy, actor, envelope.command, facts, envelope.requestId);
+  if (!outcome.ok) return { kind: "reject", result: outcome };
+  return {
+    kind: "commit",
+    commit: {
+      scope,
+      expectedRevision: current,
+      guards: (outcome.guards ?? []).map((g) => ({ scope: g, revision: state.revisions[g] ?? 0 })),
+      actorKey: key,
+      requestId: envelope.requestId,
+      fingerprint,
+      id: outcome.id,
+      mutation: outcome.mutation,
+    },
+  };
+}
+
+/**
+ * Grava um commit no estado (referência do contrato do banco: mesma semântica do RPC aft_commit).
+ * Revisão do escopo ou de uma guarda divergente → conflito, sem efeito.
+ */
+export function applyCommit(state: AftState, commit: AftCommit): CommandResult {
+  const key = `${commit.actorKey}:${commit.requestId}`;
+  const prior = state.requests[key];
+  if (prior)
+    return prior.fingerprint === commit.fingerprint
+      ? prior.result
+      : fail("conflict", "Este pedido já foi usado com outro conteúdo. Recarregue.");
+  const current = state.revisions[commit.scope] ?? 0;
+  const stale =
+    current !== commit.expectedRevision ||
+    commit.guards.some((g) => (state.revisions[g.scope] ?? 0) !== g.revision);
+  if (stale) return fail("conflict", "A curadoria mudou desde a sua última leitura. Recarregue.");
+  const m = commit.mutation;
+  switch (m.kind) {
+    case "edition":
+      if (state.editions[m.edition.id]) return fail("conflict", "Edição já cadastrada.");
+      state.editions[m.edition.id] = m.edition;
+      break;
+    case "event":
+      state.events.push(m.event);
+      break;
+    case "selection":
+      state.selections[m.orgId] = [...(state.selections[m.orgId] ?? []), m.editionId];
+      break;
+    case "distribution":
+      if (state.distributions.some((d) => d.id === m.distribution.id))
+        return fail("conflict", "Publicação já registrada.");
+      state.distributions.push(m.distribution);
+      break;
+    case "withdraw": {
+      const d = state.distributions.find((x) => x.id === m.id && x.orgId === m.orgId);
+      if (!d || d.withdrawnAt !== undefined) return fail("conflict", "Publicação já retirada.");
+      d.withdrawnAt = m.at;
+      d.withdrawnBy = m.by;
+      break;
+    }
+  }
+  const revision = current + 1;
+  state.revisions[commit.scope] = revision;
+  const result: CommandResult = { ok: true, revision, id: commit.id };
+  state.requests[key] = { fingerprint: commit.fingerprint, result };
+  return result;
+}
+
+/** Planeja e grava no mesmo estado (uso em memória e nos testes). */
 export function applyCommand(
   state: AftState,
   policy: AftPolicy,
@@ -303,37 +425,13 @@ export function applyCommand(
   envelope: Envelope,
   facts: CommandFacts,
 ): CommandResult {
-  if (!facts.capabilityEnabled)
-    return fail("disabled", "A curadoria AFT está desligada neste ambiente.");
-  const key = `${actorKey(actor)}:${envelope.requestId}`;
-  const fingerprint = JSON.stringify(envelope);
-  const prior = state.requests[key];
-  if (prior)
-    return prior.fingerprint === fingerprint
-      ? prior.result
-      : fail("conflict", "Este pedido já foi usado com outro conteúdo. Recarregue.");
-  if (actor.kind === "system")
-    return fail(
-      "forbidden",
-      "A FlorêncIA e os processos automáticos sugerem; não aprovam nem publicam.",
-    );
-
-  const scope = scopeOf(state, actor, envelope.command);
-  if (!scope) return fail("not_found", "Edição indisponível.");
-  const current = state.revisions[scope] ?? 0;
-  if (envelope.expectedRevision !== current)
-    return fail("conflict", "A curadoria mudou desde a sua última leitura. Recarregue.");
-
-  const outcome = execute(state, policy, actor, envelope.command, facts);
-  if (!outcome.ok) return outcome; // falhas não consomem o requestId: o pedido pode ser refeito
-  const revision = current + 1;
-  state.revisions[scope] = revision;
-  const result: CommandResult = { ok: true, revision, id: outcome.id };
-  state.requests[key] = { fingerprint, result };
-  return result;
+  const plan = planCommand(state, policy, actor, envelope, facts);
+  return plan.kind === "commit" ? applyCommit(state, plan.commit) : plan.result;
 }
 
-type Exec = { ok: true; id?: string } | Extract<CommandResult, { ok: false }>;
+type Exec =
+  | { ok: true; id: string; mutation: AftMutation; guards?: string[] }
+  | Extract<CommandResult, { ok: false }>;
 const deny = (code: Extract<CommandResult, { ok: false }>["code"], error: string): Exec => ({
   ok: false,
   code,
@@ -346,6 +444,7 @@ function execute(
   actor: Exclude<Actor, { kind: "system" }>,
   c: Command,
   facts: CommandFacts,
+  requestId: string,
 ): Exec {
   const { now } = facts;
   switch (c.op) {
@@ -354,24 +453,20 @@ function execute(
         return deny("forbidden", "Só a origem IFT cadastra o catálogo AFT.");
       if (state.editions[c.edition.id])
         return deny("conflict", "Edição já cadastrada. Correção exige nova versão.");
-      state.editions[c.edition.id] = {
-        ...c.edition,
-        origin: { kind: "aft" },
-        authorId: actor.userId,
-      };
-      return { ok: true, id: c.edition.id };
+      const edition: Edition = { ...c.edition, origin: { kind: "aft" }, authorId: actor.userId };
+      return { ok: true, id: edition.id, mutation: { kind: "edition", edition } };
     }
     case "submit_internal": {
       if (actor.kind !== "member" || !policy.authorRoles.has(actor.role))
         return deny("forbidden", "Envio de material interno não habilitado para este papel.");
       if (state.editions[c.edition.id])
         return deny("conflict", "Edição já cadastrada. Correção exige nova versão.");
-      state.editions[c.edition.id] = {
+      const edition: Edition = {
         ...c.edition,
         origin: { kind: "org", orgId: actor.orgId },
         authorId: actor.userId,
       };
-      return { ok: true, id: c.edition.id };
+      return { ok: true, id: edition.id, mutation: { kind: "edition", edition } };
     }
     case "approve": {
       const edition = state.editions[c.editionId];
@@ -392,15 +487,15 @@ function execute(
         return deny("conflict", "Edição suspensa. Revise uma nova versão.");
       if (!(c.through > now))
         return deny("invalid", "Validade da revisão precisa terminar no futuro.");
-      state.events.push({
+      const event: EditionEvent = {
         kind: "approve",
         editionId: edition.id,
         digest: c.digest,
         reviewerId: actor.userId,
         at: now,
         through: c.through,
-      });
-      return { ok: true, id: edition.id };
+      };
+      return { ok: true, id: edition.id, mutation: { kind: "event", event } };
     }
     case "suspend": {
       const edition = state.editions[c.editionId];
@@ -413,14 +508,14 @@ function execute(
             (policy.reviewerRoles.has(actor.role) || policy.distributorRoles.has(actor.role));
       if (!allowed) return deny("forbidden", "Suspender esta edição cabe à sua origem.");
       if (!c.reason.trim()) return deny("invalid", "Informe o motivo da suspensão.");
-      state.events.push({
+      const event: EditionEvent = {
         kind: "suspend",
         editionId: edition.id,
         actorId: actor.userId,
         at: now,
         reason: c.reason,
-      });
-      return { ok: true, id: edition.id };
+      };
+      return { ok: true, id: edition.id, mutation: { kind: "event", event } };
     }
     case "select":
     case "distribute": {
@@ -435,9 +530,19 @@ function execute(
       if (status !== "approved") return deny("conflict", `Edição não está aprovada (${status}).`);
       const selected = state.selections[actor.orgId] ?? [];
       if (c.op === "select") {
-        if (!selected.includes(edition.id))
-          state.selections[actor.orgId] = [...selected, edition.id];
-        return { ok: true, id: edition.id };
+        if (selected.includes(edition.id)) return deny("conflict", "Edição já selecionada.");
+        return {
+          ok: true,
+          id: edition.id,
+          mutation: {
+            kind: "selection",
+            orgId: actor.orgId,
+            editionId: edition.id,
+            by: actor.userId,
+            at: now,
+          },
+          guards: edition.origin.kind === "aft" ? ["catalog"] : [],
+        };
       }
       if (!selected.includes(edition.id))
         return deny("conflict", "Selecione a edição antes de publicar.");
@@ -447,9 +552,8 @@ function execute(
       if (roles.length === 0) return deny("invalid", "Escolha ao menos um público.");
       if (!(c.from < c.until) || !(c.until > now))
         return deny("invalid", "Janela de publicação inválida.");
-      const id = `dist-${actor.orgId}-${state.distributions.length + 1}`;
-      state.distributions.push({
-        id,
+      const distribution: Distribution = {
+        id: `dist-${requestId}`,
         orgId: actor.orgId,
         editionId: edition.id,
         digest: edition.digest,
@@ -458,8 +562,14 @@ function execute(
         until: c.until,
         createdBy: actor.userId,
         createdAt: now,
-      });
-      return { ok: true, id };
+      };
+      return {
+        ok: true,
+        id: distribution.id,
+        mutation: { kind: "distribution", distribution },
+        // A publicação vale para o estado editorial lido: suspensão concorrente no catálogo a derruba.
+        guards: edition.origin.kind === "aft" ? ["catalog"] : [],
+      };
     }
     case "withdraw": {
       if (actor.kind !== "member" || !policy.distributorRoles.has(actor.role))
@@ -469,9 +579,11 @@ function execute(
       );
       if (!d) return deny("not_found", "Publicação indisponível.");
       if (d.withdrawnAt !== undefined) return deny("conflict", "Publicação já retirada.");
-      d.withdrawnAt = now;
-      d.withdrawnBy = actor.userId;
-      return { ok: true, id: d.id };
+      return {
+        ok: true,
+        id: d.id,
+        mutation: { kind: "withdraw", id: d.id, orgId: actor.orgId, by: actor.userId, at: now },
+      };
     }
   }
 }
