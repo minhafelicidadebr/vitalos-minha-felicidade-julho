@@ -87,6 +87,7 @@ export function centralGuidance(perspective: GuidePerspective, signal: Signal, h
       : "A Central não confirmou uma ação compatível com seu perfil. Não é possível concluir que você tem acesso à tarefa.";
   return {
     limit,
+    mode: preparation ? "preparation" : Object.hasOwn(blocked, signal) ? "waiting" : "unknown",
     explanation,
     question: preparation
       ? "Como me preparar?"

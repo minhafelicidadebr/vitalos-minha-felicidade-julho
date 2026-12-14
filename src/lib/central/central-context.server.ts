@@ -1,3 +1,4 @@
+import { cycleAnswer } from "./answer-fidelity";
 import { projectPractice, type Practice } from "./practice.server";
 import { projectLesson, type Lesson } from "./lesson.server";
 // Central de Implementação · contexto montado NO SERVIDOR, para qualquer perfil institucional.
@@ -18,6 +19,7 @@ export type CentralOutcome =
   | {
       ok: true;
       context: GuideServerContext;
+      answer?: ReturnType<typeof cycleAnswer>;
       practice?: Practice | null;
       lesson?: Lesson | null;
       lenses: CentralLensSummary[];
@@ -46,6 +48,7 @@ export async function loadCentral(
   return {
     ok: true,
     context: journey.context,
+    answer: cycleAnswer(journey.context),
     lesson,
     ...(practice ? { practice } : {}),
     lenses,

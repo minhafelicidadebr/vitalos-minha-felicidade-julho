@@ -1,3 +1,4 @@
+import { verifyCycleAnswer } from "@/lib/central/answer-fidelity";
 import { cycleContinuity } from "@/lib/central/cycle-continuity";
 import { conversationPrompt } from "@/lib/central/conversation-prompt";
 import { practiceScope } from "@/lib/central/practice-scope";
@@ -20,6 +21,7 @@ export function CentralGuidance({
 }) {
   const { operation, perspective, activeStage, unavailable } = data.context;
   if (!operation || unavailable || data.context.environment === "demonstracao") return null;
+  const answer = verifyCycleAnswer(data.context, data.answer);
   const continuity = cycleContinuity(data.context);
   const prompt = conversationPrompt(data.context);
   const guide = centralGuidance(perspective, operation.signal, !!operation.action);
@@ -39,6 +41,7 @@ export function CentralGuidance({
   return (
     <Questions
       key={JSON.stringify([
+        answer,
         perspective,
         activeStage,
         operation.signal,
@@ -50,6 +53,7 @@ export function CentralGuidance({
         lesson?.check.id,
         lesson?.exerciseVersion,
       ])}
+      answer={answer}
       continuity={continuity}
       prompt={prompt}
       guide={guide}
@@ -77,6 +81,7 @@ export function CentralGuidance({
   );
 }
 function Questions({
+  answer,
   continuity,
   prompt,
   guide,
@@ -86,6 +91,7 @@ function Questions({
   learner,
   caption,
 }: {
+  answer: ReturnType<typeof verifyCycleAnswer>;
   continuity: ReturnType<typeof cycleContinuity>;
   prompt: string | null;
   practice: CentralReady["practice"];
@@ -116,6 +122,26 @@ function Questions({
         </dl>
       ) : (
         guide.answer
+      ),
+    },
+    {
+      label: "O que posso concluir?",
+      body: (
+        <div className="space-y-2">
+          <p className="font-medium">
+            {answer.kind === "supported" ? "O que a Central confirmou" : "Por que aguardar"}
+          </p>
+          <p>{answer.fact}</p>
+          <p>
+            <strong>Limite da interpretação</strong> · {answer.limit}
+          </p>
+          <p>
+            <strong>O que conferir</strong> · {answer.check}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Fonte · Estado do ciclo e permissões da sessão na Central
+          </p>
+        </div>
       ),
     },
     {

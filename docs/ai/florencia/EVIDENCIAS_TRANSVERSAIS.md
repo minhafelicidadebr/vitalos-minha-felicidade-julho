@@ -169,3 +169,19 @@ Após parecer do IFT, registrar somente a referência pública única em `record
 O servidor dispõe de `quickPracticeExcerpt` para uma integração futura. Aceita apenas o trecho de aplicação literal de uma edição aprovada com hash recalculado. Retorna origem, tema, limite, texto e chave. O parâmetro de teste de `approvedExcerpt` jamais deve receber eventos de uma requisição. Não há indexação, classificação semântica, autenticação de pareceristas ou chamada de modelo nesta etapa.
 
 A atualização do histórico requer distribuição da nova versão. Uma tela já aberta pode permanecer desatualizada. A verificação no navegador é de apresentação. Na homologação, usar parecer sintético em ambiente isolado, conferir retirada nas duas telas após recarga, recusar o trecho no servidor e testar nova decisão. Antes de ativar recuperação em produção, validar autoria dos pareceres, atualização de caches e permissões do solicitante.
+
+## Fidelidade da resposta “O que posso concluir?”
+
+Base `3c12004`. A Central projeta uma resposta editorial a partir do perfil, etapa, sinal e ação confirmados. A tela verifica a correspondência integral com a regra compartilhada e exibe apenas o texto reconstruído. Uma resposta ausente ou divergente gera uma orientação curta para nova consulta. Em indisponibilidade de contexto ou demonstração permanece a regra anterior de ocultar a tutoria institucional.
+
+| Perfil | Limite no caso de referência |
+| --- | --- |
+| RH | A leitura publicada orienta prioridades coletivas sem estabelecer causa. |
+| Liderança | Registro de execução requer avaliação posterior do efeito. |
+| SST | O encaminhamento da versão permite revisão, sem atestar conformidade. |
+| Colaborador | Devolutiva coletiva não avalia saúde ou desempenho individual. |
+| Direção | Compromissos divulgados não demonstram retorno financeiro ou evolução do IVO. |
+
+Em `answer-fidelity.dom.test.tsx`, testar perda de capacidade, troca de contexto, remoção do limite, campos extras e afirmações acrescentadas. O caso sintético de publicação compara a Central e o painel do RH antes e depois de adulterar a resposta. Proteção, falha e falta de publicação devem produzir explicações diferentes.
+
+A checagem compara textos e campos do contrato. Também rejeita paráfrases legítimas. Não detecta erro presente na própria redação de referência, não autentica a sessão e não avalia semanticamente texto livre. Não chama modelo nem consulta uma base vetorial. Aplica-se à nova pergunta. Para homologar, conferir com os cinco perfis o que cada pessoa entende que pode decidir e pedir um exemplo de conclusão que ainda exigiria evidência. Repetir após alteração de acesso e nova consulta.
