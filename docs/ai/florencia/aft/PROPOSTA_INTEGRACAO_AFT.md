@@ -1,7 +1,7 @@
 # AFT · Proposta de integração da curadoria e do feed aos contratos da VitalOS
 
-> **Status: proposta para revisão da fundadora. Nada desta proposta foi implementado.**
-> Base: `codex/aft-onda53` @ `35fc1f2` (laboratório sobre `802fdd4`). Sem migration, sem UI, sem push.
+> **Status (14/12/2026): decisões A–D aprovadas pela fundadora. Fatia em memória implementada (ver §8).**
+> Base: `codex/aft-onda53` @ `35fc1f2` (laboratório sobre `802fdd4`). Sem migration aplicada, sem UI, sem push.
 > O laboratório `scripts/aft53/` continua como evidência de interação. Ele não prova isolamento real nem homologação.
 
 ## 1. O que a fatia entrega
@@ -47,7 +47,7 @@ Todos com contas e organizações sintéticas (Alfa, Beta), relógio do servidor
 **Seleção**
 - S1. Edição aprovada pelo IFT, sem distribuição do RH: ausente do feed. Biblioteca segue a licença.
 - S2. `COLABORADOR`, liderança e SST não selecionam nem distribuem.
-- S3. RH da Beta tenta distribuir para a Alfa enviando `orgId`: o campo é ignorado. Sem licença na Beta, `unlicensed`.
+- S3. RH da Beta tenta distribuir para a Alfa enviando `orgId`: o payload é recusado (`.strict()`, padrão do repo). Sem licença na Beta, a seleção é negada.
 - S4. Organização sem licença AFT não seleciona.
 - S5. Hash diferente do revisado gera `conflict`.
 
@@ -85,7 +85,7 @@ Todos com contas e organizações sintéticas (Alfa, Beta), relógio do servidor
 - C2. Mesmo `requestId` com outro corpo gera `conflict`. Com o mesmo corpo, devolve o mesmo resultado.
 - C3. Suspensão concorrente com publicação: a publicação revalida o estado da edição no commit e perde.
 
-## 5. Decisões para a fundadora
+## 5. Decisões (aprovadas em 14/12/2026)
 
 - **A. Operador da origem IFT.** Recomendo usar o administrador de plataforma existente (`verifyPlatformAdmin`) na fatia, em vez de criar um papel novo.
 - **B. Licença AFT.** Recomendo ampliar `org_module_entitlements` com `AFT`, reaproveitando auditoria e revisão. Isso exige migration. Proponho só depois da fatia em memória, com sua autorização.
@@ -106,3 +106,39 @@ Todos com contas e organizações sintéticas (Alfa, Beta), relógio do servidor
 3. Fronteira de servidor com portas injetadas, mais o gate do repo (`bun run gate`).
 4. Só então: rascunho de migration (com auditoria RLS), pedido de autorização e, depois, painel RH e destaque no colaborador.
 5. Novas capturas do `GUIA_RH_AFT.pdf` só com telas reais.
+
+## 8. Registro de implementação (fatia em memória)
+
+**Arquivos**
+- `src/engine/academia/aft-curation.ts` · motor puro: `editionStatus`, `decideAccess` (5 finalidades), `feedHighlight`, `participantView`, `applyCommand` (7 comandos, revisão por escopo, idempotência por ator + `requestId`), `curationView` do RH.
+- `src/lib/academia/aft-curation.server.ts` · fronteira: sessão por `resolveOrgMembership`, origem por `verifyPlatformAdmin`, capacidade `ACADEMIA_DISTRIBUTION`, licença e store por portas, schemas `.strict()`, `createMemoryAftStore` serializado.
+- `src/lib/capabilities/registry.ts` · `ACADEMIA_DISTRIBUTION` desligada (falha fechada).
+- `docs/ai/florencia/aft/migration-draft/aft_curation.sql.draft` · proposta de migration. **Não aplicada e fora de `supabase/migrations`** (o Lovable aplica migrations ao sincronizar a main).
+
+**Escolhas de engenharia**
+- Suspensão é terminal para a edição. Retomar exige nova versão revisada, sem herança de aprovação.
+- Envio e revisão de material interno existem no motor e nos testes, mas o servidor não os delega a nenhum papel (`authorRoles` e `reviewerRoles` vazios, decisão D).
+- O operador da origem também não aprova o que ele próprio cadastrou: a regra de autor ≠ revisor vale para o IFT.
+- Licença ilegível bloqueia a curadoria do RH ("indisponível") e retira apenas o conteúdo AFT do participante. O restante da Academia não é afetado.
+- Sem store persistente aprovado, o servidor responde "indisponível". Nenhum dado de demonstração substitui a falha.
+- Extensão futura: `format` (hoje só `text`), `assets` e `activityRef` acomodam vídeo e artigos vivos. Conclusão, reconhecimento, IA geradora, família e escolas **não** foram modelados.
+
+**Testes executados (14/12/2026, Windows, Bun 1.3.14)**
+- `bun test src/engine/academia/aft-curation.test.ts`: 32 testes, cobrindo S1–S5, D1–D5, W1–W3, R1–R3, O1–O3, A1–A5 e C1–C3.
+- `bun test src/lib/academia`: 10 testes da fronteira (capacidade desligada sem I/O, store ausente, payload com organização, papel ou horário recusado, jornada completa, relógio do servidor, suspensão, papéis, estados de sessão, licença ilegível, concorrência real com `Promise.all` e idempotência).
+- Mutação manual: remover autor ≠ revisor, o fim exclusivo da janela, a suspensão, o isolamento por organização ou a revisão esperada faz ao menos um teste falhar em cada caso.
+- `bunx tsc --noEmit`: limpo. `bun run parity` e `bun run secret-scan`: OK.
+- `bun run gate`: 5352 passaram e 8 falharam, todos em `scripts/florencia-*.test.ts`. Esses testes partem o texto das skills por `"\n"` e quebram com CRLF neste checkout (`core.autocrlf=true`). Os arquivos não foram tocados por esta fatia. `src/` não teve falhas.
+
+**Limites**
+- Sem banco, sem RLS exercida e sem UI. Isso não é homologação nem prontidão operacional.
+- A corrida entre suspensão (escopo do catálogo) e publicação (escopo da organização) é resolvida por revalidação na leitura. A migration propõe guardas de revisão cruzadas no commit.
+- Público só por organização e papel, porque `profiles` não tem equipe.
+- `GUIA_RH_AFT.pdf` continua ilustrando o laboratório. As capturas só mudam quando houver telas reais.
+
+**Próximos passos**
+1. Store Supabase atrás da mesma interface `AftStore`, com testes de contrato compartilhados com o store em memória.
+2. Autorização específica para aplicar a migration em ambiente compartilhado, com a verificação de privilégios do rodapé.
+3. Habilitar `module-contract`/`readModules` para `AFT` junto com a migration.
+4. Painel RH (curadoria e publicação) e destaque no `LearningMoment`, com os 4 estados, sem alterar a próxima ação METE.
+5. Atualizar o guia do RH com capturas reais e os estados de autorização, espera, erro, retirada e falta de conteúdo.

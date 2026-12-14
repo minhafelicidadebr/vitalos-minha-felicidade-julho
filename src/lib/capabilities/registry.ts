@@ -16,6 +16,7 @@ export const CAPABILITY_IDS = [
     "ORGANIZATION_CYCLE",
     "VICTORY_RECORDS",
     "SURVEY_TELEMETRY",
+    "ACADEMIA_DISTRIBUTION",
 ] as const;
 
 export type CapabilityId = (typeof CAPABILITY_IDS)[number];
@@ -102,6 +103,17 @@ export const CAPABILITY_REGISTRY: Readonly<Record<CapabilityId, CapabilityDefini
     },
     SURVEY_TELEMETRY: {
         id: "SURVEY_TELEMETRY",
+        available: false,
+        enabled: false,
+        realProductionCollectionEnabled: false,
+        demoAvailable: false,
+        mode: "disabled",
+        reason: OPTIONAL_DISABLED_REASON,
+    },
+    // Curadoria e distribuição AFT (src/lib/academia/aft-curation.server.ts). Sem store persistente
+    // aprovado, segue desligada: a fatia em memória é exercitada só por injeção nos testes.
+    ACADEMIA_DISTRIBUTION: {
+        id: "ACADEMIA_DISTRIBUTION",
         available: false,
         enabled: false,
         realProductionCollectionEnabled: false,
