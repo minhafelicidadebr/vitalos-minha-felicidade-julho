@@ -1,3 +1,4 @@
+import { practices } from "@/app/academia/quick-practices";
 import { test, expect } from "bun:test";
 import { render, fireEvent } from "@testing-library/react";
 import { PracticeBreak } from "./PracticeBreak";
@@ -56,3 +57,39 @@ test("progresso local exige aplicação e repetir um tema não duplica a conquis
   ui.unmount();
   expect(render(<PracticeBreak />).getByRole("status").textContent).toContain("0 de");
 });
+
+for (const theme of practices) {
+  test(
+    theme.topic + " · desafio distingue tentativa direta, pista e correção sem alterar progresso",
+    () => {
+      for (const mode of ["direta", "pista", "correção"]) {
+        const ui = render(<PracticeBreak />);
+        const click = (name: string) => fireEvent.click(ui.getByRole("button", { name }));
+        click(theme.topic);
+        for (const [index, item] of theme.cases.entries()) {
+          click(item.choices[item.best]);
+          click(index === 0 ? "Aplicar em outro cenário" : "Levar para o meu dia");
+        }
+        const challenge = theme.transfer;
+        expect(ui.queryByText(challenge.question)).toBeNull();
+        click("Testar em uma situação nova");
+        expect(ui.getByText(challenge.question)).toBeTruthy();
+        expect(ui.queryByText(challenge.observe)).toBeNull();
+        const wrong = challenge.options[(challenge.best + 1) % 3];
+        if (mode === "pista") click("Quero uma pista");
+        if (mode === "correção") click(wrong);
+        if (mode !== "direta") expect(ui.container.textContent).toContain(challenge.hint);
+        click(challenge.options[challenge.best]);
+        click(wrong);
+        expect(ui.container.textContent).toContain(
+          mode === "direta" ? "de primeira neste caso" : "com apoio",
+        );
+        expect(ui.getByText(challenge.observe)).toBeTruthy();
+        expect(ui.getByRole("status").textContent).toContain("1 de");
+        click("Praticar novamente");
+        expect(ui.queryByText(challenge.observe)).toBeNull();
+        ui.unmount();
+      }
+    },
+  );
+}

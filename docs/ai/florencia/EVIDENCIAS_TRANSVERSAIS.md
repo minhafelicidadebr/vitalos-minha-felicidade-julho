@@ -136,3 +136,11 @@ O servidor agrega medidas dos planos ativos de todos os ciclos presentes na devo
 A pauta proposta para a FlorêncIA prioriza impedimentos, depois recursos para iniciar medidas e por fim revisão dos indicadores. A regra é determinística. Registro e conclusão não permitem inferir impacto, IVO ou retorno financeiro.
 
 O teste sintético em `src/lib/central/executive-summary.dom.test.tsx` compara os componentes e o destino do botão. Na homologação, abrir as duas rotas com a mesma sessão, conferir os totais contra planos ativos e encerrados, seguir o botão e revogar o acesso. Conferir a recusa no destino e atualizar ambas as telas. Confirmar com o IFT se a pauta deve abranger todos os ciclos ativos.
+
+## Academia · aplicação em um terceiro cenário
+
+Base `ff881d0`. O componente compartilhado pela Central e pelo painel do colaborador oferece, após duas situações guiadas, um desafio opcional sobre pausas, escuta, reconhecimento ou prioridades. A sugestão usa apenas o tema atual. Não há consulta a pesquisas, modelo generativo, gravação de escolhas, FT ou certificado.
+
+Cada caso fictício oferece três alternativas. Pedir pista ou tentar uma opção inadequada conta como apoio até o fim do desafio. A escolha correta encerra o caso com uma explicação e uma observação proposta para o cotidiano. Reiniciar permite uma nova tentativa sem histórico. Um acerto direto descreve apenas aquela tentativa, inclusive em repetições.
+
+Em `PracticeBreak.dom.test.tsx`, testar os três caminhos nos quatro temas, verificar que o desfecho não muda após a resolução e que o progresso não duplica. Para a avaliação humana, apresentar outro contexto sem alternativas no encontro seguinte. Pedir uma ação e sua justificativa. Verificar se a pessoa reconhece a restrição do caso, propõe uma ação viável e identifica quando precisa de apoio coletivo. Validar clareza, acessibilidade e adequação com o IFT antes de inferir transferência de aprendizagem.

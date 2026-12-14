@@ -1,8 +1,35 @@
 type Scenario = { question: string; choices: [string, string]; best: 0 | 1; why: string };
-export type Practice = { topic: string; title: string; cases: [Scenario, Scenario]; apply: string };
+export type TransferCase = {
+  question: string;
+  hint: string;
+  options: [string, string, string];
+  best: 0 | 1 | 2;
+  why: string;
+  observe: string;
+};
+export type Practice = {
+  transfer: TransferCase;
+  topic: string;
+  title: string;
+  cases: [Scenario, Scenario];
+  apply: string;
+};
 export const practices: [Practice, ...Practice[]] = [
   {
     topic: "Pausas",
+    transfer: {
+      question:
+        "No suporte remoto, os alertas continuam chegando no intervalo. O que combinar para preservar a pausa e o atendimento?",
+      options: [
+        "Silenciar o computador e acompanhar pelo celular",
+        "Definir quem recebe os alertas até a volta e testar a passagem",
+        "Deixar as notificações ligadas apenas para conferir os títulos",
+      ],
+      best: 1,
+      hint: "Quem fica disponível enquanto a outra pessoa se desconecta?",
+      why: "A passagem combinada mantém a cobertura sem exigir que a pessoa em pausa continue monitorando a fila.",
+      observe: "Na próxima pausa, observe se foi possível se afastar sem acompanhar alertas.",
+    },
     title: "Como abrir espaço para uma pausa?",
     apply:
       "Na próxima troca de tarefa, experimente um minuto sem mensagens. Se a rotina impedir a pausa, converse com a equipe sobre como garantir esse tempo.",
@@ -30,6 +57,19 @@ export const practices: [Practice, ...Practice[]] = [
   },
   {
     topic: "Escuta",
+    transfer: {
+      question:
+        "Em uma conversa por texto, alguém escreve “assim fica difícil”. Como verificar o sentido antes de propor uma solução?",
+      options: [
+        "Perguntar o que ficou difícil e devolver em suas palavras o que ouviu",
+        "Oferecer mais prazo para reduzir a pressão",
+        "Enviar o roteiro da tarefa para esclarecer as etapas",
+      ],
+      best: 0,
+      hint: "O que ainda falta saber sobre a dificuldade?",
+      why: "Prazo e instruções são hipóteses. Uma pergunta aberta seguida de confirmação permite corrigir sua interpretação.",
+      observe: "Na próxima conversa, dê à pessoa uma oportunidade de corrigir o seu resumo.",
+    },
     title: "Como saber se entendi bem?",
     cases: [
       {
@@ -57,6 +97,20 @@ export const practices: [Practice, ...Practice[]] = [
   },
   {
     topic: "Reconhecimento",
+    transfer: {
+      question:
+        "Uma colega prefere discrição. Uma sugestão dela tornou o formulário mais acessível. Como agradecer?",
+      options: [
+        "Destacar o nome dela na reunião geral",
+        "Enviar um elogio privado dizendo que ela é excepcional",
+        "Contar em particular como a sugestão facilitou o preenchimento",
+      ],
+      best: 2,
+      hint: "Considere a preferência da colega e o efeito específico da contribuição.",
+      why: "Uma mensagem privada respeita a preferência e explica por que a mudança foi útil.",
+      observe:
+        "Ao agradecer, confira se você mencionou uma ação e seu efeito no canal preferido pela pessoa.",
+    },
     title: "Como tornar um agradecimento útil?",
     cases: [
       {
@@ -83,6 +137,19 @@ export const practices: [Practice, ...Practice[]] = [
   },
   {
     topic: "Prioridades",
+    transfer: {
+      question:
+        "O cliente antecipou uma entrega e outra equipe depende do cronograma anterior. O que fazer antes de confirmar a data?",
+      options: [
+        "Atualizar a agenda e avisar a outra equipe ao final",
+        "Negociar o que muda de prazo e confirmar o novo acordo com os envolvidos",
+        "Reservar mais tempo na própria agenda e manter as duas datas",
+      ],
+      best: 1,
+      hint: "Quem depende do compromisso que pode mudar?",
+      why: "Uma nova prioridade afeta a capacidade e os acordos com outras equipes. Renegociar e comunicar evita compromissos incompatíveis.",
+      observe: "Na próxima mudança, confira se os envolvidos sabem o que mudou e qual prazo vale.",
+    },
     title: "Quando tudo parece urgente, o que combinar?",
     apply:
       "Na próxima demanda inesperada, experimente perguntar qual entrega pode esperar e quem precisa saber da mudança.",

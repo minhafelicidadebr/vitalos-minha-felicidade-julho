@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-import { practices } from "@/app/academia/quick-practices";
+import { practices, type TransferCase } from "@/app/academia/quick-practices";
 
 export function PracticeBreak() {
   const [practice, select] = useState(practices[0]);
@@ -72,7 +72,10 @@ export function PracticeBreak() {
             )}
           </>
         ) : (
-          <p>{practice.apply}</p>
+          <>
+            <p>{practice.apply}</p>
+            <TransferChallenge item={practice.transfer} />
+          </>
         )}
       </div>
       <button
@@ -97,5 +100,87 @@ export function PracticeBreak() {
             : "Praticar novamente"}
       </button>
     </section>
+  );
+}
+
+function TransferChallenge({ item }: { item: TransferCase }) {
+  const [open, start] = useState(false);
+  const [assisted, help] = useState(false);
+  const [answer, select] = useState<number | null>(null);
+  const solved = answer === item.best;
+  const heading = useRef<HTMLHeadingElement>(null);
+  return (
+    <div className="space-y-3 rounded-xl bg-muted/50 p-4">
+      <h3 ref={heading} tabIndex={-1} className="font-semibold">
+        FlorêncIA · Desafio opcional
+      </h3>
+      <p>
+        Este caso fictício da Academia retoma o tema que você acabou de praticar. Suas escolhas
+        ficam nesta tela.
+      </p>
+      {!open ? (
+        <button
+          type="button"
+          className="min-h-11 underline focus-visible:ring-2"
+          onClick={() => {
+            start(true);
+            heading.current?.focus();
+          }}
+        >
+          Testar em uma situação nova
+        </button>
+      ) : (
+        <>
+          <fieldset className="grid min-w-0 gap-2">
+            <legend className="mb-2 font-medium">{item.question}</legend>
+            {item.options.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={answer === i}
+                aria-disabled={solved}
+                className="min-h-11 rounded-xl border bg-card px-3 py-2 text-left aria-pressed:border-primary aria-pressed:bg-primary/10 focus-visible:ring-2"
+                onClick={() => {
+                  if (solved) return;
+                  select(i);
+                  if (i !== item.best) help(true);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </fieldset>
+          {!solved && !assisted && (
+            <button
+              type="button"
+              className="min-h-11 underline focus-visible:ring-2"
+              onClick={() => {
+                help(true);
+                heading.current?.focus();
+              }}
+            >
+              Quero uma pista
+            </button>
+          )}
+          {assisted && !solved && (
+            <p>
+              {answer !== null ? "Tente outra alternativa. " : ""}
+              {item.hint}
+            </p>
+          )}
+          {solved && (
+            <>
+              <p>
+                {assisted
+                  ? "Você aplicou a ideia com apoio."
+                  : "Você aplicou a ideia de primeira neste caso."}{" "}
+                {item.why}
+              </p>
+              <p className="font-medium">{item.observe}</p>
+            </>
+          )}
+        </>
+      )}
+    </div>
   );
 }
