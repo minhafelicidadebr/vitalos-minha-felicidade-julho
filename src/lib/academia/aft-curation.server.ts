@@ -8,12 +8,13 @@
 // Sem store persistente aprovado, o padrão é "indisponível". O store em memória existe só para
 // testes e ensaio local; nenhum dado de demonstração substitui uma falha.
 import { z } from "zod";
+import type { AftStore } from "./aft-store.server";
 import {
-  applyCommand,
+  actorKey,
   curationView,
   decideAccess,
-  emptyAftState,
   feedHighlight,
+  planCommand,
   participantView,
   type Actor,
   type AftPolicy,
@@ -27,29 +28,7 @@ import type { MembershipResult } from "@/lib/auth/authorize.server";
 
 // ─── Portas ───────────────────────────────────────────────────────────────────
 
-export interface AftStore {
-  read(): Promise<AftState>;
-  /** Executa `fn` sobre uma cópia e grava só quando `commit` for verdadeiro. Serializado. */
-  transact<R>(fn: (state: AftState) => { result: R; commit: boolean }): Promise<R>;
-}
-
-export function createMemoryAftStore(initial: AftState = emptyAftState()): AftStore {
-  let state = structuredClone(initial);
-  let queue: Promise<unknown> = Promise.resolve();
-  return {
-    read: async () => structuredClone(state),
-    transact<R>(fn: (s: AftState) => { result: R; commit: boolean }) {
-      const run = queue.then(() => {
-        const draft = structuredClone(state);
-        const { result, commit } = fn(draft);
-        if (commit) state = draft;
-        return result;
-      });
-      queue = run.catch(() => undefined);
-      return run;
-    },
-  };
-}
+export { createMemoryAftStore, type AftStore } from "./aft-store.server";
 
 export type LicenseState = "licensed" | "unlicensed" | "unavailable";
 
@@ -252,14 +231,20 @@ export async function runAftCommand(
 
   const envelope: Envelope = { requestId, expectedRevision, command };
   try {
-    const result: CommandResult = await ctx.store.transact((state) => {
-      const r = applyCommand(state, ctx.policy, actor, envelope, {
-        now: ctx.now,
-        capabilityEnabled: ctx.capabilityEnabled,
-        aftLicensed,
-      });
-      return { result: r, commit: r.ok };
+    // Decide sobre o estado lido (catálogo + a própria organização) e grava por compare-and-swap:
+    // se algo mudou entre a leitura e a gravação, o banco devolve conflito e nada é escrito.
+    const state = await ctx.store.read({
+      orgId: actor.kind === "member" ? actor.orgId : undefined,
     });
+    const prior = await ctx.store.findRequest(actorKey(actor), requestId);
+    if (prior) state.requests[`${actorKey(actor)}:${requestId}`] = prior;
+    const plan = planCommand(state, ctx.policy, actor, envelope, {
+      now: ctx.now,
+      capabilityEnabled: ctx.capabilityEnabled,
+      aftLicensed,
+    });
+    const result: CommandResult =
+      plan.kind === "commit" ? await ctx.store.commit(plan.commit) : plan.result;
     if (result.ok) return result;
     if (result.code === "not_found") return failure("denied", result.error, "not_found");
     return failure(result.code, result.error);
@@ -280,7 +265,7 @@ async function viewerContext(input: { accessToken?: string }, deps: AftDeps) {
   const aftLicensed = isFailure(lic) ? false : lic;
   let state: AftState;
   try {
-    state = await ctx.store.read();
+    state = await ctx.store.read({ orgId: viewer.orgId });
   } catch {
     return failure("backend", "A Academia AFT não pôde ser carregada agora.");
   }
@@ -360,7 +345,7 @@ export async function readAftCuration(input: unknown, deps: AftDeps = {}) {
   const lic = await licenseFor(deps, viewer.orgId);
   if (isFailure(lic)) return lic;
   try {
-    const state = await ctx.store.read();
+    const state = await ctx.store.read({ orgId: viewer.orgId });
     return {
       ok: true as const,
       ...curationView(state, viewer.orgId, { now: ctx.now, aftLicensed: lic }),
