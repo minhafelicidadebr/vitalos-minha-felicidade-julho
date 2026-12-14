@@ -1,3 +1,4 @@
+import { IvoReadingPassport } from "./IvoReadingPassport";
 import type { IvoQ2Sector, IvoQ2SectorGroup, IvoQ2View } from "@/lib/ivo/ivo-views";
 import { FIBT_MANAGER_PANEL_ROUTE } from "@/domain/ivo/lens-catalog";
 import { Fingerprint, Shield, Info } from "lucide-react";
@@ -144,6 +145,7 @@ export function IvoQ2Detail({ view, roleId }: { view: IvoQ2View; roleId?: string
         </dl>
         <div className="flex items-start gap-3 rounded-lg border border-primary/25 bg-primary/5 p-3"><Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" /><p className="text-sm leading-relaxed">As médias dos fatores e o escore bruto têm escalas diferentes. Proteção e ausência de dados são estados; não representam uma nota zero.</p></div>
         <p className="mt-2 text-xs text-muted-foreground">{m.citation}</p>
+        <IvoReadingPassport view={view} identityShown />
       </section>
 
       <section aria-labelledby="q2-setores" className="space-y-3">

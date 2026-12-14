@@ -45,3 +45,16 @@ Com janela configurada, a idade em dias civis precisa estar entre zero e o prazo
 - Repetir `bun test src/engine/ivo/ivo-coverage.test.ts src/components/ivo/IvoCoveragePanel.test.tsx src/components/ivo/IvoLensMatrix.test.tsx`.
 - No Chromium, o painel isolado sem leituras abriu a explicação por Tab e Enter em 320, 360 e 1280 px, sem rolagem horizontal do documento.
 - Na homologação, repetir a consulta da mesma onda em datas distintas e conferir a proveniência. Antes de comparar, revisar períodos, população, cobertura, proteção, versões e método. A elegibilidade isolada não autoriza divulgar evolução.
+
+## Passaporte metodológico da FIB-T no Q2
+
+Na visão integral e no detalhe, abrir o passaporte com a mesma onda autorizada. Conferir o nome da onda, o ciclo de abertura em São Paulo, a versão aplicada, o manifesto e o limiar. A referência interna da onda serve para conciliação e não aparece no passaporte. O servidor continua responsável pelo vínculo organizacional e pela publicação. O passaporte é uma projeção da consulta atual, sem histórico imutável ou registro de aprovação.
+
+### Roteiro de revisão científica
+
+- Confirmar na fonte a data de aferição e sua definição. O adaptador atual não a fornece. A interface só aceita dia civil entre abertura e consulta, inclusive, como verificação de plausibilidade.
+- Reproduzir o cálculo com o manifesto aplicável e dados sintéticos. A versão declarada deriva da onda e não prova qual implementação executou o cálculo.
+- Verificar a população, os períodos e a cobertura. Com publicação parcial, restringir a interpretação aos recortes publicados. Não extrapolar para toda a organização.
+- Registrar no processo institucional a evidência consultada, as limitações, o responsável, a data e a decisão. Qualquer divergência requer investigação antes de interpretar. Esta tela não habilita comparação, classificação ou certificação.
+
+Repetir com `bun test src/lib/ivo/reading-passport.test.ts src/components/ivo/IvoJourney.test.tsx`. No Chromium local, o componente isolado com publicação parcial sintética abriu por Tab e Enter em 320, 360 e 1280 px sem rolagem horizontal. Repetir nas duas rotas autenticadas em homologação.

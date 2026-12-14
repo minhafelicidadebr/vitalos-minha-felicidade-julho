@@ -1,3 +1,4 @@
+import { IvoReadingPassport } from "@/components/ivo/IvoReadingPassport";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/app/shell/AppShell";
@@ -154,6 +155,7 @@ function IvoIntegralPage() {
                   Prioridades e ações do ciclo
                 </a>
               </div>
+              <IvoReadingPassport view={view} />
             </div>
           ) : null}
         </section>

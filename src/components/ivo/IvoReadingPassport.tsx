@@ -1,0 +1,76 @@
+import type { IvoQ2View } from "@/lib/ivo/ivo-views";
+import { formatIsoDateLong } from "@/lib/ivo/local-date";
+import { readingPassport } from "@/lib/ivo/reading-passport";
+
+export function IvoReadingPassport({
+  view,
+  identityShown = false,
+}: {
+  view: IvoQ2View;
+  identityShown?: boolean;
+}) {
+  const p = readingPassport(view);
+  const m = view.methodology;
+  return (
+    <div className="mt-3 min-w-0 rounded-lg border border-border p-3 text-sm leading-relaxed [overflow-wrap:anywhere]">
+      <details>
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold focus-visible:ring-2 focus-visible:ring-ring">
+          Passaporte metodológico do Q2
+        </summary>
+        <dl className="grid gap-3 sm:grid-cols-2 [&_dt]:font-medium [&_dd]:text-muted-foreground">
+          <div>
+            <dt>Origem da FIB-T</dt>
+            <dd>
+              {p.source || "Onda sem identificação confirmada"} · {view.cycleKey}. O ciclo considera
+              a criação da onda.
+            </dd>
+          </div>
+          <div>
+            <dt>Aferição</dt>
+            <dd>
+              {p.measuredOn
+                ? formatIsoDateLong(p.measuredOn)
+                : "Data não confirmada. A data da consulta não substitui a aferição."}
+            </dd>
+          </div>
+          <div>
+            <dt>Versões declaradas</dt>
+            <dd>
+              {!identityShown && (
+                <>
+                  Onda {m.waveInstrumentVersion} · manifesto {m.manifestVersion} · cálculo{" "}
+                  {m.calculationVersion}.{" "}
+                </>
+              )}
+              A versão do cálculo deriva da onda.
+            </dd>
+          </div>
+          <div>
+            <dt>Critério por recorte</dt>
+            <dd>
+              {p.threshold
+                ? `São necessárias pelo menos ${p.threshold} participações e publicação autorizada.`
+                : "Limiar não confirmado."}
+            </dd>
+          </div>
+        </dl>
+        <h3 className="mt-3 font-semibold">Revisão pelo comitê científico do IFT</h3>
+        <ul className="list-disc pl-5">
+          {p.issues.map((issue) => (
+            <li key={issue}>{issue}</li>
+          ))}
+          <li>
+            {p.measuredOn
+              ? "Verificar a equivalência dos períodos."
+              : "Solicitar a data de aferição à fonte."}
+          </li>
+          <li>
+            Validar a regra de cálculo e a comparabilidade dos recortes. Este registro não autoriza
+            comparações nem gera uma nota global.
+          </li>
+        </ul>
+      </details>
+      <p className="mt-1">{p.scope}</p>
+    </div>
+  );
+}
