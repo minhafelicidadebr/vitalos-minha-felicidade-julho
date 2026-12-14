@@ -63,7 +63,11 @@ export function ColaboradorDashboard() {
 }
 
 function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
-  useParticipationSync();
+  const participation = useParticipationSync();
+  const confirmed =
+    participation.phase === "ready" &&
+    participation.org?.userId === org.userId &&
+    participation.org.orgId === org.orgId;
   const events = useParticipationLedger((s) => s.events);
   const gamification = resolvePackBundle(org.orgPackId).gamification;
   const today = new Date().toISOString().slice(0, 10);
@@ -99,9 +103,7 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
         <PracticeBreak key={org.userId + "/" + org.orgId} />
       )}
 
-      {org.orgPackId === "enterprise" && (
-        <DiscoveryMap key={"map-" + org.userId + "/" + org.orgId} />
-      )}
+      {org.orgPackId === "enterprise" && <DiscoveryMap account={org} />}
 
       {summary ? (
         <motion.div
@@ -120,10 +122,24 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
           <div className="mb-4">
             <MeuAprendizadoCard />
           </div>
-          <div className="flex flex-wrap gap-3">
-            <StatChip label="Práticas registradas" value={`${summary.eventCount}`} />
-            <StatChip label="Conquistas" value={`${earnedBadges}/${summary.badges.length}`} />
-          </div>
+          {confirmed ? (
+            <>
+              <p className="mb-2 text-xs text-muted-foreground">Histórico pessoal da conta</p>
+              <div className="flex flex-wrap gap-3">
+                <StatChip label="Práticas registradas" value={`${summary.eventCount}`} />
+                <StatChip label="Conquistas" value={`${earnedBadges}/${summary.badges.length}`} />
+              </div>
+            </>
+          ) : participation.phase === "unavailable" ? (
+            <div role="status">
+              Histórico de participação indisponível.{" "}
+              <button type="button" className="min-h-11 underline" onClick={participation.retry}>
+                Tentar novamente
+              </button>
+            </div>
+          ) : (
+            <p role="status">Confirmando histórico de participação…</p>
+          )}
           {org.orgPackId === "enterprise" && learningBadge && (
             <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">
               <p className="font-semibold">{learningBadge.name}</p>

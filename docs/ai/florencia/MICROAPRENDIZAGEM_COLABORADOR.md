@@ -36,7 +36,7 @@ As capturas mostram o componente isolado em Chromium. Foram exercitados teclado,
 
 ## Mapa de Descobertas · versão de revisão
 
-Na organização empresarial, abrir a visão geral em `/colaborador`. Abaixo do mapa institucional e do bloco de 1, 2 e 5 minutos, expandir “Mapa de Descobertas”. Na Academia empresarial, o mapa também aparece próximo à biblioteca de práticas. Cada instância começa vazia. Não há sincronização de marcas entre telas.
+Na organização empresarial, abrir a visão geral em `/colaborador`. Abaixo do mapa institucional e do bloco de 1, 2 e 5 minutos, expandir “Mapa de Descobertas”. Na Academia empresarial, o mapa também aparece próximo à biblioteca de práticas. Por padrão, cada instância começa vazia. O colaborador pode optar por guardar as marcas e recuperá-las ao reabrir o mapa na mesma conta e organização, no mesmo navegador.
 
 ![Blocos de aprendizagem no painel empresarial](painel-aprendizagem.png)
 
@@ -44,7 +44,7 @@ Na organização empresarial, abrir a visão geral em `/colaborador`. Abaixo do 
 
 [Ver recorte do celular](mapa-celular.png)
 
-O colaborador escolhe um tema, faz uma atividade sem informar respostas, marca “Fiz o exercício” e pode desfazer. As marcas representam participação autodeclarada nesta tela. Não acionam eventos, XP, IVO, classificações ou avaliação de aprendizagem. O convite para a Academia explica o critério de Aprendiz em Movimento a partir do pacote empresarial. O registro de módulos e trilhas continua no fluxo da Academia. A sincronização anterior usa cache local e precisa ser testada na troca de contas com rede instável antes de confiar nos totais institucionais.
+O colaborador escolhe um tema, faz uma atividade sem informar respostas, marca “Fiz o exercício” e pode desfazer. As marcas representam participação autodeclarada nesta tela. Não acionam eventos, XP, IVO, classificações ou avaliação de aprendizagem. O convite para a Academia explica o critério de Aprendiz em Movimento a partir do pacote empresarial. O registro de módulos e trilhas continua no fluxo da Academia. O histórico do servidor é pessoal. A tabela de participação não identifica a organização de origem de cada evento.
 
 | Percurso | Referências no mapeamento TED enviado pelo IFT |
 | --- | --- |
@@ -55,3 +55,13 @@ O colaborador escolhe um tema, faz uma atividade sem informar respostas, marca �
 Os links apontam para a página externa da palestra. Sem incorporação, reprodução ou envio automáticos. As perguntas e os exercícios são da VitalOS. A referência compartilhável inclui apenas título, autor e URL. Os nove endereços conferem com o PDF. O acesso de teste ao TED retornou 403 no proxy. Verificar disponibilidade, legendas, política de acesso externo e curadoria institucional antes de divulgar como biblioteca homologada.
 
 As imagens são capturas dos componentes isolados em Chromium com dados sintéticos. Testados teclado, movimento reduzido e ausência de rolagem horizontal nas larguras 320, 360 e 1280 px, inclusive a prévia para copiar, com sucesso e recusa de clipboard simulados. Repetir na sessão autenticada os dois destinos, a mudança de conta, o acesso às palestras e a contagem de aprendizagem após concluir um módulo elegível. A demonstração do dashboard mantém as missões, Kudos e temporada simulados.
+
+### Continuidade e privacidade
+
+“Guardar neste navegador” grava apenas os códigos das práticas marcadas em uma chave local com versão, organização e conta. As alterações seguintes são salvas até “Apagar marcas deste navegador”. O botão “Próximo desafio” seleciona o próximo item ainda não praticado. A chave separa as visualizações, sem criptografia. Não usar a opção em computador compartilhado. As abas não sincronizam em tempo real. Não há transporte das marcas entre dispositivos.
+
+O histórico de participação é independente. O cache antigo sem identificação de conta deixa de ser lido e não é apagado automaticamente. Registros antigos exclusivamente locais não serão recuperados. O novo cache de demonstração não recebe eventos de sessão real. A troca de conexão invalida a leitura anterior e a resposta do servidor prevalece em caso de ID repetido. Falha de leitura oferece nova tentativa no painel e na Academia. Gravações de participação no servidor ainda são de melhor esforço, sem fila durável de reenvio.
+
+Repetir em homologação com duas contas sintéticas e uma troca de organização. Validar erro de consulta, atraso, gravação com rede interrompida e reconciliação depois de novo login. A tabela `participation_events` usa `user_id` e `event_id`. Separar retroativamente resultados por empresa exigiria origem verificável e revisão do contrato de dados. Nenhuma migração foi executada.
+
+No Chromium local, nas três larguras, foram simuladas duas contas, duas organizações, recarga, remoção, bloqueio da gravação e navegação ao próximo desafio. As corridas de leitura do histórico foram exercitadas com dados sintéticos em testes automatizados.

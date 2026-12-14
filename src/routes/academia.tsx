@@ -61,7 +61,7 @@ const FORMAT_ICON: Record<string, string> = {
 const PERSONAL_STRENGTH_ROLES = new Set(["COLABORADOR", "EMBAIXADOR", "LIDER_EQUIPE"]);
 
 function AcademiaPage() {
-  useParticipationSync();
+  const participation = useParticipationSync();
   const roleContext = useEffectiveRole();
   // Enquanto a sessão responde, nenhuma curadoria é calculada para um papel presumido.
   const roleId = roleContext.roleId ?? "";
@@ -152,6 +152,8 @@ function AcademiaPage() {
     );
   }
 
+  const historyReady =
+    !institutional || (participation.phase === "ready" && participation.org?.userId === sessionKey);
   const priorityCount = recommendation.ranked.filter(
     (item) => item.relevance === "prioritaria",
   ).length;
@@ -195,7 +197,15 @@ function AcademiaPage() {
 
         {packId === "enterprise" && <CienciaEntry />}
         {packId === "enterprise" && <PracticeLibrary key={sessionKey} />}
-        {packId === "enterprise" && <DiscoveryMap key={"map-" + sessionKey} />}
+        {packId === "enterprise" && (
+          <DiscoveryMap
+            account={
+              institutional && participation.org?.userId === sessionKey
+                ? participation.org
+                : undefined
+            }
+          />
+        )}
 
         {packId === "enterprise" && (
           <AcademyLearningCases
@@ -235,7 +245,16 @@ function AcademiaPage() {
           </span>
         </div>
 
-        {recommendation.ranked.length === 0 ? (
+        {!historyReady ? (
+          <p role="status">
+            {participation.phase === "unavailable"
+              ? "Histórico indisponível. As práticas livres continuam disponíveis."
+              : "Confirmando o histórico da conta…"}
+            <button type="button" className="min-h-11 underline" onClick={participation.retry}>
+              Tentar novamente
+            </button>
+          </p>
+        ) : recommendation.ranked.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-border/60 bg-card/40 p-10 text-center">
             <p className="font-serif text-xl text-foreground">Catálogo em preparação</p>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">

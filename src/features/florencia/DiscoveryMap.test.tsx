@@ -52,3 +52,29 @@ test("conclui os três percursos, permite desfazer e limpa a prévia ao trocar d
   fireEvent.click(ui.getByText(/Praticado · desfazer/));
   expect(ui.getByRole("status").textContent).toContain("8 de 9");
 });
+
+test("opt-in por conta e organização, retomada e remoção", () => {
+  const a = { userId: "ficticia-a", orgId: "empresa-1" };
+  const ui = render(<DiscoveryMap account={a} />);
+  const open = () => fireEvent.click(ui.getByText("Mapa de Descobertas"));
+  const click = (name: RegExp) => fireEvent.click(ui.getByRole("button", { name }));
+  open();
+  click(/Fiz o exercício/);
+  click(/Guardar neste navegador/);
+  click(/Próximo desafio/);
+  expect(ui.getByText(/Que gesto facilitou/)).toBeTruthy();
+  for (const account of [{ ...a, orgId: "empresa-2" }, { ...a, userId: "ficticia-b" }, undefined]) {
+    ui.rerender(<DiscoveryMap account={account} />);
+    open();
+    expect(ui.getByRole("status").textContent).toContain("0 de 9");
+  }
+  ui.rerender(<DiscoveryMap account={a} />);
+  open();
+  expect(ui.getByRole("status").textContent).toContain("1 de 9");
+  click(/Apagar marcas/);
+  expect(ui.getByRole("status").textContent).toContain("0 de 9");
+  ui.rerender(<DiscoveryMap />);
+  ui.rerender(<DiscoveryMap account={a} />);
+  open();
+  expect(ui.getByRole("status").textContent).toContain("0 de 9");
+});

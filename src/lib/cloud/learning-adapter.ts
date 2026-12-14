@@ -68,11 +68,12 @@ export async function saveCardState(
 // ─── Ledger de participação (participation_events) ──────────────────────────
 
 export async function loadParticipationEvents(userId: string): Promise<ParticipationLedgerEvent[]> {
-  const { data } = await db
+  const { data, error } = await db
     .from("participation_events")
     .select("event_id, kind, category, source_id, occurred_on, xp_awarded, capped")
     .eq("user_id", userId);
 
+  if (error) throw error;
   return ((data ?? []) as Array<{
     event_id: string; kind: ParticipationLedgerEvent["kind"]; category: ParticipationLedgerEvent["category"];
     source_id: string; occurred_on: string; xp_awarded: number; capped: boolean;

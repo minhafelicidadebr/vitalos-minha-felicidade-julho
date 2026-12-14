@@ -11,6 +11,7 @@ import type { AntiGamingRules } from "./gamification-engine";
 
 interface ParticipationLedgerState {
   events: ParticipationLedgerEvent[];
+  demoEvents: ParticipationLedgerEvent[];
   /**
    * Sessão real detectada (Sprint S5, ver useParticipationSync) — quando
    * definido, todo evento NOVO também é persistido no Supabase
@@ -33,6 +34,7 @@ export const useParticipationLedger = create<ParticipationLedgerState>()(
   persist(
     (set, get) => ({
       events: [],
+      demoEvents: [],
       syncUserId: null,
       record: (request, awardRules, antiGaming) => {
         const result = recordParticipationEvent(get().events, request, awardRules, antiGaming);
@@ -54,15 +56,18 @@ export const useParticipationLedger = create<ParticipationLedgerState>()(
         return result;
       },
       reset: () => set({ events: [] }),
-      setSyncUserId: (userId) => set({ syncUserId: userId }),
+      setSyncUserId: (userId) =>
+        set((state) => {
+          if (state.syncUserId === userId) return state;
+          const demoEvents = state.syncUserId === null ? state.events : state.demoEvents;
+          return { syncUserId: userId, demoEvents, events: userId === null ? demoEvents : [] };
+        }),
       hydrate: (events) => set({ events }),
     }),
     {
-      name: "vitalos-participation-ledger",
-      // syncUserId nunca persiste em localStorage — é sempre derivado de novo
-      // da sessão real a cada carregamento (evita "vazar" sincronização de
-      // uma conta pra outra no mesmo navegador).
-      partialize: (s) => ({ events: s.events }),
+      // O cache antigo não identificava a conta. Não o importe para nenhuma sessão.
+      name: "vitalos-participation-demo-v2",
+      partialize: (s) => ({ events: s.syncUserId === null ? s.events : s.demoEvents }),
     },
   ),
 );
