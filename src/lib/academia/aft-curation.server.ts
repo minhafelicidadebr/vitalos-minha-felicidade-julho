@@ -1,12 +1,13 @@
 // AFT · fronteira de servidor da curadoria e do feed.
 //
 // Sessão, organização e papel vêm SEMPRE do servidor (resolveOrgMembership). A origem IFT é o
-// administrador de plataforma (verifyPlatformAdmin, decisão A). Licença AFT por organização entra
-// por porta (decisão B: org_module_entitlements, migration ainda não aplicada). Toda leitura —
+// administrador de plataforma (verifyPlatformAdmin, decisão A). Licença AFT por organização em
+// org_module_entitlements (decisão B). Toda leitura —
 // feed, aula, biblioteca, anexo — revalida com `decideAccess`; um ID ou link não substitui a decisão.
 //
-// Sem store persistente aprovado, o padrão é "indisponível". O store em memória existe só para
-// testes e ensaio local; nenhum dado de demonstração substitui uma falha.
+// Padrão: store do banco (RPCs aft_*). A capacidade ACADEMIA_DISTRIBUTION desligada barra tudo
+// antes de qualquer I/O. O store em memória existe só para testes; nenhum dado de demonstração
+// substitui uma falha.
 import { z } from "zod";
 import type { AftStore } from "./aft-store.server";
 import {
@@ -39,7 +40,8 @@ export interface AftDeps {
   ) => Promise<{ authorized: true; userId: string } | { authorized: false }>;
   capability?: () => { enabled: boolean };
   aftLicense?: (orgId: string) => Promise<LicenseState>;
-  store?: AftStore;
+  /** undefined = store do banco (RPCs); null = nenhum armazenamento habilitado. */
+  store?: AftStore | null;
   now?: () => number;
   policy?: () => AftPolicy;
 }
@@ -64,9 +66,9 @@ const resolve = {
         "ACADEMIA_DISTRIBUTION",
       )
     )(),
-  // Até a migration da licença AFT ser autorizada, nenhuma organização tem licença lida do banco.
-  license: (deps: AftDeps, orgId: string) =>
-    (deps.aftLicense ?? (async () => "unavailable" as const))(orgId),
+  // Licença em org_module_entitlements (module = 'AFT'); ausência = sem licença, falha = indisponível.
+  license: async (deps: AftDeps, orgId: string) =>
+    (deps.aftLicense ?? (await import("./aft-store.server")).readAftLicense)(orgId),
   policy: async (deps: AftDeps) => (deps.policy ? deps.policy() : defaultPolicy()),
 };
 
@@ -107,13 +109,14 @@ type Ctx = { now: number; capabilityEnabled: boolean; policy: AftPolicy; store: 
 async function context(deps: AftDeps): Promise<Ctx | AftFailure> {
   const capability = await resolve.capability(deps);
   if (!capability.enabled) return failure("disabled", DENY_MESSAGES.disabled, "disabled");
-  if (!deps.store)
+  if (deps.store === null)
     return failure("backend", "A curadoria AFT não tem armazenamento habilitado neste ambiente.");
+  const store = deps.store ?? (await import("./aft-store.server")).createSupabaseAftStore();
   return {
     now: (deps.now ?? Date.now)(),
     capabilityEnabled: true,
     policy: await resolve.policy(deps),
-    store: deps.store,
+    store,
   };
 }
 

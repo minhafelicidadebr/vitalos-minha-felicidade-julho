@@ -2,10 +2,9 @@
 //
 // Uma interface, duas implementações com a MESMA semântica, provada pelos mesmos testes:
 //   - memória: `applyCommit` do motor, serializado;
-//   - banco: RPCs `aft_read`, `aft_find_request` e `aft_commit` (rascunho em
-//     docs/ai/florencia/aft/migration-draft). O codec abaixo é o formato exato dessas RPCs.
-// A chamada `.rpc(...)` entra junto com a migration, quando a aplicação for autorizada:
-// `bun run parity` recusa RPC usada sem definição versionada.
+//   - banco: RPCs `aft_read`, `aft_find_request` e `aft_commit`
+//     (supabase/migrations/20261215120000_aft_curation.sql). O codec abaixo é o formato exato delas.
+// A migration está na branch, mas não foi aplicada em nenhum ambiente compartilhado.
 import {
   applyCommit,
   emptyAftState,
@@ -369,4 +368,95 @@ export function commitFromRpcArgs(a: AftCommitArgs): AftCommit {
     id: a.p_id,
     mutation,
   };
+}
+
+// ─── Store do banco ───────────────────────────────────────────────────────────
+
+/** Cliente mínimo (service role). Injetável nos testes; nunca importado por código de cliente. */
+export interface AftRpcClient {
+  rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: unknown; error: unknown }>;
+}
+
+const commandResultShape = (x: unknown): x is CommandResult =>
+  typeof x === "object" &&
+  x !== null &&
+  ((x as { ok?: unknown }).ok === true
+    ? typeof (x as { revision?: unknown }).revision === "number"
+    : (x as { ok?: unknown }).ok === false && typeof (x as { code?: unknown }).code === "string");
+
+/**
+ * Store sobre as RPCs `aft_read`, `aft_find_request` e `aft_commit` (migration
+ * 20261215120000_aft_curation). Erro ou resposta fora do formato → exceção: o servidor transforma
+ * em "indisponível", nunca em estado vazio.
+ */
+export function createSupabaseAftStore(client?: AftRpcClient): AftStore {
+  const db = async (): Promise<AftRpcClient> =>
+    client ??
+    ((await import("@/integrations/supabase/client.server"))
+      .supabaseAdmin as unknown as AftRpcClient);
+  // Nomes literais em cada `.rpc(...)`: `bun run parity` precisa enxergar cada uso e exigir a
+  // definição versionada correspondente em supabase/migrations.
+  const unwrap = ({ data, error }: { data: unknown; error: unknown }, fn: string) => {
+    if (error) throw new Error(`aft_rpc_failed:${fn}`);
+    return data;
+  };
+  return {
+    async read({ orgId }) {
+      const data = unwrap(
+        await (await db()).rpc("aft_read", { p_org: orgId ?? null }),
+        "aft_read",
+      ) as AftSnapshotRow | null;
+      if (!data || !Array.isArray(data.editions)) throw new Error("aft_snapshot_invalid");
+      return stateFromSnapshot(data);
+    },
+    async findRequest(actorKey, requestId) {
+      const reply = await (
+        await db()
+      ).rpc("aft_find_request", {
+        p_actor_key: actorKey,
+        p_request_id: requestId,
+      });
+      const data = unwrap(reply, "aft_find_request") as {
+        fingerprint?: unknown;
+        result?: unknown;
+      } | null;
+      if (!data) return null;
+      if (typeof data.fingerprint !== "string" || !commandResultShape(data.result))
+        throw new Error("aft_request_invalid");
+      return { fingerprint: data.fingerprint, result: data.result };
+    },
+    async commit(commit) {
+      const data = unwrap(
+        await (await db()).rpc("aft_commit", { ...commitToRpcArgs(commit) }),
+        "aft_commit",
+      );
+      if (!commandResultShape(data)) throw new Error("aft_commit_invalid");
+      return data;
+    },
+  };
+}
+
+/** Licença AFT da organização, lida de org_module_entitlements (decisão B). Falha → "unavailable". */
+export async function readAftLicense(
+  orgId: string,
+  read?: (orgId: string) => Promise<{ data: { enabled?: unknown } | null; error: unknown }>,
+): Promise<"licensed" | "unlicensed" | "unavailable"> {
+  try {
+    const query =
+      read ??
+      (async (org: string) => {
+        const admin = (await import("@/integrations/supabase/client.server")).supabaseAdmin as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+        return admin
+          .from("org_module_entitlements")
+          .select("enabled")
+          .eq("org_id", org)
+          .eq("module", "AFT")
+          .maybeSingle();
+      });
+    const { data, error } = await query(orgId);
+    if (error) return "unavailable";
+    return data?.enabled === true ? "licensed" : "unlicensed";
+  } catch {
+    return "unavailable";
+  }
 }
