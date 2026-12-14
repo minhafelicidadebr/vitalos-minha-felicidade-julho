@@ -1,3 +1,4 @@
+import { DashboardSession } from "../DashboardSession";
 import { PracticeBreak } from "./PracticeBreak";
 import { useState, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
@@ -43,12 +44,20 @@ import { GAMIFICATION_COPY } from "@/mocks/gamification-mock";
 // pessoal, status de resposta de pesquisa, missões ou kudos — não existe (e
 // não deve existir) rastreamento individual de resposta de pesquisa; mostrar
 // isso quebraria o desenho de anonimato do produto. Mesmo padrão de honestidade
-// de RHDashboard.tsx (if (realOrg) return <Real.../>).
+// de RHDashboard.tsx.
 
 export function ColaboradorDashboard() {
-  const { org: realOrg } = useRealOrgSession();
-  if (realOrg) return <RealColaboradorDashboard org={realOrg} />;
-  return <DemoColaboradorDashboard />;
+  const session = useRealOrgSession();
+  return (
+    <DashboardSession session={session} demo={<DemoColaboradorDashboard />}>
+      {(org) => (
+        <RealColaboradorDashboard
+          key={JSON.stringify([org.orgId, org.userId, org.role])}
+          org={org}
+        />
+      )}
+    </DashboardSession>
+  );
 }
 
 function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
@@ -72,10 +81,10 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           Visão Pessoal
         </p>
-        <h1 className="mt-1 font-serif text-2xl text-foreground">
+        <h1 className="mt-1 break-words font-serif text-2xl text-foreground">
           Olá{org.displayName ? `, ${org.displayName}` : ""}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{org.orgName}</p>
+        <p className="mt-1 break-words text-sm text-muted-foreground">{org.orgName}</p>
       </motion.div>
 
       <InstitutionalMap role="colaborador" />
@@ -121,8 +130,6 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
           </p>
         </motion.div>
       )}
-
-
     </div>
   );
 }

@@ -18,6 +18,16 @@ export function OperationNotice({
       aria-live="polite"
     >
       <h2 className="text-sm font-semibold">Próximo passo</h2>
+      <p className="break-words text-sm">{reason}</p>
+      {action && (
+        <a
+          href={action.href}
+          data-primary="true"
+          className="inline-flex min-h-11 max-w-full items-center justify-center rounded-md bg-primary px-4 text-center text-sm font-medium text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          {action.label}
+        </a>
+      )}
       {action && signal === "feedback" && operation.executive && (
         <ExecutiveReview summary={operation.executive} />
       )}
@@ -29,16 +39,6 @@ export function OperationNotice({
         (signal === "active" || signal === "draft" || signal === "interrupted") && (
           <RhReview summary={operation.rhAttention} />
         )}
-      <p className="break-words text-sm">{reason}</p>
-      {action && (
-        <a
-          href={action.href}
-          data-primary="true"
-          className="inline-flex min-h-11 max-w-full items-center justify-center rounded-md bg-primary px-4 text-center text-sm font-medium text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          {action.label}
-        </a>
-      )}
       {signal === "error" && retry && (
         <button type="button" className="min-h-11 underline" onClick={retry}>
           Tentar novamente

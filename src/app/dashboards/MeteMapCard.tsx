@@ -15,11 +15,13 @@ export function MeteMapCard({
   operation,
   retry,
   heading = true,
+  overview = false,
 }: {
   role: MeteRole;
   operation: NextOperation | null;
   retry?: () => void;
   heading?: boolean;
+  overview?: boolean;
 }) {
   const map = buildMeteMap(role, operation);
   return (
@@ -33,7 +35,7 @@ export function MeteMapCard({
           Seu ciclo: Mensurar, Educar, Transformar e Evoluir
         </h2>
       )}
-      {operation && <OperationNotice operation={operation} retry={retry} />}
+      {!overview && operation && <OperationNotice operation={operation} retry={retry} />}
       <ol className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
         {map.steps.map((s, i) => (
           <li

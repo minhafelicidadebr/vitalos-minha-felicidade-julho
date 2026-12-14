@@ -1,3 +1,4 @@
+import { DashboardSession } from "../DashboardSession";
 import { useMemo } from "react";
 import { HomeBoundaryNotice } from "@/app/identity/HomeBoundaryNotice";
 import { Link } from "@tanstack/react-router";
@@ -29,16 +30,14 @@ import { InstitutionalModules } from "@/components/identity/EnterpriseModules";
 import { InstitutionalMap } from "@/app/dashboards/InstitutionalMap";
 
 export function RHDashboard() {
-  const { org: realOrg } = useRealOrgSession();
-
-  // Cliente real (organização provisionada) — nunca mistura com dados de
-  // demonstração. Vê só o que é dele: dados reais quando existirem, e um
-  // caminho claro para a primeira ação enquanto não existirem.
-  if (realOrg) {
-    return <RealRHDashboard org={realOrg} />;
-  }
-
-  return <DemoRHDashboard />;
+  const session = useRealOrgSession();
+  return (
+    <DashboardSession session={session} demo={<DemoRHDashboard />}>
+      {(org) => (
+        <RealRHDashboard key={JSON.stringify([org.orgId, org.userId, org.role])} org={org} />
+      )}
+    </DashboardSession>
+  );
 }
 
 // ─── Visão real (organização provisionada) ────────────────────────────────────
@@ -53,23 +52,28 @@ function RealRHDashboard({ org }: { org: { orgId: string; orgName: string; role:
         className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm"
       >
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-          Visão Executiva
+          Visão do RH
         </p>
         <h1 className="mt-1 break-words font-serif text-2xl text-foreground">{org.orgName}</h1>
-        <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground"><ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />Ambiente institucional da sua organização. Habilitação do módulo, coleta e publicação são etapas distintas.</p>
+        <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
+          <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+          Ambiente institucional da sua organização. Habilitação do módulo, coleta e publicação são
+          etapas distintas.
+        </p>
       </motion.div>
 
       <HomeBoundaryNotice role={org.role} here="/rh" panelOwner="do RH" />
 
-      {/* Estado institucional e publicação Q2 vêm do contrato autorizado por módulo. */}
-      <InstitutionalModules key={org.orgId} />
-      <section aria-label="Como seguir na jornada institucional" className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+      <section aria-label="Como seguir na jornada institucional" className="min-w-0 space-y-3">
         <div className="flex items-start gap-1">
-          <h2 className="min-w-0 font-serif text-xl text-foreground">Da leitura à aplicação</h2>
+          <h2 className="min-w-0 font-serif text-xl text-foreground">Seu ciclo de trabalho</h2>
           <ContextualHelp entry={HELP_RH_JORNADA} roleId={org.role} />
         </div>
         <InstitutionalMap role="rh" />
       </section>
+
+      {/* Estado institucional e publicação Q2 vêm do contrato autorizado por módulo. */}
+      <InstitutionalModules key={org.orgId} />
 
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -84,11 +88,14 @@ function RealRHDashboard({ org }: { org: { orgId: string; orgName: string; role:
           <div className="min-w-0 flex-1">
             <p className="font-medium text-card-foreground">Gestão de ondas e convites</p>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Acesse a gestão de ondas para preparar a coleta e os convites. A exibição de resultados depende das regras de privacidade, da geração dos resultados e da publicação aplicáveis a cada instrumento; a quantidade de respostas, sozinha, não garante sua disponibilidade.
+              Acesse a gestão de ondas para preparar a coleta e os convites. A exibição de
+              resultados depende das regras de privacidade, da geração dos resultados e da
+              publicação aplicáveis a cada instrumento; a quantidade de respostas, sozinha, não
+              garante sua disponibilidade.
             </p>
             <Link
               to="/admin"
-              className="mt-4 inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="mt-4 inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-xl border border-primary/40 bg-card px-4 py-2.5 text-sm font-semibold text-primary shadow-sm transition-opacity hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Acessar gestão de ondas
               <ArrowRight className="h-4 w-4" aria-hidden />

@@ -235,3 +235,16 @@ Na raiz, executar `python3 scripts/integ-local/florencia-browser.py` com Bun, No
 | Uma resposta por vez e vínculos acessíveis distintos | Passou no teste de componente | `CentralGuidance.dom.test.tsx` | Não mede redução de esforço cognitivo |
 
 Na homologação, repetir com perfis autenticados nas páginas completas, inclusive após revogação e falha de consulta. Confirmar que as pessoas distinguem estudo de tarefa e encontram a próxima ação sem ajuda.
+
+## Visão geral do RH e do colaborador
+
+Base `f582abc`. Nos dois painéis institucionais, a decisão do servidor aparece uma vez, antes das evidências e do mapa recolhível. O RH consulta os módulos abaixo do ciclo. O colaborador mantém a prática geral independente da leitura. Acompanhamento só aparece quando a resposta editorial confere com a sessão e a regra de continuidade oferece evidência e revisão. Em caso de divergência, a decisão operacional continua a cargo do servidor.
+
+| Esperado | Observado | Evidência | Lacuna |
+| --- | --- | --- | --- |
+| A ação recebe o primeiro Tab do bloco, com um único botão de destino | Seis cenários de RH e um de colaborador em cada largura | Chromium a 360 e 1280 px, comparação do href com o contrato da sessão | O ensaio não navega para a operação |
+| Enter abre o mapa, Tab alcança o estudo e Shift+Tab permite retornar e fechar | 14 percursos sem rolagem horizontal na abertura | `python3 scripts/integ-local/florencia-browser.py` | Componente isolado, sem navegação externa |
+| Falha de consulta e perda de acesso retiram o acompanhamento | Casos sintéticos aprovados | `bun test src/app/dashboards/DashboardCycle.dom.test.tsx` | Sem sessão real ou banco |
+| Uma consulta de vínculo pendente, incompleta ou com erro não mostra a demonstração | Componente de sessão testado em transições sintéticas | Mesmo teste de componentes | A sessão anônima mantém a demonstração existente |
+
+Na homologação, abrir as páginas completas com os dois perfis. Conferir a ordem de foco incluindo navegação e ajuda, seguir o botão, voltar e verificar se a autorização ainda vale. Medir se a pessoa distingue a decisão do ciclo da atividade opcional sem orientação externa.

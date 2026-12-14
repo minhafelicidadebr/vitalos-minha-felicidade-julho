@@ -30,13 +30,42 @@ cases = json.loads(subprocess.check_output(["bun", "-e", fixtures]))
 assert len(cases) == 11
 
 
-def audit(page, data, dashboard):
+def prepare(page):
     page.goto("about:blank")
     page.set_content('<html lang="pt-BR"><meta charset="utf-8"><body>'
                      '<main style="padding:16px;max-width:880px;margin:auto"></main></body></html>')
     if bundle["css"]:
         page.add_style_tag(content=bundle["css"])
     page.add_script_tag(content=bundle["code"])
+
+
+def audit_cycle(page, data):
+    prepare(page)
+    page.evaluate("data => window.cycle(data)", data)
+    link = page.locator("[data-primary]")
+    link.wait_for()
+    assert link.count() == 1
+    assert link.get_attribute("href") == data["context"]["operation"]["action"]["href"]
+    assert link.bounding_box()["height"] >= 44
+    page.keyboard.press("Tab")
+    assert link.evaluate("el=>el===document.activeElement && el.matches(':focus-visible')")
+    page.get_by_label("Acompanhamento do ciclo").wait_for()
+    page.keyboard.press("Tab")
+    summary = page.locator("summary").first
+    assert summary.evaluate("el=>el===document.activeElement")
+    assert summary.bounding_box()["height"] >= 44
+    page.keyboard.press("Enter")
+    page.locator("details[open] ol").wait_for()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.keyboard.press("Tab")
+    assert page.locator(":focus").get_attribute("href") == "/academia/ciencia"
+    page.keyboard.press("Shift+Tab")
+    page.keyboard.press("Enter")
+    assert not page.locator("details[open]").count()
+
+
+def audit(page, data, dashboard):
+    prepare(page)
     page.evaluate("args => window.show(...args)", [data, dashboard])
     buttons = page.locator("button[aria-controls]")
     buttons.first.wait_for()
@@ -67,5 +96,8 @@ with sync_playwright() as pw:
     for width in (360, 1280):
         page.set_viewport_size({"width": width, "height": 800})
         count = sum(audit(page, case, dashboard) for case in cases for dashboard in (False, True))
-        print(width, count)
+        priority = [c for c in cases if c["context"]["perspective"] in ("rh", "colaborador")]
+        for case in priority:
+            audit_cycle(page, case)
+        print(width, count, "perguntas,", len(priority), "painéis")
     browser.close()
