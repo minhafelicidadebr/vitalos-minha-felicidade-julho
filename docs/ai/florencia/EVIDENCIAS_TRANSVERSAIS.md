@@ -144,3 +144,18 @@ Base `ff881d0`. O componente compartilhado pela Central e pelo painel do colabor
 Cada caso fictício oferece três alternativas. Pedir pista ou tentar uma opção inadequada conta como apoio até o fim do desafio. A escolha correta encerra o caso com uma explicação e uma observação proposta para o cotidiano. Reiniciar permite uma nova tentativa sem histórico. Um acerto direto descreve apenas aquela tentativa, inclusive em repetições.
 
 Em `PracticeBreak.dom.test.tsx`, testar os três caminhos nos quatro temas, verificar que o desfecho não muda após a resolução e que o progresso não duplica. Para a avaliação humana, apresentar outro contexto sem alternativas no encontro seguinte. Pedir uma ação e sua justificativa. Verificar se a pessoa reconhece a restrição do caso, propõe uma ação viável e identifica quando precisa de apoio coletivo. Validar clareza, acessibilidade e adequação com o IFT antes de inferir transferência de aprendizagem.
+
+## Curadoria das práticas rápidas · edição 1
+
+Base `f550b4a`. A ficha “De onde vem esta prática?” identifica a adaptação editorial e o tema no Work Wellbeing Playbook 2.0. As referências vêm do catálogo local `playbook-drivers.ts`. A consulta externa ao Crossref retornou HTTP 403. Nenhuma das quatro adaptações teve validação científica ou aprovação institucional nesta rodada.
+
+| Prática | Contexto para revisão | O que conferir antes de endossar a orientação |
+| --- | --- | --- |
+| Pausas | Daniels et al., desenho do trabalho | Cobertura viável sem transferir a carga. Evitar prescrição de duração ou benefício clínico. |
+| Escuta | Mowbray, Wilkinson e Tse, voz dos trabalhadores | Distinguir participação organizacional da técnica de confirmação proposta. |
+| Reconhecimento | Apreciação no Playbook | Buscar evidência específica e revisar preferências de privacidade. |
+| Prioridades | Daniels et al., desenho do trabalho | Conferir autonomia para negociar prazos e responsabilidade da organização. |
+
+O IFT deve verificar a publicação original, a população estudada, a relação entre afirmação e fonte e os limites da adaptação. Registrar parecer, responsável, data, edição, trecho revisado e decisão no histórico de revisão. Manter pendente enquanto houver dúvida. O estado exibido nesta entrega é fixo e não concede autorização de publicação.
+
+O teste em `PracticeBreak.dom.test.tsx` compara o SHA-256 da serialização JSON da prática e de sua ficha com a edição registrada. Para alterar o material, incrementar a versão do tema, revisar o diff e acrescentar a nova chave e o resumo criptográfico sem sobrescrever a anterior. O teste detecta mudanças, inclusive de ordem de campos. Ele não avalia a validade científica nem impede alteração deliberada do próprio teste.

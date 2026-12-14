@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { practiceReview } from "@/app/academia/quick-practice-review";
 import { practices } from "@/app/academia/quick-practices";
 import { test, expect } from "bun:test";
 import { render, fireEvent } from "@testing-library/react";
@@ -93,3 +95,41 @@ for (const theme of practices) {
     },
   );
 }
+
+// Preserve as edições anteriores. Mudanças no caso ou na fonte exigem nova versão.
+const editions: Record<string, string> = {
+  "operational-design@1": "2a9c1e5817eac897b9ab932b1a0741d2ac94e4172808c40c2362489cb34252a6",
+  "employee-voice@1": "b2ba519a5b16b82c833d5945e212d05ac9d66377d0455c2224cea7babf2fb54f",
+  "appreciation@1": "abc6f9045d025c893dcf0986527f5d292de8912efe04db0b37fe49dd64374076",
+  "workload-pressures@1": "2f12d1c3989e5188aa7e1dc34416007645ce30d2ea57dd28ad99342f9201f87b",
+};
+test("cada edição fixa cenários, respostas, referência e limites", () => {
+  for (const practice of practices) {
+    const review = practiceReview(practice.topic);
+    if (!review) throw Error(practice.topic);
+    expect(
+      createHash("sha256")
+        .update(JSON.stringify([practice, review]))
+        .digest("hex"),
+    ).toBe(editions[review.id + "@" + review.version]);
+  }
+});
+test("trocar tema fecha a ficha e remove a leitura anterior", () => {
+  const ui = render(<PracticeBreak />);
+  for (const practice of practices) {
+    fireEvent.click(ui.getByRole("button", { name: practice.topic }));
+    const summary = ui.getByText("De onde vem esta prática?");
+    const details = summary.closest("details")!;
+    expect(details.open).toBe(false);
+    fireEvent.click(summary);
+    expect(details.open).toBe(true);
+    expect(details.textContent).toContain("Aguardando revisão institucional");
+    expect(details.textContent).toContain(practiceReview(practice.topic)!.limit);
+    if (practice.topic === "Reconhecimento") {
+      expect(details.textContent).not.toContain("doi.org");
+      expect(details.textContent).toContain("Falta verificar");
+    } else
+      expect(details.textContent).toContain(practice.topic === "Escuta" ? "Mowbray" : "Daniels");
+  }
+  ui.unmount();
+});

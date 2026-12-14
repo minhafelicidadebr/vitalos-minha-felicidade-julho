@@ -1,3 +1,4 @@
+import type { PracticeTopic } from "./quick-practice-review";
 type Scenario = { question: string; choices: [string, string]; best: 0 | 1; why: string };
 export type TransferCase = {
   question: string;
@@ -9,7 +10,7 @@ export type TransferCase = {
 };
 export type Practice = {
   transfer: TransferCase;
-  topic: string;
+  topic: PracticeTopic;
   title: string;
   cases: [Scenario, Scenario];
   apply: string;
@@ -42,7 +43,7 @@ export const practices: [Practice, ...Practice[]] = [
           "Responder mensagens enquanto troca de sala",
         ],
         best: 0,
-        why: "Trocar uma tarefa por outra mantém a demanda. Uma pausa breve pode ajudar a recuperar energia.",
+        why: "Trocar uma tarefa por outra mantém a demanda. Reservar um intervalo abre espaço para se afastar das tarefas.",
       },
       {
         question: "No atendimento, a fila impede as pausas da equipe. Como aplicar a mesma ideia?",

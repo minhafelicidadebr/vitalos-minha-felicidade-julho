@@ -1,3 +1,4 @@
+import { practiceReview } from "@/app/academia/quick-practice-review";
 import { useRef, useState } from "react";
 
 import { practices, type TransferCase } from "@/app/academia/quick-practices";
@@ -5,6 +6,7 @@ import { practices, type TransferCase } from "@/app/academia/quick-practices";
 export function PracticeBreak() {
   const [practice, select] = useState(practices[0]);
   const { cases } = practice;
+  const review = practiceReview(practice.topic);
   const [step, setStep] = useState(0);
   const [completed, finish] = useState<string[]>([]);
   const [choice, choose] = useState<number | null>(null);
@@ -45,6 +47,29 @@ export function PracticeBreak() {
       <p className="text-muted-foreground">
         Sugestão geral, independente de pesquisas. Suas escolhas ficam apenas nesta tela.
       </p>
+      <details key={practice.topic} className="rounded-xl border px-3">
+        <summary className="cursor-pointer py-3 font-medium focus-visible:ring-2">
+          De onde vem esta prática?
+        </summary>
+        {review ? (
+          <div className="space-y-2 pb-3 text-sm">
+            <p>Academia VitalOS · Versão {review.version} · Aguardando revisão institucional</p>
+            <p>
+              O tema vem de {review.source.label} ({review.theme}). A Academia criou os cenários
+              fictícios e as alternativas.
+            </p>
+            {review.related && (
+              <p className="break-words">
+                Leitura de contexto · {review.related.label} · {review.related.url}.{" "}
+                {review.related.limit}
+              </p>
+            )}
+            <p>{review.limit}</p>
+          </div>
+        ) : (
+          <p>Referência em revisão. Use apenas como exercício fictício.</p>
+        )}
+      </details>
       <div ref={scenario} tabIndex={-1} aria-live="polite" className="space-y-2">
         {item ? (
           <>
