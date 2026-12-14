@@ -50,7 +50,16 @@ export async function evaluateScenario([role, stage, signal]: (typeof scenarios)
         {
           status: "active",
           cycle: "ciclo",
-          actions: [{ status: "planejada", hasExecutionRecord: false }],
+          actions: [
+            { status: "planejada", hasExecutionRecord: false },
+            ...(role === "direcao"
+              ? [
+                  { status: "concluida", hasExecutionRecord: true },
+                  { status: "interrompida", hasExecutionRecord: true },
+                  { status: "planejada", hasExecutionRecord: false },
+                ]
+              : []),
+          ],
         },
       ],
     });
@@ -70,6 +79,17 @@ export async function evaluateScenario([role, stage, signal]: (typeof scenarios)
               owner: { isCurrentUser: role === "lideranca" },
               source: { waveId: ID.waveAlfa },
             },
+            ...(role === "lideranca"
+              ? [
+                  {
+                    id: "vencida",
+                    title: "Revisão",
+                    dueOn: "2020-01-01",
+                    status: "planejada",
+                    owner: { isCurrentUser: true },
+                  },
+                ]
+              : []),
           ],
         },
       ],

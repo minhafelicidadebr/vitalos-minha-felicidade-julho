@@ -70,6 +70,7 @@ const PRIORITY: AttentionReason[] = [
 ];
 
 export interface LeaderAttention {
+  breakdown: { reason: AttentionReason; count: number }[];
   priority: AttentionReason;
   count: number;
   total: number;
@@ -81,17 +82,21 @@ export function summarizeAttention(
   today: string,
 ): LeaderAttention | null {
   if (!validDay(today)) return null;
-  const reasons = items
-    .map((a) => reasonFor(a, today))
-    .filter((r): r is AttentionReason => r !== null);
-  const priority = PRIORITY.find((r) => reasons.includes(r));
-  return priority
-    ? {
-        priority,
-        count: reasons.filter((r) => r === priority).length,
-        total: reasons.length,
-        asOf: today,
-      }
+  const counts = new Map<AttentionReason, number>();
+  let total = 0;
+  for (const item of items) {
+    const reason = reasonFor(item, today);
+    if (!reason) continue;
+    counts.set(reason, (counts.get(reason) ?? 0) + 1);
+    total++;
+  }
+  const breakdown = PRIORITY.flatMap((reason) => {
+    const count = counts.get(reason);
+    return count ? [{ reason, count }] : [];
+  });
+  const first = breakdown[0];
+  return first
+    ? { priority: first.reason, count: first.count, total, asOf: today, breakdown }
     : null;
 }
 

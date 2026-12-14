@@ -56,6 +56,16 @@ test("Direção · mesma pauta, sem consulta administrativa ou detalhes de plano
         <ExecutiveCycle data={value} retry={() => {}} />
       );
     const ui = render(view(data));
+    const chart = ui.getByRole("figure");
+    expect(chart.textContent).toContain("Medidas por etapa");
+    expect(Array.from(chart.querySelectorAll("dd"), (n) => n.textContent)).toEqual([
+      "1 de 2",
+      "0 de 2",
+      "1 de 2",
+      "0 de 2",
+      "0 de 2",
+    ]);
+    expect(ui.getByText(/Com registro de execução · 1 de 2/)).toBeTruthy();
     expect(ui.getByText(/2 ciclos · 2 medidas/)).toBeTruthy();
     expect(
       within(ui.getByRole("region", { name: /Próximo passo/ }))
@@ -66,6 +76,7 @@ test("Direção · mesma pauta, sem consulta administrativa ou detalhes de plano
     fireEvent.click(panel.getByRole("button", { name: "Como me preparar?" }));
     expect(panel.getByText(/qual impedimento exige apoio/)).toBeTruthy();
     ui.rerender(view(empty));
+    expect(ui.queryByRole("figure")).toBeNull();
     expect(ui.queryByText(/2 ciclos/)).toBeNull();
     expect(ui.queryAllByText(/qual impedimento exige apoio/)).toHaveLength(0);
     ui.unmount();

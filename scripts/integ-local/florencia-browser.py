@@ -49,6 +49,18 @@ def audit_cycle(page, data):
     assert link.bounding_box()["height"] >= 44
     page.keyboard.press("Tab")
     assert link.evaluate("el=>el===document.activeElement && el.matches(':focus-visible')")
+    if data["context"]["perspective"] in ("direcao", "lideranca"):
+        chart = page.locator("figure")
+        chart.wait_for()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        rows = chart.locator("dd").all()
+        assert len(rows) == (5 if data["context"]["perspective"] == "direcao" else 2)
+        for row in rows:
+            value, total = map(int, row.text_content().split(" de "))
+            track = row.locator("[aria-hidden=true]")
+            filled = track.locator("span")
+            assert abs(filled.bounding_box()["width"] - track.bounding_box()["width"] * value / total) < 1
+        return
     page.get_by_label("Acompanhamento do ciclo").wait_for()
     page.keyboard.press("Tab")
     summary = page.locator("summary").first
@@ -96,7 +108,7 @@ with sync_playwright() as pw:
     for width in (360, 1280):
         page.set_viewport_size({"width": width, "height": 800})
         count = sum(audit(page, case, dashboard) for case in cases for dashboard in (False, True))
-        priority = [c for c in cases if c["context"]["perspective"] in ("rh", "colaborador")]
+        priority = [c for c in cases if c["context"]["perspective"] in ("rh", "colaborador", "lideranca", "direcao")]
         for case in priority:
             audit_cycle(page, case)
         print(width, count, "perguntas,", len(priority), "painéis")

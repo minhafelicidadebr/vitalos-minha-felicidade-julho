@@ -240,7 +240,11 @@ export async function loadGuideJourney(
     context.activeStage === "Q2" &&
     (signal === "assigned" || signal === "interrupted")
   ) {
-    const attention = summarizeAttention(ownActions, todayInSaoPaulo(deps.now?.()));
+    const ids = tasks.map((task) => task.id?.trim());
+    const attention =
+      ids.every(Boolean) && new Set(ids).size === ownActions.length
+        ? summarizeAttention(ownActions, todayInSaoPaulo(deps.now?.()))
+        : null;
     if (attention) context.operation.attention = attention;
   }
   const content = await (

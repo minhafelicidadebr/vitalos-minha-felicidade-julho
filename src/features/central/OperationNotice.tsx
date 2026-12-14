@@ -57,6 +57,56 @@ const labels = {
   sem_prazo: "Prazo de revisão a confirmar",
 } satisfies Record<NonNullable<NextOperation["attention"]>["priority"], string>;
 
+function MeasureBars({
+  title,
+  total,
+  rows,
+}: {
+  title: string;
+  total: number;
+  rows: { label: string; value: number; urgent?: boolean }[];
+}) {
+  if (
+    !Number.isSafeInteger(total) ||
+    total <= 0 ||
+    rows.some((r) => !Number.isSafeInteger(r.value) || r.value < 0) ||
+    rows.reduce((n, r) => n + r.value, 0) !== total
+  )
+    return null;
+  return (
+    <figure className="my-3 space-y-3 text-sm">
+      <figcaption className="font-medium">{title}</figcaption>
+      <dl className="space-y-3">
+        {rows.map(({ label, value, urgent }) => (
+          <div
+            key={label}
+            className="relative grid min-w-0 grid-cols-[1fr_auto] items-baseline gap-x-3 pb-3"
+          >
+            <dt className="min-w-0 break-words">{label}</dt>
+            <dd className="font-semibold tabular-nums">
+              {value}
+              <span className="sr-only"> de {total}</span>
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-2 overflow-hidden rounded-full bg-muted"
+              >
+                <span
+                  className={
+                    urgent
+                      ? "block h-full rounded-full bg-amber-600"
+                      : "block h-full rounded-full bg-primary"
+                  }
+                  style={{ width: (100 * value) / total + "%" }}
+                />
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </figure>
+  );
+}
+
 function Attention({ attention }: { attention: NonNullable<NextOperation["attention"]> }) {
   const { priority, count, total, asOf } = attention;
   const urgent = priority === "interrompida" || priority === "prazo_vencido" || priority === "hoje";
@@ -68,9 +118,28 @@ function Attention({ attention }: { attention: NonNullable<NextOperation["attent
         {labels[priority]} · {count} {count === 1 ? "medida" : "medidas"}
       </p>
       <p className="text-xs text-muted-foreground">
-        {total > count ? `Outras medidas que pedem atenção · ${total - count}. ` : ""}Consulta de{" "}
-        <time dateTime={asOf}>{asOf.split("-").reverse().join("/")}</time>
+        Consulta de <time dateTime={asOf}>{asOf.split("-").reverse().join("/")}</time>
       </p>
+      {!attention.breakdown && total > count && (
+        <p>Outras medidas que pedem atenção · {total - count}</p>
+      )}
+      {attention.breakdown?.length > 1 && (
+        <>
+          <MeasureBars
+            title={`Suas medidas que pedem atenção · ${total}`}
+            total={total}
+            rows={attention.breakdown.map(({ reason, count }) => ({
+              label: labels[reason],
+              value: count,
+              urgent: urgent && reason === priority,
+            }))}
+          />
+          <p className="text-xs text-muted-foreground">
+            Cada medida aparece uma vez, pelo motivo mais urgente. A ordem indica o que revisar
+            primeiro.
+          </p>
+        </>
+      )}
     </div>
   );
 }
@@ -120,23 +189,18 @@ function ExecutiveReview({ summary }: { summary: ExecutiveSummary }) {
             Planos ativos · {cycles} {cycles === 1 ? "ciclo" : "ciclos"} · {total}{" "}
             {total === 1 ? "medida" : "medidas"}
           </p>
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {(
-              [
-                ["Planejadas", counts.planejada],
-                ["Em execução", counts.em_execucao],
-                ["Interrompidas", counts.interrompida],
-                ["Em vigilância", counts.em_vigilancia],
-                ["Concluídas", counts.concluida],
-              ] as const
-            ).map(([label, value]) => (
-              <div key={label} className="min-w-0 rounded-lg bg-muted/60 p-3">
-                <dt className="break-words text-xs">{label}</dt>
-                <dd className="font-serif text-2xl tabular-nums">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>
+          <MeasureBars
+            title="Medidas por etapa"
+            total={total}
+            rows={[
+              { label: "Planejadas", value: counts.planejada },
+              { label: "Em execução", value: counts.em_execucao },
+              { label: "Interrompidas", value: counts.interrompida, urgent: true },
+              { label: "Em vigilância", value: counts.em_vigilancia },
+              { label: "Concluídas", value: counts.concluida },
+            ]}
+          />
+          <p className="rounded-lg bg-muted/60 p-3 tabular-nums">
             Com registro de execução · {recorded} de {total}. Esta contagem pode incluir medidas em
             diferentes etapas.
           </p>

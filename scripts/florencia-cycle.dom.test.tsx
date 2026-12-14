@@ -47,11 +47,15 @@ for (const scenario of scenarios)
     }
     expect(texts[0]).toBe(texts[1]);
     if (role === "lideranca") {
+      const reversed = [...data.context.tasks].reverse();
+      expect(verifyCycleAnswer({ ...data.context, tasks: reversed }, data.answer).kind).toBe(
+        "supported",
+      );
       for (const tasks of [
         [],
         data.context.tasks.map((t) => ({
           ...t,
-          status: t.status === "interrompida" ? "planejada" : "interrompida",
+          status: data.context.operation?.signal === "interrupted" ? "planejada" : "interrompida",
         })),
       ]) {
         expect(verifyCycleAnswer({ ...data.context, tasks }, data.answer).kind).toBe("abstain");

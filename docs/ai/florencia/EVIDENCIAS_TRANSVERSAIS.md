@@ -248,3 +248,14 @@ Base `f582abc`. Nos dois painéis institucionais, a decisão do servidor aparece
 | Uma consulta de vínculo pendente, incompleta ou com erro não mostra a demonstração | Componente de sessão testado em transições sintéticas | Mesmo teste de componentes | A sessão anônima mantém a demonstração existente |
 
 Na homologação, abrir as páginas completas com os dois perfis. Conferir a ordem de foco incluindo navegação e ajuda, seguir o botão, voltar e verificar se a autorização ainda vale. Medir se a pessoa distingue a decisão do ciclo da atividade opcional sem orientação externa.
+
+## Distribuição de medidas no Q2
+
+Base `1828c78`. A Central e os painéis usam a mesma representação. As barras mostram a participação de cada categoria no conjunto indicado pelo título. A contagem em texto permanece disponível sem cor e inclui o denominador para tecnologia assistiva.
+
+- Liderança. Apenas medidas próprias em planos ativos com motivo de atenção. Cada medida entra uma vez, pela prioridade já usada na fila de trabalho. Uma interrupção prevalece sobre prazos e falta de registro. A distribuição aparece a partir de dois motivos distintos. Com um motivo, o alerta textual basta. Identificadores ausentes ou repetidos suspendem a síntese de atenção. O alerta não mede desempenho da liderança.
+- Direção. Todas as medidas dos planos ativos presentes na devolutiva coletiva autorizada. As cinco etapas somam o total exibido. A contagem de medidas com registro atravessa as etapas e permanece separada. Planos apenas encerrados não geram gráfico. As contagens não demonstram eficácia ou evolução do IVO.
+
+A largura é a razão entre contagem e total. Uma soma inconsistente impede desenhar as barras. Não comparar comprimentos entre perfis ou inferir tendência temporal. A consulta e as permissões continuam sob responsabilidade dos fluxos existentes.
+
+Reproduzir com `bun test scripts/florencia-cycle.dom.test.tsx src/lib/central/attention.dom.test.tsx src/lib/central/executive-summary.dom.test.tsx` e `python3 scripts/integ-local/florencia-browser.py`. Na homologação, confrontar cada conjunto com as medidas da sessão autorizada, verificar a retirada após revogação e pedir ao participante que explique a diferença entre conclusão, registro e efeito.
