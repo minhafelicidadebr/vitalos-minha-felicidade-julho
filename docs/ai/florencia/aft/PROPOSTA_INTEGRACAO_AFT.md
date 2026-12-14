@@ -1,0 +1,108 @@
+# AFT · Proposta de integração da curadoria e do feed aos contratos da VitalOS
+
+> **Status: proposta para revisão da fundadora. Nada desta proposta foi implementado.**
+> Base: `codex/aft-onda53` @ `35fc1f2` (laboratório sobre `802fdd4`). Sem migration, sem UI, sem push.
+> O laboratório `scripts/aft53/` continua como evidência de interação. Ele não prova isolamento real nem homologação.
+
+## 1. O que a fatia entrega
+
+Um caminho empresarial único: **edição AFT de texto aprovada pelo IFT → RH da organização seleciona e distribui → colaborador elegível vê um destaque e abre a aula → retirada e suspensão cortam o acesso na decisão seguinte.**
+
+Entram nesta fatia: motor puro de elegibilidade e comandos, fronteira de servidor com sessão real, porta de armazenamento com implementação em memória e testes de autorização escritos **antes** de qualquer painel.
+
+Ficam fora: vídeo, ingestão e IA (onda 54), UI e painéis, migration, conclusão e credencial, família e escolas.
+
+## 2. Contratos reais reutilizados (nada de segundo sistema)
+
+| Necessidade | Contrato existente | Uso proposto |
+|---|---|---|
+| Sessão, organização e papel | `resolveOrgMembership` e `requireOrgAdmin` em `src/lib/auth/authorize.server.ts` (`profiles.org_id`, `profiles.role`) | Organização e papel sempre lidos do servidor. Qualquer `orgId`, `role` ou horário enviado pelo cliente é ignorado. |
+| Fronteira de ambiente | Padrão de `authorizeIvoSession` (`src/lib/ivo/ivo-q2-reading.server.ts`): perfil de runtime, fronteira HML, allowlist de staging | Mesmo encadeamento, sem reler IVO. A allowlist só restringe. |
+| Capacidade | `CAPABILITY_REGISTRY` em `src/lib/capabilities/registry.ts` | Nova capacidade `ACADEMIA_DISTRIBUTION`, **desligada por padrão**. Desligada = indisponível, nunca "sem conteúdo". |
+| Oferta e licença por organização | `org_module_entitlements` e `checkModule` (`src/lib/identity/module-access.server.ts`) | Licença AFT por organização. Hoje o `CHECK` aceita só `Q1`/`Q2`. Ampliar exige migration (decisão B). Na fatia, a licença entra por porta injetada. |
+| Integridade e vigência da edição | `editionState` em `src/app/academia/quick-practice-policy.ts` (digest, aprovar/suspender, `through`, `sourceThrough`) | Mesma semântica, extraída para motor puro reutilizável: aprovação presa ao hash, sem herança entre versões. |
+| Dupla revisão | `q1_technical_review` (`20261119103000`): autor ≠ revisor por **usuário**, `base`/revisão esperada, `request_id` idempotente | Mesmas regras para material interno. Nenhum papel novo é concedido automaticamente. |
+| Origem IFT | `verifyPlatformAdmin` (`PLATFORM_ADMIN_EMAILS`) | Candidato a operador da origem (suspender edição). Ver decisão A. |
+| Conteúdo da aula | `RadarStudy` e `SeEntaoStudy` em `src/app/academia/ciencia/` | A edição AFT referencia essas experiências. Nada de nova rota de estudo. |
+| Destaque do colaborador | `LearningMoment` em `ColaboradorDashboard` | Ponto de encaixe futuro do destaque. **Não alterado nesta fatia.** |
+| Próximo passo METE | `resolveGuideEntry`, `operationalCta` | Intocados. O destaque AFT nunca substitui a próxima ação METE. |
+| Progresso | `learning-adapter` e eventos históricos por usuário | Não usados. Conclusão não é inferida de abertura, clique ou reprodução. |
+
+**Público:** `profiles` só tem organização e papel. Não há equipe. Na fatia, público = organização + lista de papéis. O caso "Alfa · outra equipe" do laboratório vira "papel fora do público". Recorte por equipe depende de vínculo que hoje não existe.
+
+## 3. Módulos propostos
+
+1. `src/engine/academia/aft-eligibility.ts` (puro, sem I/O e sem `src/domain`):
+   - `editionStatus(history, digest, today)` → `review | approved | suspended | expired | invalid`.
+   - `decideAccess(facts, purpose)` com finalidades `feed | detail | media | library | reviewer_preview`. Retorna `{ ok: true }` ou `{ ok: false, reason }`. Razões: `disabled`, `unlicensed`, `not_found`, `withdrawn`, `suspended`, `outside_window`, `not_in_audience`, `unavailable`.
+   - Material de outra organização devolve `not_found`, igual a inexistente.
+2. `src/engine/academia/aft-commands.ts` (puro): `select`, `distribute`, `withdraw`, `approveInternal`, `suspendAtOrigin`. Cada comando recebe `expectedRevision` e `requestId` e devolve resultado tipado (`ok | conflict | forbidden | invalid`).
+3. `src/lib/academia/aft-distribution.server.ts`: resolve a sessão, aplica a capacidade, consulta licença e store por portas injetáveis e chama o motor. Cada leitura de feed, detalhe e mídia revalida. Link ou ID não substitui a decisão.
+4. `AftStore` (interface) com `createMemoryAftStore()` para testes. A implementação Supabase vem depois, com migration autorizada.
+
+## 4. Testes de autorização (escritos antes da UI)
+
+Todos com contas e organizações sintéticas (Alfa, Beta), relógio do servidor injetado e store em memória.
+
+**Seleção**
+- S1. Edição aprovada pelo IFT, sem distribuição do RH: ausente do feed. Biblioteca segue a licença.
+- S2. `COLABORADOR`, liderança e SST não selecionam nem distribuem.
+- S3. RH da Beta tenta distribuir para a Alfa enviando `orgId`: o campo é ignorado. Sem licença na Beta, `unlicensed`.
+- S4. Organização sem licença AFT não seleciona.
+- S5. Hash diferente do revisado gera `conflict`.
+
+**Dupla revisão (material interno)**
+- D1. Autor aprova a própria edição: negado.
+- D2. Mesmo usuário com os dois papéis: negado. A comparação é por usuário, não por papel.
+- D3. Aprovação presa ao hash. Nova versão volta a `review` e não herda a aprovação.
+- D4. Ator de sistema ou FlorêncIA não aprova nem distribui.
+- D5. Aprovação do IFT não equivale a distribuição. Distribuição do RH não equivale a aprovação.
+
+**Janela de publicação**
+- W1. Início inclusivo, fim exclusivo, pelo relógio do servidor. Horário do cliente ignorado.
+- W2. Aprovação vencida (`through` ou `sourceThrough` antes de hoje) prevalece sobre distribuição ativa.
+- W3. Agendamento futuro não aparece antes do início.
+
+**Retirada**
+- R1. Após a retirada, feed, detalhe e mídia negam na decisão seguinte. Catálogo AFT licenciado segue na biblioteca. Material interno sai também da biblioteca.
+- R2. Retirada repetida com o mesmo `requestId` devolve o mesmo resultado.
+- R3. Retirada com revisão desatualizada gera `conflict`.
+
+**Suspensão na origem**
+- O1. Suspensão do IFT nega todas as finalidades para todas as organizações, inclusive biblioteca.
+- O2. Suspensão prevalece sobre agendamento futuro.
+- O3. RH não reverte suspensão da origem.
+
+**Acesso direto**
+- A1. Membro da Beta pede o ID de edição privada da Alfa: `not_found`, igual a inexistente.
+- A2. Mídia, legenda e link de material privado revalidam a cada pedido.
+- A3. Aula já aberta: a próxima leitura após retirada ou suspensão nega.
+- A4. Projeção do participante sem comentários editoriais, gabaritos reservados nem justificativas.
+- A5. Sessão inválida, conta sem organização e capacidade desligada produzem estados distintos.
+
+**Publicação concorrente**
+- C1. Dois RH publicam com a mesma revisão esperada: um vence, o outro recebe `conflict`.
+- C2. Mesmo `requestId` com outro corpo gera `conflict`. Com o mesmo corpo, devolve o mesmo resultado.
+- C3. Suspensão concorrente com publicação: a publicação revalida o estado da edição no commit e perde.
+
+## 5. Decisões para a fundadora
+
+- **A. Operador da origem IFT.** Recomendo usar o administrador de plataforma existente (`verifyPlatformAdmin`) na fatia, em vez de criar um papel novo.
+- **B. Licença AFT.** Recomendo ampliar `org_module_entitlements` com `AFT`, reaproveitando auditoria e revisão. Isso exige migration. Proponho só depois da fatia em memória, com sua autorização.
+- **C. Público.** Organização + papel na fatia, porque não existe vínculo de equipe. Recorte por equipe fica como proposta posterior.
+- **D. Material interno.** Recomendo começar só com edições AFT de texto. A dupla revisão interna entra no motor e nos testes (D1–D5), sem vídeo nem ingestão.
+
+## 6. Divergências do laboratório registradas
+
+- **Biblioteca × "outra equipe".** O laboratório nega a biblioteca ao perfil "Alfa · outra equipe", embora a licença seja da organização. Na integração, a biblioteca segue a licença da organização (S1, R1).
+- **Aprovação do IFT não modelada.** No laboratório, "Selecionar edição" presume revisão IFT. A suspensão da origem é global, não por edição. A integração separa as duas (D5, O1).
+- **Dupla revisão por papel.** No laboratório, autor e revisor são personagens, não usuários. A integração compara usuários (D2).
+- **"Conclusão tardia".** O README citava descarte de conclusão tardia, mas o laboratório não registra conclusão. Texto corrigido. O rótulo "Desafio concluído" em `rede.html` vale só para a tela e não registra nada.
+
+## 7. Ordem após aprovação
+
+1. Testes da seção 4 (vermelhos).
+2. Motor puro e comandos até ficarem verdes.
+3. Fronteira de servidor com portas injetadas, mais o gate do repo (`bun run gate`).
+4. Só então: rascunho de migration (com auditoria RLS), pedido de autorização e, depois, painel RH e destaque no colaborador.
+5. Novas capturas do `GUIA_RH_AFT.pdf` só com telas reais.
