@@ -1,4 +1,5 @@
 import { DashboardSession } from "../DashboardSession";
+import { LearningMoment } from "./LearningMoment";
 import { PracticeBreak } from "./PracticeBreak";
 import { useState, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
@@ -88,7 +89,11 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
       </motion.div>
 
       <InstitutionalMap role="colaborador" />
-      <PracticeBreak key={org.userId + "/" + org.orgId} />
+      {org.orgPackId === "enterprise" ? (
+        <LearningMoment key={org.userId + "/" + org.orgId} />
+      ) : (
+        <PracticeBreak key={org.userId + "/" + org.orgId} />
+      )}
 
       {summary ? (
         <motion.div
