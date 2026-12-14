@@ -19,6 +19,12 @@ with sync_playwright() as w:
  p.locator('#urgent').press('Space')
  assert '5 → 4' in p.inner_text('body')
  p.locator('#radar').screenshot(path='/tmp/aft53-4.png')
+ p.locator("#rede-opcoes button").first.press("Enter")
+ assert not p.is_visible("#rede-praticas")
+ p.locator("#rede-opcoes button").last.press("Enter")
+ for label in ["Girar roleta","Em casa","Por conta própria","Na comunidade","Agora não"]:
+  p.get_by_text(label,exact=True).press("Enter")
+  assert p.inner_text("#rede-atividade")
  q=b.new_page()
  q.goto(root+'/rh');q.get_by_text('Retirar destaque').click()
  p.wait_for_url(root+'/alfa')
@@ -33,6 +39,7 @@ with sync_playwright() as w:
  go('rh');click('Publicar Turno');shot(6)
  p.set_viewport_size({'width':320,'height':800})
  go('alfa/aula')
+ assert not p.locator('#rede').count()
  assert p.evaluate('document.documentElement.scrollWidth')<=320
  p.locator('summary').press('Enter');p.locator('button').last.press('Enter')
  assert 'confirmar' in p.inner_text('output')

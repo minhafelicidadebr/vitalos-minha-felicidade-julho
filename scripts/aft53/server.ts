@@ -1,7 +1,7 @@
 import { change, start, visible } from "./policy";
 const file = (name: string) => Bun.file(import.meta.dir + "/" + name);
-const [css, study, studio] = await Promise.all(
-  ["base.css", "study.html", "studio.html"].map((n) => file(n).text()),
+const [css, study, studio, rede] = await Promise.all(
+  ["base.css", "study.html", "studio.html", "rede.html"].map((n) => file(n).text()),
 );
 const roles = new Map(
   Object.entries({
@@ -74,7 +74,7 @@ function page(role: string, path: string) {
       title = radar ? "Radar de atenção" : "Passagem de turno";
       body = '<a href="/alfa">Voltar ao feed</a>';
       extra = radar
-        ? study
+        ? study + rede
         : `<section class="sheet spaced"><span class="tag">Alfa · Edição 2 · Fonte 08–16 s</span><h2>Antes de sair, o que confirmar?</h2><details><summary>Revelar resposta</summary>Confirme com a próxima equipe quem assume a fila.</details><h3>No intervalo, você enviou uma mensagem. A passagem está confirmada?</h3><button onclick="document.querySelector('output').textContent='Enviar não garante que alguém assumiu. Que confirmação falta?'">Sim, enviei o aviso</button><button onclick="document.querySelector('output').textContent='Isso. A próxima equipe ainda precisa confirmar quem assume.'">Ainda preciso de confirmação</button><output></output></section>`;
     } else
       body += open
