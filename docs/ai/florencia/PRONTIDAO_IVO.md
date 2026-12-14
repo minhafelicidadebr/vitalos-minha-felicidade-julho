@@ -58,3 +58,11 @@ Na visão integral e no detalhe, abrir o passaporte com a mesma onda autorizada.
 - Registrar no processo institucional a evidência consultada, as limitações, o responsável, a data e a decisão. Qualquer divergência requer investigação antes de interpretar. Esta tela não habilita comparação, classificação ou certificação.
 
 Repetir com `bun test src/lib/ivo/reading-passport.test.ts src/components/ivo/IvoJourney.test.tsx`. No Chromium local, o componente isolado com publicação parcial sintética abriu por Tab e Enter em 320, 360 e 1280 px sem rolagem horizontal. Repetir nas duas rotas autenticadas em homologação.
+
+## FlorêncIA no passaporte
+
+Em ambas as rotas, a pergunta “O que posso concluir?” usa regras locais. A função de orientação recebe apenas estado, data de aferição e papel. Nenhuma chamada a modelo ou gravação. A perspectiva depende da coincidência entre a organização da sessão e a da leitura. Ausência de papel reconhecido usa a linguagem de colaborador. A autorização continua no servidor.
+
+Na homologação, abrir a mesma onda nas duas rotas e conferir a orientação com RH e liderança. A perspectiva só deve alterar a dica em publicação disponível. Conferir que proteção, coleta aberta, ausência de leitura e revisão metodológica prevalecem sobre o papel. Com publicação parcial, usar somente os fatores publicados. A divergência de chaves ou publicação entre setores e coortes exige revisão, mesmo quando os totais coincidem. O aviso não bloqueia operações no servidor.
+
+Executar `bun test src/lib/central/passport-guidance.test.ts src/lib/ivo/reading-passport.test.ts`. No Chromium local, a orientação de RH abriu com Tab e Enter em 320, 360 e 1280 px no componente isolado com publicação parcial sintética.

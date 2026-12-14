@@ -40,10 +40,23 @@ export function readingPassport(view: IvoQ2View) {
   const threshold =
     Number.isInteger(m.kMin) && m.kMin >= 5 && m.kMin === r.kMin && m.kMin === privacy.kMin;
   if (!threshold) issues.push("Conciliar os limites de publicação.");
+  const sectors = new Map(view.sectors.map((s) => [s.key, s.group]));
+  const aligned =
+    origin &&
+    sectors.size === view.sectors.length &&
+    sectors.size === r.cohorts.length &&
+    new Set(r.cohorts.map((c) => c.cohortKey)).size === sectors.size &&
+    r.cohorts.every(
+      (c) =>
+        sectors.has(c.cohortKey) &&
+        (sectors.get(c.cohortKey) === "available") === (c.publication === "published"),
+    );
   const published = origin && r.cohorts.some((c) => c.publication === "published");
   if (
     origin &&
-    (published !== (overall === "available") || published !== (r.publicationStatus === "published"))
+    (!aligned ||
+      published !== (overall === "available") ||
+      published !== (r.publicationStatus === "published"))
   )
     issues.push("Conferir o estado de publicação dos recortes.");
   const consulted = new Date(r.generatedAt);
@@ -68,6 +81,7 @@ export function readingPassport(view: IvoQ2View) {
           ? "Coleta em andamento, sem publicação."
           : "Sem leitura publicada.";
   return {
+    state: issues.length ? ("review" as const) : overall,
     issues,
     scope,
     measuredOn,

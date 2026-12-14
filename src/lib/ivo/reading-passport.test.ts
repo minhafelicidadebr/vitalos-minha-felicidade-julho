@@ -27,6 +27,7 @@ test("proteção integral não sugere publicação", async () => {
   const p = readingPassport({
     ...v,
     overall: "protected",
+    sectors: v.sectors.filter((s) => s.group !== "available"),
     reading: {
       ...v.reading,
       publicationStatus: "protected",
@@ -57,4 +58,13 @@ test("aceita somente dia civil entre abertura e consulta em São Paulo", async (
     }).measuredOn;
   for (const day of ["2026-06-31", "2026-07-01", "2026-04-09"]) expect(read(day)).toBeNull();
   expect(read("2026-06-30")).toBe("2026-06-30");
+});
+
+test("publicação atribuída ao setor errado exige revisão", async () => {
+  const v = await fixture();
+  const cohorts = v.reading.cohorts.map((c, i, a) => ({
+    ...c,
+    cohortKey: a[(i + 1) % a.length]!.cohortKey,
+  }));
+  expect(readingPassport({ ...v, reading: { ...v.reading, cohorts } }).scope).toContain("Revisão");
 });

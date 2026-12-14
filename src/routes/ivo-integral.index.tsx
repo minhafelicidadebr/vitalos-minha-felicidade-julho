@@ -1,3 +1,4 @@
+import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
 import { IvoReadingPassport } from "@/components/ivo/IvoReadingPassport";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -44,6 +45,7 @@ const SUMMARY_LABEL = {
 
 function IvoIntegralPage() {
   const { packId } = usePack();
+  const session = useRealOrgSession();
   const [reading, setReading] = useState<ReadingState>({ state: "loading" });
 
   const load = useCallback(async () => {
@@ -155,7 +157,12 @@ function IvoIntegralPage() {
                   Prioridades e ações do ciclo
                 </a>
               </div>
-              <IvoReadingPassport view={view} />
+              <IvoReadingPassport
+                view={view}
+                roleId={
+                  session.org?.orgId === view.reading.organizationId ? session.org?.role : null
+                }
+              />
             </div>
           ) : null}
         </section>

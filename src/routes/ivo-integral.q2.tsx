@@ -18,7 +18,8 @@ export const Route = createFileRoute("/ivo-integral/q2")({
   component: IvoQ2Page,
 });
 
-type PageState = { state: "loading" } | { state: "network_error" } | { state: "done"; outcome: IvoQ2Outcome };
+type PageState =
+  { state: "loading" } | { state: "network_error" } | { state: "done"; outcome: IvoQ2Outcome };
 
 function IvoQ2Page() {
   const [page, setPage] = useState<PageState>({ state: "loading" });
@@ -44,14 +45,21 @@ function IvoQ2Page() {
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
         <nav aria-label="Navegação da experiência IVO" className="text-sm">
-          <a href="/ivo-integral" className="inline-flex min-h-11 items-center text-primary underline-offset-2 hover:underline">
+          <a
+            href="/ivo-integral"
+            className="inline-flex min-h-11 items-center text-primary underline-offset-2 hover:underline"
+          >
             ← Visão IVO
           </a>
         </nav>
         <header>
-          <p className="text-[10px] uppercase tracking-[0.32em] text-muted-foreground">Lente Q2 · FIB-T</p>
+          <p className="text-[10px] uppercase tracking-[0.32em] text-muted-foreground">
+            Lente Q2 · FIB-T
+          </p>
           <h1 className="mt-2 font-serif text-3xl text-foreground">
-            {outcome?.ok && outcome.state === "ready" ? outcome.view.organizationName : "Leitura Q2 da organização"}
+            {outcome?.ok && outcome.state === "ready"
+              ? outcome.view.organizationName
+              : "Leitura Q2 da organização"}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Resultado nativo da FIB-T: fatores e escore bruto, como publicados. Não é índice IVO.
@@ -59,7 +67,9 @@ function IvoQ2Page() {
         </header>
 
         <div aria-live="polite">
-          {page.state === "loading" ? <IvoLoading label="Carregando a leitura protegida da FIB-T…" /> : null}
+          {page.state === "loading" ? (
+            <IvoLoading label="Carregando a leitura protegida da FIB-T…" />
+          ) : null}
           {page.state === "network_error" ? (
             <IvoAccessNotice
               category="backend"
@@ -85,7 +95,9 @@ function IvoQ2Page() {
           {outcome?.ok && outcome.state === "no_wave" ? (
             <div role="note" className="rounded-md border border-border bg-muted/30 p-4 text-sm">
               <p className="font-medium text-foreground">Nenhuma onda FIB-T nesta organização</p>
-              <p className="mt-1 text-muted-foreground">Ausência de dados não é zero: não há o que exibir.</p>
+              <p className="mt-1 text-muted-foreground">
+                Ausência de dados não é zero: não há o que exibir.
+              </p>
             </div>
           ) : null}
         </div>
@@ -94,7 +106,14 @@ function IvoQ2Page() {
 
         {outcome?.ok && outcome.state === "ready" ? (
           <>
-            <IvoQ2Detail view={outcome.view} roleId={session.org?.role} />
+            <IvoQ2Detail
+              view={outcome.view}
+              roleId={
+                session.org?.orgId === outcome.view.reading.organizationId
+                  ? session.org?.role
+                  : null
+              }
+            />
             <a
               href="/ivo-integral/acoes"
               className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

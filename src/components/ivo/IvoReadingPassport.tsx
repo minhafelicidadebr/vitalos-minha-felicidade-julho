@@ -1,12 +1,15 @@
+import { passportGuidance } from "@/lib/central/passport-guidance";
 import type { IvoQ2View } from "@/lib/ivo/ivo-views";
 import { formatIsoDateLong } from "@/lib/ivo/local-date";
 import { readingPassport } from "@/lib/ivo/reading-passport";
 
 export function IvoReadingPassport({
   view,
+  roleId,
   identityShown = false,
 }: {
   view: IvoQ2View;
+  roleId?: string | null;
   identityShown?: boolean;
 }) {
   const p = readingPassport(view);
@@ -71,6 +74,20 @@ export function IvoReadingPassport({
         </ul>
       </details>
       <p className="mt-1">{p.scope}</p>
+      <details className="mt-2 border-t border-border">
+        <summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:ring-2 focus-visible:ring-ring">
+          FlorêncIA · O que posso concluir?
+        </summary>
+        {passportGuidance({ state: p.state, measuredOn: p.measuredOn }, roleId).map((line) => (
+          <p className="mb-2" key={line}>
+            {line}
+          </p>
+        ))}
+        <p className="text-xs text-muted-foreground">
+          Orientação baseada nas regras do passaporte da FIB-T desta consulta. Não concede acesso
+          nem autoriza publicação.
+        </p>
+      </details>
     </div>
   );
 }
