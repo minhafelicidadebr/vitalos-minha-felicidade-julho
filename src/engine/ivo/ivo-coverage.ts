@@ -10,7 +10,7 @@
 // Proposta: docs/vitalos/ivo-methodology-dossier.md §10. Os estados do método são
 // propostas (ADR-005); aprovar método ≠ validar o índice.
 
-import { IVO_DIMENSION_IDS, type IvoDimensionId } from "./lens-contract";
+import { IVO_LENS_IDS, IVO_DIMENSION_IDS, type IvoDimensionId } from "./lens-contract";
 import type { IvoMatrix, IvoMatrixCell } from "./ivo-matrix";
 
 export type IvoMethodState =
@@ -22,6 +22,7 @@ export type DimensionCoverageState =
   | "nao_coberto"
   | "mapeamento_pendente"
   | "metodo_pendente"
+  | "validade_incerta"
   | "desatualizado"
   | "elegivel";
 
@@ -31,6 +32,7 @@ export const DIMENSION_COVERAGE_LABEL: Record<DimensionCoverageState, string> = 
   nao_coberto: "Não coberto",
   mapeamento_pendente: "Mapeamento pendente",
   metodo_pendente: "Método pendente",
+  validade_incerta: "Validade não confirmada",
   desatualizado: "Desatualizado",
   elegivel: "Elegível",
 };
@@ -50,7 +52,7 @@ export interface IvoCoverage {
   dimensions: readonly DimensionCoverage[];
   methodState: IvoMethodState;
   /** `nao_definida` enquanto a janela de validade (decisão D7) não existir: nada fica "desatualizado". */
-  stalenessPolicy: "definida" | "nao_definida";
+  stalenessPolicy: "definida" | "nao_definida" | "invalida";
   indexEligible: boolean;
   /** Motivos legíveis pelos quais nenhum número pode ser mostrado. Vazio só se `indexEligible`. */
   indexBlockers: readonly string[];
@@ -72,10 +74,12 @@ const METHOD_READY: readonly IvoMethodState[] = [
 
 const functional = (cell: IvoMatrixCell) => cell.availability === "functional";
 
-function daysBetween(fromIso: string, toDate: string): number {
-  const from = new Date(fromIso).getTime();
-  const to = new Date(`${toDate}T00:00:00Z`).getTime();
-  return Math.floor((to - from) / 86_400_000);
+function civilDay(value: string | null | undefined): number | null {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+    ? date.getTime() / 86400000
+    : null;
 }
 
 function completeDimensions(dimensions: readonly DimensionCoverage[]) {
@@ -88,11 +92,16 @@ function completeDimensions(dimensions: readonly DimensionCoverage[]) {
 export function canDescribeEligibility(coverage: IvoCoverage): boolean {
   return (
     coverage.indexEligible &&
+    (coverage.stalenessPolicy === "definida" || coverage.stalenessPolicy === "nao_definida") &&
     coverage.indexBlockers.length === 0 &&
     METHOD_READY.includes(coverage.methodState) &&
     completeDimensions(coverage.dimensions) &&
     coverage.dimensions.every(
-      (d) => d.state === "elegivel" && d.numberAllowed && d.contributingLenses.length > 0,
+      (d) =>
+        d.state === "elegivel" &&
+        d.numberAllowed &&
+        d.contributingLenses.length > 0 &&
+        d.contributingLenses.every((lens) => IVO_LENS_IDS.some((id) => id === lens)),
     )
   );
 }
@@ -102,7 +111,14 @@ export function buildIvoCoverage(
   options: BuildCoverageOptions = {},
 ): IvoCoverage {
   const methodState = options.methodState ?? "nenhum";
-  const stalenessDefined = typeof options.staleAfterDays === "number" && !!options.asOf;
+  const reference = civilDay(options.asOf);
+  const windowDays = options.staleAfterDays;
+  const stalenessPolicy =
+    windowDays === undefined
+      ? "nao_definida"
+      : reference !== null && Number.isSafeInteger(windowDays) && windowDays >= 0
+        ? "definida"
+        : "invalida";
   const methodReady = METHOD_READY.includes(methodState);
 
   const dimensions = matrix.rows.map(({ dimension, cells }): DimensionCoverage => {
@@ -110,27 +126,37 @@ export function buildIvoCoverage(
     const contributing = live.filter(
       (c) => c.resultState === "available" && c.mapping === "approved" && c.evidence.length > 0,
     );
+    let sources = contributing;
     const make = (state: DimensionCoverageState, reason: string): DimensionCoverage => ({
       dimension: dimension.id,
       label: dimension.label,
       state,
       reason,
-      contributingLenses: contributing.map((c) => c.lens),
+      contributingLenses: sources.map((c) => c.lens),
       numberAllowed: state === "elegivel",
     });
 
     if (contributing.length > 0) {
-      if (stalenessDefined) {
-        const fresh = contributing.some(
-          (c) =>
-            c.lastMeasuredAt &&
-            daysBetween(c.lastMeasuredAt, options.asOf!) <= options.staleAfterDays!,
-        );
-        if (!fresh)
+      if (windowDays !== undefined) {
+        const ages = contributing.map((cell) => {
+          const day = civilDay(cell.lastMeasuredAt);
+          return reference === null || day === null || day > reference ? null : reference - day;
+        });
+        sources = contributing.filter((_, i) => {
+          const age = ages[i];
+          return stalenessPolicy === "definida" && age != null && age <= windowDays;
+        });
+        if (!sources.length) {
+          if (stalenessPolicy === "invalida" || ages.includes(null))
+            return make(
+              "validade_incerta",
+              "Confira a data da medição e a janela de validade. A data da consulta não confirma quando a medição ocorreu.",
+            );
           return make(
             "desatualizado",
             "A última leitura está fora da janela de validade do método.",
           );
+        }
       }
       return methodReady
         ? make("elegivel", "Mapeamento aprovado, leitura publicada e método aprovado para piloto.")
@@ -182,7 +208,7 @@ export function buildIvoCoverage(
   return {
     dimensions,
     methodState,
-    stalenessPolicy: stalenessDefined ? "definida" : "nao_definida",
+    stalenessPolicy,
     indexEligible: blockers.length === 0,
     indexBlockers: blockers,
   };

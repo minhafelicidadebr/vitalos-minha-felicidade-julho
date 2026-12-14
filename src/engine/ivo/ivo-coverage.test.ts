@@ -225,7 +225,7 @@ describe("cobertura por dimensão", () => {
 
   test("'desatualizado' só existe com janela definida; sem política nada envelhece", () => {
     const m = matrixOf(
-      [reading("published", "2026-01-10T12:00:00.000Z")],
+      [{ ...reading("published", "2026-01-10T12:00:00.000Z"), measuredOn: "2026-01-10" }],
       [mapping("m1", "bem_estar", "eu", "APROVADO")],
     );
     expect(stateOf(buildIvoCoverage(m, { asOf: "2026-10-05" }), "eu")).toBe("metodo_pendente");
@@ -251,4 +251,64 @@ test("matriz vazia ou repetida não habilita o índice com método aprovado", ()
     expect(coverage.indexEligible).toBe(false);
     expect(coverage.indexBlockers.join(" ")).toContain("quatro dimensões");
   }
+});
+
+test("uma nova consulta não renova a medição e uma data futura não comprova vigência", () => {
+  const maps = DIMENSIONS.map((d) => mapping(d.id, "bem_estar", d.id, "APROVADO"));
+  const options = {
+    methodState: "aprovado_para_piloto" as const,
+    asOf: "2026-10-05",
+    staleAfterDays: 1,
+  };
+  const sample = reading("published", "2026-10-05T10:00:00Z");
+  const coverage = (measuredOn?: string) =>
+    buildIvoCoverage(matrixOf([{ ...sample, measuredOn }], maps), options);
+  for (const invalid of [
+    { staleAfterDays: -1 },
+    { staleAfterDays: NaN },
+    { asOf: "2026-02-30" },
+    { asOf: undefined },
+  ]) {
+    const result = buildIvoCoverage(matrixOf([{ ...sample, measuredOn: "2026-10-05" }], maps), {
+      ...options,
+      ...invalid,
+    });
+    expect(result.indexEligible).toBe(false);
+    expect(result.stalenessPolicy).toBe("invalida");
+  }
+  for (const day of [undefined, "2026-10-06", "2026-09-31", "invalida"]) {
+    const result = coverage(day);
+    expect(result.indexEligible).toBe(false);
+    expect(stateOf(result, "eu")).toBe("validade_incerta");
+  }
+  expect(coverage("2026-10-04").indexEligible).toBe(true);
+  expect(stateOf(coverage("2026-10-03"), "eu")).toBe("desatualizado");
+});
+
+test("a consulta fica separada e apenas a lente vigente sustenta a dimensão", () => {
+  const sample = reading("published");
+  const matrix = matrixOf([sample], [mapping("m", "bem_estar", "eu", "APROVADO")]);
+  const cell = matrix.rows[0]!.cells.find((c) => c.lens === "fibt")!;
+  expect(cell.consultedAt).toBe(sample.generatedAt);
+  expect(cell.lastMeasuredAt).toBeNull();
+  const mixed = {
+    ...matrix,
+    rows: matrix.rows.map((row) =>
+      row.dimension.id !== "eu"
+        ? row
+        : {
+            ...row,
+            cells: row.cells.map((c) =>
+              c.lens === "copsoq" ? { ...cell, lens: c.lens, lastMeasuredAt: "2026-09-30" } : c,
+            ),
+          },
+    ),
+  };
+  const coverage = buildIvoCoverage(mixed, {
+    asOf: "2026-09-30",
+    staleAfterDays: 0,
+    methodState: "aprovado_para_piloto",
+  });
+  expect(coverage.dimensions[0]?.contributingLenses).toEqual(["copsoq"]);
+  expect(coverage.indexEligible).toBe(false);
 });

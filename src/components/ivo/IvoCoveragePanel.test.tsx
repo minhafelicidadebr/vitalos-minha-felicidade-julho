@@ -86,3 +86,38 @@ test("sem método vigente, uma indicação de elegibilidade isolada não basta",
   expect(screen.getByText("Índice IVO: sem número")).toBeTruthy();
   expect(screen.getByText(/Direção · Combine/)).toBeTruthy();
 });
+
+test("validade inválida impede anunciar elegibilidade e a comparação continua sem verificação", () => {
+  const base = buildIvoCoverage(
+    buildIvoMatrix({
+      organizationId: null,
+      dimensions: ivoDimensionsForPack("enterprise"),
+      lenses: ivoLensCatalog(),
+      readings: [],
+      mappings: [],
+    }),
+  );
+  const complete = {
+    ...base,
+    methodState: "aprovado_para_piloto" as const,
+    indexEligible: true,
+    indexBlockers: [],
+    dimensions: base.dimensions.map((d) => ({
+      ...d,
+      state: "elegivel" as const,
+      reason: "Exemplo",
+      numberAllowed: true,
+      contributingLenses: ["fibt"],
+    })),
+  };
+  const ui = render(<IvoCoveragePanel coverage={{ ...complete, stalenessPolicy: "invalida" }} />);
+  expect(screen.getByText("Índice IVO: sem número")).toBeTruthy();
+  expect(screen.getByText(/Não foi possível verificar a janela/)).toBeTruthy();
+  const toggle = screen.getByText("Como as lentes compõem o IVO?");
+  toggle.click();
+  expect(toggle.closest("details")?.open).toBe(true);
+  expect(screen.getByText(/A data da consulta não substitui/)).toBeTruthy();
+  ui.rerender(<IvoCoveragePanel coverage={complete} />);
+  expect(screen.getByText(/elegível para cálculo/)).toBeTruthy();
+  expect(screen.getByText(/Comparação entre períodos não verificada/)).toBeTruthy();
+});

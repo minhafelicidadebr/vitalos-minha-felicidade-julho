@@ -24,12 +24,7 @@ export type IvoQuarter = (typeof IVO_QUARTERS)[number];
 export type LensAvailability = "functional" | "planned";
 
 export type LensPublicationState =
-  | "planned"
-  | "prepared"
-  | "collecting"
-  | "protected"
-  | "published"
-  | "concluded";
+  "planned" | "prepared" | "collecting" | "protected" | "published" | "concluded";
 
 export interface IvoDimension {
   id: IvoDimensionId;
@@ -82,6 +77,9 @@ export interface NormalizedLensReading {
   publicationStatus: LensPublicationState;
   cohorts: readonly CohortLensReading[];
   evidenceReferences: readonly string[];
+  /** Data civil da medição (AAAA-MM-DD), somente quando atestada pela fonte. */
+  measuredOn?: string | null;
+  /** Instante de geração da projeção. Não comprova a data da medição. */
   generatedAt: string;
   /** Proibido por contrato: não existe índice composto aprovado. */
   compositeScore?: never;
@@ -104,7 +102,9 @@ const FORBIDDEN_COMPOSITE_KEYS = ["compositeScore", "ivoScore", "index", "score"
  */
 export function assertNormalizedLensReading(reading: NormalizedLensReading): NormalizedLensReading {
   if (reading.contractVersion !== IVO_LENS_READING_CONTRACT) {
-    throw new LensContractViolation(`versão de contrato desconhecida: ${String(reading.contractVersion)}`);
+    throw new LensContractViolation(
+      `versão de contrato desconhecida: ${String(reading.contractVersion)}`,
+    );
   }
   if (!(IVO_LENS_IDS as readonly string[]).includes(reading.lens)) {
     throw new LensContractViolation(`lente desconhecida: ${String(reading.lens)}`);
@@ -129,7 +129,9 @@ export function assertNormalizedLensReading(reading: NormalizedLensReading): Nor
     if (NUMERIC_LABEL.test(cohort.countLabel)) {
       const count = Number(cohort.countLabel);
       if (!isPublished && count > 0) {
-        throw new LensContractViolation(`coorte ${cohort.cohortKey} não publicada expõe contagem exata`);
+        throw new LensContractViolation(
+          `coorte ${cohort.cohortKey} não publicada expõe contagem exata`,
+        );
       }
       if (count > 0 && count < reading.kMin) {
         throw new LensContractViolation(`coorte ${cohort.cohortKey} expõe contagem abaixo de kMin`);

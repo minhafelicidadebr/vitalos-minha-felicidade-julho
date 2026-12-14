@@ -21,7 +21,7 @@ function plural(n: number, singular: string, pluralForm: string): string {
   return `${n} ${n === 1 ? singular : pluralForm}`;
 }
 
-export function lensResultText(cell: IvoMatrixCell): string {
+function lensResultText(cell: IvoMatrixCell): string {
   const summary = cell.cohortSummary;
   switch (cell.resultState) {
     case "not_applicable":
@@ -44,7 +44,7 @@ export function lensResultText(cell: IvoMatrixCell): string {
   }
 }
 
-export function dimensionMappingText(cell: IvoMatrixCell): string {
+function dimensionMappingText(cell: IvoMatrixCell): string {
   if (cell.availability === "planned") return "Lente planejada";
   if (cell.mapping === "none") return "Mapeamento dimensional pendente";
   if (cell.mapping === "proposed") return "Mapeamento proposto, aguardando aprovação";
@@ -60,28 +60,38 @@ function formatDate(iso: string | null): string | null {
 }
 
 function Cell({ cell }: { cell: IvoMatrixCell }) {
-  const measured = formatDate(cell.lastMeasuredAt);
+  const consulted = formatDate(cell.consultedAt ?? null);
   return (
     <td className="align-top p-2">
-      <div className={`min-h-28 rounded-md border bg-background p-3 text-sm ${RESULT_TONE[cell.resultState]}`}>
+      <div
+        className={`min-h-28 rounded-md border bg-background p-3 text-sm ${RESULT_TONE[cell.resultState]}`}
+      >
         <dl className="space-y-1.5">
           <div>
             <dt className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Lente</dt>
-            <dd className="font-medium">{cell.availability === "functional" ? "Disponível" : "Planejada"}</dd>
+            <dd className="font-medium">
+              {cell.availability === "functional" ? "Disponível" : "Planejada"}
+            </dd>
           </div>
           <div>
-            <dt className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Resultado da lente</dt>
+            <dt className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+              Resultado da lente
+            </dt>
             <dd>{lensResultText(cell)}</dd>
           </div>
           <div>
-            <dt className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Esta dimensão</dt>
+            <dt className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+              Esta dimensão
+            </dt>
             <dd>{dimensionMappingText(cell)}</dd>
           </div>
         </dl>
         {cell.instrumentVersion ? (
           <p className="mt-2 text-xs text-muted-foreground">Versão {cell.instrumentVersion}</p>
         ) : null}
-        {measured ? <p className="text-xs text-muted-foreground">Leitura consultada em {measured}</p> : null}
+        {consulted ? (
+          <p className="text-xs text-muted-foreground">Leitura consultada em {consulted}</p>
+        ) : null}
         {cell.detailRoute && cell.availability === "functional" ? (
           <a
             href={cell.detailRoute}
@@ -103,8 +113,8 @@ export function IvoLensMatrix({ matrix }: { matrix: IvoMatrix }) {
           Matriz IVO 4 × 4
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Onde a vitalidade acontece (linhas) e como ela é observada ao longo do ano (colunas).
-          A matriz mostra estado e evidência — não existe índice IVO composto aprovado.
+          Onde a vitalidade acontece (linhas) e como ela é observada ao longo do ano (colunas). A
+          matriz mostra estado e evidência — não existe índice IVO composto aprovado.
         </p>
         {matrix.organizationId === null ? (
           <p className="mt-2 text-sm text-muted-foreground">
@@ -114,7 +124,10 @@ export function IvoLensMatrix({ matrix }: { matrix: IvoMatrix }) {
       </div>
 
       {matrix.warnings.length > 0 ? (
-        <div role="status" className="rounded-md border border-amber-600/50 bg-amber-50 p-3 text-sm text-foreground">
+        <div
+          role="status"
+          className="rounded-md border border-amber-600/50 bg-amber-50 p-3 text-sm text-foreground"
+        >
           <p className="font-medium">Leituras retidas por segurança</p>
           <ul className="mt-1 list-disc pl-5">
             {matrix.warnings.map((warning) => (
@@ -124,7 +137,11 @@ export function IvoLensMatrix({ matrix }: { matrix: IvoMatrix }) {
         </div>
       ) : null}
 
-      <div className="overflow-x-auto" tabIndex={0} aria-label="Matriz IVO, role horizontalmente em telas estreitas">
+      <div
+        className="overflow-x-auto"
+        tabIndex={0}
+        aria-label="Matriz IVO, role horizontalmente em telas estreitas"
+      >
         <table className="w-full min-w-[760px] border-separate border-spacing-0">
           <caption className="sr-only">
             Matriz de quatro dimensões por quatro lentes trimestrais. Cada célula informa se a lente

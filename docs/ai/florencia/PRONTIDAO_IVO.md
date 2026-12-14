@@ -27,3 +27,21 @@ O contrato ServerIndexProof agora admite score e maturity nulos. Consumidores ex
 ## Verificação local
 
 A suíte `bun test src scripts` inclui o controle de prontidão empresarial e o controle positivo escolar. Executar também `node_modules/.bin/tsc --noEmit`. O Chromium em 320 e 1280 pixels renderizou isoladamente a cobertura da simulação empresarial e a prática de pausas com CSS do projeto. O link apontou para /ivo-integral e a sequência por teclado avançou para um de quatro temas, sem rolagem horizontal. Não houve navegação autenticada, ensaio com banco compartilhado, teste de leitor de tela ou validação científica.
+
+## Revisão de validade temporal e interpretação · 14 de dezembro de 2026
+
+Base `66a5e64`. O consumidor `/ivo-integral` usa a matriz para apresentar leituras nativas e o painel de cobertura para explicar a composição do índice. A nova seção sobre comparação é educativa. O painel recebe uma cobertura de cada vez e não compara períodos.
+
+### Contrato de datas
+
+A projeção Q2 em `src/lib/ivo/ivo-q2-reading.server.ts` registra a geração da consulta em `generatedAt`. Antes, a matriz também usava esse instante para verificar a validade da medição. O teste sintético reproduziu elegibilidade indevida quando a consulta era recente e faltava o dia da medição. A rota atual não fornece prazo, método aprovado nem mapeamentos aprovados. Não há evidência de que ela tenha divulgado uma classificação por esse defeito.
+
+A extensão opcional `measuredOn` do contrato de lente aceita o dia civil de medição informado pela fonte. A matriz separa `consultedAt` de `lastMeasuredAt`. A FIB-T atual não preenche a nova propriedade. Não deduzir o dia a partir da publicação ou do acesso. O IFT ainda precisa definir a referência temporal do instrumento e a política D7.
+
+Com janela configurada, a idade em dias civis precisa estar entre zero e o prazo inclusive. Prazo inválido ou referência ausente suspende a elegibilidade. Quando nenhuma fonte válida sustenta uma dimensão, data desconhecida, futura ou impossível gera “Validade não confirmada”. Se todas as medições conhecidas excedem o prazo e não há datas incertas, a dimensão fica desatualizada. Na presença de fontes mistas, só as vigentes são listadas como contribuintes. Sem janela, permanece a regra anterior. Não foi escolhido um prazo padrão.
+
+### Verificação
+
+- Repetir `bun test src/engine/ivo/ivo-coverage.test.ts src/components/ivo/IvoCoveragePanel.test.tsx src/components/ivo/IvoLensMatrix.test.tsx`.
+- No Chromium, o painel isolado sem leituras abriu a explicação por Tab e Enter em 320, 360 e 1280 px, sem rolagem horizontal do documento.
+- Na homologação, repetir a consulta da mesma onda em datas distintas e conferir a proveniência. Antes de comparar, revisar períodos, população, cobertura, proteção, versões e método. A elegibilidade isolada não autoriza divulgar evolução.

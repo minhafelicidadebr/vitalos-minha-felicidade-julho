@@ -15,6 +15,7 @@ const TONE: Record<DimensionCoverageState, string> = {
   nao_coberto: "border-dashed border-muted-foreground/50",
   mapeamento_pendente: "border-sky-600/40",
   metodo_pendente: "border-sky-600/40",
+  validade_incerta: "border-amber-600/50",
   desatualizado: "border-amber-600/50",
   elegivel: "border-emerald-600/50",
 };
@@ -55,6 +56,45 @@ export function IvoCoveragePanel({ coverage }: { coverage: IvoCoverage }) {
         </p>
       </div>
       <details className="rounded-lg border px-4 text-sm">
+        <summary className="min-h-11 cursor-pointer py-3 font-semibold focus-visible:ring-2">
+          Como as lentes compõem o IVO?
+        </summary>
+        <ol className="grid gap-3 pb-4 md:grid-cols-3">
+          <li className="rounded-lg bg-muted/50 p-3">
+            <strong className="block text-primary">Instrumento</strong>
+            Cada lente tem sua escala. Um resultado publicado da FIB-T descreve o instrumento de
+            origem.
+          </li>
+          <li className="rounded-lg bg-muted/50 p-3">
+            <strong className="block text-primary">Dimensão</strong>
+            Só um mapeamento aprovado permite associar um resultado publicado a uma dimensão.
+            Recortes protegidos ficam de fora.
+          </li>
+          <li className="rounded-lg bg-muted/50 p-3">
+            <strong className="block text-primary">Índice composto</strong>O cálculo exige cobertura
+            das quatro dimensões e método aprovado. Este painel verifica os requisitos e não calcula
+            pontuação.
+          </li>
+        </ol>
+        <div className="mb-4 space-y-2 rounded-lg border-l-4 border-primary bg-primary/5 p-3">
+          <h3 className="font-semibold">Comparação entre períodos não verificada</h3>
+          <p>
+            Uma leitura isolada não indica melhora ou piora. A data da consulta não substitui a data
+            da medição.
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Confira os períodos de medição e a validade de cada leitura.</li>
+            <li>
+              Verifique se população, cobertura e critérios de proteção permitem a comparação.
+            </li>
+            <li>
+              Confirme a compatibilidade das versões do instrumento, dos mapeamentos e do método de
+              cálculo.
+            </li>
+          </ul>
+        </div>
+      </details>
+      <details className="rounded-lg border px-4 text-sm">
         <summary className="cursor-pointer py-3 font-semibold focus-visible:ring-2">
           Como preparar a reunião de decisão
         </summary>
@@ -89,6 +129,9 @@ export function IvoCoveragePanel({ coverage }: { coverage: IvoCoverage }) {
               {DIMENSION_COVERAGE_LABEL[d.state]}
             </p>
             <p className="mt-1 text-muted-foreground">{d.reason}</p>
+            {d.state === "elegivel" && !eligible && (
+              <p className="font-medium">Esta dimensão isolada não libera o índice.</p>
+            )}
           </li>
         ))}
       </ul>
@@ -115,7 +158,9 @@ export function IvoCoveragePanel({ coverage }: { coverage: IvoCoverage }) {
         <p className="mt-1 text-xs text-muted-foreground">
           {coverage.stalenessPolicy === "nao_definida"
             ? "A janela de validade das leituras ainda não foi definida; nenhuma leitura é tratada como desatualizada."
-            : "Janela de validade definida pelo método vigente."}
+            : coverage.stalenessPolicy === "invalida"
+              ? "Não foi possível verificar a janela de validade. Confira a data de referência e o prazo do método."
+              : "Janela de validade definida pelo método vigente."}
         </p>
       </div>
     </section>
