@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { passportGuidance } from "@/lib/central/passport-guidance";
 import type { IvoQ2View } from "@/lib/ivo/ivo-views";
 import { formatIsoDateLong } from "@/lib/ivo/local-date";
@@ -93,6 +93,9 @@ export function IvoReadingPassport({
 }
 
 function EvidenceLesson({ lesson }: { lesson: ReturnType<typeof passportGuidance> }) {
+  const [transfer, setTransfer] = useState(false);
+  const prompt = useRef<HTMLParagraphElement>(null);
+  const exercise = transfer ? lesson.transfer : lesson;
   const [choice, setChoice] = useState<number | null>(null);
   return (
     <div className="space-y-3 pb-3">
@@ -108,9 +111,13 @@ function EvidenceLesson({ lesson }: { lesson: ReturnType<typeof passportGuidance
         </div>
       </dl>
       <fieldset className="min-w-0 rounded-lg border border-border bg-muted/30 p-3">
-        <legend className="px-1 font-semibold">Pratique com um caso fictício</legend>
-        <p>{lesson.scenario}</p>
-        {lesson.options.map(([label], index) => (
+        <legend className="px-1 font-semibold">
+          {transfer ? "2 de 2 · Novo caso fictício" : "1 de 2 · Pratique com um caso fictício"}
+        </legend>
+        <p ref={prompt} tabIndex={-1}>
+          {exercise.scenario}
+        </p>
+        {exercise.options.map(([label], index) => (
           <button
             key={label}
             type="button"
@@ -122,8 +129,32 @@ function EvidenceLesson({ lesson }: { lesson: ReturnType<typeof passportGuidance
           </button>
         ))}
         <p role="status" className="mt-2">
-          {choice === null ? null : lesson.options[choice]?.[1]}
+          {choice !== null && (
+            <>
+              {exercise.options[choice]?.[1]}{" "}
+              {choice !== exercise.correct ? (
+                <strong>Pista · {exercise.hint} Tente outra opção.</strong>
+              ) : (
+                transfer && (
+                  <strong>Prática concluída. Como você explicaria essa decisão a um colega?</strong>
+                )
+              )}
+            </>
+          )}
         </p>
+        {choice === exercise.correct && (
+          <button
+            type="button"
+            className="mt-3 min-h-11 rounded-md bg-primary px-3 font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => {
+              setChoice(null);
+              setTransfer(!transfer);
+              requestAnimationFrame(() => prompt.current?.focus());
+            }}
+          >
+            {transfer ? "Refazer a prática" : "Aplicar em outro caso"}
+          </button>
+        )}
       </fieldset>
     </div>
   );

@@ -81,4 +81,12 @@ No passaporte, abrir “FlorêncIA · O que posso concluir?”. Conferir a concl
 
 Repetir com `bun test src/lib/central/passport-guidance.test.ts src/components/ivo/IvoReadingPassport.test.tsx`. Em Chromium local, o componente isolado com publicação parcial recebeu Tab, Enter e Espaço e mostrou ambas as explicações em 320, 360 e 1280 px sem rolagem horizontal.
 
-Na homologação, verificar transferência sem exibir alternativas. Apresentar duas medições fictícias feitas com equipes diferentes, em datas conhecidas. Perguntar se a diferença comprova o efeito de uma intervenção. Esperar que a pessoa reconheça a mudança de população, evite atribuir causalidade e indique o que verificaria antes de decidir. Registrar separadamente acerto sem ajuda, justificativa e dúvidas de linguagem. A validação automatizada não mede aprendizagem.
+Na homologação, verificar transferência sem exibir alternativas. Apresentar duas médias fictícias de satisfação da mesma turma, uma em escala de 0 a 4 e outra de 0 a 10, após uma mudança de horário. Perguntar se o número maior comprova o efeito da mudança. Esperar que a pessoa reconheça as escalas diferentes, evite atribuir causalidade e indique o que verificaria antes de decidir. Registrar separadamente acerto sem ajuda, justificativa e dúvidas de linguagem. A validação automatizada não mede aprendizagem.
+
+### Segundo caso e pistas
+
+Cada estado tem dois exercícios distintos. Uma escolha inadequada mostra a razão e uma pista específica. A pessoa pode tentar novamente. Após a decisão adequada, “Aplicar em outro caso” abre um cenário sem a resposta anterior. A nova situação aborda mudança de população, privacidade de comentários, versão aplicada, satisfação após inscrição ou lacuna de frequência. O foco passa ao enunciado. “Refazer a prática” retorna ao início sem feedback anterior.
+
+A indicação de conclusão significa que a alternativa adequada foi selecionada. Não mede domínio, não gera pontos e não autoriza operações. Para avaliar transferência sem ajuda, usar o caso de escalas acima, reservado à homologação. A pergunta sobre mudança de população já faz parte do treino.
+
+Ensaio local em Chromium com publicação parcial sintética, nas larguras 320, 360 e 1280 px. Foram verificados os dois caminhos de resposta em cada etapa, foco após avanço e reinício, limpeza do feedback e largura do documento com teclado.

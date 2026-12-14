@@ -14,8 +14,32 @@ const publishedAdvice = {
   colaborador: "Use apenas a devolutiva autorizada para refletir sobre uma mudança na rotina.",
 };
 
+type Exercise = {
+  hint: string;
+  scenario: string;
+  correct: 0 | 1;
+  options: readonly [readonly [string, string], readonly [string, string]];
+};
 const lessons = {
   available: {
+    correct: 1,
+    hint: "Que informação situa a medição no tempo?",
+    transfer: {
+      hint: "Além da oficina, o que mudou entre as duas medições?",
+      scenario:
+        "Depois de uma oficina, a média subiu. A segunda pesquisa incluiu outro turno. O que levar à reunião?",
+      correct: 0,
+      options: [
+        [
+          "Investigar quem participou de cada medição",
+          "A composição mudou. Antes de avaliar o efeito da oficina, examine outras explicações.",
+        ],
+        [
+          "Atribuir a diferença à oficina",
+          "Uma mudança após a oficina não demonstra que ela causou o resultado.",
+        ],
+      ],
+    },
     conclusion:
       "Os fatores publicados descrevem os grupos consultados. Uma média coletiva não descreve cada pessoa.",
     scenario:
@@ -32,6 +56,24 @@ const lessons = {
     ],
   },
   protected: {
+    correct: 0,
+    hint: "O que deve continuar privado, mesmo em uma conversa interna?",
+    transfer: {
+      hint: "Que detalhes poderiam tornar uma pessoa reconhecível?",
+      scenario:
+        "Uma equipe pede exemplos de comentários de um grupo protegido para uma apresentação interna. O que usar?",
+      correct: 1,
+      options: [
+        [
+          "Exibir comentários do grupo sem os nomes",
+          "Detalhes de um relato podem identificar alguém mesmo sem o nome.",
+        ],
+        [
+          "Criar um exemplo fictício e identificá-lo como tal",
+          "Um caso inventado permite discutir uma prática sem revelar relatos do grupo.",
+        ],
+      ],
+    },
     conclusion: "Há uma restrição de publicação. Ela informa o limite de acesso.",
     limit: "O resultado retido não permite inferir como o grupo se sente.",
     action:
@@ -50,6 +92,24 @@ const lessons = {
     ],
   },
   review: {
+    correct: 1,
+    hint: "Que registro permite conferir a origem da informação?",
+    transfer: {
+      hint: "Qual documento registra o que ocorreu na aplicação?",
+      scenario:
+        "O relatório cita uma versão do instrumento e o arquivo de aplicação registra outra. Qual é o próximo passo?",
+      correct: 0,
+      options: [
+        [
+          "Conferir a versão aplicada antes de interpretar",
+          "A equipe precisa reconciliar a documentação e o cálculo com a versão usada.",
+        ],
+        [
+          "Adotar a versão mais recente do catálogo",
+          "A versão atual pode ter sido lançada depois da coleta.",
+        ],
+      ],
+    },
     conclusion: "O passaporte sinalizou uma inconsistência.",
     limit: "Ainda não sabemos se a leitura corresponde à fonte e aos critérios declarados.",
     action:
@@ -68,6 +128,21 @@ const lessons = {
     ],
   },
   collecting: {
+    correct: 0,
+    hint: "O que já se sabe sobre o processo, independentemente das respostas?",
+    transfer: {
+      hint: "Em que momento é possível avaliar a experiência?",
+      scenario:
+        "As inscrições de uma oficina lotaram. A avaliação dos participantes continua aberta. O que comunicar?",
+      correct: 1,
+      options: [
+        ["Divulgar que a satisfação foi alta", "A procura ocorreu antes da experiência avaliada."],
+        [
+          "Informar a procura e aguardar a avaliação",
+          "Inscrições mostram procura. Satisfação exige ouvir os participantes.",
+        ],
+      ],
+    },
     conclusion: "A coleta está aberta e ainda não há leitura publicada.",
     limit: "Ainda não sabemos qual será o resultado dos grupos elegíveis.",
     action: "Consulte o calendário do ciclo para saber quando verificar a devolutiva.",
@@ -84,6 +159,24 @@ const lessons = {
     ],
   },
   no_data: {
+    correct: 1,
+    hint: "Como distinguir um valor observado de uma informação ausente?",
+    transfer: {
+      hint: "Como preservar a diferença entre um registro e uma estimativa?",
+      scenario:
+        "O gráfico de frequência de uma formação perdeu os registros de maio durante uma troca de sistema. Como mostrar o mês?",
+      correct: 0,
+      options: [
+        [
+          "Marcar a lacuna e buscar os registros originais",
+          "A lacuna visível evita criar uma tendência artificial.",
+        ],
+        [
+          "Repetir o valor de abril para manter a linha contínua",
+          "O registro de abril não comprova a frequência de maio.",
+        ],
+      ],
+    },
     conclusion: "Não há leitura publicada nesta consulta.",
     limit:
       "A ausência de leitura não indica nota zero nem explica por que o resultado está indisponível.",
@@ -102,12 +195,12 @@ const lessons = {
   },
 } as const satisfies Record<
   Evidence["state"],
-  {
+  Exercise & {
     conclusion: string;
     limit?: string;
     action?: string;
-    scenario: string;
-    options: readonly (readonly [string, string])[];
+
+    transfer: Exercise;
   }
 >;
 

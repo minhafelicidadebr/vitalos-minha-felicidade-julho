@@ -22,10 +22,21 @@ test("cada situação tem caso próprio e duas devolutivas distintas", () => {
   for (const state of ["available", "review", "protected", "no_data", "collecting"] as const) {
     const lesson = passportGuidance({ state, measuredOn: null });
     cases.add(lesson.scenario);
+    cases.add(lesson.transfer.scenario);
+    expect(lesson.options[lesson.correct][1]).toStartWith("Boa decisão");
+    const expected = {
+      available: "Investigar",
+      protected: "Criar",
+      review: "Conferir",
+      collecting: "Informar",
+      no_data: "Marcar",
+    };
+    expect(lesson.transfer.options[lesson.transfer.correct][0]).toStartWith(expected[state]);
+    expect(new Set(lesson.transfer.options.flat()).size).toBe(4);
     expect(
       lesson.options.filter(([, feedback]) => feedback.startsWith("Boa decisão")),
     ).toHaveLength(1);
     expect(new Set(lesson.options.map(([label]) => label)).size).toBe(2);
   }
-  expect(cases.size).toBe(5);
+  expect(cases.size).toBe(10);
 });
