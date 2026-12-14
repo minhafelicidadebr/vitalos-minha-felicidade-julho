@@ -1,3 +1,4 @@
+import { PracticeLibrary } from "@/features/florencia/PracticeLibrary";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -192,6 +193,7 @@ function AcademiaPage() {
         </section>
 
         {packId === "enterprise" && <CienciaEntry />}
+        {packId === "enterprise" && <PracticeLibrary key={sessionKey} />}
 
         {packId === "enterprise" && (
           <AcademyLearningCases

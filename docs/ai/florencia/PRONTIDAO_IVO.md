@@ -90,3 +90,13 @@ Cada estado tem dois exercícios distintos. Uma escolha inadequada mostra a raz�
 A indicação de conclusão significa que a alternativa adequada foi selecionada. Não mede domínio, não gera pontos e não autoriza operações. Para avaliar transferência sem ajuda, usar o caso de escalas acima, reservado à homologação. A pergunta sobre mudança de população já faz parte do treino.
 
 Ensaio local em Chromium com publicação parcial sintética, nas larguras 320, 360 e 1280 px. Foram verificados os dois caminhos de resposta em cada etapa, foco após avanço e reinício, limpeza do feedback e largura do documento com teclado.
+
+## Biblioteca de práticas da FlorêncIA
+
+Na Academia empresarial, abrir “Praticar com a FlorêncIA” e escolher uma prática sem depender de pesquisa. O catálogo contém seis pares de casos distribuídos entre alfabetização científica, indicadores (adesão e lacunas), privacidade, decisão responsável e bem-estar no trabalho. O par de bem-estar trabalha reconhecimento específico e consentimento. É um exercício de comunicação, sem promessa de efeito sobre os indicadores.
+
+- `src/features/florencia/practices.ts` contém apenas casos fictícios, alternativas, explicações e pistas.
+- `PracticePair` conduz os dois passos. Ao mudar de contexto, reiniciar o componente com uma chave de sessão ou de leitura. A seleção da Academia não grava respostas nem envia pontuação.
+- `passport-guidance.ts` vincula os cinco estados do Q2 aos casos e mantém a interpretação e a orientação por papel fora do catálogo. A escolha livre na Academia não indica que um desses estados ocorreu na organização.
+
+Repetir `bun test src/features/florencia/PracticeLibrary.test.tsx src/components/ivo/IvoReadingPassport.test.tsx src/lib/central/passport-guidance.test.ts`. Na homologação, trocar de sessão durante uma prática e confirmar que a resposta anterior desaparece. Para testar transferência independente, reservar situações inéditas fora de todo o catálogo compartilhado.
