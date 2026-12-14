@@ -33,3 +33,25 @@ Referência consultada no [Felicidade para Todos, 153a425](https://github.com/mi
 Comparar a versão anterior e a nova com ordem alternada. Pedir que cada participante localize a tarefa institucional, encontre uma ideia sem pesquisa, pratique um cenário e diga se alguém recebeu o Kudo. Registrar tempo até a primeira ação, conclusão sem ajuda, entendimento de privacidade e aplicação em caso novo na semana seguinte. Separar dificuldades de conteúdo e navegação. Se houver confusão sobre envio ou prejuízo à tarefa principal, revisar antes de ampliar a oferta. Validar as estimativas de tempo com participantes.
 
 As capturas mostram o componente isolado em Chromium. Foram exercitados teclado, movimento reduzido, troca de modos e seleção de exemplo em 320, 360 e 1280 px. Repetir no painel autenticado com organização sintética e conferir a troca de sessão. Os temas em revisão editorial mantêm a indicação na tela.
+
+## Mapa de Descobertas · versão de revisão
+
+Na organização empresarial, abrir a visão geral em `/colaborador`. Abaixo do mapa institucional e do bloco de 1, 2 e 5 minutos, expandir “Mapa de Descobertas”. Na Academia empresarial, o mapa também aparece próximo à biblioteca de práticas. Cada instância começa vazia. Não há sincronização de marcas entre telas.
+
+![Blocos de aprendizagem no painel empresarial](painel-aprendizagem.png)
+
+![Desafio de gratidão aberto](mapa-descobertas.png)
+
+[Ver recorte do celular](mapa-celular.png)
+
+O colaborador escolhe um tema, faz uma atividade sem informar respostas, marca “Fiz o exercício” e pode desfazer. As marcas representam participação autodeclarada nesta tela. Não acionam eventos, XP, IVO, classificações ou avaliação de aprendizagem. O convite para a Academia explica o critério de Aprendiz em Movimento a partir do pacote empresarial. O registro de módulos e trilhas continua no fluxo da Academia. A sincronização anterior usa cache local e precisa ser testada na troca de contas com rede instável antes de confiar nos totais institucionais.
+
+| Percurso | Referências no mapeamento TED enviado pelo IFT |
+| --- | --- |
+| Conexão | 039 Escuta · 010 Gratidão · 023 Cooperação |
+| Foco | 002 Fluxo · 036 Pausa · 011 Escolhas |
+| Propósito | 042 Motivação · 028 Hábitos · 043 Equipe |
+
+Os links apontam para a página externa da palestra. Sem incorporação, reprodução ou envio automáticos. As perguntas e os exercícios são da VitalOS. A referência compartilhável inclui apenas título, autor e URL. Os nove endereços conferem com o PDF. O acesso de teste ao TED retornou 403 no proxy. Verificar disponibilidade, legendas, política de acesso externo e curadoria institucional antes de divulgar como biblioteca homologada.
+
+As imagens são capturas dos componentes isolados em Chromium com dados sintéticos. Testados teclado, movimento reduzido e ausência de rolagem horizontal nas larguras 320, 360 e 1280 px, inclusive a prévia para copiar, com sucesso e recusa de clipboard simulados. Repetir na sessão autenticada os dois destinos, a mudança de conta, o acesso às palestras e a contagem de aprendizagem após concluir um módulo elegível. A demonstração do dashboard mantém as missões, Kudos e temporada simulados.

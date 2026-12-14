@@ -1,3 +1,4 @@
+import { DiscoveryMap } from "@/features/florencia/DiscoveryMap";
 import { PracticeLibrary } from "@/features/florencia/PracticeLibrary";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -194,6 +195,7 @@ function AcademiaPage() {
 
         {packId === "enterprise" && <CienciaEntry />}
         {packId === "enterprise" && <PracticeLibrary key={sessionKey} />}
+        {packId === "enterprise" && <DiscoveryMap key={"map-" + sessionKey} />}
 
         {packId === "enterprise" && (
           <AcademyLearningCases
@@ -212,7 +214,9 @@ function AcademiaPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-serif text-2xl text-foreground">Sua curadoria</h2>
+            <h2 id="trilhas" className="scroll-mt-24 font-serif text-2xl text-foreground">
+              Sua curadoria
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {priorityCount > 0
                 ? priorityCount === 1

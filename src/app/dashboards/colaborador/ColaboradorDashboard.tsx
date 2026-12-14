@@ -1,3 +1,4 @@
+import { DiscoveryMap } from "@/features/florencia/DiscoveryMap";
 import { DashboardSession } from "../DashboardSession";
 import { LearningMoment } from "./LearningMoment";
 import { PracticeBreak } from "./PracticeBreak";
@@ -70,6 +71,9 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
     ? buildParticipationSummary(events, today, getParticipationLedgerConfig(gamification).badges)
     : null;
   const earnedBadges = summary?.badges.filter((b) => b.earned).length ?? 0;
+  const learningBadge = summary?.badges.find(
+    (badge) => badge.id === "aprendiz_em_movimento" && badge.category === "learning" && !badge.kind,
+  );
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6">
@@ -95,6 +99,10 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
         <PracticeBreak key={org.userId + "/" + org.orgId} />
       )}
 
+      {org.orgPackId === "enterprise" && (
+        <DiscoveryMap key={"map-" + org.userId + "/" + org.orgId} />
+      )}
+
       {summary ? (
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -116,8 +124,19 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
             <StatChip label="Práticas registradas" value={`${summary.eventCount}`} />
             <StatChip label="Conquistas" value={`${earnedBadges}/${summary.badges.length}`} />
           </div>
+          {org.orgPackId === "enterprise" && learningBadge && (
+            <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">
+              <p className="font-semibold">{learningBadge.name}</p>
+              <p>
+                Para conquistar, reúna {learningBadge.threshold} registros de aprendizagem. Conclua
+                módulos e trilhas da sua curadoria na Academia. A participação não mede desempenho
+                no trabalho.
+              </p>
+            </div>
+          )}
           <Link
             to="/academia"
+            hash={learningBadge && org.orgPackId === "enterprise" ? "trilhas" : undefined}
             className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
           >
             Continuar na Academia →
