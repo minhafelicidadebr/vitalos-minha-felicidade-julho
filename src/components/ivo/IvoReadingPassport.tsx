@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { passportGuidance } from "@/lib/central/passport-guidance";
 import type { IvoQ2View } from "@/lib/ivo/ivo-views";
 import { formatIsoDateLong } from "@/lib/ivo/local-date";
@@ -78,16 +79,52 @@ export function IvoReadingPassport({
         <summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:ring-2 focus-visible:ring-ring">
           FlorêncIA · O que posso concluir?
         </summary>
-        {passportGuidance({ state: p.state, measuredOn: p.measuredOn }, roleId).map((line) => (
-          <p className="mb-2" key={line}>
-            {line}
-          </p>
-        ))}
+        <EvidenceLesson
+          key={JSON.stringify([view.wave.id, view.cycleKey, p.state, p.measuredOn, roleId])}
+          lesson={passportGuidance({ state: p.state, measuredOn: p.measuredOn }, roleId)}
+        />
         <p className="text-xs text-muted-foreground">
           Orientação baseada nas regras do passaporte da FIB-T desta consulta. Não concede acesso
           nem autoriza publicação.
         </p>
       </details>
+    </div>
+  );
+}
+
+function EvidenceLesson({ lesson }: { lesson: ReturnType<typeof passportGuidance> }) {
+  const [choice, setChoice] = useState<number | null>(null);
+  return (
+    <div className="space-y-3 pb-3">
+      <p>{lesson.conclusion}</p>
+      <dl className="space-y-3">
+        <div>
+          <dt className="font-semibold">O que ainda não sabemos?</dt>
+          <dd>{lesson.limit}</dd>
+        </div>
+        <div>
+          <dt className="font-semibold">Qual seria uma decisão responsável?</dt>
+          <dd>{lesson.action}</dd>
+        </div>
+      </dl>
+      <fieldset className="min-w-0 rounded-lg border border-border bg-muted/30 p-3">
+        <legend className="px-1 font-semibold">Pratique com um caso fictício</legend>
+        <p>{lesson.scenario}</p>
+        {lesson.options.map(([label], index) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={choice === index}
+            onClick={() => setChoice(index)}
+            className="mt-2 min-h-11 w-full rounded-md border border-border bg-background p-2 text-left focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:font-semibold"
+          >
+            {label}
+          </button>
+        ))}
+        <p role="status" className="mt-2">
+          {choice === null ? null : lesson.options[choice]?.[1]}
+        </p>
+      </fieldset>
     </div>
   );
 }

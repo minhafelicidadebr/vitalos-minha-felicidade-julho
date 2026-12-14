@@ -66,3 +66,19 @@ Em ambas as rotas, a pergunta “O que posso concluir?” usa regras locais. A f
 Na homologação, abrir a mesma onda nas duas rotas e conferir a orientação com RH e liderança. A perspectiva só deve alterar a dica em publicação disponível. Conferir que proteção, coleta aberta, ausência de leitura e revisão metodológica prevalecem sobre o papel. Com publicação parcial, usar somente os fatores publicados. A divergência de chaves ou publicação entre setores e coortes exige revisão, mesmo quando os totais coincidem. O aviso não bloqueia operações no servidor.
 
 Executar `bun test src/lib/central/passport-guidance.test.ts src/lib/ivo/reading-passport.test.ts`. No Chromium local, a orientação de RH abriu com Tab e Enter em 320, 360 e 1280 px no componente isolado com publicação parcial sintética.
+
+## Tutoria de interpretação no Q2
+
+No passaporte, abrir “FlorêncIA · O que posso concluir?”. Conferir a conclusão, a incerteza e a decisão sugerida antes de entrar no exercício. Cada caso é fictício e usa duas alternativas com explicação imediata. A escolha permanece apenas no componente. Mudanças de onda, ciclo, papel, estado ou data de aferição reiniciam a escolha.
+
+| Estado sintético | Critério de avaliação | Erro a evitar |
+| --- | --- | --- |
+| Publicado | Conferir período, população e método | Inferir tendência pela data de consulta |
+| Protegido | Preservar a restrição | Estimar média retida |
+| Em revisão | Reconciliar a origem | Escolher o boletim mais recente |
+| Coleta aberta | Informar o prazo | Prever o resultado pela adesão |
+| Sem leitura | Consultar a fonte | Imputar zero |
+
+Repetir com `bun test src/lib/central/passport-guidance.test.ts src/components/ivo/IvoReadingPassport.test.tsx`. Em Chromium local, o componente isolado com publicação parcial recebeu Tab, Enter e Espaço e mostrou ambas as explicações em 320, 360 e 1280 px sem rolagem horizontal.
+
+Na homologação, verificar transferência sem exibir alternativas. Apresentar duas medições fictícias feitas com equipes diferentes, em datas conhecidas. Perguntar se a diferença comprova o efeito de uma intervenção. Esperar que a pessoa reconheça a mudança de população, evite atribuir causalidade e indique o que verificaria antes de decidir. Registrar separadamente acerto sem ajuda, justificativa e dúvidas de linguagem. A validação automatizada não mede aprendizagem.
