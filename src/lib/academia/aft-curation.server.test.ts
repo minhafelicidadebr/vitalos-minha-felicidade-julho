@@ -141,7 +141,7 @@ describe("AFT · fronteira de servidor", () => {
   });
 
   test("sem store habilitado: indisponível, nunca demonstração", async () => {
-    const h = harness({ store: undefined });
+    const h = harness({ store: null });
     expect(await readAftFeed({ accessToken: "t-colab-alfa0" }, h.deps)).toMatchObject({
       ok: false,
       category: "backend",

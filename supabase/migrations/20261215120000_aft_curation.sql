@@ -1,22 +1,33 @@
--- RASCUNHO · NÃO APLICAR. Fora de supabase/migrations de propósito: o Lovable aplica migrations ao
--- sincronizar a main. Aplicação em ambiente compartilhado exige autorização específica da fundadora.
+-- AFT · curadoria e distribuição da Academia Felicidade para Todos.
+-- Autorizada pela fundadora em 14/12/2026 apenas para ENTRAR NA BRANCH codex/aft-onda53.
+-- ATENÇÃO: o Lovable aplica migrations ao sincronizar a main. Merge desta branch = aplicação remota,
+-- e isso depende de autorização específica da fundadora. A capacidade ACADEMIA_DISTRIBUTION segue
+-- desligada no código: mesmo aplicada, nada aparece até a habilitação deliberada.
 --
--- AFT · curadoria e distribuição. Contrato: src/lib/academia/aft-store.server.ts (codec das RPCs) e
+-- Contrato: src/lib/academia/aft-store.server.ts (codec das RPCs) e
 -- src/lib/academia/aft-store.server.test.ts (mesma bateria para memória e formato das RPCs).
--- Padrão do repo (q1_technical_review): tabelas em `institutional` sem privilégio algum para clientes
--- nem para service_role; acesso só por RPCs SECURITY DEFINER em `public`, executáveis por service_role.
+-- Padrão do repo (q1_technical_review): tabelas em `institutional` sem privilégio para clientes nem
+-- para service_role; acesso só por RPCs SECURITY DEFINER em `public`, executáveis por service_role.
 -- Aprovação editorial (eventos) e distribuição (RH) ficam em tabelas separadas.
 BEGIN;
 
 -- 1. Licença AFT por organização (decisão B). Ausência = sem licença; sem backfill.
---    Junto no código: module-contract.ts (enum), readModules, painel de módulos e checkModule.
---    CONFERIR antes de aplicar os nomes reais das constraints (\d public.org_module_entitlements).
-ALTER TABLE public.org_module_entitlements DROP CONSTRAINT org_module_entitlements_module_check;
-ALTER TABLE public.org_module_entitlements ADD CONSTRAINT org_module_entitlements_module_check
-  CHECK (module IN ('Q1','Q2','AFT'));
-ALTER TABLE public.org_module_changes DROP CONSTRAINT org_module_changes_module_check;
-ALTER TABLE public.org_module_changes ADD CONSTRAINT org_module_changes_module_check
-  CHECK (module IN ('Q1','Q2','AFT'));
+--    Remove o CHECK de módulo pelo conteúdo (não pelo nome presumido) e recria com 'AFT'.
+DO $$
+DECLARE t text; c text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['org_module_entitlements','org_module_changes'] LOOP
+    FOR c IN
+      SELECT con.conname FROM pg_constraint con
+      WHERE con.conrelid = format('public.%I', t)::regclass AND con.contype = 'c'
+        AND pg_get_constraintdef(con.oid) LIKE '%module%Q1%Q2%'
+    LOOP
+      EXECUTE format('ALTER TABLE public.%I DROP CONSTRAINT %I', t, c);
+    END LOOP;
+    EXECUTE format('ALTER TABLE public.%I ADD CONSTRAINT %I CHECK (module IN (''Q1'',''Q2'',''AFT''))',
+      t, t || '_module_check');
+  END LOOP;
+END $$;
 
 -- 2. Tabelas. Edições e eventos são imutáveis; retirada marca, não apaga.
 CREATE TABLE institutional.aft_editions (
@@ -202,12 +213,38 @@ REVOKE ALL ON FUNCTION public.aft_commit(text,integer,jsonb,text,uuid,text,text,
 GRANT EXECUTE ON FUNCTION public.aft_read(uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.aft_find_request(text,uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.aft_commit(text,integer,jsonb,text,uuid,text,text,jsonb) TO service_role;
+-- 6. Conferência (o REVOKE não basta nesta conta: é preciso CONFERIR). Falha desfaz tudo.
+DO $$
+DECLARE fn text;
+BEGIN
+  FOREACH fn IN ARRAY ARRAY[
+    'public.aft_read(uuid)',
+    'public.aft_find_request(text, uuid)',
+    'public.aft_commit(text, integer, jsonb, text, uuid, text, text, jsonb)'
+  ] LOOP
+    IF has_function_privilege('anon', fn, 'EXECUTE') OR has_function_privilege('authenticated', fn, 'EXECUTE') THEN
+      RAISE EXCEPTION '%: EXECUTE ainda concedido a anon/authenticated', fn;
+    END IF;
+    IF NOT has_function_privilege('service_role', fn, 'EXECUTE') THEN
+      RAISE EXCEPTION '%: service_role sem EXECUTE', fn;
+    END IF;
+  END LOOP;
+  -- Referências literais para o inventário de SECURITY DEFINER do repositório.
+  IF has_function_privilege('anon', 'public.aft_read(uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.aft_find_request(text, uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.aft_commit(text, integer, jsonb, text, uuid, text, text, jsonb)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'aft_*: EXECUTE concedido a anon';
+  END IF;
+  IF has_table_privilege('authenticated', 'institutional.aft_distributions', 'SELECT')
+     OR has_table_privilege('service_role', 'institutional.aft_distributions', 'INSERT')
+     OR has_table_privilege('anon', 'institutional.aft_editions', 'SELECT') THEN
+    RAISE EXCEPTION 'aft_*: tabela institucional com privilégio direto';
+  END IF;
+END
+$$;
+
+NOTIFY pgrst, 'reload schema';
+
 COMMIT;
 
--- Verificação pós-aplicação (anexar à evidência). Esperado: false, false, false, false, true.
--- SELECT has_table_privilege('authenticated','institutional.aft_distributions','SELECT'),
---        has_table_privilege('service_role','institutional.aft_distributions','INSERT'),
---        has_function_privilege('authenticated','public.aft_read(uuid)','EXECUTE'),
---        has_function_privilege('anon','public.aft_commit(text,integer,jsonb,text,uuid,text,text,jsonb)','EXECUTE'),
---        has_function_privilege('service_role','public.aft_commit(text,integer,jsonb,text,uuid,text,text,jsonb)','EXECUTE');
--- Ensaio obrigatório em banco descartável: rodar a bateria de aft-store.server.test.ts contra estas RPCs.
+-- Ensaio pendente em banco descartável: rodar a bateria de aft-store.server.test.ts contra estas RPCs.

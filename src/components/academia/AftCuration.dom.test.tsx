@@ -128,7 +128,7 @@ describe("AftCurationPanel", () => {
 
   test("armazenamento indisponível aparece como indisponível, sem dados de exemplo", async () => {
     const w = await world();
-    w.deps.store = undefined;
+    w.deps.store = null;
     render(
       <AftCurationPanel
         audienceRoles={ROLES}

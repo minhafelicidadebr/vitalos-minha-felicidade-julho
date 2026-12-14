@@ -1,6 +1,6 @@
 # AFT · Proposta de integração da curadoria e do feed aos contratos da VitalOS
 
-> **Status (14/12/2026): decisões A–D aprovadas. Fatia em memória (§8) e contrato do banco + telas (§9) implementados. Migration não aplicada; capacidade desligada.**
+> **Status (14/12/2026): decisões A–D aprovadas. Fatia em memória (§8) e contrato do banco + telas (§9) implementados. Migration na branch (§11), não aplicada; capacidade desligada.**
 > Base: `codex/aft-onda53` a partir de `35fc1f2` (laboratório sobre `802fdd4`). Sem merge, deploy nem migration aplicada.
 > O laboratório `scripts/aft53/` continua como evidência de interação. Ele não prova isolamento real nem homologação.
 
@@ -113,7 +113,7 @@ Todos com contas e organizações sintéticas (Alfa, Beta), relógio do servidor
 - `src/engine/academia/aft-curation.ts` · motor puro: `editionStatus`, `decideAccess` (5 finalidades), `feedHighlight`, `participantView`, `applyCommand` (7 comandos, revisão por escopo, idempotência por ator + `requestId`), `curationView` do RH.
 - `src/lib/academia/aft-curation.server.ts` · fronteira: sessão por `resolveOrgMembership`, origem por `verifyPlatformAdmin`, capacidade `ACADEMIA_DISTRIBUTION`, licença e store por portas, schemas `.strict()`, `createMemoryAftStore` serializado.
 - `src/lib/capabilities/registry.ts` · `ACADEMIA_DISTRIBUTION` desligada (falha fechada).
-- `docs/ai/florencia/aft/migration-draft/aft_curation.sql.draft` · proposta de migration. **Não aplicada e fora de `supabase/migrations`** (o Lovable aplica migrations ao sincronizar a main).
+- proposta de migration, inicialmente em `docs/ai/florencia/aft/migration-draft/` (movida na etapa 3, §11).
 
 **Escolhas de engenharia**
 - Suspensão é terminal para a edição. Retomar exige nova versão revisada, sem herança de aprovação.
@@ -148,7 +148,7 @@ Todos com contas e organizações sintéticas (Alfa, Beta), relógio do servidor
 **Arquivos**
 - `src/engine/academia/aft-curation.ts` · `planCommand` decide sem gravar; `applyCommit` grava com compare-and-swap por escopo, guardas e idempotência. `applyCommand` = os dois juntos (memória e testes).
 - `src/lib/academia/aft-store.server.ts` · interface `AftStore` (`read` por organização, `findRequest`, `commit`), store em memória e codec exato das RPCs `aft_read`, `aft_find_request` e `aft_commit`.
-- `docs/ai/florencia/aft/migration-draft/aft_curation.sql.draft` · reescrito no padrão do `q1_technical_review`: tabelas em `institutional` sem privilégio para ninguém e RPCs `SECURITY DEFINER` em `public` só para `service_role`.
+- Rascunho da migration · reescrito no padrão do `q1_technical_review`: tabelas em `institutional` sem privilégio para ninguém e RPCs `SECURITY DEFINER` em `public` só para `service_role`.
 - `src/lib/api/aft-curation.functions.ts` · server functions POST. O payload é validado `.strict()` no servidor.
 - `src/components/academia/AftCurationPanel.tsx` (RH) e `AftHighlight.tsx` (colaborador), encaixados nos painéis reais de `/rh` e do colaborador. Ambos **não renderizam nada** enquanto `ACADEMIA_DISTRIBUTION` estiver desligada, inclusive na primeira carga, para não piscar.
 
@@ -182,3 +182,12 @@ Todos com contas e organizações sintéticas (Alfa, Beta), relógio do servidor
 8. **O que o painel não mostra:** quem abriu, quem concluiu, notas ou respostas. Abrir uma atividade não é conclusão.
 
 O `GUIA_RH_AFT.pdf` segue com as capturas do laboratório. Ele será substituído quando a capacidade for habilitada num ambiente autorizado e as capturas puderem ser feitas na jornada real.
+
+## 11. Etapa 3 · migration na branch e store do banco (14/12/2026)
+
+- **Autorização:** a fundadora confirmou no thread e no Claude Code a inclusão do arquivo na branch `codex/aft-onda53`. Merge, deploy e aplicação em ambiente compartilhado continuam dependendo de autorização específica. **O PR #90 aponta para a main: merge = o Lovable aplica a migration.**
+- `supabase/migrations/20261215120000_aft_curation.sql` · tabelas em `institutional`, RPCs `aft_read`, `aft_find_request` e `aft_commit` só para `service_role`, `CHECK` de módulo ampliado para `AFT`. O `CHECK` antigo é localizado pelo conteúdo, não por um nome presumido.
+- `src/lib/academia/aft-store.server.ts` · `createSupabaseAftStore`, com nomes literais nas chamadas `.rpc()` para que `bun run parity` as cobre, e `readAftLicense`, que distingue habilitada, ausente, desabilitada e falha. Por padrão, o servidor usa o store do banco. `store: null` desliga o armazenamento explicitamente.
+- `src/lib/academia/aft-store.supabase.server.test.ts` · store do banco sobre um cliente falso que implementa as RPCs com o motor, mais erro e resposta fora do formato virando "indisponível".
+- **Ensaio em Postgres:** não executado. Não há Postgres nesta máquina e o Docker Desktop estava parado; rodar exigiria baixar uma imagem ou pacote. Antes de qualquer merge: aplicar num banco descartável, rodar a verificação de privilégios do rodapé e a bateria de `aft-store.server.test.ts` contra as RPCs.
+- **Pendente para habilitar:** conceder a licença `AFT` exige incluir o módulo no contrato e no painel de módulos da plataforma (`module-contract.ts`, `readModules`). Hoje nenhuma organização tem licença AFT e a capacidade segue desligada.
