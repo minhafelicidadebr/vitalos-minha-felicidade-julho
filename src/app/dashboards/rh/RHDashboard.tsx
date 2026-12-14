@@ -25,6 +25,10 @@ import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
 import { ContextualHelp } from "@/features/help/ContextualHelp";
 import { HELP_RH_JORNADA } from "@/domain/help/pilot-help";
 import { InstitutionalModules } from "@/components/identity/EnterpriseModules";
+import { AftCurationPanel } from "@/components/academia/AftCurationPanel";
+
+/** Papéis que podem ser público de uma publicação da Academia: só os da própria organização. */
+const AFT_AUDIENCE_SCOPES = new Set(["organization", "team", "self"]);
 
 export function RHDashboard() {
   const { org: realOrg } = useRealOrgSession();
@@ -42,6 +46,14 @@ export function RHDashboard() {
 // ─── Visão real (organização provisionada) ────────────────────────────────────
 
 function RealRHDashboard({ org }: { org: { orgId: string; orgName: string; role: string } }) {
+  const { pack } = usePack();
+  const audienceRoles = useMemo(
+    () =>
+      (pack?.roles ?? [])
+        .filter((r) => AFT_AUDIENCE_SCOPES.has(r.scope))
+        .map((r) => ({ id: r.id, label: r.label })),
+    [pack],
+  );
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
       <motion.div
@@ -59,6 +71,8 @@ function RealRHDashboard({ org }: { org: { orgId: string; orgName: string; role:
 
       {/* Estado institucional e publicação Q2 vêm do contrato autorizado por módulo. */}
       <InstitutionalModules key={org.orgId} />
+      {/* Curadoria da Academia (AFT); some enquanto ACADEMIA_DISTRIBUTION estiver desligada. */}
+      <AftCurationPanel key={org.orgId} audienceRoles={audienceRoles} />
       <section aria-label="Como seguir na jornada institucional" className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
         <div className="flex items-start gap-1">
           <h2 className="min-w-0 font-serif text-xl text-foreground">Da leitura à aplicação</h2>

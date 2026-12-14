@@ -1,7 +1,7 @@
 # AFT · Proposta de integração da curadoria e do feed aos contratos da VitalOS
 
-> **Status (14/12/2026): decisões A–D aprovadas pela fundadora. Fatia em memória implementada (ver §8).**
-> Base: `codex/aft-onda53` @ `35fc1f2` (laboratório sobre `802fdd4`). Sem migration aplicada, sem UI, sem push.
+> **Status (14/12/2026): decisões A–D aprovadas. Fatia em memória (§8) e contrato do banco + telas (§9) implementados. Migration não aplicada; capacidade desligada.**
+> Base: `codex/aft-onda53` a partir de `35fc1f2` (laboratório sobre `802fdd4`). Sem merge, deploy nem migration aplicada.
 > O laboratório `scripts/aft53/` continua como evidência de interação. Ele não prova isolamento real nem homologação.
 
 ## 1. O que a fatia entrega
@@ -142,3 +142,43 @@ Todos com contas e organizações sintéticas (Alfa, Beta), relógio do servidor
 3. Habilitar `module-contract`/`readModules` para `AFT` junto com a migration.
 4. Painel RH (curadoria e publicação) e destaque no `LearningMoment`, com os 4 estados, sem alterar a próxima ação METE.
 5. Atualizar o guia do RH com capturas reais e os estados de autorização, espera, erro, retirada e falta de conteúdo.
+
+## 9. Etapa 2 · contrato do banco e telas (14/12/2026)
+
+**Arquivos**
+- `src/engine/academia/aft-curation.ts` · `planCommand` decide sem gravar; `applyCommit` grava com compare-and-swap por escopo, guardas e idempotência. `applyCommand` = os dois juntos (memória e testes).
+- `src/lib/academia/aft-store.server.ts` · interface `AftStore` (`read` por organização, `findRequest`, `commit`), store em memória e codec exato das RPCs `aft_read`, `aft_find_request` e `aft_commit`.
+- `docs/ai/florencia/aft/migration-draft/aft_curation.sql.draft` · reescrito no padrão do `q1_technical_review`: tabelas em `institutional` sem privilégio para ninguém e RPCs `SECURITY DEFINER` em `public` só para `service_role`.
+- `src/lib/api/aft-curation.functions.ts` · server functions POST. O payload é validado `.strict()` no servidor.
+- `src/components/academia/AftCurationPanel.tsx` (RH) e `AftHighlight.tsx` (colaborador), encaixados nos painéis reais de `/rh` e do colaborador. Ambos **não renderizam nada** enquanto `ACADEMIA_DISTRIBUTION` estiver desligada, inclusive na primeira carga, para não piscar.
+
+**Por que o store do banco ainda não chama as RPCs.** `bun run parity` recusa qualquer `.rpc()` sem definição em `supabase/migrations`. Colocar a migration lá, mesmo em branch, faria o merge equivaler à aplicação, porque o Lovable aplica ao sincronizar. Por isso, a chamada (cerca de 15 linhas sobre o codec já testado) entra no mesmo commit da migration, quando houver autorização específica.
+
+**Prova do contrato.** `aft-store.server.test.ts` roda a mesma bateria contra a memória e contra um store que só troca JSON no formato das RPCs: ida e volta, isolamento da leitura por organização, compare-and-swap, guarda do catálogo (suspensão entre leitura e publicação), idempotência e revisão interna.
+
+**Telas e METE.** O destaque fica abaixo do `LearningMoment`, e a próxima ação METE (`InstitutionalMap`, `resolveGuideEntry`) não foi alterada. "Começar" revalida no servidor e abre a experiência existente (`/academia/ciencia?estudo=…`). Referência desconhecida não abre nada. Nenhuma conclusão é registrada. O público do RH vem dos papéis do pack com escopo de organização, equipe ou pessoa, sem rótulos digitados.
+
+**Testes executados**
+- `bun test src` completo: 5111 passaram, 0 falharam.
+- Testes AFT: motor (32), fronteira (10), contrato do store (13), telas ligadas ao servidor real com store em memória (10), destino de atividade (1).
+- `bunx tsc --noEmit`, `bun run parity` e `bun run secret-scan`: OK. ESLint sem erros nos arquivos novos.
+- `bun run gate`: as mesmas 8 falhas ambientais de `scripts/florencia-*` (CRLF), sem relação com esta etapa.
+- Sem verificação no navegador: as telas ficam invisíveis com a capacidade desligada e exigem sessão real. O comportamento visível foi provado por testes de DOM.
+
+**Limites**
+- Banco não exercido: as RPCs nunca rodaram em Postgres. O ensaio obrigatório é a bateria do store contra as RPCs num banco descartável.
+- A defesa `aft_scope_mismatch` não cobre eventos de material interno, que não têm organização na linha. O motor e o escopo do servidor seguem protegendo.
+- Leitura do estado inteiro por organização: adequada ao piloto, não a um catálogo grande.
+
+## 10. Manual do RH · painel real (texto provisório até haver capturas)
+
+1. **Onde:** painel do RH, seção "Academia Felicidade para Todos". Ela só aparece quando a Academia AFT está habilitada para o ambiente.
+2. **O que aparece:** edições do catálogo que a origem aprovou e que a licença da sua organização cobre. "Em revisão", "Suspensa pela origem" e "Revisão vencida" não podem ser publicadas.
+3. **Selecionar:** "Selecionar edição" inclui a edição na curadoria da organização. Isso ainda não publica nada.
+4. **Publicar:** escolha o público (papéis da organização), o início e o fim, depois "Publicar". O destaque aparece no painel de quem está no público, apenas dentro do período.
+5. **Retirar:** "Retirar" tira o destaque do feed na próxima consulta, inclusive de quem já estava com ele aberto. A biblioteca do catálogo continua disponível conforme a licença.
+6. **Quando a origem suspende:** a publicação fica "Bloqueada pela origem" e some para todos. O RH não reverte suspensão.
+7. **Ação recusada:** "A curadoria mudou desde a sua última leitura" significa que outra pessoa alterou algo antes. A lista é recarregada; confira e repita.
+8. **O que o painel não mostra:** quem abriu, quem concluiu, notas ou respostas. Abrir uma atividade não é conclusão.
+
+O `GUIA_RH_AFT.pdf` segue com as capturas do laboratório. Ele será substituído quando a capacidade for habilitada num ambiente autorizado e as capturas puderem ser feitas na jornada real.
