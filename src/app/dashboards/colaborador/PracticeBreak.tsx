@@ -1,3 +1,4 @@
+import { editionState, editionLabels } from "@/app/academia/quick-practice-policy";
 import { practiceReview } from "@/app/academia/quick-practice-review";
 import { useRef, useState } from "react";
 
@@ -7,6 +8,7 @@ export function PracticeBreak() {
   const [practice, select] = useState(practices[0]);
   const { cases } = practice;
   const review = practiceReview(practice.topic);
+  const state = review ? editionState(review.id + "@" + review.version) : "invalid";
   const [step, setStep] = useState(0);
   const [completed, finish] = useState<string[]>([]);
   const [choice, choose] = useState<number | null>(null);
@@ -41,89 +43,102 @@ export function PracticeBreak() {
           </button>
         ))}
       </div>
-      <h2 id="practice-title" className="font-serif text-xl">
-        {practice.title}
-      </h2>
-      <p className="text-muted-foreground">
-        Sugestão geral, independente de pesquisas. Suas escolhas ficam apenas nesta tela.
-      </p>
-      <details key={practice.topic} className="rounded-xl border px-3">
-        <summary className="cursor-pointer py-3 font-medium focus-visible:ring-2">
-          De onde vem esta prática?
-        </summary>
-        {review ? (
-          <div className="space-y-2 pb-3 text-sm">
-            <p>Academia VitalOS · Versão {review.version} · Aguardando revisão institucional</p>
-            <p>
-              O tema vem de {review.source.label} ({review.theme}). A Academia criou os cenários
-              fictícios e as alternativas.
-            </p>
-            {review.related && (
-              <p className="break-words">
-                Leitura de contexto · {review.related.label} · {review.related.url}.{" "}
-                {review.related.limit}
-              </p>
+      {state !== "approved" && state !== "review" ? (
+        <div role="alert">
+          <h2 id="practice-title">{practice.topic}</h2>
+          <p>{editionLabels[state]} Escolha outro tema.</p>
+        </div>
+      ) : (
+        <>
+          <h2 id="practice-title" className="font-serif text-xl">
+            {practice.title}
+          </h2>
+          <p className="text-muted-foreground">
+            Sugestão geral, independente de pesquisas. Suas escolhas ficam apenas nesta tela.
+          </p>
+          <details key={practice.topic} className="rounded-xl border px-3">
+            <summary className="cursor-pointer py-3 font-medium focus-visible:ring-2">
+              De onde vem esta prática?
+            </summary>
+            {review ? (
+              <div className="space-y-2 pb-3 text-sm">
+                <p>
+                  Academia VitalOS · Versão {review.version} · {editionLabels[state]}
+                </p>
+                <p>
+                  O tema vem de {review.source.label} ({review.theme}). A Academia criou os cenários
+                  fictícios e as alternativas.
+                </p>
+                {review.related && (
+                  <p className="break-words">
+                    Leitura de contexto · {review.related.label} · {review.related.url}.{" "}
+                    {review.related.limit}
+                  </p>
+                )}
+                <p>{review.limit}</p>
+              </div>
+            ) : (
+              <p>Referência em revisão. Use apenas como exercício fictício.</p>
             )}
-            <p>{review.limit}</p>
+          </details>
+          <div ref={scenario} tabIndex={-1} aria-live="polite" className="space-y-2">
+            {item ? (
+              <>
+                <fieldset className="grid min-w-0 gap-2">
+                  <legend className="mb-2 font-medium">
+                    {step + 1} de 2 · {item.question}
+                  </legend>
+                  {item.choices.map((label, i) => (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-pressed={choice === i}
+                      className="min-h-11 rounded-xl border px-3 py-2 text-left aria-pressed:border-primary aria-pressed:bg-primary/10 focus-visible:ring-2"
+                      onClick={() => choose(i)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </fieldset>
+                {choice !== null && (
+                  <p>
+                    {choice === item.best
+                      ? "Boa escolha. "
+                      : "Vale reconsiderar. Tente outra opção. "}
+                    {item.why}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <p>{practice.apply}</p>
+                <TransferChallenge item={practice.transfer} />
+              </>
+            )}
           </div>
-        ) : (
-          <p>Referência em revisão. Use apenas como exercício fictício.</p>
-        )}
-      </details>
-      <div ref={scenario} tabIndex={-1} aria-live="polite" className="space-y-2">
-        {item ? (
-          <>
-            <fieldset className="grid min-w-0 gap-2">
-              <legend className="mb-2 font-medium">
-                {step + 1} de 2 · {item.question}
-              </legend>
-              {item.choices.map((label, i) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={choice === i}
-                  className="min-h-11 rounded-xl border px-3 py-2 text-left aria-pressed:border-primary aria-pressed:bg-primary/10 focus-visible:ring-2"
-                  onClick={() => choose(i)}
-                >
-                  {label}
-                </button>
-              ))}
-            </fieldset>
-            {choice !== null && (
-              <p>
-                {choice === item.best ? "Boa escolha. " : "Vale reconsiderar. Tente outra opção. "}
-                {item.why}
-              </p>
-            )}
-          </>
-        ) : (
-          <>
-            <p>{practice.apply}</p>
-            <TransferChallenge item={practice.transfer} />
-          </>
-        )}
-      </div>
-      <button
-        type="button"
-        disabled={!!item && choice !== item.best}
-        className="min-h-11 font-medium text-primary underline disabled:opacity-50"
-        onClick={() => {
-          if (step === 1 && choice === item?.best) {
-            finish((topics) =>
-              topics.includes(practice.topic) ? topics : [...topics, practice.topic],
-            );
-          }
-          choose(null);
-          setStep(item ? step + 1 : 0);
-          scenario.current?.focus();
-        }}
-      >
-        {step === 0
-          ? "Aplicar em outro cenário"
-          : item
-            ? "Levar para o meu dia"
-            : "Praticar novamente"}
-      </button>
+          <button
+            type="button"
+            disabled={!!item && choice !== item.best}
+            className="min-h-11 font-medium text-primary underline disabled:opacity-50"
+            onClick={() => {
+              if (step === 1 && choice === item?.best) {
+                finish((topics) =>
+                  topics.includes(practice.topic) ? topics : [...topics, practice.topic],
+                );
+              }
+              choose(null);
+              setStep(item ? step + 1 : 0);
+              scenario.current?.focus();
+            }}
+          >
+            {step === 0
+              ? "Aplicar em outro cenário"
+              : item
+                ? "Levar para o meu dia"
+                : "Praticar novamente"}
+          </button>
+        </>
+      )}
     </section>
   );
 }

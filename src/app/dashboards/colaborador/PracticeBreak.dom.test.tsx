@@ -1,3 +1,4 @@
+import { editions } from "@/app/academia/quick-practice-policy";
 import { createHash } from "node:crypto";
 import { practiceReview } from "@/app/academia/quick-practice-review";
 import { practices } from "@/app/academia/quick-practices";
@@ -96,13 +97,6 @@ for (const theme of practices) {
   );
 }
 
-// Preserve as edições anteriores. Mudanças no caso ou na fonte exigem nova versão.
-const editions: Record<string, string> = {
-  "operational-design@1": "2a9c1e5817eac897b9ab932b1a0741d2ac94e4172808c40c2362489cb34252a6",
-  "employee-voice@1": "b2ba519a5b16b82c833d5945e212d05ac9d66377d0455c2224cea7babf2fb54f",
-  "appreciation@1": "abc6f9045d025c893dcf0986527f5d292de8912efe04db0b37fe49dd64374076",
-  "workload-pressures@1": "2f12d1c3989e5188aa7e1dc34416007645ce30d2ea57dd28ad99342f9201f87b",
-};
 test("cada edição fixa cenários, respostas, referência e limites", () => {
   for (const practice of practices) {
     const review = practiceReview(practice.topic);

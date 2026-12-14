@@ -159,3 +159,13 @@ Base `f550b4a`. A ficha “De onde vem esta prática?” identifica a adaptaçã
 O IFT deve verificar a publicação original, a população estudada, a relação entre afirmação e fonte e os limites da adaptação. Registrar parecer, responsável, data, edição, trecho revisado e decisão no histórico de revisão. Manter pendente enquanto houver dúvida. O estado exibido nesta entrega é fixo e não concede autorização de publicação.
 
 O teste em `PracticeBreak.dom.test.tsx` compara o SHA-256 da serialização JSON da prática e de sua ficha com a edição registrada. Para alterar o material, incrementar a versão do tema, revisar o diff e acrescentar a nova chave e o resumo criptográfico sem sobrescrever a anterior. O teste detecta mudanças, inclusive de ordem de campos. Ele não avalia a validade científica nem impede alteração deliberada do próprio teste.
+
+## Governança das práticas rápidas
+
+Base `1223c33`. A política em `quick-practice-policy.ts` substitui o texto fixo da edição 1. O histórico é mantido no repositório por tema e versão. As quatro listas começam vazias, com prévia educativa e sem autorização de recuperação. A suspensão, o vencimento ou um histórico inválido ocultam o exercício na renderização e impedem a recuperação. A política não altera os outros exercícios da Central.
+
+Após parecer do IFT, registrar somente a referência pública única em `record`, a data civil em `on` e a decisão em `decision`. Para `approve`, incluir o SHA-256 revisado em `digest`, o último dia autorizado em `through` e o último dia de validade da revisão bibliográfica em `sourceThrough`. Vale o prazo mais curto, inclusive, em São Paulo. Para retirar a prática, acrescentar `suspend`. Preservar o histórico em ordem de decisão. A retomada exige um novo parecer. Mudanças de material exigem outra edição. Não colocar dados pessoais no catálogo distribuído ao navegador.
+
+O servidor dispõe de `quickPracticeExcerpt` para uma integração futura. Aceita apenas o trecho de aplicação literal de uma edição aprovada com hash recalculado. Retorna origem, tema, limite, texto e chave. O parâmetro de teste de `approvedExcerpt` jamais deve receber eventos de uma requisição. Não há indexação, classificação semântica, autenticação de pareceristas ou chamada de modelo nesta etapa.
+
+A atualização do histórico requer distribuição da nova versão. Uma tela já aberta pode permanecer desatualizada. A verificação no navegador é de apresentação. Na homologação, usar parecer sintético em ambiente isolado, conferir retirada nas duas telas após recarga, recusar o trecho no servidor e testar nova decisão. Antes de ativar recuperação em produção, validar autoria dos pareceres, atualização de caches e permissões do solicitante.
