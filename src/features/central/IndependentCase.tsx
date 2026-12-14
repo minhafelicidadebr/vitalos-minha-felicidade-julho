@@ -8,7 +8,15 @@ export type PracticeCase = {
   why: string;
 } & ({ hint: string; hints?: never } | { hints: readonly [string, string, string]; hint?: never });
 
-export function IndependentCase({ exercise, topic }: { exercise: PracticeCase; topic: string }) {
+export function IndependentCase({
+  exercise,
+  topic,
+  revisit,
+}: {
+  exercise: PracticeCase;
+  topic: string;
+  revisit?: string;
+}) {
   const [attempts, setAttempts] = useState<number[]>([]);
   const solved = attempts.at(-1) === exercise.correct;
   const usedHint = attempts.length > 0 && attempts[0] !== exercise.correct;
@@ -46,7 +54,13 @@ export function IndependentCase({ exercise, topic }: { exercise: PracticeCase; t
                 : "Você resolveu o caso na primeira tentativa."}
             </p>
             <p>{exercise.why}</p>
-            <p>Para praticar na equipe, explique qual evidência mudaria sua decisão.</p>
+            {revisit ? (
+              <p>
+                <strong>Evoluir</strong> · {revisit}
+              </p>
+            ) : (
+              <p>Para praticar na equipe, explique qual evidência mudaria sua decisão.</p>
+            )}
           </>
         ) : usedHint ? (
           <p>

@@ -1,3 +1,4 @@
+import { projectMeteStudy } from "./mete-study.server";
 import { cycleAnswer } from "./answer-fidelity";
 import { projectPractice, type Practice } from "./practice.server";
 import { projectLesson, type Lesson } from "./lesson.server";
@@ -21,6 +22,7 @@ export type CentralOutcome =
       context: GuideServerContext;
       answer?: ReturnType<typeof cycleAnswer>;
       practice?: Practice | null;
+      studyCase?: NonNullable<Awaited<ReturnType<typeof projectMeteStudy>>>;
       lesson?: Lesson | null;
       lenses: CentralLensSummary[];
       perspectives: { id: GuidePerspective; label: string }[];
@@ -43,12 +45,14 @@ export async function loadCentral(
     question: l.question,
     ...(l.voices[perspective] ? { voice: l.voices[perspective] } : {}),
   }));
+  const studyCase = await projectMeteStudy(journey.context);
   const lesson = await projectLesson(journey.content, journey.context);
   const practice = lesson ? null : await projectPractice(journey.context);
   return {
     ok: true,
     context: journey.context,
     answer: cycleAnswer(journey.context),
+    ...(studyCase ? { studyCase } : {}),
     lesson,
     ...(practice ? { practice } : {}),
     lenses,

@@ -1,3 +1,4 @@
+import { meteStudyScope } from "@/lib/central/mete-study";
 import { verifyCycleAnswer } from "@/lib/central/answer-fidelity";
 import { cycleContinuity } from "@/lib/central/cycle-continuity";
 import { conversationPrompt } from "@/lib/central/conversation-prompt";
@@ -21,6 +22,13 @@ export function CentralGuidance({
 }) {
   const { operation, perspective, activeStage, unavailable } = data.context;
   if (!operation || unavailable || data.context.environment === "demonstracao") return null;
+  const studyScope = meteStudyScope(data.context);
+  const studyCase =
+    studyScope &&
+    data.studyCase?.role === studyScope.role &&
+    data.studyCase.lens === studyScope.lens
+      ? data.studyCase
+      : undefined;
   const answer = verifyCycleAnswer(data.context, data.answer);
   const continuity = cycleContinuity(data.context);
   const prompt = conversationPrompt(data.context);
@@ -48,11 +56,13 @@ export function CentralGuidance({
         !!operation.action,
         prompt,
         continuity,
+        studyCase?.version,
         practice?.version,
         lesson?.version,
         lesson?.check.id,
         lesson?.exerciseVersion,
       ])}
+      studyCase={studyCase}
       answer={answer}
       continuity={continuity}
       prompt={prompt}
@@ -81,6 +91,7 @@ export function CentralGuidance({
   );
 }
 function Questions({
+  studyCase,
   answer,
   continuity,
   prompt,
@@ -91,6 +102,7 @@ function Questions({
   learner,
   caption,
 }: {
+  studyCase: CentralReady["studyCase"];
   answer: ReturnType<typeof verifyCycleAnswer>;
   continuity: ReturnType<typeof cycleContinuity>;
   prompt: string | null;
@@ -205,6 +217,38 @@ function Questions({
         ]
       : []),
     ...(lesson ? [{ label: "Testar uma decisão", body: <GuidedLesson lesson={lesson} /> }] : []),
+    ...(studyCase
+      ? [
+          {
+            label: "Explorar a Matriz IFT · " + studyCase.lens,
+            body: (
+              <div className="space-y-3">
+                <p>
+                  Estudo opcional de {studyCase.lens} para seu perfil · Em revisão v
+                  {studyCase.version}
+                </p>
+                <p>
+                  Você está sem tarefa confirmada. Este exemplo fictício não muda a etapa do ciclo.
+                  Suas escolhas ficam nesta tela.
+                </p>
+                <ol className="space-y-2">
+                  <li>
+                    <strong>Mensurar</strong> · {studyCase.content.observe}
+                  </li>
+                  <li>
+                    <strong>Educar</strong> · {studyCase.content.learn}
+                  </li>
+                </ol>
+                <IndependentCase
+                  topic="Transformar"
+                  exercise={studyCase.content}
+                  revisit={studyCase.content.revisit}
+                />
+              </div>
+            ),
+          },
+        ]
+      : []),
     ...(learner ? [{ label: "Quero praticar", body: <PracticeBreak /> }] : []),
   ];
   return (

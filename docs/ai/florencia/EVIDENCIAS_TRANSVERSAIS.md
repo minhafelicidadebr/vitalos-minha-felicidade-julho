@@ -204,3 +204,20 @@ Cada linha reúne perfil, etapa, sinal, modo METE proposto, competência, versã
 São 11 cenários e sete competências distintas. Seis das dez combinações entre cinco perfis e duas etapas têm caso operacional positivo nesta matriz. O denominador descreve o espaço de análise. Não representa uma meta de permissões ou percentual de prontidão. Para liderança, colaborador e direção no Q1 e SST no Q2, decidir se cabe orientação somente educativa, se falta um cenário ou se a combinação não se aplica.
 
 Na homologação, pedir a cada participante que explique a decisão sem ajuda e dê um exemplo de extrapolação indevida. Registrar apenas cenário, edição, resultado e motivo da divergência, sem respostas pessoais. Conferir autorização no destino separadamente. O teste de componentes compara a pergunta “O que posso concluir?” e não comprova navegação ou execução no banco.
+
+## Explorar a Matriz IFT · edição educativa 1.0.0
+
+Base `08008c9`. Prévia local da FlorêncIA na Central e nos painéis. A lente do estudo é independente da etapa operacional. A matriz de operações permanece com seis combinações. As outras quatro receberam apenas propostas de estudo.
+
+| Perfil | Lente de estudo | Decisão no exemplo fictício | Pergunta para transferência em homologação |
+| --- | --- | --- | --- |
+| Liderança | Q1 | Investigar concentração de demanda sem identificar pessoas | Como discutir erros de passagem de turno sem procurar culpados? |
+| Colaborador | Q1 | Propor um registro coletivo de pendências sem dados pessoais | Como comunicar interrupções recorrentes sem expor conversas? |
+| Direção | Q1 | Conferir versão e alçadas antes de anunciar uma coleta | Uma mudança nos controles invalida quais premissas do cronograma? |
+| SST | Q2 | Distinguir registro de execução de avaliação do efeito | O que seria necessário para interpretar uma mudança após um ajuste de horário? |
+
+O servidor exige ambiente local, sinal de espera sem tarefa nem botão operacional, lente habilitada, edição da Central disponível e SHA-256 correspondente ao caso, perfil, lente e versão. A tela reconfere o escopo. Um módulo desabilitado não equivale à espera sem tarefa. Se apenas Q1 estiver ligado e o sinal operacional for de Q2 desabilitado, a nova opção permanece oculta. O teste sintético usa os dois módulos habilitados.
+
+Mensurar apresenta uma observação fictícia. Educar explica o critério. Transformar propõe uma escolha em outra situação. Evoluir abre uma pergunta após a resolução. Acerto inicial e correção após pista recebem mensagens distintas. Ao fechar o exercício, as tentativas são descartadas. Não há avaliação individual persistente nem liberação de FT.
+
+Reproduzir com `bun test src/lib/central/mete-study.dom.test.tsx`. Para revisar a aprendizagem, pedir uma decisão justificada antes do exercício e aplicar a pergunta de transferência depois, sem opções. Verificar se a pessoa identifica o limite do próprio papel, propõe uma ação segura e indica uma evidência útil. O teste automatizado não mede retenção ou eficácia pedagógica. A proposta aguarda revisão do IFT.
