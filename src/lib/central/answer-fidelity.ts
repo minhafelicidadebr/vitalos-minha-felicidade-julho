@@ -1,3 +1,4 @@
+import { leaderSignal } from "../guide/leader-progress";
 import type { GuideServerContext } from "@/lib/guide/guide-entry";
 import { nextOperation } from "@/lib/guide/next-operation";
 import { centralGuidance } from "./central-guidance";
@@ -30,6 +31,8 @@ export function cycleAnswer(ctx: GuideServerContext) {
   )
     return null;
   const { signal, action } = operation;
+  if (perspective === "lideranca" && (action || signal === "idle") && signal !== leaderSignal(ctx))
+    return null;
   const guide = centralGuidance(perspective, signal, !!action);
   if (!guide) return null;
   const expected = nextOperation(ctx, signal).action;

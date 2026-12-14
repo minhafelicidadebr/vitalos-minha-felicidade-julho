@@ -21,3 +21,9 @@ export function leaderProgress(ctx: GuideServerContext) {
       : "Combine o prazo de revisão com o RH.",
   };
 }
+
+export function leaderSignal(ctx: GuideServerContext) {
+  const { interrupted, open } = leaderProgress(ctx);
+  if (interrupted) return "interrupted";
+  return open ? "assigned" : "idle";
+}

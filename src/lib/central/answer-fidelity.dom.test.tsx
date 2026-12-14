@@ -22,7 +22,20 @@ for (const [role, signal, capability, boundary] of [
       activeStage: role === "sst" ? "Q1" : "Q2",
       availableLenses: ["Q1", "Q2"],
       grantedCapabilities: [capability],
-      tasks: [],
+      tasks:
+        role === "lideranca"
+          ? [
+              {
+                id: "a",
+                title: "Caso",
+                status: "planejada",
+                dueOn: null,
+                capability,
+                lens: "Q2",
+                recipient: "RH",
+              },
+            ]
+          : [],
     };
     ctx.operation = nextOperation(ctx, signal);
     const answer = cycleAnswer(ctx);

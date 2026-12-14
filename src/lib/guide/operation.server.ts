@@ -1,3 +1,4 @@
+import { leaderSignal } from "./leader-progress";
 import { cycleOfInstant, formatCycleKey } from "@/domain/ivo/cycle-key";
 import type { GuideServerContext } from "./guide-entry";
 import type { Signal } from "./next-operation";
@@ -70,10 +71,7 @@ export async function operationSignal(
   if (!ctx.availableLenses.includes("Q2")) return "disabled";
   if (ctx.perspective === "lideranca") {
     if (!ctx.grantedCapabilities.includes("q2.execucao_lideranca")) return "denied";
-    if (ctx.tasks.some((t) => t.status === "interrompida")) return "interrupted";
-    return ctx.tasks.some((t) => ["planejada", "em_execucao"].includes(t.status))
-      ? "assigned"
-      : "idle";
+    return leaderSignal(ctx);
   }
   if (ctx.perspective !== "rh")
     return !ctx.grantedCapabilities.includes("q2.devolutiva_coletiva")

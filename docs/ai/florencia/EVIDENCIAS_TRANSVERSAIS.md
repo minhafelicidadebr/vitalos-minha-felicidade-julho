@@ -185,3 +185,22 @@ Base `3c12004`. A Central projeta uma resposta editorial a partir do perfil, eta
 Em `answer-fidelity.dom.test.tsx`, testar perda de capacidade, troca de contexto, remoção do limite, campos extras e afirmações acrescentadas. O caso sintético de publicação compara a Central e o painel do RH antes e depois de adulterar a resposta. Proteção, falha e falta de publicação devem produzir explicações diferentes.
 
 A checagem compara textos e campos do contrato. Também rejeita paráfrases legítimas. Não detecta erro presente na própria redação de referência, não autentica a sessão e não avalia semanticamente texto livre. Não chama modelo nem consulta uma base vetorial. Aplica-se à nova pergunta. Para homologar, conferir com os cinco perfis o que cada pessoa entende que pode decidir e pedir um exemplo de conclusão que ainda exigiria evidência. Repetir após alteração de acesso e nova consulta.
+
+## Matriz de competências e decisões Q1–Q2
+
+Base `6ee9b6f`. Executar `bun scripts/florencia-cycle.ts` para gerar o relatório JSON e `bun test scripts/florencia-cycle.dom.test.tsx` para comparar as respostas renderizadas. A bancada usa sessões e serviços sintéticos locais. Os vínculos são propostas editoriais pendentes de avaliação pelo IFT. As fichas não foram ativadas como agentes.
+
+Cada linha reúne perfil, etapa, sinal, modo METE proposto, competência, versão, maturidade, caminho e SHA-256 da ficha, destino operacional, resposta e caso de transferência da biblioteca. A impressão digital identifica a ficha de origem. Ela não autentica a resposta. O modo METE indica a finalidade pedagógica do caso e não altera a etapa do ciclo.
+
+| Perfil e etapa | Cenários | Verificação humana proposta |
+| --- | --- | --- |
+| RH · Q1 | Q2 desabilitado ou sem campanha | Explicar o que pode preparar e o que ainda não pode coletar. |
+| SST · Q1 | Versão encaminhada | Distinguir revisão técnica de autorização para coleta. |
+| RH · Q2 | Leitura disponível, rascunho, plano ativo ou interrupção | Identificar quando priorizar, validar o plano, acompanhar ou revisar um impedimento. |
+| Liderança · Q2 | Medida atribuída ou interrompida | Explicar por que uma interrupção exige revisão antes da retomada. |
+| Colaborador · Q2 | Devolutiva coletiva | Diferenciar iniciativa coletiva de avaliação pessoal. |
+| Direção · Q2 | Devolutiva coletiva | Distinguir execução, eficácia e impacto financeiro. |
+
+São 11 cenários e sete competências distintas. Seis das dez combinações entre cinco perfis e duas etapas têm caso operacional positivo nesta matriz. O denominador descreve o espaço de análise. Não representa uma meta de permissões ou percentual de prontidão. Para liderança, colaborador e direção no Q1 e SST no Q2, decidir se cabe orientação somente educativa, se falta um cenário ou se a combinação não se aplica.
+
+Na homologação, pedir a cada participante que explique a decisão sem ajuda e dê um exemplo de extrapolação indevida. Registrar apenas cenário, edição, resultado e motivo da divergência, sem respostas pessoais. Conferir autorização no destino separadamente. O teste de componentes compara a pergunta “O que posso concluir?” e não comprova navegação ou execução no banco.
