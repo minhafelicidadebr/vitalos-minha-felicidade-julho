@@ -1,0 +1,166 @@
+-- RASCUNHO · NÃO APLICAR. Fora de supabase/migrations de propósito: o Lovable aplica migrations ao
+-- sincronizar a main. Aplicação em ambiente compartilhado exige autorização específica da fundadora.
+--
+-- AFT · curadoria e distribuição (contrato validado em memória por src/engine/academia/aft-curation.ts
+-- e src/lib/academia/aft-curation.server.ts). Licença AFT = decisão B (org_module_entitlements).
+-- Aprovação editorial e distribuição ficam em tabelas e eventos separados.
+-- Acesso só pelo servidor (service_role). Nenhuma leitura direta por authenticated/anon.
+BEGIN;
+
+-- 1. Licença AFT por organização. Ausência = sem licença (sem backfill).
+--    Exige no código: module-contract.ts (enum), readModules (lista), painel de módulos e checkModule
+--    ("AFT" não passa pelo gate de método do Q1).
+ALTER TABLE public.org_module_entitlements DROP CONSTRAINT org_module_entitlements_module_check;
+ALTER TABLE public.org_module_entitlements ADD CONSTRAINT org_module_entitlements_module_check
+  CHECK (module IN ('Q1','Q2','AFT'));
+ALTER TABLE public.org_module_changes DROP CONSTRAINT org_module_changes_module_check;
+ALTER TABLE public.org_module_changes ADD CONSTRAINT org_module_changes_module_check
+  CHECK (module IN ('Q1','Q2','AFT'));
+
+-- 2. Edições. Versão imutável: correção = nova linha. Origem AFT sem org; origem interna com org.
+CREATE TABLE institutional.aft_editions (
+  id text PRIMARY KEY,
+  activity_ref text NOT NULL,
+  version integer NOT NULL CHECK (version > 0),
+  digest text NOT NULL,
+  origin_org_id uuid REFERENCES public.organizations(id), -- NULL = catálogo AFT
+  format text NOT NULL CHECK (format IN ('text')),          -- vídeo/artigo vivo: nova migration
+  title text NOT NULL,
+  summary text NOT NULL,
+  assets text[] NOT NULL DEFAULT '{}',
+  author_id uuid NOT NULL REFERENCES auth.users(id),
+  editorial jsonb NOT NULL DEFAULT '{}'::jsonb,             -- nunca projetado ao participante
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (activity_ref, origin_org_id, version)
+);
+CREATE FUNCTION institutional.aft_editions_immutable() RETURNS trigger
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+BEGIN RAISE EXCEPTION 'aft_edition_immutable'; END $$;
+CREATE TRIGGER aft_editions_immutable BEFORE UPDATE OR DELETE ON institutional.aft_editions
+  FOR EACH ROW EXECUTE FUNCTION institutional.aft_editions_immutable();
+
+-- 3. Eventos editoriais (append-only). Aprovação presa ao digest; revisor ≠ autor por usuário.
+CREATE TABLE institutional.aft_edition_events (
+  seq bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  edition_id text NOT NULL REFERENCES institutional.aft_editions(id),
+  kind text NOT NULL CHECK (kind IN ('approve','suspend')),
+  digest text,
+  actor_id uuid NOT NULL REFERENCES auth.users(id),
+  through timestamptz,
+  reason text,
+  at timestamptz NOT NULL DEFAULT now(),
+  CHECK ((kind='approve' AND digest IS NOT NULL AND through IS NOT NULL) OR (kind='suspend' AND reason IS NOT NULL))
+);
+CREATE TRIGGER aft_edition_events_immutable BEFORE UPDATE OR DELETE ON institutional.aft_edition_events
+  FOR EACH ROW EXECUTE FUNCTION institutional.aft_editions_immutable();
+
+-- 4. Seleção e distribuição por organização. Retirada marca, não apaga.
+CREATE TABLE institutional.aft_selections (
+  org_id uuid NOT NULL REFERENCES public.organizations(id),
+  edition_id text NOT NULL REFERENCES institutional.aft_editions(id),
+  selected_by uuid NOT NULL REFERENCES auth.users(id),
+  selected_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (org_id, edition_id)
+);
+CREATE TABLE institutional.aft_distributions (
+  id text PRIMARY KEY,
+  org_id uuid NOT NULL REFERENCES public.organizations(id),
+  edition_id text NOT NULL,
+  digest text NOT NULL,
+  roles text[] NOT NULL CHECK (cardinality(roles) BETWEEN 1 AND 12),
+  starts_at timestamptz NOT NULL,
+  ends_at timestamptz NOT NULL CHECK (ends_at > starts_at),
+  created_by uuid NOT NULL REFERENCES auth.users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  withdrawn_at timestamptz,
+  withdrawn_by uuid REFERENCES auth.users(id),
+  FOREIGN KEY (org_id, edition_id) REFERENCES institutional.aft_selections(org_id, edition_id)
+);
+
+-- 5. Concorrência e idempotência. Revisão por escopo ('catalog' | 'org:<uuid>') e pedidos únicos.
+CREATE TABLE institutional.aft_scope_revisions (
+  scope text PRIMARY KEY,
+  revision integer NOT NULL CHECK (revision >= 0)
+);
+CREATE TABLE institutional.aft_requests (
+  actor_key text NOT NULL,
+  request_id uuid NOT NULL,
+  fingerprint text NOT NULL,
+  result jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (actor_key, request_id)
+);
+
+-- 6. Commit atômico com compare-and-swap. O servidor decide com o motor puro sobre o estado lido e
+--    grava só se as revisões de TODOS os escopos consultados não mudaram (p_guards). A leitura
+--    revalida sempre: mesmo numa corrida, edição suspensa é negada (suspensão prevalece).
+CREATE FUNCTION institutional.aft_commit(
+  p_scope text, p_expected integer, p_guards jsonb,
+  p_actor_key text, p_request_id uuid, p_fingerprint text, p_mutation jsonb
+) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,institutional AS $$
+DECLARE prior record; current_rev integer; g jsonb; g_rev integer; result jsonb;
+BEGIN
+  IF current_setting('role',true) <> 'service_role' THEN RAISE EXCEPTION 'aft_forbidden'; END IF;
+  SELECT fingerprint, result INTO prior FROM institutional.aft_requests
+    WHERE actor_key=p_actor_key AND request_id=p_request_id;
+  IF FOUND THEN
+    IF prior.fingerprint = p_fingerprint THEN RETURN prior.result; END IF;
+    RETURN jsonb_build_object('ok',false,'code','conflict');
+  END IF;
+  INSERT INTO institutional.aft_scope_revisions(scope,revision) VALUES (p_scope,0) ON CONFLICT DO NOTHING;
+  SELECT revision INTO current_rev FROM institutional.aft_scope_revisions WHERE scope=p_scope FOR UPDATE;
+  IF current_rev <> p_expected THEN RETURN jsonb_build_object('ok',false,'code','conflict'); END IF;
+  FOR g IN SELECT * FROM jsonb_array_elements(coalesce(p_guards,'[]'::jsonb)) LOOP
+    SELECT revision INTO g_rev FROM institutional.aft_scope_revisions WHERE scope=g->>'scope' FOR SHARE;
+    IF coalesce(g_rev,0) <> (g->>'revision')::integer THEN RETURN jsonb_build_object('ok',false,'code','conflict'); END IF;
+  END LOOP;
+  -- p_mutation: { "table": <uma das tabelas aft_*>, "op": "insert" | "withdraw", "row": {...} }
+  CASE p_mutation->>'table'
+    WHEN 'aft_editions' THEN INSERT INTO institutional.aft_editions
+      SELECT * FROM jsonb_populate_record(NULL::institutional.aft_editions, p_mutation->'row');
+    WHEN 'aft_edition_events' THEN INSERT INTO institutional.aft_edition_events(edition_id,kind,digest,actor_id,through,reason)
+      SELECT edition_id,kind,digest,actor_id,through,reason
+      FROM jsonb_populate_record(NULL::institutional.aft_edition_events, p_mutation->'row');
+    WHEN 'aft_selections' THEN INSERT INTO institutional.aft_selections
+      SELECT * FROM jsonb_populate_record(NULL::institutional.aft_selections, p_mutation->'row') ON CONFLICT DO NOTHING;
+    WHEN 'aft_distributions' THEN
+      IF p_mutation->>'op' = 'withdraw' THEN
+        UPDATE institutional.aft_distributions
+          SET withdrawn_at=now(), withdrawn_by=(p_mutation->'row'->>'withdrawn_by')::uuid
+          WHERE id=p_mutation->'row'->>'id' AND org_id=(p_mutation->'row'->>'org_id')::uuid AND withdrawn_at IS NULL;
+        IF NOT FOUND THEN RETURN jsonb_build_object('ok',false,'code','conflict'); END IF;
+      ELSE INSERT INTO institutional.aft_distributions
+        SELECT * FROM jsonb_populate_record(NULL::institutional.aft_distributions, p_mutation->'row');
+      END IF;
+    ELSE RAISE EXCEPTION 'aft_mutation_invalid';
+  END CASE;
+  UPDATE institutional.aft_scope_revisions SET revision=current_rev+1 WHERE scope=p_scope;
+  result := jsonb_build_object('ok',true,'revision',current_rev+1,'id',p_mutation->'row'->>'id');
+  INSERT INTO institutional.aft_requests(actor_key,request_id,fingerprint,result)
+    VALUES (p_actor_key,p_request_id,p_fingerprint,result);
+  RETURN result;
+END $$;
+
+-- 7. Privilégios: nada para PUBLIC/anon/authenticated. RLS ligada sem policy = negado a clientes.
+ALTER TABLE institutional.aft_editions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE institutional.aft_edition_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE institutional.aft_selections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE institutional.aft_distributions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE institutional.aft_scope_revisions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE institutional.aft_requests ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON institutional.aft_editions, institutional.aft_edition_events, institutional.aft_selections,
+  institutional.aft_distributions, institutional.aft_scope_revisions, institutional.aft_requests
+  FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON institutional.aft_editions, institutional.aft_edition_events, institutional.aft_selections,
+  institutional.aft_distributions, institutional.aft_scope_revisions TO service_role;
+REVOKE ALL ON FUNCTION institutional.aft_commit(text,integer,jsonb,text,uuid,text,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION institutional.aft_commit(text,integer,jsonb,text,uuid,text,jsonb) TO service_role;
+REVOKE ALL ON FUNCTION institutional.aft_editions_immutable() FROM PUBLIC, anon, authenticated, service_role;
+COMMIT;
+
+-- Verificação pós-aplicação (colar o resultado na evidência; todas devem ser false):
+-- SELECT has_table_privilege('authenticated','institutional.aft_distributions','SELECT'),
+--        has_table_privilege('anon','institutional.aft_editions','SELECT'),
+--        has_table_privilege('service_role','institutional.aft_distributions','INSERT'),
+--        has_function_privilege('authenticated','institutional.aft_commit(text,integer,jsonb,text,uuid,text,jsonb)','EXECUTE');

@@ -2,7 +2,7 @@
 
 [Superprompt de aprendizagem em família e escolas](SUPERPROMPT_AFT_FAMILIA_ESCOLAS.md)
 
-[Guia do RH da onda 53](GUIA_RH_AFT.pdf) · [Laboratório local e limites das provas](../../../../scripts/aft53/README.md)
+[Guia do RH da onda 53](GUIA_RH_AFT.pdf) · [Integração aos contratos da VitalOS](PROPOSTA_INTEGRACAO_AFT.md) · [Laboratório local e limites das provas](../../../../scripts/aft53/README.md)
 
 **Recomendação de 14 de dezembro de 2026** · Aprovar um ensaio local da curadoria com duas organizações fictícias. O IFT revisa a edição do catálogo. O RH escolhe o que recomendar e quando retirar. A empresa também pode criar material interno com revisão própria. Cada pergunta gerada pela FlorêncIA deve poder ser conferida na fonte.
 

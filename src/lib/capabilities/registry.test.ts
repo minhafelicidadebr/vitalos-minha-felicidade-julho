@@ -20,6 +20,7 @@ describe("Wave 6B canonical capability registry", () => {
             "ORGANIZATION_CYCLE",
             "VICTORY_RECORDS",
             "SURVEY_TELEMETRY",
+            "ACADEMIA_DISTRIBUTION",
         ]);
     });
 
