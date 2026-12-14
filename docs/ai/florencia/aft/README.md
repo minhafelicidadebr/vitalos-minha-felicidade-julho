@@ -1,5 +1,7 @@
 # AFT na VitalOS · Material para decisão
 
+[Guia do RH da onda 53](GUIA_RH_AFT.pdf) · [Laboratório local e limites das provas](../../../../scripts/aft53/README.md)
+
 **Recomendação de 14 de dezembro de 2026** · Aprovar um ensaio local da curadoria com duas organizações fictícias. O IFT revisa a edição do catálogo. O RH escolhe o que recomendar e quando retirar. A empresa também pode criar material interno com revisão própria. Cada pergunta gerada pela FlorêncIA deve poder ser conferida na fonte.
 
 AFT é o nome de trabalho de **Academia Felicidade para Todos**. O pacote contém um plano de desenvolvimento e uma simulação editorial. O produto permanece na situação descrita na seção 02 do superprompt.
