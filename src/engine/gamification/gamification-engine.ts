@@ -214,7 +214,7 @@ export function getRecognitionPolicy(economy: GamificationEconomy): RecognitionP
   };
 }
 
-/** Clamps an XP award to the daily cap given today's accumulated XP. */
+/** Clamps an FT award to the daily cap given today's accumulated FT. */
 export function clampXpAward(award: number, earnedToday: number, rules: AntiGamingRules): number {
   return Math.max(0, Math.min(award, rules.xpDailyCap - earnedToday));
 }

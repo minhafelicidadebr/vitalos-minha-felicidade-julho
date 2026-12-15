@@ -168,7 +168,7 @@ describe("seed-economy — doação a colega (canal person)", () => {
     expect(r2.reason).toBe("duplicate");
   });
 
-  test("INVARIANTE SDT: doar não rende NADA de volta — nenhum evento earned nasce da doação e o resultado não tem campo de XP", () => {
+  test("INVARIANTE SDT: doar não rende NADA de volta — nenhum evento earned nasce da doação e o resultado não tem campo de FT", () => {
     const result = recordSeedDonation(
       WALLET,
       { id: "d1", channel: "person", donorId: "eu", recipientId: "ana", itemId: "girassol", occurredOn: WED },

@@ -9,7 +9,11 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { motion } from "framer-motion";
+import { VitrineEditorial } from "@/app/academia/VitrineEditorial";
+import { RadarFelicidade } from "@/app/game/RadarFelicidade";
+import { offers } from "@/app/academia/lojinha-offers";
+import { offersForMission, parseLojinhaSearch } from "@/engine/game/game-radar";
+import { gameCampaignDemo } from "@/mocks/game-campaign-demo";
 import {
   ArrowRight,
   Gift,
@@ -40,6 +44,7 @@ import {
 } from "@/mocks/vitrine-mock";
 
 export const Route = createFileRoute("/vitrine")({
+  validateSearch: parseLojinhaSearch,
   head: () => ({ meta: [{ title: "Vitrine do Bem-Comum · Comunidade — VitalOS™" }] }),
   component: VitrinePage,
 });
@@ -107,10 +112,8 @@ function VitrinePage() {
 }
 
 function VitrineContent({ vitrine }: { vitrine: VitrineConfig }) {
-  const eligiblePool = useMemo(
-    () => computeEligiblePool(VITRINE_ELIGIBILITY_EVENTS),
-    [],
-  );
+  const search = Route.useSearch();
+  const eligiblePool = useMemo(() => computeEligiblePool(VITRINE_ELIGIBILITY_EVENTS), []);
   const iAmEligible = eligiblePool.includes(MOCK_USER.id);
 
   const ciranda = useMemo(
@@ -146,198 +149,197 @@ function VitrineContent({ vitrine }: { vitrine: VitrineConfig }) {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-5xl space-y-7 px-4 py-8 sm:px-6">
-        <motion.header
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="relative overflow-hidden rounded-[2rem] border border-primary/18 bg-gradient-to-br from-primary/14 via-card to-accent/10 p-6 shadow-sm sm:p-8"
-        >
-          <div
-            className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-accent/10 blur-3xl"
-            aria-hidden
-          />
-          <div className="relative">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              {VITRINE_COPY.eyebrow}
-            </p>
-            <h1 className="mt-3 max-w-3xl font-serif text-3xl leading-tight text-foreground sm:text-4xl">
-              {VITRINE_COPY.title}
-            </h1>
-            <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
-              {VITRINE_COPY.lead}
-            </p>
-            <p className="mt-4 max-w-2xl text-sm italic leading-relaxed text-primary/90">
-              {VITRINE_COPY.contractLine}
-            </p>
-          </div>
-        </motion.header>
-
-        {/* Porta Aberta — SEMPRE acima do catálogo, sem condição alguma (F3.2, redline). */}
-        <section
-          aria-labelledby="porta-aberta-title"
-          className="rounded-3xl border-2 border-emerald-400/40 bg-emerald-50/50 p-5 shadow-sm dark:bg-emerald-950/15 sm:p-6"
-        >
-          <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-              <HeartHandshake className="h-5 w-5" aria-hidden />
-            </span>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
-                Direito, não prêmio
-              </p>
-              <h2 id="porta-aberta-title" className="mt-1 font-serif text-xl text-foreground">
-                {vitrine.portaAberta.title}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {vitrine.portaAberta.description}
-              </p>
-              <p className="mt-3 text-sm font-medium text-foreground">
-                {vitrine.portaAberta.howToAccess}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Catálogo — nunca inclui Porta Aberta; agrupado por categoria do pack. */}
-        <section aria-labelledby="catalogo-title" className="space-y-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              Catálogo do ciclo
-            </p>
-            <h2 id="catalogo-title" className="mt-1 font-serif text-xl text-foreground">
-              Ofertas declaradas pela instituição
-            </h2>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[...offersByCategory.entries()].flatMap(([category, offers]) =>
-              offers.map((offer) => (
-                <OfferCard
-                  key={offer.id}
-                  offer={offer}
-                  categoryLabel={categoryLabelById.get(category) ?? category}
-                />
-              )),
-            )}
-          </div>
-        </section>
-
-        {/* Ciranda — sorteio determinístico auditável (F2.2). */}
-        <section
-          aria-labelledby="ciranda-title"
-          className="rounded-3xl border border-border/70 bg-card p-5 shadow-sm sm:p-6"
-        >
-          <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
-              <Ticket className="h-5 w-5" aria-hidden />
-            </span>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                Ciranda deste ciclo
-              </p>
-              <h2 id="ciranda-title" className="mt-1 font-serif text-xl text-foreground">
-                Chance igual para quem participou
-              </h2>
-            </div>
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <StatBlock icon={Users} label="Elegíveis neste ciclo" value={String(eligiblePool.length)} />
-            <StatBlock
-              icon={Ticket}
-              label="Vagas sorteadas"
-              value={String(VITRINE_CIRANDA_WINNER_COUNT)}
-            />
-            <div
-              className={`rounded-2xl border p-4 ${
-                !iAmEligible
-                  ? "border-border/60 bg-background/45"
-                  : iWon
-                    ? "border-emerald-400/50 bg-emerald-50/50 dark:bg-emerald-950/15"
-                    : "border-border/60 bg-background/45"
-              }`}
+      <div className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-6">
+        <VitrineEditorial
+          context={search}
+          radar={
+            (!search.etapa || search.etapa === gameCampaignDemo.stage) &&
+            (!search.missao || search.missao === gameCampaignDemo.missionId) ? (
+              <RadarFelicidade
+                state={{ kind: "ready", reading: gameCampaignDemo }}
+                benefitCount={offersForMission(offers, gameCampaignDemo.missionId).length}
+              />
+            ) : undefined
+          }
+          openCare={
+            <section
+              aria-labelledby="porta-aberta-title"
+              className="rounded-3xl border-2 border-emerald-400/40 bg-emerald-50/50 p-5 shadow-sm dark:bg-emerald-950/15 sm:p-6"
             >
-              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                Sua situação (privada)
-              </p>
-              <p className="mt-2 text-sm font-medium text-foreground">
-                {!iAmEligible
-                  ? "Você ainda não participou deste ciclo."
-                  : iWon
-                    ? "Você foi sorteado nesta Ciranda! 🎉"
-                    : "Você está elegível — não foi sorteado desta vez."}
-              </p>
-            </div>
-          </div>
+              <div className="flex items-start gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                  <HeartHandshake className="h-5 w-5" aria-hidden />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
+                    Direito, não prêmio
+                  </p>
+                  <h2 id="porta-aberta-title" className="mt-1 font-serif text-xl text-foreground">
+                    {vitrine.portaAberta.title}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {vitrine.portaAberta.description}
+                  </p>
+                  <p className="mt-3 text-sm font-medium text-foreground">
+                    {vitrine.portaAberta.howToAccess}
+                  </p>
+                </div>
+              </div>
+            </section>
+          }
+        />
 
-          <div className="mt-4 rounded-2xl border border-dashed border-border/60 bg-background/35 p-4">
-            <p className="text-xs leading-relaxed text-muted-foreground">{VITRINE_COPY.auditNote}</p>
-            <p className="mt-2 font-mono text-[11px] text-muted-foreground">
-              seed: <span className="text-foreground">{ciranda.seed}</span> · hash:{" "}
-              <span className="text-foreground">{ciranda.resultHash}</span>
-            </p>
-          </div>
-
-          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-            {VITRINE_COPY.eligibilityNote}
-          </p>
-        </section>
-
-        {/* Oferta Espelhada — todo resgate individual espelha uma contribuição coletiva. */}
-        <section
-          aria-labelledby="espelhada-title"
-          className="rounded-3xl border border-accent/25 bg-accent/5 p-5 shadow-sm sm:p-6"
-        >
-          <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent/15 text-primary">
-              <Repeat className="h-5 w-5" aria-hidden />
-            </span>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                Oferta Espelhada
-              </p>
-              <h2 id="espelhada-title" className="mt-1 font-serif text-xl text-foreground">
-                O que já voltou para o coletivo
-              </h2>
-            </div>
-          </div>
-          <ul className="mt-4 space-y-3">
-            {mirroredImpact.map((impact) => (
-              <li
-                key={impact.offerId}
-                className="rounded-2xl border border-border/55 bg-background/45 p-4"
-              >
-                <p className="text-sm text-foreground">{impact.mirroredPledge}</p>
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  {impact.timesFulfilled === 0
-                    ? "Ainda não cumprida neste ciclo."
-                    : `Cumprida ${impact.timesFulfilled}× neste ciclo.`}
+        <details className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+            Ver ofertas do ciclo, Ciranda e Oferta Espelhada
+          </summary>
+          <div className="space-y-7">
+            {/* Catálogo — nunca inclui Porta Aberta; agrupado por categoria do pack. */}
+            <section aria-labelledby="catalogo-title" className="space-y-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  Catálogo do ciclo
                 </p>
-              </li>
-            ))}
-          </ul>
-        </section>
+                <h2 id="catalogo-title" className="mt-1 font-serif text-xl text-foreground">
+                  Ofertas declaradas pela instituição
+                </h2>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[...offersByCategory.entries()].flatMap(([category, offers]) =>
+                  offers.map((offer) => (
+                    <OfferCard
+                      key={offer.id}
+                      offer={offer}
+                      categoryLabel={categoryLabelById.get(category) ?? category}
+                    />
+                  )),
+                )}
+              </div>
+            </section>
 
-        <section className="rounded-3xl border border-primary/20 bg-primary/5 p-5 sm:p-6">
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
-            <div>
-              <h2 className="font-serif text-xl text-foreground">Isto não é uma loja</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Nunca há checkout, estoque ou pagamento. Nenhuma oferta individual existe sem
-                uma contrapartida coletiva declarada. Vencedor público só com consentimento.
+            {/* Ciranda — sorteio determinístico auditável (F2.2). */}
+            <section
+              aria-labelledby="ciranda-title"
+              className="rounded-3xl border border-border/70 bg-card p-5 shadow-sm sm:p-6"
+            >
+              <div className="flex items-start gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+                  <Ticket className="h-5 w-5" aria-hidden />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    Ciranda deste ciclo
+                  </p>
+                  <h2 id="ciranda-title" className="mt-1 font-serif text-xl text-foreground">
+                    Chance igual para quem participou
+                  </h2>
+                </div>
+              </div>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                <StatBlock
+                  icon={Users}
+                  label="Elegíveis neste ciclo"
+                  value={String(eligiblePool.length)}
+                />
+                <StatBlock
+                  icon={Ticket}
+                  label="Vagas sorteadas"
+                  value={String(VITRINE_CIRANDA_WINNER_COUNT)}
+                />
+                <div
+                  className={`rounded-2xl border p-4 ${
+                    !iAmEligible
+                      ? "border-border/60 bg-background/45"
+                      : iWon
+                        ? "border-emerald-400/50 bg-emerald-50/50 dark:bg-emerald-950/15"
+                        : "border-border/60 bg-background/45"
+                  }`}
+                >
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    Sua situação (privada)
+                  </p>
+                  <p className="mt-2 text-sm font-medium text-foreground">
+                    {!iAmEligible
+                      ? "Você ainda não participou deste ciclo."
+                      : iWon
+                        ? "Você foi sorteado nesta Ciranda! 🎉"
+                        : "Você está elegível — não foi sorteado desta vez."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-2xl border border-dashed border-border/60 bg-background/35 p-4">
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {VITRINE_COPY.auditNote}
+                </p>
+                <p className="mt-2 font-mono text-[11px] text-muted-foreground">
+                  seed: <span className="text-foreground">{ciranda.seed}</span> · hash:{" "}
+                  <span className="text-foreground">{ciranda.resultHash}</span>
+                </p>
+              </div>
+
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                {VITRINE_COPY.eligibilityNote}
               </p>
-              <Link
-                to="/confianca"
-                className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:text-primary"
-              >
-                Ver quem pode acessar cada dado
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-            </div>
-          </div>
-        </section>
+            </section>
 
+            {/* Oferta Espelhada — todo resgate individual espelha uma contribuição coletiva. */}
+            <section
+              aria-labelledby="espelhada-title"
+              className="rounded-3xl border border-accent/25 bg-accent/5 p-5 shadow-sm sm:p-6"
+            >
+              <div className="flex items-start gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent/15 text-primary">
+                  <Repeat className="h-5 w-5" aria-hidden />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    Oferta Espelhada
+                  </p>
+                  <h2 id="espelhada-title" className="mt-1 font-serif text-xl text-foreground">
+                    O que já voltou para o coletivo
+                  </h2>
+                </div>
+              </div>
+              <ul className="mt-4 space-y-3">
+                {mirroredImpact.map((impact) => (
+                  <li
+                    key={impact.offerId}
+                    className="rounded-2xl border border-border/55 bg-background/45 p-4"
+                  >
+                    <p className="text-sm text-foreground">{impact.mirroredPledge}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {impact.timesFulfilled === 0
+                        ? "Ainda não cumprida neste ciclo."
+                        : `Cumprida ${impact.timesFulfilled}× neste ciclo.`}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="rounded-3xl border border-primary/20 bg-primary/5 p-5 sm:p-6">
+              <div className="flex items-start gap-3">
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+                <div>
+                  <h2 className="font-serif text-xl text-foreground">Isto não é uma loja</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    Nunca há checkout, estoque ou pagamento. Nenhuma oferta individual existe sem
+                    uma contrapartida coletiva declarada. Vencedor público só com consentimento.
+                  </p>
+                  <Link
+                    to="/confianca"
+                    className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:text-primary"
+                  >
+                    Ver quem pode acessar cada dado
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                </div>
+              </div>
+            </section>
+          </div>
+        </details>
         <p className="text-center text-xs leading-relaxed text-muted-foreground">
           {VITRINE_COPY.demoNote}
         </p>

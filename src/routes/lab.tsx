@@ -11,10 +11,11 @@ import { SocraticArenaCard } from "@/features/learning/components/SocraticArenaC
 import { StatusBadge } from "@/components/StatusBadge";
 import { getLearningDynamicsRegistry } from "@/domain/learning/learning-dynamics-registry";
 import { deriveProductStatus } from "@/engine/learning/learning-dynamics-resolution";
+import { Criativamente } from "@/app/criativamente/Criativamente";
 
 export const Route = createFileRoute("/lab")({
   head: () => ({
-    meta: [{ title: "Culture Lab — cultura como ciência experimental · 4 Lentes VitalOS™" }],
+    meta: [{ title: "Criativamente e Culture Lab · VitalOS" }],
   }),
   component: LabPage,
 });
@@ -23,15 +24,16 @@ function LabPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+        <Criativamente />
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
         >
           <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Culture Lab™</p>
-          <h1 className="mt-1 font-serif text-3xl text-foreground">
+          <h2 className="mt-1 font-serif text-3xl text-foreground">
             Cultura como ciência experimental
-          </h1>
+          </h2>
           <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Ative um protocolo baseado em evidência em equipes-piloto, meça antes/depois contra
             grupos de comparação e descubra o que funciona <em>na sua</em> cultura.

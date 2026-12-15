@@ -81,7 +81,7 @@ function emptyCounts(): Record<ParticipationEventKind, number> {
 }
 
 /**
- * Records evidence without accepting an XP amount from the caller. The award
+ * Records evidence without accepting an FT amount from the caller. The award
  * always comes from injected policy, is deduplicated by id/source and respects
  * both the event limit and the global daily cap.
  */

@@ -4,9 +4,9 @@
 // nunca de auto-consumo. Fundamento: gasto pró-social gera mais bem-estar que gasto
 // pessoal (Dunn, Aknin & Norton 2008, Science; Aknin et al. 2013, JPSP — universal
 // em 136 países). A decisão de design mais importante vem da SDT (Deci & Ryan):
-// doar NUNCA rende XP nem sementes de volta — recompensar o dar corromperia o
+// doar NUNCA rende FT nem sementes de volta — recompensar o dar corromperia o
 // motivo pró-social (overjustification). Este engine é estruturalmente incapaz
-// de conceder XP: não existe caminho de código que retorne pontos por doação.
+// de conceder FT: não existe caminho de código que retorne pontos por doação.
 //
 // COMPOSIÇÃO (Fable 5 §5.1): herda o idioma do recognition-engine (semana
 // determinística, orçamento semanal, no-self, k-anon) e deriva TODO ganho dos
@@ -187,7 +187,7 @@ const DONATION_KIND: Record<SeedChannel, SeedWalletEventKind> = {
 };
 
 /**
- * Registra uma doação. NUNCA retorna XP, sementes de volta ou qualquer
+ * Registra uma doação. NUNCA retorna FT, sementes de volta ou qualquer
  * recompensa ao doador — por construção, não por política (SDT: o motivo
  * pró-social não se compra).
  */

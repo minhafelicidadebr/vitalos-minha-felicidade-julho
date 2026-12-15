@@ -125,7 +125,7 @@ function PulsePage() {
               </h1>
               <p className="mx-auto max-w-md text-base leading-relaxed text-muted-foreground">
                 Suas respostas viram apenas médias agregadas — ninguém vê o que você respondeu, nem
-                com quem. Participar vale +25 XP pela participação (nunca pelo conteúdo).
+                com quem. Participar vale +25 FT pela participação (nunca pelo conteúdo).
               </p>
               <div className="flex flex-col items-center gap-3">
                 <button
@@ -228,7 +228,7 @@ function PulsePage() {
               <h1 className="font-serif text-3xl text-foreground">Obrigado por participar</h1>
               <p className="mx-auto max-w-md text-base leading-relaxed text-muted-foreground">
                 {awardedXp !== null && awardedXp > 0
-                  ? `+${awardedXp} XP pela participação. `
+                  ? `+${awardedXp} FT pela participação. `
                   : "Participação registrada. "}
                 Suas respostas seguiram direto para a agregação anônima — nem o RH, nem sua
                 liderança, nem nós vemos o que você marcou.

@@ -16,7 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { AppShell } from "@/app/shell/AppShell";
-import { usePersona } from "@/app/identity/persona-store";
+import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
 import { useRecognition } from "@/app/gamification/use-recognition";
 import { useSeedEconomy } from "@/app/gamification/use-seed-economy";
 import { usePack } from "@/engine/pack";
@@ -413,7 +413,7 @@ function RecognitionPage() {
             <div>
               <h2 className="font-serif text-xl text-foreground">Reconhecimento não é avaliação</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Volume de Kudos, pessoas reconhecidas e XP jamais alimentam desempenho, promoção ou
+                Volume de Kudos, pessoas reconhecidas e FT jamais alimentam desempenho, promoção ou
                 remuneração. Métricas coletivas só aparecem com proteção k-anônima.
               </p>
               <Link
@@ -734,7 +734,7 @@ const CELEBRATION_RESULT_COPY: Record<CelebrationRejectReason, string> = {
 };
 
 function CelebrationPanel({ pools }: { pools: SeedPoolAggregate[] }) {
-  const { roleId } = usePersona();
+  const { roleId } = useEffectiveRole();
   const records = useCelebrations((state) => state.records);
   const append = useCelebrations((state) => state.append);
   const [description, setDescription] = useState("");

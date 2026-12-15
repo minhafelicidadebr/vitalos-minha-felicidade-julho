@@ -39,7 +39,7 @@ function record(
 }
 
 describe("participation ledger", () => {
-  test("XP comes from policy, never from the caller", () => {
+  test("FT comes from policy, never from the caller", () => {
     const result = record([]);
 
     expect(result.reason).toBe("recorded");
@@ -58,7 +58,7 @@ describe("participation ledger", () => {
     expect(duplicateSource.events).toHaveLength(1);
   });
 
-  test("daily kind limit preserves evidence but awards zero XP", () => {
+  test("daily kind limit preserves evidence but awards zero FT", () => {
     const first = record([], {
       id: "k1",
       kind: "kudo_sent",
@@ -75,7 +75,7 @@ describe("participation ledger", () => {
     expect(second.events).toHaveLength(2);
   });
 
-  test("global daily cap truncates XP without discarding completion", () => {
+  test("global daily cap truncates FT without discarding completion", () => {
     const wave = record([]);
     const moduleOne = record(wave.events, {
       id: "m1",
@@ -115,7 +115,7 @@ describe("participation ledger", () => {
     expect(result.events).toEqual([]);
   });
 
-  test("summary computes XP, evidence counts and badges", () => {
+  test("summary computes FT, evidence counts and badges", () => {
     const wave = record([]).events;
     const module = record(wave, {
       id: "m1",

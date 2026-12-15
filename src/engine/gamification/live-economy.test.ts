@@ -46,7 +46,7 @@ describe("live-economy — missões derivam do laço", () => {
     expect(m.map((x) => x.axis)).toEqual(["mensurar"]);
   });
 
-  test("XP respeita o teto diário ético (clampXpAward)", () => {
+  test("FT respeita o teto diário ético (clampXpAward)", () => {
     // Já ganhou 90 hoje, cap 100 → cada missão recebe no máximo 10.
     const m = deriveLiveMissions(ctx(), RULES, 90);
     expect(m.every((x) => x.xp <= 10)).toBe(true);

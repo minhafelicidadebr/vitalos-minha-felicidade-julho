@@ -44,7 +44,7 @@ export const VITRINE_COPY = {
     "Contrato de Reciprocidade: medir aqui nunca é extração — é troca. Esta é a retribuição " +
     "da instituição ao coletivo, não uma loja.",
   eligibilityNote:
-    "Elegibilidade é só um booleano: participou ao menos 1 vez neste ciclo. Nunca lê XP, " +
+    "Elegibilidade é só um booleano: participou ao menos 1 vez neste ciclo. Nunca lê FT, " +
     "sementes, desempenho ou ranking — e nunca vale a pena \"responder para concorrer\".",
   auditNote:
     "O sorteio é determinístico: a mesma seed publicada e a mesma lista de elegíveis sempre " +

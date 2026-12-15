@@ -534,7 +534,7 @@ function LeaderMissionsCard() {
             <div className="flex-1 min-w-0">
               <p className="text-sm text-card-foreground">{m.title}</p>
               <p className="text-xs text-muted-foreground">
-                {m.pillarName} · +{m.xp} XP
+                {m.pillarName} · +{m.xp} FT
               </p>
             </div>
             <span

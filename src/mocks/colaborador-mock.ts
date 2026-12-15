@@ -106,7 +106,7 @@ export const RECOGNITION_COPY = {
   publicNote:
     "Público: exige consentimento explícito de publicação. A liderança vê apenas Kudos públicos e métricas coletivas protegidas.",
   noMessagePersistence:
-    "Nesta demonstração, o texto é usado apenas para simular a entrega e desaparece após o envio. Ele não entra no ledger, no XP ou em Sinais Vivos.",
+    "Nesta demonstração, o texto é usado apenas para simular a entrega e desaparece após o envio. Ele não entra no ledger, no FT ou em Sinais Vivos.",
 } as const;
 
 // Fonte ÚNICA: a temporada do colaborador deriva do season-engine sobre o

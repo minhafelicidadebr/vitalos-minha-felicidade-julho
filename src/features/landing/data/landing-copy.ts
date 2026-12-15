@@ -1225,7 +1225,7 @@ export const EDUCATIONAL_INNOVATION_MODALS = {
     ],
     learningFlow: [
       "Atenção: começa com uma promessa simples e verificável de bem-estar treinável.",
-      "Engajamento: usa XP, streaks, desafios e feedback para reduzir abandono.",
+      "Engajamento: usa FT, streaks, desafios e feedback para reduzir abandono.",
       "Consolidação: combina prática distribuída, reflexão e repetição ativa.",
       "Transferência: conecta escolhas reais da adolescência a consequências e repertórios saudáveis.",
     ],

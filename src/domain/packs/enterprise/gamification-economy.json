@@ -15,7 +15,7 @@
   "currencies": [
     {
       "id": "xp",
-      "name": "XP de Participação",
+      "name": "FT de Participação",
       "earnedBy": ["pulse", "mission", "module", "event"],
       "dailyCap": 150
     },

@@ -67,12 +67,12 @@ export const SEED_ECONOMY_COPY = {
   title: "Aqui, tudo que existe para “comprar” é um presente",
   lead:
     "Sementes nascem da sua participação e só têm um destino: outra pessoa, a sua equipe ou uma causa. " +
-    "Doar não rende XP nem vantagem — e é exatamente por isso que vale a pena.",
+    "Doar não rende FT nem vantagem — e é exatamente por isso que vale a pena.",
   scienceNote:
     "Gastar recursos em outras pessoas eleva o bem-estar de quem dá mais do que gastar em si — efeito " +
     "replicado em 136 países (Dunn, Aknin & Norton, 2008, Science; Aknin et al., 2013, JPSP).",
   noRewardNote:
-    "Por design, plantar uma semente não gera XP, pontos nem sementes de volta. O motivo pró-social " +
+    "Por design, plantar uma semente não gera FT, pontos nem sementes de volta. O motivo pró-social " +
     "não se compra (Deci & Ryan).",
   privacyNote:
     "Quem recebe vê “alguém plantou uma semente para você”. Seu nome só aparece se você " +

@@ -14,14 +14,8 @@ import {
 } from "@/engine/survey/survey-engine";
 import type { CaptureReceipt, CaptureResult } from "@/engine/survey/response-capture-engine";
 import { useWaveResponses } from "@/engine/survey/survey-store";
-import {
-  getAntiGamingRules,
-  getParticipationLedgerConfig,
-} from "@/engine/gamification/gamification-engine";
-import { useParticipationLedger } from "@/engine/gamification/participation-store";
 import type { MeasurementWaveInput } from "@/engine/campaign/campaign-engine";
 import { getActiveWave } from "@/mocks/campaign-mock";
-import { GAMIFICATION_TODAY } from "@/mocks/gamification-mock";
 import { getWaveSurvey } from "@/mocks/survey-mock";
 import { submitSurveyResponses } from "@/lib/api/survey.functions";
 import { CAPTURE_ERROR_COPY } from "@/lib/survey/capture-error-copy";
@@ -67,16 +61,14 @@ function ResponderPage() {
 }
 
 function SurveyRuntime({ wave, survey }: { wave: MeasurementWaveInput; survey: SurveyDefinition }) {
-  const { gamification, packId } = usePack();
+  const { packId } = usePack();
   const { hasResponded, markResponded } = useWaveResponses();
-  const recordParticipation = useParticipationLedger((state) => state.record);
   const already = hasResponded(wave.id);
   const [responses, setResponses] = useState<SurveyResponses>({});
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [captureError, setCaptureError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<CaptureReceipt | null>(null);
-  const [awardedXp, setAwardedXp] = useState<number | null>(null);
   const submissionId = useRef<string | null>(null);
   const progress = surveyProgress(survey.items, responses);
 
@@ -122,19 +114,6 @@ function SurveyRuntime({ wave, survey }: { wave: MeasurementWaveInput; survey: S
     setReceipt(result.receipt);
     setResponses({});
     markResponded(wave.id);
-    if (gamification) {
-      const result = recordParticipation(
-        {
-          id: `wave-response:${wave.id}`,
-          kind: "wave_response",
-          sourceId: wave.id,
-          occurredOn: GAMIFICATION_TODAY,
-        },
-        getParticipationLedgerConfig(gamification).awards,
-        getAntiGamingRules(gamification),
-      );
-      setAwardedXp(result.event?.xpAwarded ?? 0);
-    }
     setSubmitted(true);
     setSubmitting(false);
   }
@@ -189,13 +168,6 @@ function SurveyRuntime({ wave, survey }: { wave: MeasurementWaveInput; survey: S
                   />
                 </dl>
               </div>
-            )}
-            {submitted && awardedXp !== null && (
-              <p className="mx-auto mt-3 max-w-md rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-foreground">
-                {awardedXp > 0
-                  ? `+${awardedXp} XP pela participação — nunca pelo conteúdo das respostas.`
-                  : "Participação registrada. O teto ético de XP já foi alcançado hoje."}
-              </p>
             )}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link

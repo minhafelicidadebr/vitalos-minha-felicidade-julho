@@ -50,7 +50,7 @@ export const GUARDRAILS: Guardrail[] = [
   {
     icon: "split",
     title: "Separação de domínios A / B",
-    desc: "Desenvolvimento (Domínio A) e risco psicossocial/saúde (Domínio B) nunca se cruzam. XP, vitalidade e forças jamais alimentam avaliação de desempenho.",
+    desc: "Desenvolvimento (Domínio A) e risco psicossocial/saúde (Domínio B) nunca se cruzam. FT, vitalidade e forças jamais alimentam avaliação de desempenho.",
   },
   {
     icon: "scale",
