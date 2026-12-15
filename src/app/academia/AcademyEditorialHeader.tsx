@@ -2,6 +2,7 @@ import { useId, useRef, type ReactNode } from "react";
 import { ArrowRight, BookOpen, CircleHelp, Compass, Sprout, X } from "lucide-react";
 import learningImage from "../../assets/academia/aprendizado-editorial.jpg";
 import driversImage from "../../assets/academia/drivers-editorial.jpg";
+import heroImage from "../../assets/academia/academia-viva-hero.webp";
 
 const sections = {
   learning: {
@@ -33,19 +34,28 @@ const sections = {
 const stepsIcons = [Compass, BookOpen, ArrowRight];
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
+// Faixa de abertura: cena cinematográfica do acervo da marca (gerada para o VitalOS, sem pessoas
+// reais) sob um véu escuro que garante contraste AA do título em claro e escuro. Imagem estática,
+// sem animação; se não carregar, o fundo verde da marca segura a leitura. O dourado é fixo (não o
+// token accent) porque a faixa é escura nos dois temas.
 export function AcademyMasthead({ children }: { children?: ReactNode }) {
-  return <header className="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-3xl border border-primary/30 bg-linear-to-br from-primary/12 via-card to-background p-4 sm:px-6 sm:py-5">
-    <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-      <div aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-2xl border border-primary/45 bg-background text-primary shadow-sm ring-1 ring-primary/10 sm:size-14">
-        <Sprout className="size-7 sm:size-8" strokeWidth={1.65} />
+  return <header className="relative mb-4 isolate overflow-hidden rounded-3xl border border-accent/30 bg-[oklch(0.22_0.04_160)] text-white shadow-lg">
+    <img src={heroImage} alt="" width={1600} height={640} decoding="async" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-[68%_45%]" />
+    <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/60 sm:bg-linear-to-r sm:from-black/85 sm:via-black/40 sm:to-transparent" />
+    <div aria-hidden="true" className="absolute -left-16 -top-24 -z-10 size-80 rounded-full bg-accent/20 blur-3xl" />
+    <div className="flex min-h-56 flex-wrap items-end justify-between gap-x-5 gap-y-3 p-5 sm:min-h-64 sm:p-8">
+      <div className="flex min-w-0 max-w-xl items-center gap-3 sm:gap-4">
+        <div aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-2xl border border-accent/60 bg-black/40 text-[oklch(0.84_0.12_85)] shadow-sm backdrop-blur-sm sm:size-14">
+          <Sprout className="size-7 sm:size-8" strokeWidth={1.65} />
+        </div>
+        <div className="min-w-0">
+          <p className="mb-1 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-[oklch(0.84_0.12_85)]">Programa VitalOS · Academia da Felicidade</p>
+          <h1 className="flex flex-wrap items-center gap-x-2 font-serif text-[2rem] leading-tight [text-shadow:0_2px_16px_rgb(0_0_0/0.6)] sm:text-5xl">Academia Viva <span className="self-center rounded-full border border-accent/60 bg-black/30 px-2 py-0.5 font-sans text-xs font-semibold text-[oklch(0.84_0.12_85)]">2.0</span></h1>
+          <p className="mt-2 max-w-prose text-sm leading-snug text-white/90 [text-shadow:0_1px_8px_rgb(0_0_0/0.7)] sm:text-base">Pratique decisões, consulte evidências e leve o aprendizado ao trabalho.</p>
+        </div>
       </div>
-      <div className="min-w-0">
-        <p className="mb-1 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-primary">Programa VitalOS</p>
-        <h1 className="flex flex-wrap items-center gap-x-2 font-serif text-[1.8rem] leading-tight sm:text-4xl">Academia Viva <span className="self-center rounded-full border border-primary/30 px-1.5 py-0.5 font-sans text-[0.65rem] font-semibold text-primary">2.0</span></h1>
-        <p className="mt-1 max-w-prose text-sm leading-snug text-muted-foreground">Pratique decisões, consulte evidências e leve o aprendizado ao trabalho.</p>
-      </div>
+      {children}
     </div>
-    {children}
   </header>;
 }
 

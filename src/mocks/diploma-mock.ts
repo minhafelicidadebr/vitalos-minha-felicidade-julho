@@ -42,7 +42,7 @@ export const DIPLOMA_MOCK_CASES: DiplomaMockCase[] = [
 export const DIPLOMA_AWARDED_ON = "2026-06-18"; // mesma âncora de GAMIFICATION_TODAY
 
 export const DIPLOMA_COPY = {
-  eyebrow: "Diploma Vivo · Academia do Florescimento",
+  eyebrow: "Diploma Vivo · Academia da Felicidade",
   title: "Um diploma que certifica prática, não presença",
   lead:
     "A elegibilidade é computada de três provas reais: trilha concluída, retenção " +

@@ -339,8 +339,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     items: itemsOfGroup(g, visibleItems),
   })).filter((g) => g.items.length > 0);
   const extras = visibleItems.filter((i) => i.id !== "overview" && !groupedIds.has(i.id));
-  // Para o Colaborador, a Academia é a proposta de valor principal: ganha atalho próprio no
-  // topo e na barra do celular. Só destaca um item que o papel JÁ pode ver (sem nova permissão).
+  // Para o Colaborador, a Academia é a proposta de valor principal: no topo ela abre o grupo
+  // Aprender; na barra do celular, a aba Aprender leva direto a ela. Só destaca um item que o
+  // papel JÁ pode ver (sem nova permissão).
   const academyShortcut =
     effectiveRoleId === "COLABORADOR" ? visibleItems.find((i) => i.id === "academy") : undefined;
   const mobileTabs = [
@@ -349,10 +350,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       ? [
           {
             id: "academia",
-            label: "Academia",
+            label: "Aprender",
             to: academyShortcut.to!,
             icon: GraduationCap,
-            routes: [academyShortcut.to!, "/academia/ciencia"],
+            routes: [
+              academyShortcut.to!,
+              "/academia/ciencia",
+              ...(groupsRendered.find((g) => g.id === "comunidade")?.items ?? []).map((i) => i.to!),
+            ],
           },
         ]
       : []),
@@ -539,15 +544,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                   activeProps={{ className: "bg-secondary text-secondary-foreground" }}
                 >
                   {overview.label}
-                </Link>
-              )}
-              {academyShortcut && (
-                <Link
-                  to={academyShortcut.to!}
-                  className="rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
-                  activeProps={{ className: "bg-secondary text-secondary-foreground" }}
-                >
-                  Academia
                 </Link>
               )}
               {groupsRendered.map((g) => (

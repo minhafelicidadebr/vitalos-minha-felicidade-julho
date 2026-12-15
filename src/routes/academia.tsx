@@ -68,7 +68,7 @@ function AcademiaPage() {
   const institutional = roleContext.source === "session";
   const { institution, sessionKey } = useAcademiaInstitution(institutional, roleContext.roleId);
   const { index, packId, status, t, reload } = usePack();
-  const academyName = t("academy", "Academia do Florescimento");
+  const academyName = t("academy", "Academia da Felicidade");
   const indexLabel = t("index", packId === "school" ? "IEV" : "IVO");
 
   const recommendation = useMemo(() => {

@@ -227,7 +227,7 @@ describe("SST explora a Academia", () => {
   test("menu do SST: Academia Viva e Preparação técnica do Q1; outros papéis sem mudança", () => {
     expect(menu("SST_PROFISSIONAL")).toContainEqual(["academy", "Academia Viva"]);
     expect(menu("SST_PROFISSIONAL")).toContainEqual(["q1_technical", "Preparação técnica do Q1"]);
-    expect(menu("RH_ADMIN")).toContainEqual(["academy", "Academia do Florescimento"]);
+    expect(menu("RH_ADMIN")).toContainEqual(["academy", "Academia da Felicidade"]);
     expect(menu("RH_ADMIN").map(([id]) => id)).not.toContain("q1_technical");
     expect(items.find((i) => i.id === "academy")?.roles).not.toContain("CIPA_MEMBRO");
   });

@@ -282,7 +282,7 @@ function VozSeguraTrail({
       onOpen: () => navigate({ to: "/driver/$driverId", params: { driverId: VOZ_SEGURA_DRIVER_ID } }),
     },
     {
-      title: "Academia do Florescimento",
+      title: "Academia da Felicidade",
       type: "PRACTICE_TOOL",
       origin: "VitalOS",
       whyItMatters: "Continue com outras trilhas de aprendizagem curadas por papel.",

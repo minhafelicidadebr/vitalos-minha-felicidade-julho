@@ -263,7 +263,7 @@ Cada rota foi aberta no navegador com o perfil Colaborador. A coluna "Funciona n
 ### Menu do Colaborador (alternativa C)
 
 - **Fonte:** a Parte 4 desta auditoria. Não encontrei no repositório orientações do Codex sobre os textos do menu.
-- **Grupos do Colaborador:** Meu bem-estar · Agir · Aprender · Evoluir · Confiança, além do atalho **Academia**.
+- **Grupos do Colaborador:** Meu bem-estar · Agir · Aprender · Evoluir · Confiança. O atalho separado **Academia** saiu em 15/12, a pedido da fundadora: a Academia da Felicidade abre o grupo Aprender e, no celular, a aba Aprender leva direto a ela.
   - Evoluir reúne Cronograma, Diploma Vivo e Mapa de Forças.
   - Aprender abre pela Academia.
 - **Rótulos de itens:** "Prioridades e medidas" passa a "Desafios da equipe", e "FlorescerIA" passa a "FlorêncIA". As duas mudanças valem só para o Colaborador.
@@ -283,3 +283,13 @@ Cada rota foi aberta no navegador com o perfil Colaborador. A coluna "Funciona n
 - Não há nota nem pontos por acerto.
 - **Crédito ao TED** em cada janela, com o aviso de que é um protótipo de demonstração e de que o uso comercial exige licença do TED.
 - **Sem internet:** fica o fundo da marca com o tema, e o link para o site do TED.
+
+### Academia da Felicidade e faixa de abertura (15/12)
+
+- **Novo nome:** "Academia do Florescimento" passou a se chamar **Academia da Felicidade** em todos os perfis. A mudança vale para o pack, o menu, a página, o Diploma Vivo, o consultor e a Voz Segura.
+- **Título da página:** continua "Academia Viva 2.0" (a edição), com a linha "Programa VitalOS · Academia da Felicidade" acima.
+- **Faixa de abertura:**
+  - a imagem é a cena cinematográfica do acervo da marca, a mesma das inovações educacionais da landing, gerada para o VitalOS;
+  - recorte de 1600×640 px em WebP, com cerca de 100 KB;
+  - um véu escuro mantém o título legível nos temas claro e escuro;
+  - é estática e não tem animação.

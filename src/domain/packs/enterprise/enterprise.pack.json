@@ -31,7 +31,7 @@
     "index": "IVO",
     "indexFull": "Índice de Vitalidade Organizacional",
     "ai": "FlorescerIA",
-    "academy": "Academia do Florescimento",
+    "academy": "Academia da Felicidade",
     "season": "Temporada de Florescimento",
     "seal": "Selo Empresa Viva",
     "livingMap": "Mapa Vivo da Organização",
@@ -346,7 +346,7 @@
 
     {
       "id": "academy",
-      "label": "Academia do Florescimento",
+      "label": "Academia da Felicidade",
       "roleLabels": { "SST_PROFISSIONAL": "Academia Viva" },
       "roles": [
         "COLABORADOR",

@@ -33,7 +33,7 @@ export const Route = createFileRoute("/revisar")({
 
 function RevisarPage() {
   const { t, index, packId } = usePack();
-  const academyName = t("academy", "Academia do Florescimento");
+  const academyName = t("academy", "Academia da Felicidade");
   const indexLabel = t("index", packId === "school" ? "IEV" : "IVO");
 
   const { org, loading: orgLoading } = useRealOrgSession();
