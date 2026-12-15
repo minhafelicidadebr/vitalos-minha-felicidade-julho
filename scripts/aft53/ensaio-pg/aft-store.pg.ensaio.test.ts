@@ -1,8 +1,11 @@
 // Ensaio em Postgres descartável (rodar via scripts/aft53/ensaio-pg/run.sh, nunca contra banco compartilhado).
 // Cópia da bateria de src/lib/academia/aft-store.server.test.ts com identificadores em UUID, porque o
 // banco usa uuid, e o store real (createSupabaseAftStore) chamando as RPCs pelo psql do container.
-// Fora de `bun test src` de propósito: precisa do container.
-import { describe, expect, test } from "bun:test";
+// Fora de `bun test src` de propósito: precisa do container. Como o gate roda `bun test scripts`,
+// a bateria só executa com AFT_PG_ENSAIO=1, que o run.sh define; sem ela, fica registrada como pulada.
+import { describe as baseDescribe, expect, test } from "bun:test";
+
+const describe = process.env.AFT_PG_ENSAIO === "1" ? baseDescribe : baseDescribe.skip;
 import {
   emptyAftState,
   planCommand,
