@@ -1,5 +1,7 @@
 # Roteiro comercial de 20 minutos · 15/12/2026
 
+> **Substituído por [ROTEIRO_ENSAIO_FINAL.md](ROTEIRO_ENSAIO_FINAL.md)** (versões de 8 e 20 minutos, cliques, falas, perguntas e contingência sem internet). Mantido só como histórico.
+
 Empresa fictícia: **TechCorp Ltda**, 480 colaboradores, ciclo T1-2026. Todos os números são demonstrativos.
 
 | Minuto | Tela | Mensagem |
