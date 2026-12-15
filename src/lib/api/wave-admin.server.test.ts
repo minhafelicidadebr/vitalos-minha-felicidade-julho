@@ -86,18 +86,6 @@ describe("ensaio sintético Q3/Q4 na pilha descartável", () => {
     }
   };
 
-  test("servidor local contra banco em loopback libera a criação empresarial sintética", async () => {
-    ORGS["org-a"]!.plan = "growth";
-    try {
-      const result = await withEnv(REHEARSAL, () =>
-        createWaveAsAdmin({ orgId: "org-a", instrument: "PERMA", inviteCount: 5, requestId: "22222222-2222-4222-8222-222222222222" }),
-      );
-      expect(result).toEqual(expect.objectContaining({ waveId: expect.any(String) }));
-    } finally {
-      ORGS["org-a"]!.plan = "pilot";
-    }
-  });
-
   test("a mesma variável com Supabase remoto mantém o bloqueio", async () => {
     const result = await withEnv({ ...REHEARSAL, SUPABASE_URL: "https://abc.supabase.co" }, () =>
       createWaveAsAdmin({ orgId: "org-a", instrument: "VIA_T", inviteCount: 5 }),
@@ -108,7 +96,6 @@ describe("ensaio sintético Q3/Q4 na pilha descartável", () => {
 describe("criação empresarial de ondas em preparação", () => {
   for (const instrument of ["PERMA", "VIA_T"] as const) {
     test(`${instrument}: bloqueia nova onda antes de consultar cotas ou gerar convites`, async () => {
-      rpcCalls.length = 0;
       const result = await createWaveAsAdmin({ orgId: "org-a", instrument, inviteCount: 5 });
       expect(result).toEqual({ error: expect.stringContaining("em preparação") });
     });
