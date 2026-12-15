@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { motion, MotionConfig } from "framer-motion";
 import {
@@ -274,6 +274,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [personaOpen, setPersonaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Aba "Aprender" da barra inferior: abre a gaveta já no grupo, para mostrar as opções
+  // (Academia, Cine TED…) em vez de pular direto para uma página.
+  const [drawerGroup, setDrawerGroup] = useState<string | null>(null);
+  useEffect(() => {
+    if (!mobileOpen) {
+      setDrawerGroup(null);
+      return;
+    }
+    if (!drawerGroup) return;
+    const timer = setTimeout(() => {
+      const group = document.getElementById(`nav-drawer-group-${drawerGroup}`);
+      group?.scrollIntoView({ block: "start" });
+      group?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [mobileOpen, drawerGroup]);
   // 0.3b: a política vem do `roles` de cada item do pack (route-policy). As duas rotas fixas continuam
   // valendo para qualquer pack (falha fechada quando o pack não tem o item).
   const guardedNavId =
@@ -356,6 +372,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {
             id: "academia",
             label: "Aprender",
+            opensGroup: "comunidade",
             to: academyShortcut.to!,
             icon: GraduationCap,
             routes: [
@@ -467,7 +484,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </Link>
                   )}
                   {groupsRendered.map((g) => (
-                    <div key={g.id} className="mt-5 first:mt-0">
+                    <div
+                      key={g.id}
+                      id={`nav-drawer-group-${g.id}`}
+                      className="mt-5 scroll-mt-4 first:mt-0"
+                    >
                       <div className="px-3">
                         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
                           {g.label}
@@ -703,6 +724,29 @@ export function AppShell({ children }: { children: ReactNode }) {
           {mobileTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = tab.routes.includes(pathname);
+            const tabClass = `group flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium transition-colors hover:bg-muted/55 hover:text-foreground ${
+              isActive ? "bg-primary/10 text-primary" : "text-muted-foreground"
+            }`;
+            if ("opensGroup" in tab && tab.opensGroup) {
+              const group = tab.opensGroup;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-label={`${tab.label}: abrir as opções de aprendizagem`}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => {
+                    setDrawerGroup(group);
+                    setMobileOpen(true);
+                  }}
+                  className={tabClass}
+                >
+                  <Icon className="h-4 w-4 transition-transform group-hover:-translate-y-0.5" />
+                  <span className="max-w-full truncate">{tab.label}</span>
+                </button>
+              );
+            }
             return (
               <Link
                 key={tab.id}
@@ -718,7 +762,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
           })}
           <button
-            onClick={() => setMobileOpen(true)}
+            onClick={() => {
+              setDrawerGroup(null);
+              setMobileOpen(true);
+            }}
             className="group flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-muted/55 hover:text-foreground"
             aria-label="Abrir menu completo"
           >
