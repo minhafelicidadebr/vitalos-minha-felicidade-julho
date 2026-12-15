@@ -90,7 +90,7 @@ export interface Q3DemoTeam {
   ivo: { proposito_significado: number; crescimento_maestria: number; cooperacao_confianca: number; condicoes_carga: number };
 }
 
-export const Q3_DEMO_ORG = { id: "org-demo-florescer", label: "Empresa Demo Florescer (fictícia)", cycle: "Ciclo demonstrativo 2026" };
+export const Q3_DEMO_ORG = { id: "org-demo-florescer", label: "TechCorp Ltda (fictícia)", cycle: "Ciclo demonstrativo 2026" };
 
 export const Q3_DEMO_TEAMS: readonly Q3DemoTeam[] = [
   { id: "atendimento", label: "Atendimento", invited: 15, responded: 12, factors: { P: 6.1, E: 6.4, R: 7.2, M: 6.8, A: 6.0 }, ivo: { proposito_significado: 62, crescimento_maestria: 58, cooperacao_confianca: 71, condicoes_carga: 48 } },

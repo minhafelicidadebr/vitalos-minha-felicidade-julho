@@ -235,7 +235,8 @@ describe("regressão P0 — ambiente gerenciado nunca promove produção", () =>
   // teste ou documentação continua permitido; o que não pode voltar é uma
   // variável de ambiente, qualquer que seja, promovendo runtime/db por si só.
 
-  const localOk = "VITALOS_DB_TARGET=local\nSUPABASE_URL=http://localhost:9\nVITE_SUPABASE_URL=http://localhost:9\n";
+  const localOk =
+    "VITALOS_DB_TARGET=local\nSUPABASE_URL=http://localhost:9\nVITE_SUPABASE_URL=http://localhost:9\n";
 
   test("1. LOVABLE_PROJECT_ID definido não altera runtime", () => {
     const r = preflight(["--runtime=local", "--allow-db=local,staging"], localOk, {
@@ -369,16 +370,20 @@ describe("proteção estática — o bypass não pode voltar ao preflight", () =
     const fontesRuntime = [...src.matchAll(/const runtime = ([^;]+);/g)].map((m) => m[1]);
     const fontesDbTarget = [...src.matchAll(/const dbTarget = ([^;]+);/g)].map((m) => m[1]);
     expect(fontesRuntime.every((f) => f!.includes("env.VITALOS_RUNTIME_ENV"))).toBe(true);
-    expect(fontesDbTarget.every((f) => f!.includes("env.VITALOS_DB_TARGET") || f!.includes("dbFixo"))).toBe(true);
+    expect(
+      fontesDbTarget.every((f) => f!.includes("env.VITALOS_DB_TARGET") || f!.includes("dbFixo")),
+    ).toBe(true);
     expect(src).not.toMatch(/lovableManaged/);
   });
 });
 
 describe("14-15. contexto declarado pelos comandos do package.json", () => {
   const scripts = (): Record<string, string> =>
-    (JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as {
-      scripts: Record<string, string>;
-    }).scripts;
+    (
+      JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as {
+        scripts: Record<string, string>;
+      }
+    ).scripts;
 
   test("14. build:ci declara runtime ci e alvo test", () => {
     const s = scripts()["build:ci"]!;
@@ -427,6 +432,14 @@ describe("14-15. contexto declarado pelos comandos do package.json", () => {
         guardado: true,
       });
     }
+  });
+
+  test("o gate roda em PR de qualquer base, não só na main (PRs empilhados)", () => {
+    const wf = readFileSync(join(process.cwd(), ".github/workflows/gate.yml"), "utf8");
+    const on = wf.slice(wf.search(/^on:/m), wf.search(/^env:/m));
+    expect(on).toContain("pull_request:");
+    expect(on).not.toMatch(/pull_request:\s*\r?\n\s*branches:/);
+    expect(wf).not.toMatch(/secrets\./);
   });
 
   test("o CI roda build:ci, nunca o build produtivo do Lovable", () => {

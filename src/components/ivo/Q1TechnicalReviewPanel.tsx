@@ -14,14 +14,22 @@ type Draft = {
 };
 const emptyDraft: Draft = { key: "", decision: "", rationale: "" };
 const reviewMessages: Record<string, string> = {
-  forbidden: "A sessão não tem mais acesso a esta revisão.",
+  forbidden: "Sua sessão não tem acesso à revisão deste ciclo.",
   stale: "A preparação mudou. Abra a versão vigente antes de registrar uma devolução.",
   conflict: "Outra operação alterou a revisão. Confira o estado atualizado.",
   invalid: "Confira a decisão e a justificativa antes de enviar.",
   unavailable: "Não foi possível confirmar a operação. Confira o estado e tente novamente.",
 };
 
-export function Q1TechnicalReviewPanel({ cycle, scope }: { cycle: string; scope: string }) {
+export function Q1TechnicalReviewPanel({
+  cycle,
+  scope,
+  isSst = false,
+}: {
+  cycle: string;
+  scope: string;
+  isSst?: boolean;
+}) {
   const [view, setView] = useState<View | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -68,6 +76,7 @@ export function Q1TechnicalReviewPanel({ cycle, scope }: { cycle: string; scope:
           setDraft(emptyDraft);
         if (mutation)
           setMessage(result.status === "ready" ? "Registro salvo." : reviewMessages[result.status]);
+        else if (isSst && result.status === "forbidden") setMessage(reviewMessages.forbidden);
         else if (result.status === "unavailable")
           setMessage("Revisão técnica indisponível. Tente novamente.");
       } catch {
@@ -80,7 +89,7 @@ export function Q1TechnicalReviewPanel({ cycle, scope }: { cycle: string; scope:
         if (request === epoch.current) setBusy(false);
       }
     },
-    [cycle, scope],
+    [cycle, scope, isSst],
   );
 
   useEffect(() => {

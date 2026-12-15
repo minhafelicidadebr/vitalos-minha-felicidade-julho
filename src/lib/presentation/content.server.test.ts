@@ -6,6 +6,25 @@ import { findCommercialClaim } from "@/domain/commercial-claims/commercial-claim
 import { readFileSync } from "node:fs";
 const deck = getPresentationDeck();
 describe("new enterprise narrative and evidence boundaries", () => {
+  test("slide 7 opens one guided card per IVO dimension, protecting the group", () => {
+    const slide = deck.slides.find((s) => s.id === "perspectivas")!;
+    expect(deck.slides.indexOf(slide)).toBe(6);
+    expect(slide.summary).toBe(
+      "A análise integrada sobre os eixos EU, NÓS, LIDERANÇA e ORGANIZAÇÃO amplia a compreensão sobre o bem-estar laboral e a vitalidade institucional.",
+    );
+    expect(slide.cards.map((c) => c.label)).toEqual(["EU", "NÓS", "LIDERANÇA", "ORGANIZAÇÃO"]);
+    for (const card of slide.cards) {
+      expect(card.detail?.blocks.map((b) => b.label)).toEqual([
+        "A pergunta",
+        "O que observa",
+        "Sinal de vitalidade",
+        "No VitalOS",
+      ]);
+      expect(card.detail!.blocks[0]!.title).toBe(card.body);
+      const text = JSON.stringify(card.detail);
+      expect(text).not.toMatch(/ranking|garant|diagnóstico clínico/i);
+    }
+  });
   test("20 canonical scenes and nine executive scenes share substantive content", () => {
     expect(deck.slides).toHaveLength(20);
     expect(new Set(deck.slides.map((s) => s.id)).size).toBe(20);

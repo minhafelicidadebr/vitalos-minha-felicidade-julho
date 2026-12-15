@@ -2,7 +2,7 @@
 // Seguro apenas em .server.ts — não importar em código de cliente.
 
 import { createWaveWithAdmin } from "../cloud/db-adapter";
-import type { CreateWaveInput, CreateWaveResult } from "../cloud/db-adapter";
+import type { CreateWaveFailure, CreateWaveInput, CreateWaveResult } from "../cloud/db-adapter";
 import {
   checkWaveQuota,
   checkInviteQuota,
@@ -10,6 +10,7 @@ import {
   describeLimitViolation,
 } from "@/engine/billing/plan-engine";
 import { emitOpsEvent } from "../telemetry/ops-events.server";
+import { isQ3Q4SyntheticRehearsal } from "../env/q3q4-synthetic-rehearsal";
 import type { AggregationTriggerResult } from "./capsule-aggregator.server";
 
 /** Mesma assinatura de triggerCapsuleAggregation — só o tipo, sem importar o módulo. */
@@ -38,7 +39,7 @@ export type AdminCreateWaveResult = CreateWaveResult & { emailsSent: number; ema
 
 export async function createWaveAsAdmin(
   input: CreateWaveInput,
-): Promise<AdminCreateWaveResult | { error: string }> {
+): Promise<AdminCreateWaveResult | CreateWaveFailure> {
   const access = await (await import("@/lib/identity/module-access.server")).checkInstrument(input.orgId, input.instrument);
   if (!access.ok) return { error: access.error };
   // Import dinâmico garante que o service role nunca vaza para o bundle do cliente.
@@ -47,9 +48,18 @@ export async function createWaveAsAdmin(
 
   const { data: org } = await admin
     .from("organizations")
-    .select("plan, name")
+    .select("plan, name, pack_id")
     .eq("id", input.orgId)
     .single();
+  if (input.instrument === "PERMA" || input.instrument === "VIA_T") {
+    if (!org?.pack_id) return { error: "Não foi possível verificar a organização da onda." };
+    // Ensaio sintético: só servidor local contra banco em loopback (ver o helper).
+    if (org.pack_id === "enterprise" && !isQ3Q4SyntheticRehearsal(process.env)) {
+      return {
+        error: "Este instrumento está em preparação para a coleta empresarial. Explore a demonstração enquanto o protocolo é validado.",
+      };
+    }
+  }
   const planId = (org?.plan as string | undefined) ?? "pilot";
   const orgName = (org?.name as string | undefined) ?? "Sua organização";
 

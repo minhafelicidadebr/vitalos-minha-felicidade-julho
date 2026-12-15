@@ -15,6 +15,7 @@ import { Route as AcessoRouteImport } from './routes/acesso'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AtlasRouteImport } from './routes/atlas'
 import { Route as BenchmarkRouteImport } from './routes/benchmark'
+import { Route as CentralRouteImport } from './routes/central'
 import { Route as ClevelRouteImport } from './routes/clevel'
 import { Route as ColaboradorRouteImport } from './routes/colaborador'
 import { Route as CondominiosRouteImport } from './routes/condominios'
@@ -89,6 +90,7 @@ import { Route as TrajetoriaRouteImport } from './routes/trajetoria'
 import { Route as ViatRouteImport } from './routes/viat'
 import { Route as VitrineRouteImport } from './routes/vitrine'
 import { Route as VozSeguraRouteImport } from './routes/voz-segura'
+import { Route as AcademiaCienciaRouteImport } from './routes/academia_.ciencia'
 import { Route as AceitarConviteTokenRouteImport } from './routes/aceitar-convite.$token'
 import { Route as ApiApresentacaoRouteImport } from './routes/api.apresentacao'
 import { Route as ApiGuiaRouteImport } from './routes/api.guia'
@@ -104,6 +106,8 @@ import { Route as IvoIntegralGovernancaRouteImport } from './routes/ivo-integral
 import { Route as IvoIntegralGuiaRouteImport } from './routes/ivo-integral.guia'
 import { Route as IvoIntegralPrepararQ1RouteImport } from './routes/ivo-integral.preparar-q1'
 import { Route as IvoIntegralQ2RouteImport } from './routes/ivo-integral.q2'
+import { Route as IvoIntegralSinteseRouteImport } from './routes/ivo-integral.sintese'
+import { Route as PreviaExperienciasRouteImport } from './routes/previa.experiencias'
 import { Route as PropostaEcossistemaRouteImport } from './routes/proposta_.ecossistema'
 import { Route as ApiFibtHmlAttestationRouteImport } from './routes/api.fibt-hml.attestation'
 import { Route as ApiPropostaEcossistemaRouteImport } from './routes/api.proposta_.ecossistema'
@@ -137,6 +141,11 @@ const AtlasRoute = AtlasRouteImport.update({
 const BenchmarkRoute = BenchmarkRouteImport.update({
   id: '/benchmark',
   path: '/benchmark',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CentralRoute = CentralRouteImport.update({
+  id: '/central',
+  path: '/central',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClevelRoute = ClevelRouteImport.update({
@@ -509,6 +518,11 @@ const VozSeguraRoute = VozSeguraRouteImport.update({
   path: '/voz-segura',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademiaCienciaRoute = AcademiaCienciaRouteImport.update({
+  id: '/academia_/ciencia',
+  path: '/academia/ciencia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AceitarConviteTokenRoute = AceitarConviteTokenRouteImport.update({
   id: '/aceitar-convite/$token',
   path: '/aceitar-convite/$token',
@@ -584,6 +598,16 @@ const IvoIntegralQ2Route = IvoIntegralQ2RouteImport.update({
   path: '/ivo-integral/q2',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IvoIntegralSinteseRoute = IvoIntegralSinteseRouteImport.update({
+  id: '/ivo-integral/sintese',
+  path: '/ivo-integral/sintese',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreviaExperienciasRoute = PreviaExperienciasRouteImport.update({
+  id: '/previa/experiencias',
+  path: '/previa/experiencias',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PropostaEcossistemaRoute = PropostaEcossistemaRouteImport.update({
   id: '/proposta_/ecossistema',
   path: '/proposta/ecossistema',
@@ -612,6 +636,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/atlas': typeof AtlasRoute
   '/benchmark': typeof BenchmarkRoute
+  '/central': typeof CentralRoute
   '/clevel': typeof ClevelRoute
   '/colaborador': typeof ColaboradorRoute
   '/condominios': typeof CondominiosRoute
@@ -686,6 +711,7 @@ export interface FileRoutesByFullPath {
   '/viat': typeof ViatRoute
   '/vitrine': typeof VitrineRoute
   '/voz-segura': typeof VozSeguraRoute
+  '/academia/ciencia': typeof AcademiaCienciaRoute
   '/aceitar-convite/$token': typeof AceitarConviteTokenRoute
   '/api/apresentacao': typeof ApiApresentacaoRoute
   '/api/guia': typeof ApiGuiaRoute
@@ -700,6 +726,8 @@ export interface FileRoutesByFullPath {
   '/ivo-integral/guia': typeof IvoIntegralGuiaRoute
   '/ivo-integral/preparar-q1': typeof IvoIntegralPrepararQ1Route
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
+  '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
+  '/previa/experiencias': typeof PreviaExperienciasRoute
   '/proposta/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral/': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
@@ -713,6 +741,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/atlas': typeof AtlasRoute
   '/benchmark': typeof BenchmarkRoute
+  '/central': typeof CentralRoute
   '/clevel': typeof ClevelRoute
   '/colaborador': typeof ColaboradorRoute
   '/condominios': typeof CondominiosRoute
@@ -787,6 +816,7 @@ export interface FileRoutesByTo {
   '/viat': typeof ViatRoute
   '/vitrine': typeof VitrineRoute
   '/voz-segura': typeof VozSeguraRoute
+  '/academia/ciencia': typeof AcademiaCienciaRoute
   '/aceitar-convite/$token': typeof AceitarConviteTokenRoute
   '/api/apresentacao': typeof ApiApresentacaoRoute
   '/api/guia': typeof ApiGuiaRoute
@@ -801,6 +831,8 @@ export interface FileRoutesByTo {
   '/ivo-integral/guia': typeof IvoIntegralGuiaRoute
   '/ivo-integral/preparar-q1': typeof IvoIntegralPrepararQ1Route
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
+  '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
+  '/previa/experiencias': typeof PreviaExperienciasRoute
   '/proposta/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
@@ -815,6 +847,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/atlas': typeof AtlasRoute
   '/benchmark': typeof BenchmarkRoute
+  '/central': typeof CentralRoute
   '/clevel': typeof ClevelRoute
   '/colaborador': typeof ColaboradorRoute
   '/condominios': typeof CondominiosRoute
@@ -889,6 +922,7 @@ export interface FileRoutesById {
   '/viat': typeof ViatRoute
   '/vitrine': typeof VitrineRoute
   '/voz-segura': typeof VozSeguraRoute
+  '/academia_/ciencia': typeof AcademiaCienciaRoute
   '/aceitar-convite/$token': typeof AceitarConviteTokenRoute
   '/api/apresentacao': typeof ApiApresentacaoRoute
   '/api/guia': typeof ApiGuiaRoute
@@ -903,6 +937,8 @@ export interface FileRoutesById {
   '/ivo-integral/guia': typeof IvoIntegralGuiaRoute
   '/ivo-integral/preparar-q1': typeof IvoIntegralPrepararQ1Route
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
+  '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
+  '/previa/experiencias': typeof PreviaExperienciasRoute
   '/proposta_/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral/': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
@@ -918,6 +954,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/atlas'
     | '/benchmark'
+    | '/central'
     | '/clevel'
     | '/colaborador'
     | '/condominios'
@@ -992,6 +1029,7 @@ export interface FileRouteTypes {
     | '/viat'
     | '/vitrine'
     | '/voz-segura'
+    | '/academia/ciencia'
     | '/aceitar-convite/$token'
     | '/api/apresentacao'
     | '/api/guia'
@@ -1006,6 +1044,8 @@ export interface FileRouteTypes {
     | '/ivo-integral/guia'
     | '/ivo-integral/preparar-q1'
     | '/ivo-integral/q2'
+    | '/ivo-integral/sintese'
+    | '/previa/experiencias'
     | '/proposta/ecossistema'
     | '/ivo-integral/'
     | '/api/fibt-hml/attestation'
@@ -1019,6 +1059,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/atlas'
     | '/benchmark'
+    | '/central'
     | '/clevel'
     | '/colaborador'
     | '/condominios'
@@ -1093,6 +1134,7 @@ export interface FileRouteTypes {
     | '/viat'
     | '/vitrine'
     | '/voz-segura'
+    | '/academia/ciencia'
     | '/aceitar-convite/$token'
     | '/api/apresentacao'
     | '/api/guia'
@@ -1107,6 +1149,8 @@ export interface FileRouteTypes {
     | '/ivo-integral/guia'
     | '/ivo-integral/preparar-q1'
     | '/ivo-integral/q2'
+    | '/ivo-integral/sintese'
+    | '/previa/experiencias'
     | '/proposta/ecossistema'
     | '/ivo-integral'
     | '/api/fibt-hml/attestation'
@@ -1120,6 +1164,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/atlas'
     | '/benchmark'
+    | '/central'
     | '/clevel'
     | '/colaborador'
     | '/condominios'
@@ -1194,6 +1239,7 @@ export interface FileRouteTypes {
     | '/viat'
     | '/vitrine'
     | '/voz-segura'
+    | '/academia_/ciencia'
     | '/aceitar-convite/$token'
     | '/api/apresentacao'
     | '/api/guia'
@@ -1208,6 +1254,8 @@ export interface FileRouteTypes {
     | '/ivo-integral/guia'
     | '/ivo-integral/preparar-q1'
     | '/ivo-integral/q2'
+    | '/ivo-integral/sintese'
+    | '/previa/experiencias'
     | '/proposta_/ecossistema'
     | '/ivo-integral/'
     | '/api/fibt-hml/attestation'
@@ -1222,6 +1270,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AtlasRoute: typeof AtlasRoute
   BenchmarkRoute: typeof BenchmarkRoute
+  CentralRoute: typeof CentralRoute
   ClevelRoute: typeof ClevelRoute
   ColaboradorRoute: typeof ColaboradorRoute
   CondominiosRoute: typeof CondominiosRoute
@@ -1296,6 +1345,7 @@ export interface RootRouteChildren {
   ViatRoute: typeof ViatRoute
   VitrineRoute: typeof VitrineRoute
   VozSeguraRoute: typeof VozSeguraRoute
+  AcademiaCienciaRoute: typeof AcademiaCienciaRoute
   AceitarConviteTokenRoute: typeof AceitarConviteTokenRoute
   ApiApresentacaoRoute: typeof ApiApresentacaoRoute
   ApiGuiaRoute: typeof ApiGuiaRoute
@@ -1310,6 +1360,8 @@ export interface RootRouteChildren {
   IvoIntegralGuiaRoute: typeof IvoIntegralGuiaRoute
   IvoIntegralPrepararQ1Route: typeof IvoIntegralPrepararQ1Route
   IvoIntegralQ2Route: typeof IvoIntegralQ2Route
+  IvoIntegralSinteseRoute: typeof IvoIntegralSinteseRoute
+  PreviaExperienciasRoute: typeof PreviaExperienciasRoute
   PropostaEcossistemaRoute: typeof PropostaEcossistemaRoute
   IvoIntegralIndexRoute: typeof IvoIntegralIndexRoute
   ApiFibtHmlAttestationRoute: typeof ApiFibtHmlAttestationRoute
@@ -1359,6 +1411,13 @@ declare module '@tanstack/react-router' {
       path: '/benchmark'
       fullPath: '/benchmark'
       preLoaderRoute: typeof BenchmarkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/central': {
+      id: '/central'
+      path: '/central'
+      fullPath: '/central'
+      preLoaderRoute: typeof CentralRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/clevel': {
@@ -1879,6 +1938,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VozSeguraRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academia_/ciencia': {
+      id: '/academia_/ciencia'
+      path: '/academia/ciencia'
+      fullPath: '/academia/ciencia'
+      preLoaderRoute: typeof AcademiaCienciaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/aceitar-convite/$token': {
       id: '/aceitar-convite/$token'
       path: '/aceitar-convite/$token'
@@ -1984,6 +2050,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IvoIntegralQ2RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ivo-integral/sintese': {
+      id: '/ivo-integral/sintese'
+      path: '/ivo-integral/sintese'
+      fullPath: '/ivo-integral/sintese'
+      preLoaderRoute: typeof IvoIntegralSinteseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/previa/experiencias': {
+      id: '/previa/experiencias'
+      path: '/previa/experiencias'
+      fullPath: '/previa/experiencias'
+      preLoaderRoute: typeof PreviaExperienciasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/proposta_/ecossistema': {
       id: '/proposta_/ecossistema'
       path: '/proposta/ecossistema'
@@ -2022,6 +2102,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AtlasRoute: AtlasRoute,
   BenchmarkRoute: BenchmarkRoute,
+  CentralRoute: CentralRoute,
   ClevelRoute: ClevelRoute,
   ColaboradorRoute: ColaboradorRoute,
   CondominiosRoute: CondominiosRoute,
@@ -2096,6 +2177,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViatRoute: ViatRoute,
   VitrineRoute: VitrineRoute,
   VozSeguraRoute: VozSeguraRoute,
+  AcademiaCienciaRoute: AcademiaCienciaRoute,
   AceitarConviteTokenRoute: AceitarConviteTokenRoute,
   ApiApresentacaoRoute: ApiApresentacaoRoute,
   ApiGuiaRoute: ApiGuiaRoute,
@@ -2110,6 +2192,8 @@ const rootRouteChildren: RootRouteChildren = {
   IvoIntegralGuiaRoute: IvoIntegralGuiaRoute,
   IvoIntegralPrepararQ1Route: IvoIntegralPrepararQ1Route,
   IvoIntegralQ2Route: IvoIntegralQ2Route,
+  IvoIntegralSinteseRoute: IvoIntegralSinteseRoute,
+  PreviaExperienciasRoute: PreviaExperienciasRoute,
   PropostaEcossistemaRoute: PropostaEcossistemaRoute,
   IvoIntegralIndexRoute: IvoIntegralIndexRoute,
   ApiFibtHmlAttestationRoute: ApiFibtHmlAttestationRoute,

@@ -1,3 +1,4 @@
+import { assessEsg } from "@/engine/esg/evidence-coverage";
 import { DemonstrationContext } from "@/components/DemonstrationContext";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
@@ -6,7 +7,6 @@ import { AppShell } from "@/app/shell/AppShell";
 import { usePack } from "@/engine/pack";
 import { calculateIVO } from "@/engine/index/ivo-engine";
 import {
-  deriveEsgReadiness,
   type EsgBand,
   type EsgReadiness,
   type FrameworkCoverage,
@@ -30,7 +30,7 @@ const BAND_STYLE: Record<EsgBand, { dot: string; text: string }> = {
 function EsgPage() {
   const { index } = usePack();
 
-  const readiness = useMemo(() => {
+  const model = useMemo(() => {
     if (!index) return null;
     const result = calculateIVO(ivoCurrentCycle, index);
     const pillars: PillarScore[] = result.lenses.flatMap((l) =>
@@ -41,10 +41,10 @@ function EsgPage() {
         visible: p.visible,
       })),
     );
-    return deriveEsgReadiness(pillars, ESG_MAPPING);
+    return assessEsg(pillars, ESG_MAPPING);
   }, [index]);
 
-  if (!readiness) {
+  if (!model) {
     return (
       <AppShell>
         <div className="flex min-h-[50vh] items-center justify-center">
@@ -54,6 +54,7 @@ function EsgPage() {
     );
   }
 
+  const { readiness, coverage } = model;
   return (
     <AppShell>
       <div className="mx-auto min-w-0 max-w-5xl space-y-8 px-4 py-8 sm:px-6">
@@ -74,14 +75,48 @@ function EsgPage() {
 
         <DemonstrationContext kind="esg" />
 
-        <OverviewCard readiness={readiness} />
+        <section className="space-y-3 rounded-xl border bg-card p-5">
+          <h2 className="font-serif text-xl">Que evidências sustentam cada referencial?</h2>
+          <p className="text-sm">
+            Um indicador tem cobertura completa quando todos os pilares associados estão visíveis no
+            exemplo. Essa cobertura não comprova impacto ou conformidade.
+          </p>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {coverage.map((f) => (
+              <li className="rounded-lg border p-3" key={f.id}>
+                <strong>{f.name}</strong>
+                <p>
+                  {f.complete} de {f.total} indicadores com cobertura completa
+                </p>
+                {f.total > 0 && (
+                  <progress
+                    className="w-full accent-primary"
+                    aria-label={f.name}
+                    max={f.total}
+                    value={f.complete}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+          {!readiness && (
+            <p role="note">
+              Pontuação suspensa. Antes de apresentar uma conclusão, confira a origem e as condições
+              de publicação das evidências que faltam.
+            </p>
+          )}
+        </section>
+        {readiness && (
+          <>
+            <OverviewCard readiness={readiness} />
 
-        <div className="space-y-6">
-          {readiness.frameworks.map((fw, i) => (
-            <FrameworkCard key={fw.id} fw={fw} delay={0.1 + i * 0.05} />
-          ))}
-        </div>
-
+            <div className="space-y-6">
+              {readiness.frameworks.map((fw, i) => (
+                <FrameworkCard key={fw.id} fw={fw} delay={0.1 + i * 0.05} />
+              ))}
+            </div>
+          </>
+        )}
         {/* Disclaimer */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -97,11 +132,11 @@ function EsgPage() {
         </motion.div>
 
         <p className="text-center text-xs text-muted-foreground">
-          Os scores vêm do{" "}
+          Consulte a cobertura do{" "}
           <Link to="/ivo" className="underline underline-offset-2 hover:text-foreground">
             IVO
           </Link>{" "}
-          demonstrativo do ciclo. A mudança calculada nesta tela não comprova impacto ESG real.
+          demonstrativo do ciclo.
         </p>
       </div>
     </AppShell>

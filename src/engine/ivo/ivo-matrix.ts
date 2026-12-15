@@ -51,12 +51,7 @@ export interface MatrixCellEvidence {
  * Ausência, proteção e pendência nunca viram zero: são estados, sem número.
  */
 export type LensResultState =
-  | "not_applicable"
-  | "no_reading"
-  | "no_data"
-  | "collecting"
-  | "protected"
-  | "available";
+  "not_applicable" | "no_reading" | "no_data" | "collecting" | "protected" | "available";
 
 /** Contagem de RECORTES (setores) por estado — nunca de participantes. */
 export interface LensCohortSummary {
@@ -74,7 +69,9 @@ export interface IvoMatrixCell {
   publicationState: LensPublicationState;
   resultState: LensResultState;
   cohortSummary: LensCohortSummary | null;
+  /** Dia civil informado pela fonte, sem conversão de fuso. */
   lastMeasuredAt: string | null;
+  consultedAt?: string;
   mapping: "none" | "proposed" | "approved";
   evidence: readonly MatrixCellEvidence[];
   detailRoute: string | null;
@@ -121,7 +118,10 @@ function summarizeCohorts(reading: NormalizedLensReading): LensCohortSummary {
   };
 }
 
-function resultStateOf(reading: NormalizedLensReading, summary: LensCohortSummary): LensResultState {
+function resultStateOf(
+  reading: NormalizedLensReading,
+  summary: LensCohortSummary,
+): LensResultState {
   if (summary.published > 0) return "available";
   if (summary.protected > 0) return "protected";
   if (summary.collecting > 0 || reading.publicationStatus === "collecting") return "collecting";
@@ -184,7 +184,8 @@ export function buildIvoMatrix(input: BuildIvoMatrixInput): IvoMatrix {
         (m) => m.lens === lens.id && m.dimension === dimension.id && m.status !== "REJEITADO",
       );
       const approved = lensMappings.filter(isMappingApproved);
-      const mapping = approved.length > 0 ? "approved" : lensMappings.length > 0 ? "proposed" : "none";
+      const mapping =
+        approved.length > 0 ? "approved" : lensMappings.length > 0 ? "proposed" : "none";
 
       const reading = latestReading(byLens.get(lens.id) ?? []);
       if (!reading) {
@@ -209,7 +210,14 @@ export function buildIvoMatrix(input: BuildIvoMatrixInput): IvoMatrix {
           )
           .map((c) => c.cohortKey);
         return cohortKeys.length > 0
-          ? [{ mappingId: m.id, sourceConstructId: m.sourceConstructId, cycleKey: reading.cycleKey, cohortKeys }]
+          ? [
+              {
+                mappingId: m.id,
+                sourceConstructId: m.sourceConstructId,
+                cycleKey: reading.cycleKey,
+                cohortKeys,
+              },
+            ]
           : [];
       });
 
@@ -219,12 +227,19 @@ export function buildIvoMatrix(input: BuildIvoMatrixInput): IvoMatrix {
         publicationState: reading.publicationStatus,
         resultState: resultStateOf(reading, cohortSummary),
         cohortSummary,
-        lastMeasuredAt: reading.generatedAt,
+        lastMeasuredAt: reading.measuredOn ?? null,
+        consultedAt: reading.generatedAt,
         mapping,
         evidence,
       };
     }),
   }));
 
-  return { organizationId: input.organizationId, dimensions: input.dimensions, lenses, rows, warnings };
+  return {
+    organizationId: input.organizationId,
+    dimensions: input.dimensions,
+    lenses,
+    rows,
+    warnings,
+  };
 }

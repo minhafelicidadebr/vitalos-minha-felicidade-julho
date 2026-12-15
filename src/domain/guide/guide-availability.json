@@ -3,6 +3,32 @@
   "note": "Registro de disponibilidade do Guia da Jornada Empresarial. Descreve capacidades e onde foram verificadas; a autorização vem sempre do servidor. 'local' = pilha descartável vitalos-q1q2-integ.",
   "entries": [
     {
+      "id": "q1.revisao",
+      "lens": "Q1",
+      "role": "sst",
+      "capability": "Revisão da preparação encaminhada",
+      "level": "local",
+      "verifiedIn": ["local"],
+      "route": "/ivo-integral/preparar-q1",
+      "serverCheck": "q1_technical_review read, revisor designado e versão encaminhada",
+      "ctaLabel": "Revisar preparação do Q1",
+      "decisionRef": "scripts/integ-local/q1-review-journey.ts",
+      "verifiedAt": "2026-12-02"
+    },
+    {
+      "id": "q2.leitura",
+      "lens": "Q2",
+      "role": "rh",
+      "capability": "Leitura publicada do Q2",
+      "level": "local",
+      "verifiedIn": ["local"],
+      "route": "/ivo-integral/q2",
+      "serverCheck": "loadIvoQ2ReadingForSession com publicação disponível",
+      "ctaLabel": "Analisar resultados do Q2",
+      "decisionRef": "scripts/integ-local/mo2-journey.ts",
+      "verifiedAt": "2026-12-02"
+    },
+    {
       "id": "q1.preparacao",
       "lens": "Q1",
       "role": "rh",

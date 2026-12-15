@@ -19,23 +19,29 @@ export function ThemeToggle() {
     setTheme(readInitial());
   }, []);
 
+  // Só aplica a classe. Gravar aqui (como era antes) fazia cada instância montada — o cabeçalho
+  // tem mais de uma — sobrescrever o tema salvo com o padrão "dark" ANTES de a outra instância
+  // lê-lo, e o tema claro se perdia ao recarregar. A preferência só é gravada quando a pessoa escolhe.
   useEffect(() => {
     if (typeof document === "undefined") return;
     document.documentElement.classList.toggle("dark", theme === "dark");
-    try {
-      window.localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      /* ignore */
-    }
   }, [theme]);
 
   const next = theme === "dark" ? "light" : "dark";
+  const choose = () => {
+    setTheme(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      /* ignore */
+    }
+  };
   return (
     <Button
       variant="ghost"
       size="icon"
       aria-label={`Alternar para tema ${next === "dark" ? "escuro" : "claro"}`}
-      onClick={() => setTheme(next)}
+      onClick={choose}
     >
       {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </Button>

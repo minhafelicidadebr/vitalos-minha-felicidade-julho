@@ -1,3 +1,4 @@
+import { canPublish, publications } from "./publication";
 // Response Templates — a única fonte de texto que o drawer da FlorêncIA pode
 // mostrar. Determinístico: mesma entrada sempre produz a mesma saída
 // estrutural (sem LLM, sem relógio, sem random, sem I/O). Reutiliza os tipos
@@ -37,7 +38,8 @@ export type FlorenciaBlockReason =
   | "required_entity_missing"
   | "k_anonymity_not_satisfied"
   | "policy_gate_denied"
-  | "claim_not_allowed";
+  | "claim_not_allowed"
+  | "publication_unavailable";
 
 export type FlorenciaTemplateId =
   | "prepare-safe-conversation-v1"
@@ -231,7 +233,9 @@ const TEMPLATES: Record<string, TemplateSpec> = {
 // Deep-freeze — TEMPLATES é a definição canônica (inclui o vínculo
 // mechanismId); nenhum caller pode mutar spec em runtime. Mesma disciplina
 // de imutabilidade dos demais registries/projeções desta onda.
-function deepFreezeTemplates(templates: Record<string, TemplateSpec>): Record<string, TemplateSpec> {
+function deepFreezeTemplates(
+  templates: Record<string, TemplateSpec>,
+): Record<string, TemplateSpec> {
   for (const spec of Object.values(templates)) {
     Object.freeze(spec.guidance);
     Object.freeze(spec.limitations);
@@ -279,8 +283,19 @@ export function buildResponseTemplate(
   if (!checkKAnonymitySafe(context)) return blocked("k_anonymity_not_satisfied");
   if (!policyGate.allowed) return blocked("policy_gate_denied");
 
-  const usedClaimIds = cta.requestedClaimIds.filter((id) => policyGate.allowedClaimIds.includes(id));
+  const usedClaimIds = cta.requestedClaimIds.filter((id) =>
+    policyGate.allowedClaimIds.includes(id),
+  );
   if (!usedClaimIds.includes(spec.requiredClaimId)) return blocked("claim_not_allowed");
+  if (
+    !canPublish(
+      publications[spec.templateId],
+      policyGate.allowedSkillIds,
+      context.candidateSkillIds,
+    )
+  ) {
+    return blocked("publication_unavailable");
+  }
 
   return {
     status: "allowed",

@@ -6,11 +6,13 @@ import { AppShell } from "@/app/shell/AppShell";
 import { ContextualHelp } from "@/features/help/ContextualHelp";
 import { HELP_DEVOLUTIVA_COLETIVA } from "@/domain/help/pilot-help";
 import { usePack } from "@/engine/pack";
-import { usePersona } from "@/app/identity/persona-store";
+import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
 import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
 import { supabase } from "@/integrations/supabase/client";
 import { isCloudReady } from "@/lib/cloud/supabase-client";
 import { isCapabilityEnabled } from "@/lib/capabilities/registry";
+import { completeSimulation, comparableSimulations } from "@/engine/index/index-coverage";
+import { SimulationLimit } from "@/components/ivo/SimulationLimit";
 import { calculateIVO } from "@/engine/index/ivo-engine";
 import { buildTrend, type Momentum } from "@/engine/trend/trend-engine";
 import { rankPriorities } from "@/engine/priority/priority-engine";
@@ -77,17 +79,30 @@ interface LensFx {
 
 function DevolutivaPage() {
   const { index, packId, t } = usePack();
-  const { roleId } = usePersona();
-  const audience = INDIVIDUAL_ROLES.has(roleId) ? "individual" : "coletivo";
+  const { roleId } = useEffectiveRole();
+  // Sessão pendente (roleId null) recebe a visão mais restrita: a individual.
+  const audience = roleId === null || INDIVIDUAL_ROLES.has(roleId) ? "individual" : "coletivo";
 
+  const demo = useMemo(() => {
+    if (!index) return null;
+    const sector = getSectorData(packId);
+    const current = calculateIVO(sector.currentCycle, index);
+    const history = sector.trendCycles.map((c) => calculateIVO(c, index));
+    return {
+      current,
+      history,
+      usable:
+        completeSimulation(current) &&
+        comparableSimulations(history) &&
+        history.every((c) => c.organizationId === current.organizationId),
+    };
+  }, [index, packId]);
   const devolutiva = useMemo(() => {
     if (!index) return null;
     const activeWave = getActiveWave(packId);
-    const sector = getSectorData(packId);
-    const current = calculateIVO(sector.currentCycle, index);
-
-    const points = sector.trendCycles.map((c) => {
-      const r = calculateIVO(c, index);
+    if (!demo?.usable) return null;
+    const { current, history } = demo;
+    const points = history.map((r) => {
       return {
         cycleId: r.cycleId,
         label: r.cycleId,
@@ -135,7 +150,7 @@ function DevolutivaPage() {
       },
       audience,
     );
-  }, [index, packId, t, audience]);
+  }, [index, packId, t, audience, demo]);
 
   // Devolutiva de FORÇAS (VIA-T) — só na empresa (ORG_VIAT_RESULT é da empresa).
   const forcas = useMemo<Devolutiva | null>(() => {
@@ -162,9 +177,8 @@ function DevolutivaPage() {
 
   // ─── Candidatos da votação — mesma fila determinística usada em /plano-acao ─
   const candidates: CeremonyDriverCandidate[] = useMemo(() => {
-    if (!index) return [];
-    const sector = getSectorData(packId);
-    const current = calculateIVO(sector.currentCycle, index);
+    if (!demo?.usable) return [];
+    const { current } = demo;
     const pillars = pillarsFromIvo(current);
     const result = rankPriorities(pillars, FORECAST_LEVERS, { scenario: "medio" });
     return result.items.slice(0, 8).map((item) => ({
@@ -172,7 +186,7 @@ function DevolutivaPage() {
       label: item.label,
       rank: item.rank,
     }));
-  }, [index, packId]);
+  }, [demo]);
 
   // ─── Cerimônia da Devolutiva (I-T2) — só existe com sessão de org real ──────
   const cloudActive = isCloudReady();
@@ -324,6 +338,18 @@ function DevolutivaPage() {
     }
   }
 
+  if (demo && !demo.usable)
+    return (
+      <AppShell>
+        <main className="mx-auto max-w-4xl space-y-4 p-4">
+          <h1 className="font-serif text-2xl">Devolutiva de demonstração</h1>
+          <SimulationLimit cycles={demo.history.length ? demo.history : [demo.current]} />
+          <a href="/central" className="inline-flex min-h-11 items-center underline">
+            Consultar minha jornada na Central
+          </a>
+        </main>
+      </AppShell>
+    );
   if (!devolutiva) {
     return (
       <AppShell>
@@ -343,13 +369,13 @@ function DevolutivaPage() {
           transition={{ duration: 0.45 }}
         >
           <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            Educar · Devolutiva da Onda
+            Educar · Devolutiva da Onda · dados fictícios
           </p>
           <div className="mt-1 flex items-start gap-1">
             <h1 className="min-w-0 font-serif text-3xl text-foreground sm:text-4xl">
               {devolutiva.headline}
             </h1>
-            <ContextualHelp entry={HELP_DEVOLUTIVA_COLETIVA} />
+            <ContextualHelp entry={HELP_DEVOLUTIVA_COLETIVA} roleId={roleId} />
           </div>
         </motion.header>
 
@@ -462,7 +488,9 @@ function CeremonySection({
         <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
           {session?.status === "closed" && (
             <div className="mb-4">
-              <p className="font-serif text-lg text-card-foreground">Última cerimônia — pauta de co-criação</p>
+              <p className="font-serif text-lg text-card-foreground">
+                Última cerimônia — pauta de co-criação
+              </p>
               {session.pautaDriverIds && session.pautaDriverIds.length > 0 ? (
                 <ol className="mt-2 space-y-1 text-sm text-muted-foreground">
                   {session.pautaDriverIds.map((id, i) => (
@@ -474,16 +502,16 @@ function CeremonySection({
                 </ol>
               ) : (
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Quórum não atingido ({session.attendanceCount} de 5 presentes) — a pauta desta rodada
-                  não foi publicada.
+                  Quórum não atingido ({session.attendanceCount} de 5 presentes) — a pauta desta
+                  rodada não foi publicada.
                 </p>
               )}
             </div>
           )}
           <p className="text-sm leading-relaxed text-muted-foreground">
-            A devolutiva deixa de ser uma tela lida sozinho e vira um rito facilitado: a
-            comunidade vota entre as intervenções candidatas, e o voto — não a planilha — decide
-            a pauta que semeia o Plano Vivo.
+            A devolutiva deixa de ser uma tela lida sozinho e vira um rito facilitado: a comunidade
+            vota entre as intervenções candidatas, e o voto — não a planilha — decide a pauta que
+            semeia o Plano Vivo.
           </p>
           <button
             type="button"

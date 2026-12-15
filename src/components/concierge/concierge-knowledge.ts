@@ -104,7 +104,7 @@ export const TOPICS: Topic[] = [
         title: "Matriz IFT",
         items: [
           { icon: "📏", label: "Mensurar", detail: "Aplicar o instrumento certo para a temporada" },
-          { icon: "🎓", label: "Educar", detail: "Trilhas curtas na Academia do Florescimento" },
+          { icon: "🎓", label: "Educar", detail: "Trilhas curtas na Academia da Felicidade" },
           { icon: "🔁", label: "Transformar", detail: "Experimentos no Culture Lab" },
           { icon: "📈", label: "Evoluir", detail: "Comparar ciclos e consolidar aprendizados" },
         ],

@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/app/shell/AppShell";
+import { CentralProfileCta } from "@/features/central/CentralProfileCta";
 import { Q2DemoWalkthrough, parseQ2DemoSearch } from "@/features/guide/Q2DemoWalkthrough";
-import { LiderDashboard } from "@/app/dashboards/lider/LiderDashboard";
+import { LiderEntry } from "@/app/dashboards/lider/LiderEntry";
 
 export const Route = createFileRoute("/lider")({
   validateSearch: parseQ2DemoSearch,
@@ -14,8 +15,9 @@ export const Route = createFileRoute("/lider")({
 function LiderPage() {
   return (
     <AppShell>
+      <CentralProfileCta />
       <Q2DemoWalkthrough step="lider" search={Route.useSearch()} />
-      <LiderDashboard />
+      <LiderEntry />
     </AppShell>
   );
 }

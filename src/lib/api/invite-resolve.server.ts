@@ -15,7 +15,7 @@ export type InviteResolution =
   | { valid: true; waveId: string; instrument: string }
   | {
       valid: false;
-      reason: "invalid_token" | "already_used" | "wave_closed" | "cloud_adapter_missing";
+      reason: "invalid_token" | "expired_token" | "already_used" | "wave_closed" | "cloud_adapter_missing";
     };
 
 export async function resolveInviteToken(token: string, packId: string): Promise<InviteResolution> {
@@ -36,11 +36,10 @@ export async function resolveInviteToken(token: string, packId: string): Promise
 
     // Em modo HML atestado, a query já traz a cadeia
     // invite→cohort→wave→organization para o vínculo de lote (Fase 6) — fora
-    // do modo HML, a query permanece exatamente a de sempre (zero mudança de
-    // comportamento para convites de produção reais).
+    // do modo HML, só os dados necessários para abrir o convite.
     const selectColumns = hmlBoundary.hmlDeclared
       ? "wave_id, used_at, expires_at, cohort_id, waves(instrument, status, label, organizations(slug)), wave_cohorts(key)"
-      : "wave_id, used_at, waves(instrument, status)";
+      : "wave_id, used_at, expires_at, waves(instrument, status)";
 
     const { data: invite } = await admin
       .from("wave_invites")
@@ -65,6 +64,10 @@ export async function resolveInviteToken(token: string, packId: string): Promise
       // um token nunca visto, nunca revela ao respondente que o token é
       // real, mas pertence a outro escopo.
       if (!binding.ok) return { valid: false, reason: "invalid_token" };
+    }
+
+    if (invite.expires_at && Date.parse(invite.expires_at) <= Date.now()) {
+      return { valid: false, reason: "expired_token" };
     }
 
     const wave = invite.waves as { instrument?: string; status?: string } | null;

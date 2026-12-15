@@ -91,7 +91,9 @@ export function evaluateCloudReadiness(input: CloudReadinessInput): CloudReadine
       "foundation",
       "Pipeline demonstrativo atestado",
       input.pipelineContractVerified,
-      "Captura, agregação e índice têm manifesto público sanitizado.",
+      input.pipelineContractVerified
+        ? "Captura, agregação e índice têm manifesto público sanitizado."
+        : "O fluxo demonstrativo não passou em todas as verificações. Confira a cobertura e os bloqueios no manifesto.",
       5,
     ),
     control(

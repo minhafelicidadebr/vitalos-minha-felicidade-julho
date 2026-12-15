@@ -57,6 +57,7 @@ export type CaptureResult =
         | "unknown_wave"
         | "unknown_survey"
         | "already_used"
+        | "expired_token"
         | "wave_not_open"
         | "cloud_adapter_missing";
     };

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { AppShell } from "@/app/shell/AppShell";
 import { usePack } from "@/engine/pack";
-import { usePersona } from "@/app/identity/persona-store";
+import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
 import { canSeeNavItem } from "@/engine/rbac/rbac";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getLearningDynamicsRegistry } from "@/domain/learning/learning-dynamics-registry";
@@ -23,7 +23,11 @@ import {
   type EvidenceVerdict,
   type ExperimentDesign,
 } from "@/engine/lab/evidence-engine";
-import { rankPriorities, type PriorityItem } from "@/engine/priority/priority-engine";
+import {
+  coveredLevers,
+  rankPriorities,
+  type PriorityItem,
+} from "@/engine/priority/priority-engine";
 import type { ForecastLever } from "@/engine/forecast/forecast-engine";
 import type { ProtocolDef } from "@/engine/lab/lab-types";
 import { ivoCurrentCycle } from "@/mocks/ivo-mock";
@@ -58,11 +62,13 @@ function ExperimentosPage() {
   const vm = useMemo(() => {
     if (!index) return null;
     const pillars = pillarsFromIvo(calculateIVO(ivoCurrentCycle, index));
+    const eligible = coveredLevers(pillars, FORECAST_LEVERS);
 
     const cases: CaseVM[] = EXPERIMENT_CASES.map((c) => {
       const lever = FORECAST_LEVERS.find((l) => l.id === c.leverId);
       const protocol = c.protocolId ? PROTOCOLS.find((p) => p.id === c.protocolId) : undefined;
-      const design = lever ? designExperimentFromLever(pillars, lever) : null;
+      const design =
+        lever && eligible.includes(lever) ? designExperimentFromLever(pillars, lever) : null;
       const leadPillarId = protocol?.targetPillarId ?? design?.leadPillarId;
       const amb = leadPillarId ? ambassadorshipForPillar(leadPillarId) : null;
       const verdict = c.observed ? evaluateEvidence(c.observed) : undefined;
@@ -71,7 +77,7 @@ function ExperimentosPage() {
 
     // "A iniciar": prioridades vivas ainda sem experimento.
     const used = new Set(EXPERIMENT_CASES.map((c) => c.leverId));
-    const priorities = rankPriorities(pillars, FORECAST_LEVERS, { scenario: "medio" });
+    const priorities = rankPriorities(pillars, eligible, { scenario: "medio" });
     const planned = priorities.items
       .filter((i) => !used.has(i.leverId))
       .slice(0, 3)
@@ -82,7 +88,7 @@ function ExperimentosPage() {
         return { item, design, amb };
       });
 
-    return { cases, planned };
+    return { cases, planned, partial: eligible.length < FORECAST_LEVERS.length };
   }, [index]);
 
   if (!vm) {
@@ -120,6 +126,13 @@ function ExperimentosPage() {
         </motion.div>
 
         <DemonstrationContext kind="experiments" />
+
+        {vm.partial && (
+          <p role="note" className="rounded-xl border p-4 text-sm">
+            O exemplo mantém os casos de estudo. Somente intervenções com todos os pilares
+            disponíveis entram nas novas sugestões.
+          </p>
+        )}
 
         {/* Resumo */}
         <div className="grid gap-4 sm:grid-cols-3">
@@ -193,7 +206,7 @@ function ExperimentosPage() {
 
 function CodesignStudioSection() {
   const { pack } = usePack();
-  const roleId = usePersona((s) => s.roleId);
+  const { roleId } = useEffectiveRole();
   const learningCatalog = useMemo(() => getLearningDynamicsRegistry(), []);
   const ld009 = learningCatalog.find((d) => d.id === "LD-009");
   const status = ld009 ? deriveProductStatus(ld009) : "DEMO";
@@ -219,9 +232,10 @@ function CodesignStudioSection() {
     () => (pack?.navigation ?? []).find((n) => n.id === "experiments"),
     [pack],
   );
-  const canReview = navItem
-    ? canSeeNavItem(navItem as Parameters<typeof canSeeNavItem>[0], roleId)
-    : false;
+  const canReview =
+    navItem && roleId !== null
+      ? canSeeNavItem(navItem as Parameters<typeof canSeeNavItem>[0], roleId)
+      : false;
 
   if (!canReview) {
     return (
@@ -254,8 +268,8 @@ function CodesignStudioSection() {
         <div>
           <h2 className="font-serif text-xl text-foreground">Estúdio de Co-design</h2>
           <p className="text-xs text-muted-foreground">
-            Componha uma intervenção a partir de blocos validados — sem IA, com guardrails e
-            revisão humana.
+            Componha uma intervenção a partir de blocos validados — sem IA, com guardrails e revisão
+            humana.
           </p>
         </div>
         <StatusBadge
@@ -269,7 +283,7 @@ function CodesignStudioSection() {
         adverseEffectsWatchlist={getAdverseEffectsWatchlist()}
         plan90dPhases={getPlan90dPhases()}
         ownerRoleOptions={ownerRoleOptions}
-        reviewerRole={roleId}
+        reviewerRole={roleId ?? ""}
       />
     </motion.section>
   );

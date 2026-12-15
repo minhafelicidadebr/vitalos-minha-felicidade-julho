@@ -76,6 +76,39 @@ export function MemberPlanFeedback({
         ) : null}
       </div>
 
+      {state.kind === "done" && state.outcome.ok && state.outcome.followUp ? (
+        <div className="mt-4 grid gap-3 md:grid-cols-2" data-testid="member-follow-up">
+          {(
+            [
+              ["observado", state.outcome.followUp.observed],
+              ["avaliar", state.outcome.followUp.toEvaluate],
+            ] as const
+          ).map(([id, block]) => (
+            <section
+              key={id}
+              aria-labelledby={`member-follow-up-${id}`}
+              className="rounded-md border border-border p-3"
+            >
+              <h3 id={`member-follow-up-${id}`} className="font-medium text-foreground">
+                {block.title}
+              </h3>
+              <p className="mt-1 text-xs text-foreground">{block.message}</p>
+              {block.rows.length ? (
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-foreground">
+                  {block.rows.map((row) => (
+                    <li key={row}>{row}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {"nextStep" in block ? (
+                <p className="mt-2 text-xs text-muted-foreground">{block.nextStep}</p>
+              ) : null}
+              <p className="mt-2 text-xs text-muted-foreground">{block.limitation}</p>
+            </section>
+          ))}
+        </div>
+      ) : null}
+
       {state.kind === "done" && state.outcome.ok
         ? state.outcome.plans.map((plan) => (
             <div key={plan.cycle} className="mt-4">

@@ -247,7 +247,7 @@ export function InstitutionalModules() {
                 className="inline-flex rounded-xl bg-primary px-4 py-2 text-primary-foreground"
                 to="/ivo-integral/q2"
               >
-                Abrir jornada Q2
+                Consultar situação do Q2
               </Link>
             )}
           </article>

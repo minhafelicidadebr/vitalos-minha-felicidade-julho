@@ -56,14 +56,16 @@ export function selectPulseItems(
   for (const lens of fw.lenses) {
     for (const pillar of lens.pillars) {
       const item = pillar.sampleItems?.[0];
-      if (!item) continue;
+      const score = pillarScores.get(pillar.id);
+      if (!item || score === undefined || !Number.isFinite(score) || score < 0 || score > 1000)
+        continue;
       all.push({
         pillarId: pillar.id,
         pillarName: pillar.name,
         lensId: lens.id,
         lensColor: lens.color,
         text: item,
-        score: pillarScores.get(pillar.id) ?? 500,
+        score,
       });
     }
   }

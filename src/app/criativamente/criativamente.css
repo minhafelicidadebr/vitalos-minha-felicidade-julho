@@ -1,0 +1,71 @@
+.criativamente-hero {
+  min-height: 25rem;
+}
+
+
+.criativamente-photo,
+.criativamente-hero::after,
+.criativamente-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.criativamente-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+
+.criativamente-hero::after {
+  content: "";
+  background: linear-gradient(90deg, #071711 8%, #071711ed 32%, #07171180 59%, #07171112 100%);
+}
+
+.criativamente-light {
+  z-index: 0;
+  background: radial-gradient(ellipse at 77% 42%, #ffe0a128 0%, transparent 36%);
+  animation: criativamente-reveal 1.25s ease-out both;
+}
+
+.criativamente-intro {
+  max-width: 39rem;
+  padding-top: clamp(3rem, 9vw, 6rem);
+  padding-bottom: clamp(3rem, 9vw, 6rem);
+}
+
+@keyframes criativamente-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 639px) {
+  .criativamente-hero::after {
+    background: linear-gradient(0deg, #071711 17%, #071711eb 49%, #07171124 100%);
+  }
+
+  .criativamente-photo {
+    height: 75%;
+    object-position: 74% top;
+  }
+
+  .criativamente-intro {
+    padding-top: 10rem;
+  }
+
+  .criativamente-light {
+    background: radial-gradient(ellipse at 73% 24%, #ffe0a128 0%, transparent 34%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .criativamente-light {
+    animation: none;
+  }
+}

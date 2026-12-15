@@ -13,6 +13,8 @@ import {
 } from "recharts";
 import { AppShell } from "@/app/shell/AppShell";
 import { usePack } from "@/engine/pack";
+import { SimulationLimit } from "@/components/ivo/SimulationLimit";
+import { comparableSimulations } from "@/engine/index/index-coverage";
 import { calculateIVO } from "@/engine/index/ivo-engine";
 import { buildTrend, type TrendPoint, type LensTrend } from "@/engine/trend/trend-engine";
 import { MOMENTUM_COPY, TREND_INTRO } from "@/mocks/trend-mock";
@@ -28,12 +30,13 @@ const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
 function EvolucaoPage() {
   const { index, packId } = usePack();
 
+  const history = useMemo(
+    () => (index ? getSectorData(packId).trendCycles.map((c) => calculateIVO(c, index)) : null),
+    [index, packId],
+  );
   const trend = useMemo(() => {
-    if (!index) return null;
-    // Compõe o motor IVO sobre cada ciclo histórico do SETOR ativo.
-    const cycles = getSectorData(packId).trendCycles;
-    const points: TrendPoint[] = cycles.map((cycle) => {
-      const r = calculateIVO(cycle, index);
+    if (!history || !comparableSimulations(history)) return null;
+    const points: TrendPoint[] = history.map((r) => {
       return {
         cycleId: r.cycleId,
         label: r.cycleId,
@@ -46,7 +49,17 @@ function EvolucaoPage() {
       };
     });
     return buildTrend(points);
-  }, [index, packId]);
+  }, [history]);
+
+  if (history && !trend)
+    return (
+      <AppShell>
+        <div className="mx-auto max-w-4xl p-4">
+          <h1 className="mb-4 font-serif text-2xl">Evolução · ciclos sem base comparável</h1>
+          <SimulationLimit cycles={history} />
+        </div>
+      </AppShell>
+    );
 
   if (!trend || trend.lastIvo === null) {
     return (
@@ -71,7 +84,7 @@ function EvolucaoPage() {
           transition={{ duration: 0.45 }}
         >
           <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            {TREND_INTRO.eyebrow}
+            Demonstração · dados fictícios · {TREND_INTRO.eyebrow}
           </p>
           <h1 className="mt-1 font-serif text-3xl text-foreground">{TREND_INTRO.title}</h1>
           <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">

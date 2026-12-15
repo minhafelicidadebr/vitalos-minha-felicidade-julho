@@ -86,6 +86,9 @@ function Slide({
   const trigger = useRef<HTMLElement | null>(null);
   const Heading = continuous ? "h2" : "h1";
   const dark = slide.kind === "hero" || slide.kind === "closing" || slide.kind === "transition";
+  // Dimensões IVO (slide de perspectivas): a ficha mostra a dimensão e permite ir às outras três.
+  const dimensionIndex =
+    slide.kind === "perspectives" && selected?.detail ? slide.cards.indexOf(selected) : -1;
   const panel =
     selected?.detail ??
     (selected
@@ -148,10 +151,34 @@ function Slide({
                   <ChevronRight size={18} aria-hidden="true" />
                 </DialogTrigger>
                 <PresentationModal returnFocus={trigger.current}>
+                  {dimensionIndex >= 0 && (
+                    <p
+                      className={`presentation-dimension-eyebrow presentation-dimension-${dimensionIndex}`}
+                    >
+                      <span>{String(dimensionIndex + 1).padStart(2, "0")}</span>
+                      Dimensão {selected!.label}
+                    </p>
+                  )}
                   <DialogTitle className="presentation-panel-title">{panel.title}</DialogTitle>
                   <DialogDescription className="presentation-panel-introduction">
                     {panel.introduction}
                   </DialogDescription>
+                  {dimensionIndex >= 0 && (
+                    <nav className="presentation-dimension-nav" aria-label="Outras dimensões">
+                      {slide.cards.map((card, i) => (
+                        <button
+                          key={card.label}
+                          type="button"
+                          className={`presentation-dimension-chip presentation-dimension-${i}`}
+                          aria-current={i === dimensionIndex ? "true" : undefined}
+                          onClick={() => setSelected(card)}
+                        >
+                          <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                          {card.label}
+                        </button>
+                      ))}
+                    </nav>
+                  )}
                   <div className="presentation-panel-grid">
                     {panel.blocks.map((card) => (
                       <PresentationCardView key={card.label} card={card} />

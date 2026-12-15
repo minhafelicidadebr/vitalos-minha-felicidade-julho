@@ -1,3 +1,5 @@
+import { SimulationLimit } from "@/components/ivo/SimulationLimit";
+import { comparablePair, comparableSimulations } from "@/engine/index/index-coverage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -7,11 +9,11 @@ import { usePack } from "@/engine/pack";
 import { calculateIVO } from "@/engine/index/ivo-engine";
 import { proposeActions, type AgentProposal } from "@/engine/ai/agent-engine";
 import { AI_GUARDRAILS } from "@/engine/ai/ai-types";
-import { rankPriorities } from "@/engine/priority/priority-engine";
+import { rankPriorities, coveredLevers } from "@/engine/priority/priority-engine";
 import { evaluateEvidence } from "@/engine/lab/evidence-engine";
 import { computeSeasonOverview } from "@/engine/season/season-engine";
 import { buildTrend } from "@/engine/trend/trend-engine";
-import { reconcileSignals } from "@/engine/signals/signals-engine";
+import { simulationSignals } from "@/engine/signals/simulation-signals";
 import { orgChannelAvailable } from "@/engine/trust/consent-engine";
 import { getNudgeLibrary } from "@/engine/nudges/nudge-engine";
 import { planDelivery, type DeliveryPlan } from "@/engine/nudges/orchestration-engine";
@@ -27,7 +29,7 @@ import { EXPERIMENT_CASES } from "@/mocks/experiment-mock";
 import { ANNUAL_PLAN, CURRENT_PROGRAM_WEEK } from "@/mocks/season-mock";
 import { PROTOCOLS } from "@/mocks/lab-mock";
 import { TREND_CYCLES } from "@/mocks/trend-mock";
-import { PERCEPTION_BEHAVIOR_INPUT } from "@/mocks/signals-mock";
+import { SIGNALS, PERCEPTION_BEHAVIOR_INPUT } from "@/mocks/signals-mock";
 import { CONSENT_CHANNELS } from "@/mocks/consent-mock";
 import {
   URGENCY_COPY,
@@ -64,11 +66,14 @@ function CopilotoPage() {
     warning: EarlyWarningResult | null;
     loop: LoopState | null;
   }>(() => {
-    if (!current) return { proposals: [], warning: null, loop: null };
+    if (!current || !comparablePair(current, previous))
+      return { proposals: [], warning: null, loop: null };
     const pillars = pillarsFromIvo(current);
 
     // Prioridade #1 + dono
-    const priorities = rankPriorities(pillars, FORECAST_LEVERS, { scenario: "medio" });
+    const priorities = rankPriorities(pillars, coveredLevers(pillars, FORECAST_LEVERS), {
+      scenario: "medio",
+    });
     const top = priorities.items[0] ?? null;
     const owner = top?.addressedPillars[0]
       ? ambassadorshipForPillar(top.addressedPillars[0].pillarId)
@@ -131,12 +136,15 @@ function CopilotoPage() {
     // Compõe quatro motores: trend (curva), signals (divergência), consent (gate)
     // e priority (primeiro movimento). A IA proativa agora OBSERVA, não só propõe.
     let warning: EarlyWarningResult | null = null;
-    if (index) {
-      const points = TREND_CYCLES.map((c) => {
-        const r = calculateIVO(c, index);
+    const series = index ? TREND_CYCLES.map((c) => calculateIVO(c, index)) : [];
+    if (
+      comparableSimulations(series) &&
+      series.every((r) => r.organizationId === current.organizationId)
+    ) {
+      const points = series.map((r) => {
         return {
-          cycleId: c.cycleId,
-          label: c.cycleId,
+          cycleId: r.cycleId,
+          label: r.cycleId,
           ivo: r.ivoScore,
           lenses: r.lenses.map((l) => ({ id: l.lensId, name: l.lensName, score: l.score })),
         };
@@ -147,24 +155,28 @@ function CopilotoPage() {
       const observableChannels = new Set(
         CONSENT_CHANNELS.filter((ch) => orgChannelAvailable(ch)).map((ch) => ch.id),
       );
-      const reconciliation = observableChannels.has("signals")
-        ? reconcileSignals([...PERCEPTION_BEHAVIOR_INPUT])
-        : null;
+      const reconciliation = simulationSignals(
+        current,
+        observableChannels.has("signals"),
+        PERCEPTION_BEHAVIOR_INPUT,
+        SIGNALS,
+      );
 
-      warning = detectEarlyWarnings({
-        trend,
-        reconciliation,
-        decliningPillars: declining,
-        topMove: top
-          ? {
-              label: top.label,
-              lift: top.expectedIvoLift,
-              isQuickWin: top.isQuickWin,
-              owner: owner?.name ?? null,
-            }
-          : null,
-        observableChannels,
-      });
+      if (!observableChannels.has("signals") || reconciliation)
+        warning = detectEarlyWarnings({
+          trend,
+          reconciliation,
+          decliningPillars: declining,
+          topMove: top
+            ? {
+                label: top.label,
+                lift: top.expectedIvoLift,
+                isQuickWin: top.isQuickWin,
+                owner: owner?.name ?? null,
+              }
+            : null,
+          observableChannels,
+        });
     }
 
     // ── Laço M.E.T.E.: Propor → Entregar → Medir ──
@@ -203,6 +215,15 @@ function CopilotoPage() {
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const decide = (id: string, d: Decision) => setDecisions((prev) => ({ ...prev, [id]: d }));
 
+  if (!current || !comparablePair(current, previous))
+    return (
+      <AppShell>
+        <div className="mx-auto max-w-3xl px-4 py-8">
+          <h1 className="mb-4 font-serif text-3xl">Copiloto</h1>
+          <SimulationLimit cycles={current ? (previous ? [current, previous] : [current]) : []} />
+        </div>
+      </AppShell>
+    );
   const pending = proposals.filter((p) => (decisions[p.id] ?? "pending") === "pending");
   const approvedCount = Object.values(decisions).filter((d) => d === "approved").length;
   const dismissedCount = Object.values(decisions).filter((d) => d === "dismissed").length;
@@ -226,7 +247,14 @@ function CopilotoPage() {
         </motion.div>
 
         {/* Vigilância · Alerta Precoce */}
-        {warning && <VigilanciaSection warning={warning} />}
+        {warning ? (
+          <VigilanciaSection warning={warning} />
+        ) : (
+          <p role="status">
+            Alerta precoce indisponível. Faltam dados comparáveis na série ou nos sinais da
+            demonstração.
+          </p>
+        )}
 
         {/* Trilha de auditoria */}
         <div className="flex flex-wrap gap-3">

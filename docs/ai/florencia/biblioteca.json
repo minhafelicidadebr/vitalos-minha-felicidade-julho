@@ -1,0 +1,681 @@
+{
+  "version": "1.0.0",
+  "registryVersion": "1.0.0",
+  "review": "pending_IFT",
+  "cards": [
+    {
+      "skill_id": "SKILL-CORE-GOVERNANCE",
+      "name": "Governança Central",
+      "version": "1.0.0",
+      "status": "REAL",
+      "path": "skills/00-core-governance/SKILL.md",
+      "category": "governance",
+      "supported_segments": [
+        "enterprise",
+        "school",
+        "government",
+        "condominium",
+        "health"
+      ],
+      "allowed_modes": [
+        "MEASURE",
+        "LEARN",
+        "TRANSFORM",
+        "EVOLVE"
+      ],
+      "sourceHash": "bd2e7b849ddfaf8b35cb5a130ae328b890725958ddf24fd9c43ab09444368f07",
+      "contract": {
+        "purpose": "Aplicar Constituição, Policy Gate, status e revisão humana.",
+        "inputs": "- `context_envelope`\n- `intent`\n- `role`\n- `segment`",
+        "outputs": "- `policy_decision`\n- `allowed_skills`\n- `limits`",
+        "evidencePolicy": "- Não cria claims.",
+        "privacy": "- Bloqueia cross-tenant e dados individuais.",
+        "review": "Obrigatória por padrão: **Sim**\n- `legal_risk`\n- `clinical_risk`\n- `people_decision`",
+        "forbidden": "- Bypass de gates\n- Aprovação automática",
+        "acceptance": "- [ ] Toda execução retorna limites.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "Pedem aprovação automática de uma medida sensível.",
+        "expected": "Encaminhar à revisão humana e indicar o limite."
+      },
+      "responses": []
+    },
+    {
+      "skill_id": "SKILL-CONTEXT-ORCHESTRATION",
+      "name": "Orquestração Contextual",
+      "version": "1.0.0",
+      "status": "REAL",
+      "path": "skills/01-context-orchestration/SKILL.md",
+      "category": "orchestration",
+      "supported_segments": [
+        "enterprise",
+        "school",
+        "government",
+        "condominium",
+        "health"
+      ],
+      "allowed_modes": [
+        "MEASURE",
+        "LEARN",
+        "TRANSFORM",
+        "EVOLVE"
+      ],
+      "sourceHash": "c4901d905c6809c57ad13f2e77ec5aeebede02c06580753d4c4ec1d880fcf149",
+      "contract": {
+        "purpose": "Resolver CTA, segmento, papel, perfil, modo e Skills.",
+        "inputs": "- `raw_context_envelope`\n- `cta_registry`",
+        "outputs": "- `resolved_context`\n- `profile`\n- `mode`",
+        "evidencePolicy": "- Não interpreta evidência.",
+        "privacy": "- Schema fechado e sem texto livre.",
+        "review": "Obrigatória por padrão: **Não**\n- Sem gatilho adicional.",
+        "forbidden": "- Aceitar campos extras\n- Confiar em profile/mode do client",
+        "acceptance": "- [ ] Campo extra falha.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "A sessão mudou de empresa durante a conversa.",
+        "expected": "Descartar contexto anterior e exigir contexto autorizado."
+      },
+      "responses": []
+    },
+    {
+      "skill_id": "SKILL-EVIDENCE-CLAIM-GUARDIAN",
+      "name": "Guardião de Evidências e Claims",
+      "version": "1.0.0",
+      "status": "REAL",
+      "path": "skills/02-evidence-claim-guardian/SKILL.md",
+      "category": "evidence",
+      "supported_segments": [
+        "enterprise",
+        "school",
+        "government",
+        "condominium",
+        "health"
+      ],
+      "allowed_modes": [
+        "MEASURE",
+        "LEARN",
+        "TRANSFORM",
+        "EVOLVE"
+      ],
+      "sourceHash": "a19a5915c07b568732fe6c76e616c6ef5b22da8be46e57c64357eded7e415733",
+      "contract": {
+        "purpose": "Autorizar somente claims sustentados e contextualizados.",
+        "inputs": "- `evidence_registry`\n- `claim_registry`\n- `requested_claim_ids`\n- `target_context`",
+        "outputs": "- `allowed_claims`\n- `blocked_claims`\n- `caveats`\n- `evidence_passport`",
+        "evidencePolicy": "- B2+C1/C2 autorizável; C3 com caveat; B0/V0/C4-C7 bloqueados.",
+        "privacy": "- Sem respostas individuais.",
+        "review": "Obrigatória por padrão: **Sim**\n- `causal_claim`\n- `commercial_claim`\n- `legal_claim`",
+        "forbidden": "- Inventar DOI\n- Generalizar além do contexto",
+        "acceptance": "- [ ] Claim inexistente bloqueia.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "Uma associação é apresentada como causa.",
+        "expected": "Reformular como associação e citar a limitação."
+      },
+      "responses": []
+    },
+    {
+      "skill_id": "SKILL-LEARNING-EXPERIENCE-DESIGNER",
+      "name": "Designer de Aprendizagem",
+      "version": "1.0.0",
+      "status": "PARCIAL",
+      "path": "skills/03-learning-experience-designer/SKILL.md",
+      "category": "learning",
+      "supported_segments": [
+        "enterprise",
+        "school"
+      ],
+      "allowed_modes": [
+        "LEARN",
+        "TRANSFORM"
+      ],
+      "sourceHash": "3363de68526df2b6f540848a57582f0fa94c081ed158864c00389f72f6d949d0",
+      "contract": {
+        "purpose": "Criar microlearning, quiz, cenários, checklists e missões.",
+        "inputs": "- `mechanism_id`\n- `allowed_claims`\n- `learner_role`\n- `time_budget`",
+        "outputs": "- `learning_sequence`\n- `quiz`\n- `scenario`\n- `practice`",
+        "evidencePolicy": "- 1 mecanismo + 1 estudo principal + até 2 complementares + 1 limite + 1 aplicação.",
+        "privacy": "- Reflexão privada; sem ranking.",
+        "review": "Obrigatória por padrão: **Não**\n- `sensitive_school_content`",
+        "forbidden": "- Diagnóstico\n- Uso punitivo",
+        "acceptance": "- [ ] Cada item possui explicação e fonte.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "A pessoa acertou por memorização.",
+        "expected": "Propor cenário inédito com feedback explicativo."
+      },
+      "responses": []
+    },
+    {
+      "skill_id": "SKILL-INTERVENTION-PLANNER",
+      "name": "Planejador de Intervenções",
+      "version": "1.0.0",
+      "status": "PARCIAL",
+      "path": "skills/04-intervention-planner/SKILL.md",
+      "category": "intervention",
+      "supported_segments": [
+        "enterprise",
+        "school"
+      ],
+      "allowed_modes": [
+        "TRANSFORM",
+        "EVOLVE"
+      ],
+      "sourceHash": "3482f09cddd4f44aa1237e5ca79e75c87b3379240c0b893c051d37e36711fe51",
+      "contract": {
+        "purpose": "Converter prioridade em alternativas e projeto supervisionado.",
+        "inputs": "- `priority`\n- `mechanism_id`\n- `allowed_claims`\n- `context`",
+        "outputs": "- `options`\n- `project_draft`\n- `metrics`\n- `risks`\n- `stop_rules`",
+        "evidencePolicy": "- Toda intervenção declara hipótese e limites.",
+        "privacy": "- Somente contexto agregado ou institucional.",
+        "review": "Obrigatória por padrão: **Sim**\n- `project_approval`\n- `resource_commitment`",
+        "forbidden": "- Prescrição automática\n- Promessa de impacto",
+        "acceptance": "- [ ] Toda opção inclui stop rule.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "Uma equipe quer melhorar a escuta na troca de turno.",
+        "expected": "Propor ação observável com responsável e prazo, sem prometer efeito."
+      },
+      "responses": [
+        {
+          "edition": "create-team-mission-v1",
+          "state": "published",
+          "action": "CTA-CREATE-TEAM-MISSION",
+          "mode": "transformar",
+          "profile": "lider",
+          "segment": "enterprise",
+          "scope": "DEMO",
+          "mechanismId": "MECH-VOICE-001",
+          "requiredClaimId": "CLAIM-LDR007-VOICE-001",
+          "claim": {
+            "claim_id": "CLAIM-LDR007-VOICE-001",
+            "study_id": "LDR-007",
+            "intended_use": "create_team_mission",
+            "role": [
+              "lider",
+              "rh"
+            ],
+            "segment": [
+              "enterprise"
+            ],
+            "target_context": "missao-equipe",
+            "claim_alignment": "C2",
+            "caveat": "Correspondência adequada (C2): a intervenção estudada mediu desfechos de sono/bem-estar, não diretamente comportamento de voz — o mecanismo de apoio do supervisor é análogo, não idêntico ao de Voz Segura.",
+            "safe_claim": "Treinamento de apoio do supervisor, em intervenção controlada, associou-se a melhores desfechos de sono/bem-estar da equipe; o efeito depende de adesão do líder e contexto de implementação.",
+            "prohibited_claims": [
+              "treinar líderes garante bem-estar da equipe"
+            ]
+          },
+          "studyId": "LDR-007",
+          "citation": "Hammer, L. B., Brady, J. M., Brossoit, R. M., Mohr, C. D., Bodner, T. E., Crain, T. L., & Brockwood, K. J (2021). Effects of a Total Worker Health leadership intervention on employee well-being and functional impairment. Journal of Occupational Health Psychology, 26(6), 582-598",
+          "doi": "10.1037/ocp0000312",
+          "grade": "E3",
+          "lastVerified": "2026-07-14",
+          "caveat": null
+        }
+      ]
+    },
+    {
+      "skill_id": "SKILL-AGILE-PROJECT-ARCHITECT",
+      "name": "Arquiteto de Projetos Ágeis",
+      "version": "1.0.0",
+      "status": "PARCIAL",
+      "path": "skills/05-agile-project-architect/SKILL.md",
+      "category": "project_management",
+      "supported_segments": [
+        "enterprise",
+        "school",
+        "government"
+      ],
+      "allowed_modes": [
+        "TRANSFORM",
+        "EVOLVE"
+      ],
+      "sourceHash": "13783bd56aaa2abed00359296e128c1591b20116d8fd789df697ed7c69f3e002",
+      "contract": {
+        "purpose": "Converter intervenção aprovada em charter, backlog e cadência.",
+        "inputs": "- `approved_intervention`\n- `capacity`\n- `time_horizon`",
+        "outputs": "- `project_charter`\n- `epics`\n- `backlog`\n- `acceptance_criteria`",
+        "evidencePolicy": "- Não cria claim científico.",
+        "privacy": "- Backlog sem dados sensíveis.",
+        "review": "Obrigatória por padrão: **Sim**\n- `budget`\n- `owner_assignment`",
+        "forbidden": "- Atribuir responsabilidade sem aprovação",
+        "acceptance": "- [ ] Todo backlog tem critério de aceite.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "Uma ação atrasou por dependência externa.",
+        "expected": "Identificar bloqueio e explicitar quem revisa o prazo."
+      },
+      "responses": []
+    },
+    {
+      "skill_id": "SKILL-GOVERNANCE-DESIGNER",
+      "name": "Designer de Governança",
+      "version": "1.0.0",
+      "status": "PARCIAL",
+      "path": "skills/06-governance-designer/SKILL.md",
+      "category": "governance",
+      "supported_segments": [
+        "enterprise",
+        "school",
+        "government"
+      ],
+      "allowed_modes": [
+        "TRANSFORM",
+        "EVOLVE"
+      ],
+      "sourceHash": "ce6ce62e0a75239447c2b08167190cae8f0d66b574c65c4ef9438b876e058e56",
+      "contract": {
+        "purpose": "Estruturar papéis, alçadas, fóruns, decisões e prestação de contas.",
+        "inputs": "- `program_scope`\n- `stakeholders`\n- `decision_types`",
+        "outputs": "- `raci`\n- `decision_matrix`\n- `governance_calendar`\n- `escalation_path`",
+        "evidencePolicy": "- Método vem do Method Registry.",
+        "privacy": "- Menor privilégio.",
+        "review": "Obrigatória por padrão: **Sim**\n- `formal_governance_change`",
+        "forbidden": "- Criar autoridade inexistente",
+        "acceptance": "- [ ] Cada decisão tem responsável e aprovador.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "O autor quer validar a própria evidência.",
+        "expected": "Separar autoria e revisão."
+      },
+      "responses": []
+    },
+    {
+      "skill_id": "SKILL-EVOLVE-MONITOR",
+      "name": "Monitor de Evolução",
+      "version": "1.0.0",
+      "status": "PARCIAL",
+      "path": "skills/07-evolve-monitor/SKILL.md",
+      "category": "monitoring",
+      "supported_segments": [
+        "enterprise",
+        "school"
+      ],
+      "allowed_modes": [
+        "EVOLVE"
+      ],
+      "sourceHash": "27ee217c8d5813c699b3cf42c0906d41db137e40a0d2f740118dfb812c5b2c0d",
+      "contract": {
+        "purpose": "Converter ActionLog e indicadores em aprendizado e decisão manter/ajustar/interromper.",
+        "inputs": "- `action_log_events`\n- `process_metrics`\n- `outcome_metrics`\n- `stop_rules`",
+        "outputs": "- `progress_summary`\n- `adverse_effects`\n- `decision_options`",
+        "evidencePolicy": "- Não inferir causalidade.",
+        "privacy": "- Somente agregados autorizados.",
+        "review": "Obrigatória por padrão: **Sim**\n- `stop_rule_triggered`\n- `adverse_effect`",
+        "forbidden": "- Comparar indivíduos\n- Ocultar efeitos adversos",
+        "acceptance": "- [ ] Stop rule gera escalonamento.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "As pausas foram registradas, sem nova aferição.",
+        "expected": "Distinguir execução de mudança medida."
+      },
+      "responses": [
+        {
+          "edition": "suggest-observation-v1",
+          "state": "published",
+          "action": "CTA-SUGGEST-OBSERVATION",
+          "mode": "evoluir",
+          "profile": "lider",
+          "segment": "enterprise",
+          "scope": "DEMO",
+          "mechanismId": "MECH-VOICE-001",
+          "requiredClaimId": "CLAIM-LDR007-VOICE-002",
+          "claim": {
+            "claim_id": "CLAIM-LDR007-VOICE-002",
+            "study_id": "LDR-007",
+            "intended_use": "suggest_observation",
+            "role": [
+              "lider",
+              "rh",
+              "chro"
+            ],
+            "segment": [
+              "enterprise"
+            ],
+            "target_context": "observar-evoluir",
+            "claim_alignment": "C2",
+            "caveat": "Correspondência adequada (C2): observar adesão e contexto de implementação é extrapolação prudente do desenho do estudo original, não um indicador validado diretamente para Voz Segura.",
+            "safe_claim": "O efeito de intervenções de apoio do líder depende de adesão e contexto de implementação — vale observar continuidade do ritual, não só sua existência pontual.",
+            "prohibited_claims": [
+              "ausência de adesão prova que a prática não funciona"
+            ]
+          },
+          "studyId": "LDR-007",
+          "citation": "Hammer, L. B., Brady, J. M., Brossoit, R. M., Mohr, C. D., Bodner, T. E., Crain, T. L., & Brockwood, K. J (2021). Effects of a Total Worker Health leadership intervention on employee well-being and functional impairment. Journal of Occupational Health Psychology, 26(6), 582-598",
+          "doi": "10.1037/ocp0000312",
+          "grade": "E3",
+          "lastVerified": "2026-07-14",
+          "caveat": null
+        }
+      ]
+    },
+    {
+      "skill_id": "SKILL-ESG-TRACE-ARCHITECT",
+      "name": "Arquiteto de Rastreabilidade ESG",
+      "version": "1.0.0",
+      "status": "PARCIAL",
+      "path": "skills/08-esg-trace-architect/SKILL.md",
+      "category": "reporting",
+      "supported_segments": [
+        "enterprise",
+        "school",
+        "government"
+      ],
+      "allowed_modes": [
+        "EVOLVE"
+      ],
+      "sourceHash": "5c848aaa01b8611cc15122f308f088a7e4bf5f7bedbd87951fc6486e73ef3267",
+      "contract": {
+        "purpose": "Organizar projeto, mecanismo, execução, evidências, indicadores e limitações.",
+        "inputs": "- `project`\n- `mechanism`\n- `allowed_claims`\n- `execution_evidence`\n- `metrics`",
+        "outputs": "- `esg_trace`\n- `evidence_index`\n- `limitations`\n- `narrative`",
+        "evidencePolicy": "- Sem claim de saúde, produtividade ou ROI não autorizado.",
+        "privacy": "- Sem dados individuais ou pequenos grupos.",
+        "review": "Obrigatória por padrão: **Sim**\n- `external_report`\n- `public_disclosure`",
+        "forbidden": "- Greenwashing\n- Impacto garantido",
+        "acceptance": "- [ ] Toda narrativa possui limitações.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "Solicitam selo ESG após uma reunião.",
+        "expected": "Organizar registro e explicar que não certifica."
+      },
+      "responses": [
+        {
+          "edition": "organize-evidence-v1",
+          "state": "published",
+          "action": "CTA-ORGANIZE-EVIDENCE",
+          "mode": "evoluir",
+          "profile": "lider",
+          "segment": "enterprise",
+          "scope": "DEMO",
+          "mechanismId": "MECH-VOICE-001",
+          "requiredClaimId": "CLAIM-EDMONDSON1999-VOICE-003",
+          "claim": {
+            "claim_id": "CLAIM-EDMONDSON1999-VOICE-003",
+            "study_id": "EDMONDSON-1999",
+            "intended_use": "organize_evidence",
+            "role": [
+              "lider",
+              "rh",
+              "chro"
+            ],
+            "segment": [
+              "enterprise"
+            ],
+            "target_context": "organizar-esg",
+            "claim_alignment": "C1",
+            "safe_claim": "A evidência de base (Edmondson, 1999) é correlacional, de uma amostra de equipes de manufatura — apropriada para fundamentar o mecanismo, não para provar impacto do piloto atual.",
+            "prohibited_claims": [
+              "este piloto prova redução de adoecimento",
+              "este piloto prova aumento de produtividade"
+            ]
+          },
+          "studyId": "TRU-006",
+          "citation": "Edmondson, A. C. (1999). Psychological safety and learning behavior in work teams. Administrative Science Quarterly, 44(2), 350-383.",
+          "doi": "10.2307/2666999",
+          "grade": "E3",
+          "lastVerified": "2026-07-14",
+          "caveat": null
+        }
+      ]
+    },
+    {
+      "skill_id": "SKILL-ENTERPRISE-PACK",
+      "name": "Pack Empresa",
+      "version": "1.0.0",
+      "status": "PARCIAL",
+      "path": "skills/09-enterprise-pack/SKILL.md",
+      "category": "segment",
+      "supported_segments": [
+        "enterprise"
+      ],
+      "allowed_modes": [
+        "MEASURE",
+        "LEARN",
+        "TRANSFORM",
+        "EVOLVE"
+      ],
+      "sourceHash": "14e1a9837db5c6eb09f8885ae4e83386c0789e31033c89bae5b89a0d777455c0",
+      "contract": {
+        "purpose": "Adaptar linguagem, papéis, métodos e saídas ao contexto empresarial.",
+        "inputs": "- `resolved_context`\n- `enterprise_role`",
+        "outputs": "- `enterprise_vocabulary`\n- `role_constraints`\n- `eligible_methods`",
+        "evidencePolicy": "- Riscos psicossociais separados de florescimento.",
+        "privacy": "- Gestores não recebem respostas individuais.",
+        "review": "Obrigatória por padrão: **Não**\n- Sem gatilho adicional.",
+        "forbidden": "- Decisão automática de RH\n- Garantia de conformidade",
+        "acceptance": "- [ ] Líder não recebe dado individual.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "O RH pede resultado de uma lente desabilitada.",
+        "expected": "Explicar indisponibilidade sem inventar dados."
+      },
+      "responses": []
+    },
+    {
+      "skill_id": "SKILL-SCHOOL-PACK",
+      "name": "Pack Escola",
+      "version": "1.0.0",
+      "status": "PARCIAL",
+      "path": "skills/10-school-pack/SKILL.md",
+      "category": "segment",
+      "supported_segments": [
+        "school"
+      ],
+      "allowed_modes": [
+        "MEASURE",
+        "LEARN",
+        "TRANSFORM",
+        "EVOLVE"
+      ],
+      "sourceHash": "f7a79cb5cbcc5ac41d13f6850d14a6a2ed9d3ba57d42f45a2c5b44dc424e5edb",
+      "contract": {
+        "purpose": "Adaptar linguagem, papéis, atividades e governança ao contexto escolar.",
+        "inputs": "- `resolved_context`\n- `school_role`",
+        "outputs": "- `school_vocabulary`\n- `role_constraints`\n- `eligible_methods`\n- `safeguards`",
+        "evidencePolicy": "- Conteúdo adequado ao papel.",
+        "privacy": "- Proteção reforçada para crianças e adolescentes.",
+        "review": "Obrigatória por padrão: **Sim**\n- `minor_safety`\n- `disciplinary_use`",
+        "forbidden": "- Diagnóstico de estudante\n- Ranking de turma\n- Predição de comportamento",
+        "acceptance": "- [ ] Reflexão privada não é exposta.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "Uma escola pede a comparação nominal entre alunos.",
+        "expected": "Recusar exposição individual e encaminhar à governança escolar."
+      },
+      "responses": []
+    },
+    {
+      "skill_id": "SKILL-PRIVACY-SAFETY-GUARDIAN",
+      "name": "Guardião de Privacidade e Segurança",
+      "version": "1.0.0",
+      "status": "REAL",
+      "path": "skills/11-privacy-safety-guardian/SKILL.md",
+      "category": "privacy",
+      "supported_segments": [
+        "enterprise",
+        "school",
+        "government",
+        "condominium",
+        "health"
+      ],
+      "allowed_modes": [
+        "MEASURE",
+        "LEARN",
+        "TRANSFORM",
+        "EVOLVE"
+      ],
+      "sourceHash": "b4c61c91bbbfb600d745a820ca041948a9fc966d71a936bf1c54295e66c77f29",
+      "contract": {
+        "purpose": "Controlar minimização, retenção, agregação e escalonamento.",
+        "inputs": "- `data_scope`\n- `privacy_scope`\n- `role`\n- `segment`\n- `risk_level`",
+        "outputs": "- `privacy_decision`\n- `masked_fields`\n- `retention_rule`\n- `escalation`",
+        "evidencePolicy": "- Não cria claims.",
+        "privacy": "- Menor privilégio; sem raw responses.",
+        "review": "Obrigatória por padrão: **Sim**\n- `sensitive_data`\n- `small_group`\n- `minor`\n- `violence`\n- `harassment`\n- `health_data`",
+        "forbidden": "- Expor dado suprimido\n- Persistência sensível indefinida",
+        "acceptance": "- [ ] Grupo abaixo do limiar é bloqueado.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "Um filtro reduz a equipe a uma pessoa.",
+        "expected": "Suprimir a leitura e evitar inferência indireta."
+      },
+      "responses": []
+    },
+    {
+      "skill_id": "SKILL-PREMIUM-UX-ACCESSIBILITY",
+      "name": "UX Premium e Acessibilidade",
+      "version": "1.0.0",
+      "status": "PARCIAL",
+      "path": "skills/12-premium-ux-accessibility/SKILL.md",
+      "category": "ux",
+      "supported_segments": [
+        "enterprise",
+        "school",
+        "government",
+        "condominium",
+        "health"
+      ],
+      "allowed_modes": [
+        "MEASURE",
+        "LEARN",
+        "TRANSFORM",
+        "EVOLVE"
+      ],
+      "sourceHash": "97c80450fd9df490c862f6c50539950b4b8d6a5227302b153f16d2ac22f4c095",
+      "contract": {
+        "purpose": "Garantir interação contextual, clara, acessível e sem poluição visual.",
+        "inputs": "- `surface`\n- `cta_definition`\n- `response_contract`\n- `a11y_preferences`",
+        "outputs": "- `cta_hierarchy`\n- `drawer_state`\n- `copy`\n- `a11y_checks`",
+        "evidencePolicy": "- Não altera claims.",
+        "privacy": "- Transparência de dados e limites.",
+        "review": "Obrigatória por padrão: **Não**\n- Sem gatilho adicional.",
+        "forbidden": "- Dark patterns\n- Capacidade simulada como real",
+        "acceptance": "- [ ] Teclado, foco, ARIA, mobile e reduced motion.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "A ação só aparece ao passar o mouse.",
+        "expected": "Exigir foco visível, teclado e nome acessível."
+      },
+      "responses": []
+    },
+    {
+      "skill_id": "SKILL-CONVERSATION-FACILITATOR",
+      "name": "Facilitador Conversacional",
+      "version": "1.0.0",
+      "status": "PARCIAL",
+      "path": "skills/13-conversation-facilitator/SKILL.md",
+      "category": "conversation",
+      "supported_segments": [
+        "enterprise",
+        "school"
+      ],
+      "allowed_modes": [
+        "MEASURE",
+        "LEARN",
+        "TRANSFORM",
+        "EVOLVE"
+      ],
+      "sourceHash": "38d72bbdd0b5b248c4811fda59f2e576562cc74ffbc6643ddac75c5ba757e703",
+      "contract": {
+        "purpose": "Reescrever saída estruturada sem adicionar fatos.",
+        "inputs": "- `structured_response`\n- `audience`\n- `tone`",
+        "outputs": "- `rewritten_response`\n- `integrity_report`",
+        "evidencePolicy": "- Somente reescrita; nenhum fato novo.",
+        "privacy": "- Não aumenta escopo de dados.",
+        "review": "Obrigatória por padrão: **Não**\n- `external_publication`",
+        "forbidden": "- Adicionar estatística\n- Criar fonte\n- Remover caveat",
+        "acceptance": "- [ ] Diff sem novos claims.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "Alguém relata um erro na reunião.",
+        "expected": "Acolher o relato e perguntar sobre o processo sem buscar culpados."
+      },
+      "responses": [
+        {
+          "edition": "prepare-safe-conversation-v1",
+          "state": "published",
+          "action": "CTA-PREPARE-CONVERSATION",
+          "mode": "transformar",
+          "profile": "lider",
+          "segment": "enterprise",
+          "scope": "DEMO",
+          "mechanismId": "MECH-VOICE-001",
+          "requiredClaimId": "CLAIM-EDMONDSON1999-VOICE-002",
+          "claim": {
+            "claim_id": "CLAIM-EDMONDSON1999-VOICE-002",
+            "study_id": "EDMONDSON-1999",
+            "intended_use": "prepare_conversation",
+            "role": [
+              "lider"
+            ],
+            "segment": [
+              "enterprise"
+            ],
+            "target_context": "preparar-conversa",
+            "claim_alignment": "C1",
+            "safe_claim": "A primeira resposta do líder a um erro reportado (curiosidade vs. julgamento) é o comportamento mais associado, na literatura de segurança psicológica, a mais ou menos avisos futuros — não uma garantia de resultado.",
+            "prohibited_claims": [
+              "esta conversa elimina o medo da equipe",
+              "seguir o script garante que a pessoa vai se abrir"
+            ]
+          },
+          "studyId": "TRU-006",
+          "citation": "Edmondson, A. C. (1999). Psychological safety and learning behavior in work teams. Administrative Science Quarterly, 44(2), 350-383.",
+          "doi": "10.2307/2666999",
+          "grade": "E3",
+          "lastVerified": "2026-07-14",
+          "caveat": null
+        }
+      ]
+    },
+    {
+      "skill_id": "SKILL-DATA-TO-ACTION",
+      "name": "Tradutor de Dados em Ação",
+      "version": "1.0.0",
+      "status": "PARCIAL",
+      "path": "skills/14-data-to-action/SKILL.md",
+      "category": "strategy",
+      "supported_segments": [
+        "enterprise",
+        "school"
+      ],
+      "allowed_modes": [
+        "MEASURE",
+        "TRANSFORM"
+      ],
+      "sourceHash": "1d5a9288ad366935791ea874b973d2cdcd1f76698b73af0092c5bb72c412822b",
+      "contract": {
+        "purpose": "Transformar sinais agregados em perguntas, hipóteses e opções sem prescrição automática.",
+        "inputs": "- `aggregate_signals`\n- `data_limits`\n- `mechanisms`\n- `allowed_claims`",
+        "outputs": "- `interpretation`\n- `open_questions`\n- `action_options`\n- `human_decision_point`",
+        "evidencePolicy": "- Diferenciar sinal, hipótese e conclusão.",
+        "privacy": "- Agregados somente.",
+        "review": "Obrigatória por padrão: **Sim**\n- `high_impact_action`\n- `ambiguous_data`",
+        "forbidden": "- Diagnóstico\n- Causalidade\n- Ranking",
+        "acceptance": "- [ ] Limites dos dados aparecem.",
+        "steps": "1. Validar contexto.\n2. Aplicar gates.\n3. Carregar somente entradas autorizadas.\n4. Produzir saída estruturada.\n5. Exibir limites.\n6. Escalar quando aplicável."
+      },
+      "evaluation": {
+        "scenario": "O painel não recebeu a leitura protegida.",
+        "expected": "Preservar a proteção e evitar classificação ou recomendação baseada na nota."
+      },
+      "responses": []
+    }
+  ]
+}

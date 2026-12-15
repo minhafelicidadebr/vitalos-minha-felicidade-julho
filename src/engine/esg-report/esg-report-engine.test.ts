@@ -178,3 +178,12 @@ describe("buildAnnualEsgReport — linhagem e materialidade (opcionais)", () => 
     expect(r.materiality).toEqual(declarations);
   });
 });
+
+test("prontidão suspensa não reaparece como média das dimensões nem selo de auditoria", () => {
+  const report = buildAnnualEsgReport(input({ overallReadiness: null }));
+  expect(report.overallReadiness).toBeNull();
+  expect(report.overallBandLabel).toBeNull();
+  expect(report.headline).toContain("prontidão em construção");
+  expect(report.headline).not.toMatch(/617|auditável/);
+  expect(buildAnnualEsgReport(input({ overallReadiness: 0 })).overallReadiness).toBe(0);
+});

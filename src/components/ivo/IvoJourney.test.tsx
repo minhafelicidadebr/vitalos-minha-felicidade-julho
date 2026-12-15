@@ -98,6 +98,10 @@ const view: IvoQ2View = {
 };
 
 describe("IvoQ2Detail", () => {
+  test("oferece revisão metodológica da origem no detalhe", () => {
+    render(<IvoQ2Detail view={view} />);
+    expect(screen.getByText("Passaporte metodológico do Q2")).toBeTruthy();
+  });
   test("mostra fatores só do setor publicado; protegidos aparecem como estado e motivo", () => {
     render(<IvoQ2Detail view={view} />);
     const published = screen.getByRole("article", { name: "Operações" });

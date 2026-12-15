@@ -72,7 +72,7 @@ type AdminCreateWaveOk = {
   emailsSent: number;
   emailsAttempted: number;
 };
-type AdminCreateWaveErr = { ok: false; error: string };
+type AdminCreateWaveErr = { ok: false; error: string; waveId?: string };
 
 /** Cria uma onda + N tokens (usa service role via .server.ts). */
 export const adminCreateWave = createServerFn({ method: "POST" })
@@ -102,7 +102,7 @@ export const adminCreateWave = createServerFn({ method: "POST" })
       orgId: auth.membership.orgId,
       distributionMode: linkModel === "SECTOR" ? "sector" : "individual",
     });
-    if ("error" in result) return { ok: false, error: result.error };
+    if ("error" in result) return { ok: false, ...result };
     return { ok: true, ...result };
   });
 

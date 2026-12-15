@@ -16,6 +16,7 @@ export interface GuideTask {
 }
 
 export interface GuideServerContext {
+  operation?: import("./next-operation").NextOperation;
   perspective: GuidePerspective;
   roleLabel: string;
   /** Lentes cujo conteúdo operacional está disponível ao perfil nesta organização. */

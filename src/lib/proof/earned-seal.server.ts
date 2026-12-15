@@ -13,6 +13,7 @@
 // Server-only: retorna só o resultado do selo + a proveniência (como foi ganho).
 // Determinístico. Em produção (Fase 2): dados do Cloud com RLS por org.
 
+import { comparableSimulations } from "@/engine/index/index-coverage";
 import {
   certify,
   DEFAULT_CERT_CONFIG,
@@ -69,13 +70,14 @@ export function buildEarnedSeal(packId: string): EarnedSeal {
   const current = index ? calculateIVO(ivoCurrentCycle, index) : null;
   const previous = index ? calculateIVO(ivoPreviousCycle, index) : null;
 
+  const comparable = current && previous && comparableSimulations([current, previous]);
   // Cobertura de consentimento ≈ canal de percepção (pulses), o Trust Ledger ativo.
-  const consentCoveragePct = CONSENT_CHANNELS.find((c) => c.id === "pulses")?.orgConsentPct ?? 0;
+  const consentCoveragePct = CONSENT_CHANNELS.find((c) => c.id === "pulses")?.orgConsentPct ?? null;
 
   const seal = certify(
     {
-      ivoScore: current?.ivoScore ?? 0,
-      previousIvoScore: previous?.ivoScore ?? 0,
+      ivoScore: comparable ? current.ivoScore : null,
+      previousIvoScore: comparable ? previous.ivoScore : null,
       participationPct: PARTICIPATION.overallPct,
       // Os dois critérios GANHOS da Prova de Ciclo (antes hardcoded):
       experimentsConfirmed: proof.interventionsWithEffect,
@@ -118,13 +120,8 @@ function buildProvenanceNote(
  * O MESMO Selo, mas o Domínio B (Prova de Ciclo) vem do histórico REAL
  * registrado no Cofre da organização (S6.75) — nunca do mock de setor.
  *
- * HONESTIDADE ESTRUTURAL (Fable 5 §8): o ICP real coleta COPSOQ (risco,
- * Domínio B) — a lente de florescimento (IVO/PERMA, Domínio A) e a cobertura
- * de consentimento NÃO têm coleta real nesta org ainda. Então `ivoScore` e
- * `consentCoveragePct` entram como 0 HONESTO — o `certify` naturalmente marca
- * esses critérios como não-cumpridos, com o gap explícito. O Selo real nunca
- * finge Domínio A; mostra o Domínio B ganho (ou pendente) com prova, e declara
- * o caminho para o Selo pleno. A participação vem da capsule real mais recente.
+ * COPSOQ não informa IVO, cobertura de consentimento ou população elegível.
+ * O piso de anonimato não é o denominador da taxa de participação.
  */
 export function buildEarnedSealFromHistory(
   packId: string,
@@ -134,22 +131,14 @@ export function buildEarnedSealFromHistory(
   const proof: CycleProof = buildCycleProofFromHistory([...history], packId, instrumentShort);
   const domainBReady = domainBEarnedFromProof(proof.verdict, proof.attributableReductionPts);
 
-  // Participação REAL: a onda mais recente do Cofre (participantes / k-anon
-  // mínimo é o piso conhecido; sem denominador de org aqui, usamos a cobertura
-  // que a própria capsule declara ser suficiente — nunca inflada).
-  const latest = history[history.length - 1];
-  const participationPct = latest && latest.participantCount >= latest.kAnonymityMin ? 100 : 0;
-
   const seal = certify(
     {
-      // Domínio A (IVO/PERMA) sem coleta real → 0 honesto (C1 não-cumprido).
-      ivoScore: 0,
-      previousIvoScore: 0,
-      participationPct,
+      ivoScore: null,
+      previousIvoScore: null,
+      participationPct: null,
       experimentsConfirmed: proof.interventionsWithEffect,
       domainBReady,
-      // Consentimento sem cobertura real persistida ainda → 0 honesto.
-      consentCoveragePct: 0,
+      consentCoveragePct: null,
       kAnonRespected: true, // invariante de arquitetura, vale igual no real
     },
     DEFAULT_CERT_CONFIG,
@@ -163,7 +152,11 @@ export function buildEarnedSealFromHistory(
     interventionsWithEffect: proof.interventionsWithEffect,
     attributableReductionPts: proof.attributableReductionPts,
     avoidedCostYear: proof.preventionRoi?.avoidedCostYear ?? null,
-    provenanceNote: buildRealProvenanceNote(proof.verdict, domainBReady, proof.interventionsWithEffect),
+    provenanceNote: buildRealProvenanceNote(
+      proof.verdict,
+      domainBReady,
+      proof.interventionsWithEffect,
+    ),
   };
 }
 

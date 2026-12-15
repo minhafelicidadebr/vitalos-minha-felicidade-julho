@@ -6,7 +6,11 @@ import { Zap, Target, TrendingUp } from "lucide-react";
 import { AppShell } from "@/app/shell/AppShell";
 import { usePack } from "@/engine/pack";
 import { calculateIVO } from "@/engine/index/ivo-engine";
-import { rankPriorities, type PriorityItem } from "@/engine/priority/priority-engine";
+import {
+  coveredLevers,
+  rankPriorities,
+  type PriorityItem,
+} from "@/engine/priority/priority-engine";
 import { ivoCurrentCycle } from "@/mocks/ivo-mock";
 import { FORECAST_LEVERS, pillarsFromIvo } from "@/mocks/forecast-mock";
 import {
@@ -31,7 +35,8 @@ function PrioridadesPage() {
   const result = useMemo(() => {
     if (!index) return null;
     const pillars = pillarsFromIvo(calculateIVO(ivoCurrentCycle, index));
-    return rankPriorities(pillars, FORECAST_LEVERS, { scenario: "medio" });
+    const eligible = coveredLevers(pillars, FORECAST_LEVERS);
+    return rankPriorities(pillars, eligible, { scenario: "medio" });
   }, [index]);
 
   const [mode, setMode] = useState<Mode>("impacto");
@@ -46,6 +51,20 @@ function PrioridadesPage() {
     );
   }
 
+  if (!result.items.length) {
+    return (
+      <AppShell>
+        <section className="mx-auto max-w-3xl space-y-3 p-6">
+          <h1 className="font-serif text-2xl">Prioridades · demonstração</h1>
+          <p>Nenhuma intervenção tem todos os pilares disponíveis para comparação.</p>
+          <a href="/ivo" className="inline-flex min-h-11 items-center underline">
+            Ver cobertura do exemplo
+          </a>
+        </section>
+      </AppShell>
+    );
+  }
+
   const ordered =
     mode === "impacto"
       ? result.items
@@ -55,8 +74,9 @@ function PrioridadesPage() {
   const listItems = mode === "impacto" ? result.items.slice(1) : ordered;
 
   const quickWins = result.items.filter((i) => i.isQuickWin).length;
-  const totalLift = result.items.reduce((s, i) => s + i.expectedIvoLift, 0);
-  const pillarsMoved = new Set(result.items.flatMap((i) => i.addressedPillars.map((p) => p.pillarId))).size;
+  const pillarsMoved = new Set(
+    result.items.flatMap((i) => i.addressedPillars.map((p) => p.pillarId)),
+  ).size;
 
   return (
     <AppShell>
@@ -77,6 +97,10 @@ function PrioridadesPage() {
         </motion.div>
 
         <DemonstrationContext kind="priorities" />
+        <p className="rounded-lg border p-3 text-sm">
+          A comparação usa somente intervenções com todos os pilares disponíveis. Cada ganho é uma
+          hipótese isolada. Somar os ganhos pode contar o mesmo efeito mais de uma vez.
+        </p>
 
         {/* Faixa de destaques numéricos */}
         <motion.div
@@ -86,9 +110,24 @@ function PrioridadesPage() {
           className="grid grid-cols-1 gap-px sm:grid-cols-3 overflow-hidden rounded-2xl border border-border/60 bg-border/40"
         >
           {[
-            { icon: Target, label: "Intervenções rankeadas", value: result.items.length, tint: "text-primary" },
-            { icon: Zap, label: "Vitórias rápidas", value: quickWins, tint: "text-amber-600 dark:text-amber-400" },
-            { icon: TrendingUp, label: "Alavancagem simulada (pts IVO)", value: `+${totalLift}`, tint: "text-emerald-600 dark:text-emerald-400" },
+            {
+              icon: Target,
+              label: "Intervenções rankeadas",
+              value: result.items.length,
+              tint: "text-primary",
+            },
+            {
+              icon: Zap,
+              label: "Vitórias rápidas",
+              value: quickWins,
+              tint: "text-amber-600 dark:text-amber-400",
+            },
+            {
+              icon: TrendingUp,
+              label: "Pilares distintos no exemplo",
+              value: pillarsMoved,
+              tint: "text-emerald-600 dark:text-emerald-400",
+            },
           ].map((s) => {
             const Icon = s.icon;
             return (
@@ -96,7 +135,9 @@ function PrioridadesPage() {
                 <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">
                   <Icon className={`h-3.5 w-3.5 ${s.tint}`} aria-hidden /> {s.label}
                 </span>
-                <span className={`font-serif text-2xl leading-none tabular-nums ${s.tint}`}>{s.value}</span>
+                <span className={`font-serif text-2xl leading-none tabular-nums ${s.tint}`}>
+                  {s.value}
+                </span>
               </div>
             );
           })}
@@ -223,7 +264,9 @@ function HeroPriority({ item, pillarsMoved }: { item: PriorityItem; pillarsMoved
           </div>
         </div>
         <div className="text-right">
-          <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">Alavancagem simulada</p>
+          <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
+            Alavancagem simulada
+          </p>
           <p className="font-serif text-4xl text-emerald-600 dark:text-emerald-400">
             +{item.expectedIvoLift}
           </p>
@@ -242,20 +285,31 @@ function HeroPriority({ item, pillarsMoved }: { item: PriorityItem; pillarsMoved
             const barColor = pillarLens?.color ?? "#0B3D2E";
             return (
               <div key={p.pillarId} className="flex items-center gap-3">
-                <span className="w-44 shrink-0 truncate text-sm text-card-foreground">{p.name}</span>
+                <span className="w-44 shrink-0 truncate text-sm text-card-foreground">
+                  {p.name}
+                </span>
                 <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-muted">
                   <div
                     className="h-full rounded-full transition-all duration-700"
-                    style={{ width: `${(p.score / 1000) * 100}%`, background: barColor, opacity: 0.55 }}
+                    style={{
+                      width: `${(p.score / 1000) * 100}%`,
+                      background: barColor,
+                      opacity: 0.55,
+                    }}
                   />
                   {/* Gap visual — o que falta para 1000 */}
                   <div
                     className="absolute right-0 top-0 h-full rounded-r-full"
-                    style={{ width: `${(p.gap / 1000) * 100}%`, background: barColor, opacity: 0.18 }}
+                    style={{
+                      width: `${(p.gap / 1000) * 100}%`,
+                      background: barColor,
+                      opacity: 0.18,
+                    }}
                   />
                 </div>
                 <span className="w-28 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-                  {p.score} <span className="opacity-50">·</span> <span className="text-red-500/70">−{p.gap}</span>
+                  {p.score} <span className="opacity-50">·</span>{" "}
+                  <span className="text-red-500/70">−{p.gap}</span>
                 </span>
               </div>
             );

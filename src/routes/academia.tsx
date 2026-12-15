@@ -1,5 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { DiscoveryMap } from "@/features/florencia/DiscoveryMap";
+import { PracticeLibrary } from "@/features/florencia/PracticeLibrary";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { CINE_TED_ANCHOR } from "@/app/shell/nav-groups-by-role";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -10,8 +13,13 @@ import {
   PlayCircle,
   type LucideIcon,
 } from "lucide-react";
+import { AcademyMasthead } from "@/app/academia/AcademyEditorialHeader";
+import { AcademyLearningCases } from "@/app/academia/Q2LearningCase";
+import { CienciaEntry } from "@/app/academia/ciencia/CienciaEntry";
+import { labRoleForEffectiveRole } from "@/app/academia/effective-lab-role";
+import { useAcademiaInstitution } from "@/app/academia/useAcademiaInstitution";
 import { AppShell } from "@/app/shell/AppShell";
-import { usePersona } from "@/app/identity/persona-store";
+import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
 import { usePack } from "@/engine/pack";
 import {
   getAntiGamingRules,
@@ -54,14 +62,18 @@ const FORMAT_ICON: Record<string, string> = {
 const PERSONAL_STRENGTH_ROLES = new Set(["COLABORADOR", "EMBAIXADOR", "LIDER_EQUIPE"]);
 
 function AcademiaPage() {
-  useParticipationSync();
-  const { roleId } = usePersona();
+  const participation = useParticipationSync();
+  const roleContext = useEffectiveRole();
+  // Enquanto a sessão responde, nenhuma curadoria é calculada para um papel presumido.
+  const roleId = roleContext.roleId ?? "";
+  const institutional = roleContext.source === "session";
+  const { institution, sessionKey } = useAcademiaInstitution(institutional, roleContext.roleId);
   const { index, packId, status, t, reload } = usePack();
-  const academyName = t("academy", "Academia do Florescimento");
+  const academyName = t("academy", "Academia da Felicidade");
   const indexLabel = t("index", packId === "school" ? "IEV" : "IVO");
 
   const recommendation = useMemo(() => {
-    if (!index) {
+    if (!index || !roleId) {
       return {
         priorityPillars: [] as LearningSignal[],
         affinityStrengths: [] as LearningSignal[],
@@ -72,15 +84,18 @@ function AcademiaPage() {
     const catalog = getLearningPaths(packId);
     const roleTargets = getRoleLearningTargets(catalog, roleId);
     const eligiblePillarIds = new Set(roleTargets.pillarIds);
-    const current = calculateIVO(getSectorData(packId).currentCycle, index);
-    const priorityPillars = current.lenses
-      .flatMap((lens) => lens.pillars)
-      .filter((pillar) => pillar.visible && eligiblePillarIds.has(pillar.pillarId))
-      .sort((a, b) => a.score - b.score)
-      .slice(0, 4)
-      .map((pillar) => ({ id: pillar.pillarId, label: pillar.pillarName }));
+    // Conta institucional: sinais fictícios (ciclo do setor e mapa VIA-T da
+    // persona demo) não orientam a curadoria. Fica só o recorte por papel.
+    const priorityPillars: LearningSignal[] = institutional
+      ? []
+      : calculateIVO(getSectorData(packId).currentCycle, index)
+          .lenses.flatMap((lens) => lens.pillars)
+          .filter((pillar) => pillar.visible && eligiblePillarIds.has(pillar.pillarId))
+          .sort((a, b) => a.score - b.score)
+          .slice(0, 4)
+          .map((pillar) => ({ id: pillar.pillarId, label: pillar.pillarName }));
     const affinityStrengths =
-      packId === "enterprise" && PERSONAL_STRENGTH_ROLES.has(roleId)
+      !institutional && packId === "enterprise" && PERSONAL_STRENGTH_ROLES.has(roleId)
         ? MARINA_VIAT_RESULT.top5.map((strength) => ({
             id: strength.id,
             label: strength.name,
@@ -96,9 +111,33 @@ function AcademiaPage() {
         roleId,
       }),
     };
-  }, [index, packId, roleId]);
+  }, [index, packId, roleId, institutional]);
 
-  if (status.state === "idle" || status.state === "loading") {
+  // Menu "Aprender → Cine TED": chega por âncora, abre o Mapa de Descobertas e leva o foco até ele.
+  const ready =
+    status.state !== "idle" && status.state !== "loading" && roleContext.source !== "pending";
+  const hash = useRouterState({ select: (state) => state.location.hash });
+  useEffect(() => {
+    if (!ready || hash !== CINE_TED_ANCHOR) return;
+    // A seção pode montar um pouco depois (dados da conta); tenta por até ~3 s.
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const open = () => {
+      const section = document.getElementById(CINE_TED_ANCHOR);
+      const map = section?.querySelector("details");
+      if (!section || !map) {
+        if (tries++ < 30) timer = setTimeout(open, 100);
+        return;
+      }
+      map.open = true;
+      section.scrollIntoView({ block: "start" });
+      map.querySelector("summary")?.focus({ preventScroll: true });
+    };
+    timer = setTimeout(open, 0);
+    return () => clearTimeout(timer);
+  }, [hash, ready, packId]);
+
+  if (status.state === "idle" || status.state === "loading" || roleContext.source === "pending") {
     return (
       <AppShell>
         <div className="mx-auto max-w-4xl space-y-4 px-4 py-8 sm:px-6" aria-busy="true">
@@ -138,6 +177,8 @@ function AcademiaPage() {
     );
   }
 
+  const historyReady =
+    !institutional || (participation.phase === "ready" && participation.org?.userId === sessionKey);
   const priorityCount = recommendation.ranked.filter(
     (item) => item.relevance === "prioritaria",
   ).length;
@@ -148,6 +189,9 @@ function AcademiaPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+        {packId === "enterprise" ? (
+          <AcademyMasthead />
+        ) : (
         <motion.header
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -166,14 +210,38 @@ function AcademiaPage() {
               : "As trilhas são filtradas para o seu papel e para o contexto do setor."}
           </p>
         </motion.header>
+        )}
 
         <section aria-label="Origem e limites da curadoria demonstrativa" className="min-w-0 space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-4 sm:p-5">
           <h2 className="flex items-center gap-2 text-base font-semibold"><HelpCircle aria-hidden="true" className="size-5 shrink-0 text-primary" />Como interpretar esta curadoria</h2>
           <dl className="grid gap-3 text-sm leading-relaxed sm:grid-cols-2 [&>div]:min-w-0 [&>div]:rounded-lg [&>div]:border [&>div]:border-border [&>div]:bg-background/60 [&>div]:p-3">
-            <div><dt className="font-semibold">Origem das sugestões</dt><dd className="mt-1 text-muted-foreground">Esta página usa catálogo e sinais demonstrativos do setor e do papel selecionados. As sugestões não são uma análise dos dados reais da sua empresa.</dd></div>
+            <div><dt className="font-semibold">Origem das sugestões</dt><dd className="mt-1 text-muted-foreground">{institutional ? "As trilhas seguem o papel da sua conta na organização. Nenhum sinal demonstrativo é usado; prioridades coletivas só aparecem quando houver leitura agregada autorizada." : "Esta página usa catálogo e sinais demonstrativos do setor e do papel selecionados. As sugestões não são uma análise dos dados reais da sua empresa."}</dd></div>
             <div><dt className="font-semibold">Participação e aprendizagem</dt><dd className="mt-1 text-muted-foreground">Marcar uma atividade registra participação; não certifica domínio, retenção ou aplicação no trabalho. A sincronização de participação depende da sessão e do serviço disponível.</dd></div>
           </dl>
         </section>
+
+        {packId === "enterprise" && <CienciaEntry />}
+        {packId === "enterprise" && <PracticeLibrary key={sessionKey} />}
+        {packId === "enterprise" && (
+          <div id={CINE_TED_ANCHOR} className="scroll-mt-24">
+          <DiscoveryMap
+            account={
+              institutional && participation.org?.userId === sessionKey
+                ? participation.org
+                : undefined
+            }
+          />
+          </div>
+        )}
+
+        {packId === "enterprise" && (
+          <AcademyLearningCases
+            key={sessionKey}
+            defaultRole={labRoleForEffectiveRole(roleContext.roleId) ?? undefined}
+            institution={institution}
+            showDriverCatalog
+          />
+        )}
 
         <RecommendationBasis
           indexLabel={indexLabel}
@@ -183,7 +251,9 @@ function AcademiaPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-serif text-2xl text-foreground">Sua curadoria</h2>
+            <h2 id="trilhas" className="scroll-mt-24 font-serif text-2xl text-foreground">
+              Sua curadoria
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {priorityCount > 0
                 ? priorityCount === 1
@@ -202,7 +272,16 @@ function AcademiaPage() {
           </span>
         </div>
 
-        {recommendation.ranked.length === 0 ? (
+        {!historyReady ? (
+          <p role="status">
+            {participation.phase === "unavailable"
+              ? "Histórico indisponível. As práticas livres continuam disponíveis."
+              : "Confirmando o histórico da conta…"}
+            <button type="button" className="min-h-11 underline" onClick={participation.retry}>
+              Tentar novamente
+            </button>
+          </p>
+        ) : recommendation.ranked.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-border/60 bg-card/40 p-10 text-center">
             <p className="font-serif text-xl text-foreground">Catálogo em preparação</p>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">

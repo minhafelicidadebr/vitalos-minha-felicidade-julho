@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { motion, MotionConfig } from "framer-motion";
 import {
@@ -9,6 +9,7 @@ import {
   Menu,
   ShieldCheck,
   Sparkles,
+  GraduationCap,
   type LucideIcon,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
@@ -23,7 +24,8 @@ import { usePersona } from "@/app/identity/persona-store";
 import { useRealOrgSession } from "@/app/identity/useRealOrgSession";
 import { supabase } from "@/integrations/supabase/client";
 import { usePack } from "@/engine/pack";
-import { navForRole, resolveEffectiveRoleId } from "@/engine/rbac/rbac";
+import { navForRole, resolveEffectiveRoleId, type NavItemDef } from "@/engine/rbac/rbac";
+import { routeGuardNavId } from "@/engine/rbac/route-policy";
 import { useA11y } from "./A11yProvider";
 import {
   DropdownMenu,
@@ -42,6 +44,12 @@ import { DemoModeNotice } from "./DemoModeNotice";
  */
 
 // Mapeia ids de navegação do pack para rotas implementadas.
+import {
+  itemsOfGroup,
+  navGroupsForRole,
+  navItemLabel,
+  withSectionLinks,
+} from "./nav-groups-by-role";
 const NAV_ROUTES: Record<string, string> = {
   overview: "/", // por papel, abaixo
   ivo: "/ivo",
@@ -73,6 +81,7 @@ const NAV_ROUTES: Record<string, string> = {
   cycle_close: "/fechamento",
   cycle_book: "/livro-do-ciclo",
   action_plan: "/plano-acao",
+  synthesis: "/ivo-integral/sintese",
   lab: "/lab",
   impact: "/impacto",
   experiments: "/experimentos",
@@ -99,6 +108,17 @@ const NAV_ROUTES: Record<string, string> = {
   viat: "/viat",
   q3_demo: "/q3-demo",
   esg: "/esg",
+};
+
+// Atalhos de menu: levam a uma página compartilhada, sem restringir a rota aos papéis do item
+// (quem autoriza é a própria página e o servidor).
+const NAV_SHORTCUT_ROUTES: Record<string, string> = {
+  q1_technical: "/ivo-integral/preparar-q1",
+};
+
+// Subrotas que seguem a permissão de uma rota do menu.
+const GUARD_ALIASES: Record<string, string> = {
+  "/academia/ciencia": "/academia",
 };
 
 // Exportado: usado por rotas fora do shell que precisam saber onde uma
@@ -173,78 +193,6 @@ const DEMO_PERSONAS_FALLBACK = [
   "SST_PROFISSIONAL",
   "HOLDING_ADMIN",
 ] as const;
-
-// Grupos do ciclo do produto. Itens fora destes grupos caem em "Mais".
-type NavGroupDef = { id: string; label: string; hint?: string; items: string[] };
-const NAV_GROUPS: NavGroupDef[] = [
-  {
-    id: "medir",
-    label: "Medir",
-    hint: "Onde a vitalidade está hoje",
-    items: ["wave", "waves", "ivo", "q3_demo", "pulses", "espelho", "signals", "trend", "season"],
-  },
-  {
-    id: "agir",
-    label: "Agir",
-    hint: "O que fazer a seguir",
-    items: [
-      "devolutiva",
-      "priorities",
-      "forecast",
-      "action_plan",
-      "copilot",
-      "missions",
-      "recognition",
-      "vitrine",
-    ],
-  },
-  {
-    id: "provar",
-    label: "Provar",
-    hint: "Evidência e certificação",
-    items: ["impact", "experiments", "reports", "esg_report", "certification", "cycle_close", "cycle_book"],
-  },
-  {
-    id: "estrategico",
-    label: "Estratégico",
-    hint: "Visão de board e portfólio",
-    items: [
-      "program",
-      "sectors",
-      "panorama",
-      "benchmark",
-      "lupa_da_escuta",
-      "esg",
-      "fibt",
-      "viat",
-      "domain_b",
-      "matrix",
-      "drivers",
-    ],
-  },
-  {
-    id: "comunidade",
-    label: "Comunidade",
-    hint: "Pessoas, forças e cultura",
-    items: [
-      "academy",
-      "review",
-      "practice_journal",
-      "weekly_loop",
-      "expedition",
-      "diploma",
-      "ambassadorships",
-      "lab",
-      "ai",
-    ],
-  },
-  {
-    id: "confianca",
-    label: "Confiança",
-    hint: "Método, privacidade e governança",
-    items: ["methodology", "privacy", "access", "data_pipeline"],
-  },
-];
 
 const MOBILE_GROUP_ICONS: Record<string, LucideIcon> = {
   medir: Activity,
@@ -326,7 +274,27 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [personaOpen, setPersonaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const guardedNavId = DEMO_ROUTE_POLICIES[pathname];
+  // Aba "Aprender" da barra inferior: abre a gaveta já no grupo, para mostrar as opções
+  // (Academia, Cine TED…) em vez de pular direto para uma página.
+  const [drawerGroup, setDrawerGroup] = useState<string | null>(null);
+  useEffect(() => {
+    if (!mobileOpen) {
+      setDrawerGroup(null);
+      return;
+    }
+    if (!drawerGroup) return;
+    const timer = setTimeout(() => {
+      const group = document.getElementById(`nav-drawer-group-${drawerGroup}`);
+      group?.scrollIntoView({ block: "start" });
+      group?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [mobileOpen, drawerGroup]);
+  // 0.3b: a política vem do `roles` de cada item do pack (route-policy). As duas rotas fixas continuam
+  // valendo para qualquer pack (falha fechada quando o pack não tem o item).
+  const guardedNavId =
+    DEMO_ROUTE_POLICIES[pathname] ??
+    routeGuardNavId(pack?.navigation as unknown as NavItemDef[] | undefined, NAV_ROUTES, GUARD_ALIASES[pathname] ?? pathname);
 
   // Portão de demonstração — fronteira única entre a landing pública e o app
   // de showcase. Até a sessão HttpOnly ser conferida no servidor, o acesso
@@ -375,23 +343,49 @@ export function AppShell({ children }: { children: ReactNode }) {
     ? navForRole(pack, effectiveRoleId)
         .map((item) => ({
           ...item,
-          to: item.id === "overview" ? roleHome : NAV_ROUTES[item.id],
+          label: navItemLabel(effectiveRoleId, item.id, item.label),
+          to:
+            item.id === "overview"
+              ? roleHome
+              : (NAV_ROUTES[item.id] ?? NAV_SHORTCUT_ROUTES[item.id]),
         }))
         .filter((item) => Boolean(item.to))
     : [];
 
   const overview = visibleItems.find((i) => i.id === "overview");
-  const groupedIds = new Set(NAV_GROUPS.flatMap((g) => g.items));
-  const groupsRendered = NAV_GROUPS.map((g) => ({
+  const navGroups = navGroupsForRole(effectiveRoleId);
+  const groupedIds = new Set(navGroups.flatMap((g) => g.items));
+  const groupsRendered = navGroups.map((g) => ({
     ...g,
-    items: visibleItems.filter((vi) => g.items.includes(vi.id)),
+    items: withSectionLinks(effectiveRoleId, g.id, itemsOfGroup(g, visibleItems)),
   })).filter((g) => g.items.length > 0);
   const extras = visibleItems.filter((i) => i.id !== "overview" && !groupedIds.has(i.id));
+  // Para o Colaborador, a Academia é a proposta de valor principal: no topo ela abre o grupo
+  // Aprender; na barra do celular, a aba Aprender leva direto a ela. Só destaca um item que o
+  // papel JÁ pode ver (sem nova permissão).
+  const academyShortcut =
+    effectiveRoleId === "COLABORADOR" ? visibleItems.find((i) => i.id === "academy") : undefined;
   const mobileTabs = [
     { id: "inicio", label: "Início", to: roleHome, icon: Home, routes: [roleHome] },
+    ...(academyShortcut
+      ? [
+          {
+            id: "academia",
+            label: "Aprender",
+            opensGroup: "comunidade",
+            to: academyShortcut.to!,
+            icon: GraduationCap,
+            routes: [
+              academyShortcut.to!,
+              "/academia/ciencia",
+              ...(groupsRendered.find((g) => g.id === "comunidade")?.items ?? []).map((i) => i.to!),
+            ],
+          },
+        ]
+      : []),
     ...groupsRendered
       .filter((group) => MOBILE_GROUP_ICONS[group.id] && group.items[0])
-      .slice(0, 3)
+      .slice(0, academyShortcut ? 2 : 3)
       .map((group) => ({
         id: group.id,
         label: group.label,
@@ -490,7 +484,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </Link>
                   )}
                   {groupsRendered.map((g) => (
-                    <div key={g.id} className="mt-5 first:mt-0">
+                    <div
+                      key={g.id}
+                      id={`nav-drawer-group-${g.id}`}
+                      className="mt-5 scroll-mt-4 first:mt-0"
+                    >
                       <div className="px-3">
                         <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
                           {g.label}
@@ -506,6 +504,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                           <li key={item.id}>
                             <Link
                               to={item.to!}
+                              hash={item.hash}
+                              activeOptions={{ includeHash: Boolean(item.hash) }}
                               onClick={() => setMobileOpen(false)}
                               className="flex min-h-[44px] items-center rounded-xl px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted/60"
                               activeProps={{
@@ -562,13 +562,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             {/* Desktop grouped nav */}
             <nav
-              className="ml-6 hidden flex-1 items-center gap-1 xl:ml-10 xl:flex"
+              className="ml-4 hidden flex-1 items-center gap-0.5 xl:ml-4 xl:flex"
               aria-label="Navegação principal"
             >
               {overview && (
                 <Link
                   to={overview.to!}
-                  className="rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
+                  className="whitespace-nowrap rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
                   activeProps={{ className: "bg-secondary text-secondary-foreground" }}
                 >
                   {overview.label}
@@ -578,7 +578,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <DropdownMenu key={g.id}>
                   <DropdownMenuTrigger asChild>
                     <button
-                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-secondary data-[state=open]:text-secondary-foreground"
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-secondary data-[state=open]:text-secondary-foreground"
                       aria-label={`${g.label} — abrir menu`}
                     >
                       {g.label}
@@ -595,6 +595,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <DropdownMenuItem key={item.id} asChild>
                         <Link
                           to={item.to!}
+                          hash={item.hash}
+                          activeOptions={{ includeHash: Boolean(item.hash) }}
                           className="cursor-pointer"
                           activeProps={{ className: "bg-secondary text-secondary-foreground" }}
                         >
@@ -722,6 +724,29 @@ export function AppShell({ children }: { children: ReactNode }) {
           {mobileTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = tab.routes.includes(pathname);
+            const tabClass = `group flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium transition-colors hover:bg-muted/55 hover:text-foreground ${
+              isActive ? "bg-primary/10 text-primary" : "text-muted-foreground"
+            }`;
+            if ("opensGroup" in tab && tab.opensGroup) {
+              const group = tab.opensGroup;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-label={`${tab.label}: abrir as opções de aprendizagem`}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => {
+                    setDrawerGroup(group);
+                    setMobileOpen(true);
+                  }}
+                  className={tabClass}
+                >
+                  <Icon className="h-4 w-4 transition-transform group-hover:-translate-y-0.5" />
+                  <span className="max-w-full truncate">{tab.label}</span>
+                </button>
+              );
+            }
             return (
               <Link
                 key={tab.id}
@@ -737,7 +762,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
           })}
           <button
-            onClick={() => setMobileOpen(true)}
+            onClick={() => {
+              setDrawerGroup(null);
+              setMobileOpen(true);
+            }}
             className="group flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-muted/55 hover:text-foreground"
             aria-label="Abrir menu completo"
           >
@@ -748,7 +776,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <footer className="border-t border-border/60 pt-6 pb-28 xl:py-6 print:hidden">
           <div className="mx-auto max-w-7xl px-6 text-xs text-muted-foreground">
-            4 Lentes VitalOS™ · MVP mock-first em construção
+            4 Lentes VitalOS™ · Instituto Felicidade para Todos
           </div>
         </footer>
       </motion.div>

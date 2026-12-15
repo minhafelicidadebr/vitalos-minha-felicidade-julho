@@ -16,7 +16,7 @@ export interface SubmitResponseInput {
 
 export interface SubmitResponseResult {
   accepted: boolean;
-  reason?: "invalid_token" | "already_used" | "wave_not_open" | "db_error" | "no_cloud";
+  reason?: "invalid_token" | "expired_token" | "already_used" | "wave_not_open" | "db_error" | "no_cloud";
   responseCount?: number;
 }
 
@@ -41,6 +41,8 @@ export interface CreateWaveResult {
   // não tem e-mail associado (fluxo de link genérico para WhatsApp).
   inviteEmails: (string | null)[];
 }
+
+export type CreateWaveFailure = { error: string; waveId?: string };
 
 export interface WaveSummary {
   id: string;
@@ -100,7 +102,7 @@ export async function saveWaveResponse(input: SubmitResponseInput): Promise<Subm
 export async function createWaveWithAdmin(
   input: CreateWaveInput,
   adminClient: any,
-): Promise<CreateWaveResult | { error: string }> {
+): Promise<CreateWaveResult | CreateWaveFailure> {
   const { data: wave, error: waveErr } = await adminClient
     .from("waves")
     .insert({
@@ -146,7 +148,10 @@ export async function createWaveWithAdmin(
     .select(hasEmails ? "token, email" : "token");
 
   if (inviteErr || !invites) {
-    return { error: inviteErr?.message ?? "Falha ao gerar convites — resposta vazia do banco." };
+    return {
+      waveId: wave.id,
+      error: "A onda foi criada, mas a emissão dos convites não foi confirmada. Confira a onda na lista antes de tentar novamente.",
+    };
   }
 
   // Zipado da MESMA resposta — garante alinhamento de índice entre os três arrays.

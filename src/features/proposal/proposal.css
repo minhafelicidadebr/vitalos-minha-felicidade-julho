@@ -1258,12 +1258,30 @@ button.proposal-ivo-card[aria-pressed="true"] { border-color:var(--primary); box
 .proposal-demo-row em { font-style: normal; }
 @media (max-width: 640px) { .proposal-demo-mock { grid-template-columns: 1fr; } }
 
-/* Brasília: silhueta vetorial atrás do conteúdo */
-.proposal-brasilia-scene { position: relative; isolation: isolate; }
-.proposal-skyline { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 42%; color: var(--fpt-teal); opacity: 0.12; z-index: -1; pointer-events: none; }
-.dark .proposal-skyline { color: var(--fpt-yellow); opacity: 0.14; }
-.proposal-skyline-credit { position: absolute; right: 0.6em; bottom: 0.3em; font-size: 0.68em; color: var(--muted-foreground); }
-@media print { .proposal-skyline { opacity: 0.1; } }
+.proposal-ivo-brand { display: flex; align-items: center; gap: clamp(.65rem, 2vw, 1.2rem); }
+.proposal-ivo-brand img { flex: none; width: clamp(2.4rem, 5vw, 4rem); height: auto; }
+.proposal-nr1-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.proposal-nr1-table caption { text-align: left; font-weight: 650; margin-bottom: .4rem; }
+.proposal-nr1-table :is(th, td) { text-align: start; padding: .45rem .6rem; border-bottom: 1px solid var(--border); }
+
+.proposal-brasilia-scene, .proposal-brasilia-photo-scene { position: relative; isolation: isolate; overflow: hidden; }
+.proposal-brasilia-photo {
+  position: absolute; z-index: -1; inset: 0 0 0 auto; width: 67%; height: 100%;
+  object-fit: cover; object-position: 80% center;
+  mask-image: linear-gradient(to right, transparent 4%, black 74%);
+}
+.proposal-brasilia-photo-scene .proposal-brasilia-photo { opacity: .8; }
+.proposal-brasilia-photo-scene > :is(p, ul) { position: relative; max-width: 62%; }
+.proposal-brasilia-scene .proposal-brasilia-photo { opacity: .48; }
+.proposal-brasilia-scene > div:first-of-type { max-width: 67%; }
+.proposal-brasilia-scene .proposal-brasilia-card { background: color-mix(in oklch, var(--tone-soft) 95%, var(--background)); }
+.proposal-brasilia-credit { font-size: .72em; }
+@media (max-width: 680px) {
+  .proposal-brasilia-photo-scene .proposal-brasilia-photo { opacity: .35; width: 100%; }
+  .proposal-brasilia-scene .proposal-brasilia-photo { opacity: .23; width: 100%; }
+  .proposal-brasilia-photo-scene > :is(p, ul), .proposal-brasilia-scene > div:first-of-type { max-width: 100%; }
+}
+@media print { .proposal-brasilia-photo { display: none; } }
 
 .proposal-slide .proposal-picto { margin-top: 0.1em; }
 .proposal-slide .proposal-picto i { width: 0.55em; height: 0.55em; }
@@ -1274,8 +1292,6 @@ button.proposal-ivo-card[aria-pressed="true"] { border-color:var(--primary); box
 .proposal-slide .proposal-who-card { padding: 0.45em 0.9em; }
 
 .proposal-isgmap-adds { align-content: center; }
-.proposal-skyline { bottom: -6.5em; height: 7.5em; opacity: 0.16; }
-.proposal-brasilia-scene { margin-bottom: 4.5em; }
 .proposal-slide .proposal-evidence-intro { display: none; }
 
 /* ───────── V5b: refinamentos ───────── */
@@ -1326,3 +1342,68 @@ button.proposal-ivo-card[aria-pressed="true"] { border-color:var(--primary); box
 button.proposal-evidence-tab[aria-pressed="true"] { border-color: var(--tone); box-shadow: none; }
 .proposal-institute-slide { font-size: 1.04em; }
 .proposal-institute-slide { overflow: clip; }
+
+/* Proposta original: marcas e áreas de atuação na abertura institucional. */
+.proposal-isgmap.is-slide > .proposal-isgmap-side {
+  min-width: 0;
+  align-self: stretch;
+  align-content: start;
+  border: 1px solid var(--border);
+  border-radius: 1em;
+  padding: .9em 1em;
+}
+.proposal-isgmap.is-slide .proposal-isgmap-brand {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .55em;
+}
+.proposal-isgmap.is-slide .proposal-isgmap-logo,
+.proposal-partner-brand {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 3em;
+  padding: .4em .65em;
+  border: 1px solid var(--border);
+  border-radius: .6em;
+  background: #fff;
+}
+.proposal-isgmap.is-slide .proposal-isgmap-logo img {
+  width: min(10em, 100%);
+  height: auto;
+}
+.proposal-partner-institute-logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 2.2em;
+  object-fit: contain;
+}
+.proposal-institute-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35em .85em;
+  width: fit-content;
+  padding: .42em .7em;
+  border: 1px solid var(--border);
+  border-radius: .6em;
+  background: #fff;
+  color: #24352e;
+}
+.proposal-institute-brand p { font-size: .8em; font-weight: 600; }
+.proposal-institute-slide .proposal-minimal-project {
+  --project-color: var(--fpt-teal);
+  padding: .62em .75em;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--project-color);
+  border-radius: .65em;
+  background: color-mix(in oklch, var(--project-color) 7%, var(--card));
+}
+.proposal-institute-slide .proposal-minimal-project:nth-child(2) { --project-color: var(--fpt-magenta); }
+.proposal-institute-slide .proposal-minimal-project:nth-child(3) { --project-color: var(--fpt-yellow); }
+.proposal-institute-slide .proposal-minimal-project:nth-child(4) { --project-color: var(--fpt-cyan); }
+.proposal-minimal-project svg { color: var(--fpt-accent-text, var(--primary)); }
+@media (max-width: 420px) {
+  .proposal-institute-slide .proposal-projects { grid-template-columns: minmax(0, 1fr); }
+}

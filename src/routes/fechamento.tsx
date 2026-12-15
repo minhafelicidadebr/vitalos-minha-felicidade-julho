@@ -1,10 +1,12 @@
+import { SimulationLimit } from "@/components/ivo/SimulationLimit";
+import { comparablePair } from "@/engine/index/index-coverage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { AppShell } from "@/app/shell/AppShell";
 import { useIvo, useOrg } from "@/mocks/hooks";
 import { proposeActions } from "@/engine/ai/agent-engine";
-import { rankPriorities } from "@/engine/priority/priority-engine";
+import { rankPriorities, coveredLevers } from "@/engine/priority/priority-engine";
 import { evaluateEvidence } from "@/engine/lab/evidence-engine";
 import { computeSeasonOverview } from "@/engine/season/season-engine";
 import { closeCycle } from "@/engine/season/cycle-close-engine";
@@ -34,9 +36,11 @@ function FechamentoPage() {
   const org = useOrg();
 
   const report = useMemo(() => {
-    if (!current) return null;
+    if (!current || !comparablePair(current, previous)) return null;
     const pillars = pillarsFromIvo(current);
-    const priorities = rankPriorities(pillars, FORECAST_LEVERS, { scenario: "medio" });
+    const priorities = rankPriorities(pillars, coveredLevers(pillars, FORECAST_LEVERS), {
+      scenario: "medio",
+    });
     const top = priorities.items[0] ?? null;
     const owner = top?.addressedPillars[0]
       ? ambassadorshipForPillar(top.addressedPillars[0].pillarId)
@@ -102,16 +106,15 @@ function FechamentoPage() {
     });
   }, [current, previous]);
 
-  if (!report) {
+  if (!report)
     return (
       <AppShell>
-        <div className="flex min-h-[50vh] items-center justify-center">
-          <p className="animate-pulse text-muted-foreground">Prestando contas do ciclo…</p>
+        <div className="mx-auto max-w-3xl px-4 py-8">
+          <h1 className="mb-4 font-serif text-3xl">Fechamento de ciclo</h1>
+          <SimulationLimit cycles={current ? (previous ? [current, previous] : [current]) : []} />
         </div>
       </AppShell>
     );
-  }
-
   return (
     <AppShell>
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 print:py-0">

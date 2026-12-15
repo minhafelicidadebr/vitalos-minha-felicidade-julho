@@ -1,3 +1,7 @@
+import { DiscoveryMap } from "@/features/florencia/DiscoveryMap";
+import { DashboardSession } from "../DashboardSession";
+import { LearningMoment } from "./LearningMoment";
+import { PracticeBreak } from "./PracticeBreak";
 import { useState, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
@@ -5,6 +9,9 @@ import { GraduationCap } from "lucide-react";
 import { useLiveEconomy } from "@/app/gamification/use-live-economy";
 import { useRecognition } from "@/app/gamification/use-recognition";
 import { useRealOrgSession, type RealOrgSession } from "@/app/identity/useRealOrgSession";
+import { MeuAprendizadoCard } from "@/app/academia/ciencia/MeuAprendizadoCard";
+import { InstitutionalMap } from "@/app/dashboards/InstitutionalMap";
+import { MeteMapCard } from "@/app/dashboards/MeteMapCard";
 import { useParticipationSync } from "@/app/identity/useParticipationSync";
 import { useParticipationLedger } from "@/engine/gamification/participation-store";
 import {
@@ -27,7 +34,6 @@ import {
   MOCK_USER,
   MOCK_KUDOS_RECEIVED,
   MOCK_SEASON,
-  FLORESCERIA_SUGGESTION,
   type MockKudo,
 } from "@/mocks/colaborador-mock";
 import { GAMIFICATION_COPY } from "@/mocks/gamification-mock";
@@ -40,16 +46,28 @@ import { GAMIFICATION_COPY } from "@/mocks/gamification-mock";
 // pessoal, status de resposta de pesquisa, missões ou kudos — não existe (e
 // não deve existir) rastreamento individual de resposta de pesquisa; mostrar
 // isso quebraria o desenho de anonimato do produto. Mesmo padrão de honestidade
-// de RHDashboard.tsx (if (realOrg) return <Real.../>).
+// de RHDashboard.tsx.
 
 export function ColaboradorDashboard() {
-  const { org: realOrg } = useRealOrgSession();
-  if (realOrg) return <RealColaboradorDashboard org={realOrg} />;
-  return <DemoColaboradorDashboard />;
+  const session = useRealOrgSession();
+  return (
+    <DashboardSession session={session} demo={<DemoColaboradorDashboard />}>
+      {(org) => (
+        <RealColaboradorDashboard
+          key={JSON.stringify([org.orgId, org.userId, org.role])}
+          org={org}
+        />
+      )}
+    </DashboardSession>
+  );
 }
 
 function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
-  useParticipationSync();
+  const participation = useParticipationSync();
+  const confirmed =
+    participation.phase === "ready" &&
+    participation.org?.userId === org.userId &&
+    participation.org.orgId === org.orgId;
   const events = useParticipationLedger((s) => s.events);
   const gamification = resolvePackBundle(org.orgPackId).gamification;
   const today = new Date().toISOString().slice(0, 10);
@@ -57,6 +75,9 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
     ? buildParticipationSummary(events, today, getParticipationLedgerConfig(gamification).badges)
     : null;
   const earnedBadges = summary?.badges.filter((b) => b.earned).length ?? 0;
+  const learningBadge = summary?.badges.find(
+    (badge) => badge.id === "aprendiz_em_movimento" && badge.category === "learning" && !badge.kind,
+  );
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6">
@@ -69,11 +90,20 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           Visão Pessoal
         </p>
-        <h1 className="mt-1 font-serif text-2xl text-foreground">
+        <h1 className="mt-1 break-words font-serif text-2xl text-foreground">
           Olá{org.displayName ? `, ${org.displayName}` : ""}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{org.orgName}</p>
+        <p className="mt-1 break-words text-sm text-muted-foreground">{org.orgName}</p>
       </motion.div>
+
+      <InstitutionalMap role="colaborador" />
+      {org.orgPackId === "enterprise" ? (
+        <LearningMoment key={org.userId + "/" + org.orgId} />
+      ) : (
+        <PracticeBreak key={org.userId + "/" + org.orgId} />
+      )}
+
+      {org.orgPackId === "enterprise" && <DiscoveryMap account={org} />}
 
       {summary ? (
         <motion.div
@@ -86,15 +116,43 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
             <GraduationCap className="h-4 w-4 text-primary" aria-hidden />
             <p className="min-w-0 flex-1 font-medium text-card-foreground">Sua Academia</p>
             <div className="-my-2 -mr-2">
-              <ContextualHelp entry={HELP_COLABORADOR_ACADEMIA} size="sm" />
+              <ContextualHelp entry={HELP_COLABORADOR_ACADEMIA} roleId={org.role} size="sm" />
             </div>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <StatChip label="Práticas registradas" value={`${summary.eventCount}`} />
-            <StatChip label="Conquistas" value={`${earnedBadges}/${summary.badges.length}`} />
+          <div className="mb-4">
+            <MeuAprendizadoCard />
           </div>
+          {confirmed ? (
+            <>
+              <p className="mb-2 text-xs text-muted-foreground">Histórico pessoal da conta</p>
+              <div className="flex flex-wrap gap-3">
+                <StatChip label="Práticas registradas" value={`${summary.eventCount}`} />
+                <StatChip label="Conquistas" value={`${earnedBadges}/${summary.badges.length}`} />
+              </div>
+            </>
+          ) : participation.phase === "unavailable" ? (
+            <div role="status">
+              Histórico de participação indisponível.{" "}
+              <button type="button" className="min-h-11 underline" onClick={participation.retry}>
+                Tentar novamente
+              </button>
+            </div>
+          ) : (
+            <p role="status">Confirmando histórico de participação…</p>
+          )}
+          {org.orgPackId === "enterprise" && learningBadge && (
+            <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">
+              <p className="font-semibold">{learningBadge.name}</p>
+              <p>
+                Para conquistar, reúna {learningBadge.threshold} registros de aprendizagem. Conclua
+                módulos e trilhas da sua curadoria na Academia. A participação não mede desempenho
+                no trabalho.
+              </p>
+            </div>
+          )}
           <Link
             to="/academia"
+            hash={learningBadge && org.orgPackId === "enterprise" ? "trilhas" : undefined}
             className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
           >
             Continuar na Academia →
@@ -130,59 +188,77 @@ function DemoColaboradorDashboard() {
   const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6">
-      {/* Hero */}
-      <HeroCard
-        greeting={greeting}
-        ivoScore={ivoResult?.ivoScore}
-        maturityName={ivoResult?.maturityLevel.name}
-        xpToday={live.summary?.xpToday ?? 0}
-        totalXp={live.summary?.totalXp ?? 0}
-        dailyCap={live.rules?.xpDailyCap ?? 0}
-        evidenceCount={live.summary?.eventCount ?? 0}
-        kudoRemaining={kudoRemaining}
-        kudoBudget={kudoBudget}
-      />
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+      {/* Hero com a narrativa da FlorêncIA: largura total */}
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <HeroCard
+          greeting={greeting}
+          ivoScore={ivoResult?.ivoScore}
+          maturityName={ivoResult?.maturityLevel.name}
+          xpToday={live.summary?.xpToday ?? 0}
+          totalXp={live.summary?.totalXp ?? 0}
+          dailyCap={live.rules?.xpDailyCap ?? 0}
+          evidenceCount={live.summary?.eventCount ?? 0}
+          kudoRemaining={kudoRemaining}
+          kudoBudget={kudoBudget}
+        />
+        <FlorenciaGuide />
+      </div>
 
-      {/* Check-in */}
-      <CheckInCard
-        completed={hasParticipationEvidence(live.events, "check_in", live.today)}
-        onComplete={() => recordEvent("check_in", live.today)}
-      />
+      {/* Matriz IFT: onde a pessoa está no ciclo */}
+      <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
+        <MeteMapCard role="colaborador" operation={null} />
+      </div>
 
-      {/* Pulse invite */}
-      <PulseInviteCard completed={(live.summary?.countsByKind.pulse_completed ?? 0) > 0} />
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        {/* Coluna principal: a experiência educacional é a protagonista */}
+        <div className="min-w-0 space-y-6">
+          <div id="aprender" className="scroll-mt-24">
+            <LearningMoment />
+          </div>
+          <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
+            <div className="mb-4 flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-primary" aria-hidden />
+              <p className="min-w-0 flex-1 font-medium text-card-foreground">Sua Academia</p>
+            </div>
+            <MeuAprendizadoCard />
+            <Link
+              to="/academia"
+              className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+            >
+              Continuar na Academia →
+            </Link>
+          </div>
+          <DiscoveryMap account={DEMO_DISCOVERY_ACCOUNT} />
+          <MissionsCard missions={live.missions} />
+        </div>
 
-      {/* Nudges */}
-      <NudgesCard
-        hasActed={(id) =>
-          hasParticipationEvidence(live.events, "nudge_action", `${live.today}:${id}`)
-        }
-        onAct={(id) => recordEvent("nudge_action", `${live.today}:${id}`)}
-      />
-
-      {/* Missions */}
-      <MissionsCard missions={live.missions} />
-
-      {/* Kudos */}
-      <KudosCard
-        kudosReceived={MOCK_KUDOS_RECEIVED}
-        remaining={kudoRemaining}
-        budget={kudoBudget}
-        sentCount={recognition.events.length}
-      />
-
-      {/* Badges */}
-      <BadgesCard badges={live.summary?.badges ?? []} />
-
-      {/* Season */}
-      <SeasonCard />
-
-      {/* FlorescerIA */}
-      <FlorescerIACard />
-
-      {/* Quick links */}
-      <QuickLinksCard />
+        {/* Coluna lateral: participação leve e reconhecimento */}
+        <div className="min-w-0 space-y-6">
+          <div id="check-in" className="scroll-mt-24">
+            <CheckInCard
+              completed={hasParticipationEvidence(live.events, "check_in", live.today)}
+              onComplete={() => recordEvent("check_in", live.today)}
+            />
+          </div>
+          <PulseInviteCard completed={(live.summary?.countsByKind.pulse_completed ?? 0) > 0} />
+          <BadgesCard badges={live.summary?.badges ?? []} />
+          <KudosCard
+            kudosReceived={MOCK_KUDOS_RECEIVED}
+            remaining={kudoRemaining}
+            budget={kudoBudget}
+            sentCount={recognition.events.length}
+          />
+          <NudgesCard
+            hasActed={(id) =>
+              hasParticipationEvidence(live.events, "nudge_action", `${live.today}:${id}`)
+            }
+            onAct={(id) => recordEvent("nudge_action", `${live.today}:${id}`)}
+          />
+          <SeasonCard />
+          <QuickLinksCard />
+        </div>
+      </div>
     </div>
   );
 
@@ -796,49 +872,53 @@ function SeasonCard() {
 
 // ─── FlorescerIA ──────────────────────────────────────────────────────────────
 
-function FlorescerIACard() {
-  const [dismissed, setDismissed] = useState(false);
-  if (dismissed) return null;
+// Conta fictícia só para guardar, neste navegador, as marcas do mapa de descobertas na demonstração.
+const DEMO_DISCOVERY_ACCOUNT = { userId: "demo-colaborador", orgId: "demo-techcorp" };
 
-  const parts = FLORESCERIA_SUGGESTION.text.split(/\*\*(.+?)\*\*/g);
+const FLORENCIA_STEPS = [
+  { label: "Responder o check-in de 30 segundos", href: "#check-in" },
+  { label: "Escolher uma prática de 1, 2 ou 5 minutos", href: "#aprender" },
+  { label: "Abrir o próximo estudo de Ciência em prática", href: "/academia/ciencia" },
+] as const;
 
+function FlorenciaGuide() {
   return (
-    <motion.div
+    <motion.section
+      aria-labelledby="florencia-guia"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: 0.3 }}
-      className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm"
+      transition={{ duration: 0.45, delay: 0.1 }}
+      className="flex min-w-0 flex-col rounded-2xl border border-accent/40 bg-card p-5 shadow-sm"
     >
-      <div className="flex items-center justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
-          <span className="text-base" aria-hidden>
-            ✨
-          </span>
-          <p className="text-sm font-medium text-card-foreground">FlorescerIA</p>
-          <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-            mockada · Bloco 12
-          </span>
-        </div>
-        <button
-          onClick={() => setDismissed(true)}
-          className="text-muted-foreground hover:text-foreground transition-colors"
-          aria-label="Dispensar sugestão"
-        >
-          ✕
-        </button>
-      </div>
-      <p className="text-base leading-relaxed text-muted-foreground">
-        {parts.map((part, i) =>
-          i % 2 === 1 ? (
-            <strong key={i} className="text-foreground">
-              {part}
-            </strong>
-          ) : (
-            <span key={i}>{part}</span>
-          ),
-        )}
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+        FlorêncIA · sua guia de hoje
       </p>
-    </motion.div>
+      <h2 id="florencia-guia" className="mt-2 font-serif text-xl text-foreground">
+        Três passos para hoje, no seu ritmo
+      </h2>
+      <ol className="mt-3 space-y-2 text-sm">
+        {FLORENCIA_STEPS.map((step, i) => (
+          <li key={step.label} className="flex items-start gap-3">
+            <span
+              aria-hidden
+              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
+            >
+              {i + 1}
+            </span>
+            <a
+              href={step.href}
+              className="min-h-6 text-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              {step.label}
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-auto pt-4 text-xs text-muted-foreground">
+        Sugestões editoriais da demonstração, sem modelo externo. Nada é gravado e nada mede
+        desempenho.
+      </p>
+    </motion.section>
   );
 }
 

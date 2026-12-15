@@ -104,7 +104,7 @@ export const AI_RESPONSES: Record<string, AIResponse> = {
     text: 'Rascunho: "Time, os resultados do ciclo T1 chegaram. Subimos 51 pontos — obrigado a cada um dos 374 que respondeu. E vamos ser transparentes: Condições & Carga segue crítico, especialmente na Sul. Não vamos fingir que está tudo bem; vamos agir. Já está rodando um piloto de revisão de carga, e os resultados serão públicos aqui." — Transparência sobre o ruim gera mais confiança que celebração seletiva.',
   },
   preparar_diretoria: {
-    text: "3 mensagens para a diretoria: 1) IVO subiu 51 pts em um ciclo — o sistema funciona e a participação (78%) valida o dado. 2) O risco está concentrado e nomeado: carga na Sul. Custo de inação estimado: R$ 5,5M/12m (fórmula transparente no P&L). 3) Pedimos uma decisão, não verba: proteger as janelas de pausa do piloto contra a pressão de prazos do Q3.",
+    text: "3 mensagens para a diretoria: 1) IVO subiu 59 pts em um ciclo — o sistema funciona e a participação (78%) valida o dado. 2) O risco está concentrado e nomeado: carga na Sul. Custo de inação estimado: R$ 5,5M/12m (fórmula transparente no P&L). 3) Pedimos uma decisão, não verba: proteger as janelas de pausa do piloto contra a pressão de prazos do Q3.",
   },
   risco_nr1: {
     text: "Leitura educativa do inventário: a exposição 'alta' em sobrecarga conecta-se diretamente ao pilar Condições & Carga (450) — coerência entre percepção e inventário fortalece a trilha documental. Recomendação: anexar o resultado do piloto 'Carga Visível' como evidência de ação. Lembrete: este material prepara o PGR, não o substitui.",

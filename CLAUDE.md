@@ -257,9 +257,9 @@ season-consistency (3), **journey-consistency (5, fonte única da jornada)**
 > `audience-engine` genérico. Ondas próprias por setor em `campaign-mock.ts` (`getSectorWaves`).
 
 > Nav: agrupada por ciclo do produto (Medir·Agir·Provar·Estratégico·Comunidade·
-> Confiança) — `NAV_GROUPS` vive HARDCODED no `AppShell.tsx` (refactor visual do
+> Confiança) — `NAV_GROUPS` vive em `src/app/shell/nav-groups-by-role.ts` (desde 15/12/2026; antes no `AppShell.tsx`, refactor visual do
 > Lovable). Ao adicionar rota: pack `navigation` (+`group`) + `NAV_ROUTES` +
-> incluir o id no grupo certo de `NAV_GROUPS`. Coordenar com o Lovable no AppShell.
+> incluir o id no grupo certo de `NAV_GROUPS` e, se o Colaborador o vê, também em `COLABORADOR_GROUPS` (menu por papel: Meu bem-estar · Agir · Aprender · Evoluir · Confiança, sem atalho separado da Academia; só apresentação, sem permissão). Coordenar com o Lovable no AppShell.
 
 ### Rotas implementadas
 

@@ -1,3 +1,4 @@
+import { comparablePair } from "@/engine/index/index-coverage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -10,7 +11,7 @@ import {
 } from "@/engine/trust/consent-engine";
 import { proposeActions, type AgentProposal } from "@/engine/ai/agent-engine";
 import { AI_GUARDRAILS } from "@/engine/ai/ai-types";
-import { rankPriorities } from "@/engine/priority/priority-engine";
+import { rankPriorities, coveredLevers } from "@/engine/priority/priority-engine";
 import { evaluateEvidence } from "@/engine/lab/evidence-engine";
 import { computeSeasonOverview } from "@/engine/season/season-engine";
 import { FORECAST_LEVERS, pillarsFromIvo } from "@/mocks/forecast-mock";
@@ -39,14 +40,16 @@ function PrivacidadePage() {
     ...c,
     personalGranted: granted[c.id] ?? c.personalGranted,
   }));
-  const usable = useMemo(() => usableChannelIds(channels), [granted]);
+  const usable = usableChannelIds(channels);
 
   // Observações para a FlorescerIA, derivadas dos motores (sempre agregadas).
   const proposals = useMemo(() => {
-    if (!current) return [];
+    if (!current || !comparablePair(current, previous)) return [];
     const pillars = pillarsFromIvo(current);
 
-    const priorities = rankPriorities(pillars, FORECAST_LEVERS, { scenario: "medio" });
+    const priorities = rankPriorities(pillars, coveredLevers(pillars, FORECAST_LEVERS), {
+      scenario: "medio",
+    });
     const top = priorities.items[0] ?? null;
     const owner = top?.addressedPillars[0]
       ? ambassadorshipForPillar(top.addressedPillars[0].pillarId)
@@ -199,7 +202,7 @@ function PrivacidadePage() {
               O que a FlorescerIA pode propor agora
             </h2>
             <span className="text-xs text-muted-foreground">
-              {allowed.length} ativas · {blocked.length} bloqueadas por você
+              {allowed.length} ativas · {blocked.length} bloqueadas pelos canais disponíveis
             </span>
           </div>
 
@@ -216,8 +219,11 @@ function PrivacidadePage() {
 
           {allowed.length === 0 && (
             <p className="mt-2 text-sm text-muted-foreground">
-              Você revogou os canais de percepção — a FlorescerIA fica em silêncio. É a sua escolha,
-              sem penalidade.
+              {!comparablePair(current, previous)
+                ? "Propostas suspensas. A demonstração precisa de dois ciclos comparáveis. Você pode ajustar seus consentimentos a qualquer momento."
+                : blocked.length
+                  ? "Os canais habilitados não permitem estas propostas."
+                  : "Nenhuma proposta disponível neste ciclo."}
             </p>
           )}
         </section>

@@ -75,7 +75,7 @@ export interface AnnualEsgReportInput {
     sealGranted: boolean;
   };
   methodology: MethodologyEntry[];
-  overallReadiness?: number | null; // do esg-engine; se ausente, média das dimensões
+  overallReadiness?: number | null; // undefined usa a média das dimensões. null suspende a classificação.
   /** Declarações de materialidade dupla (§F2) — opcional, propagada sem alteração. */
   materiality?: MaterialityDeclaration[];
 }
@@ -153,7 +153,12 @@ export function buildAnnualEsgReport(input: AnnualEsgReportInput): AnnualEsgRepo
   });
 
   const dimScores = dimensions.map((d) => d.score).filter((s): s is number => s !== null);
-  const overallReadiness = input.overallReadiness ?? (dimScores.length ? avg(dimScores) : null);
+  const overallReadiness =
+    input.overallReadiness === undefined
+      ? dimScores.length
+        ? avg(dimScores)
+        : null
+      : input.overallReadiness;
   const overallBandLabel = bandLabel(overallReadiness);
 
   const odsCovered = Array.from(
@@ -195,5 +200,5 @@ function buildHeadline(
     : `${input.proof.sealLabel} (selo em jornada)`;
   const readinessPhrase =
     overall !== null ? `prontidão social ${overall}/1000 (${band})` : "prontidão em construção";
-  return `Ano ${input.year}: ${readinessPhrase}, ${proofPhrase}, ${sealPhrase}. A vitalidade virou evidência ESG auditável.`;
+  return `Ano ${input.year}: ${readinessPhrase}, ${proofPhrase}, ${sealPhrase}. Confira as fontes e os limites de cada indicador antes de usar o relatório.`;
 }

@@ -504,27 +504,159 @@ export function getPresentationDeck(): PresentationDeck {
       "perspectivas",
       "O olhar IVO",
       "Uma organização é feita de experiências que se conectam.",
-      "EU, NÓS, LIDERANÇA e ORGANIZAÇÃO trazem quatro perspectivas para compreender a mesma situação de trabalho.",
+      "A análise integrada sobre os eixos EU, NÓS, LIDERANÇA e ORGANIZAÇÃO amplia a compreensão sobre o bem-estar laboral e a vitalidade institucional.",
       "perspectives",
+      // Cada dimensão abre uma ficha em árvore: a pergunta que ela responde → o que observa →
+      // o sinal de vitalidade → o que o cliente enxerga no VitalOS. Síntese da seção IVO da
+      // página principal (landing-copy.ts), sem prometer o que o produto não faz.
       [
         c(
           "EU",
           "A experiência de cada pessoa",
           "Como participar, pedir apoio e encontrar sentido?",
           "heart",
+          undefined,
+          detail(
+            "Vitalidade da pessoa",
+            "Antes de pedir mais desempenho, vale compreender se as pessoas têm energia, clareza e margem para contribuir.",
+            [
+              c(
+                "A pergunta",
+                "Como participar, pedir apoio e encontrar sentido?",
+                "A dimensão EU olha para os recursos que sustentam presença e crescimento no trabalho, sem reduzir a pessoa a uma nota.",
+                "heart",
+              ),
+              c(
+                "O que observa",
+                "Energia, propósito, autonomia e crescimento",
+                "Recurso disponível, sentido percebido, margem de escolha e futuro possível no trabalho.",
+                "chart",
+              ),
+              c(
+                "Sinal de vitalidade",
+                "Recurso interno para florescer",
+                "A pessoa reconhece como está e encontra caminhos possíveis para agir na rotina.",
+                "spark",
+              ),
+              c(
+                "No VitalOS",
+                "Leitura coletiva, prática pessoal",
+                "A organização vê tendências agregadas, só de grupos com 5 pessoas ou mais. A pessoa recebe a devolutiva e práticas curtas na Academia, sem exposição individual.",
+                "shield",
+              ),
+            ],
+          ),
         ),
-        c("NÓS", "A vida em equipe", "Como cooperar e aprender nas relações?", "users"),
+        c(
+          "NÓS",
+          "A vida em equipe",
+          "Como cooperar e aprender nas relações?",
+          "users",
+          undefined,
+          detail(
+            "Qualidade dos vínculos",
+            "Pertencimento não nasce em campanhas: surge de interações repetidas em que é possível contribuir, discordar, pedir ajuda e ser reconhecido.",
+            [
+              c(
+                "A pergunta",
+                "Como cooperar e aprender nas relações?",
+                "A dimensão NÓS observa os vínculos que transformam um grupo em ambiente seguro para cooperar e realizar.",
+                "users",
+              ),
+              c(
+                "O que observa",
+                "Confiança, cooperação, reconhecimento e pertencimento",
+                "Acordos coerentes, inteligência coletiva, contribuição percebida e participação significativa.",
+                "chart",
+              ),
+              c(
+                "Sinal de vitalidade",
+                "Ambiente seguro para aprender",
+                "O time contribui, resolve tensões em conjunto e sustenta seus rituais.",
+                "spark",
+              ),
+              c(
+                "No VitalOS",
+                "Devolutiva e acordos de equipe",
+                "A equipe recebe a leitura agregada e a transforma em perguntas e acordos de convivência. As missões são coletivas, sem competição entre colegas.",
+                "check",
+              ),
+            ],
+          ),
+        ),
         c(
           "LIDERANÇA",
           "A prática da gestão",
           "Que decisões criam tempo, clareza e apoio?",
           "compass",
+          undefined,
+          detail(
+            "Prática de gestão",
+            "É na liderança que as condições do dia a dia são decididas: ela transforma intenção cultural em rotina observável.",
+            [
+              c(
+                "A pergunta",
+                "Que decisões criam tempo, clareza e apoio?",
+                "A dimensão LIDERANÇA observa como a gestão regula a carga, dá retorno e cuida das pessoas.",
+                "compass",
+              ),
+              c(
+                "O que observa",
+                "Clareza, justiça, feedback, cuidado e carga",
+                "Como as prioridades são definidas, as decisões explicadas e a carga ajustada ao longo do ciclo.",
+                "chart",
+              ),
+              c(
+                "Sinal de vitalidade",
+                "Intenção que vira rotina",
+                "Os combinados da gestão aparecem em práticas que o time consegue observar.",
+                "spark",
+              ),
+              c(
+                "No VitalOS",
+                "Painel do líder, com proteção do grupo",
+                "O líder vê a leitura do seu time só quando há 5 respostas ou mais, escolhe prioridades e acompanha as ações. O resultado não avalia o desempenho de ninguém.",
+                "target",
+              ),
+            ],
+          ),
         ),
         c(
           "ORGANIZAÇÃO",
           "As condições do sistema",
           "Que políticas e recursos sustentam o cotidiano?",
           "building",
+          undefined,
+          detail(
+            "Sistema institucional",
+            "A instituição cria as condições para que o florescimento não dependa de heroísmo.",
+            [
+              c(
+                "A pergunta",
+                "Que políticas e recursos sustentam o cotidiano?",
+                "A dimensão ORGANIZAÇÃO observa o sistema institucional: políticas, governança e condições de trabalho.",
+                "building",
+              ),
+              c(
+                "O que observa",
+                "Políticas, governança, condições e coerência",
+                "O quanto regras, recursos e decisões da instituição sustentam o que se pede às pessoas e às equipes.",
+                "chart",
+              ),
+              c(
+                "Sinal de vitalidade",
+                "Cuidado que não depende de heroísmo",
+                "O cuidado está nos processos e nos recursos, e não só no esforço individual.",
+                "spark",
+              ),
+              c(
+                "No VitalOS",
+                "Visão do RH e da direção",
+                "RH e direção acompanham leituras agregadas, plano de ação e evidências de cada ciclo, com relatório para a governança.",
+                "file",
+              ),
+            ],
+          ),
         ),
       ],
       "Veja as perspectivas em uma situação",

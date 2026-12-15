@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/affaan-m/ECC",
+  "revision": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+  "skills": {
+    "strategic-compact": {
+      "references/ECC.md": "1c3be090bffc100e31d185196cff0eb7075a877523cf41c19d781baca65b219f"
+    },
+    "iterative-retrieval": {
+      "references/ECC.md": "b453b16d3e36174b8487c05ab807d0321a66c2d058812b2ae129d82824183725"
+    },
+    "contract-first": {
+      "references/ECC.md": "3eaacf16a9bbd92888659e9c1e15b0fa4eb96a41c257dd9e08f2e63b824f0cea"
+    },
+    "product-capability": {
+      "references/ECC.md": "c26114356edb15f0340e5af66b6f4444892bdf376b053a7152312fd04d22aced"
+    },
+    "click-path-audit": {
+      "references/ECC.md": "662fc5d02483bcd8ff799d6d3109a38da673182341cfc14445e9076fcd920162"
+    },
+    "eval-harness": {
+      "references/ECC.md": "3a5339a5a80099a5c9d55da9b6c8e05a690f5befc6f78d779c75dd79d818ca07"
+    },
+    "test-collaboration": {
+      "references/ECC.md": "741138330940e2c9d3cc7bec9e671787f24a361ff89be44e09a56abc8e10dcfa",
+      "references/templates/TESTS.example.md": "0f8fc6bbffa386f5901055ab86598ae38ef0a9026542a22d0be93b865c5d31a8"
+    },
+    "code-tour": {
+      "references/ECC.md": "416c7eb9229554a1ef113bbb873ff0b260a2ad9ae6e6075a75c375955d3fcf6f"
+    }
+  }
+}

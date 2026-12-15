@@ -117,3 +117,24 @@ export function rankPriorities(
 
   return { target, scenario, items, quickWinIds };
 }
+
+// Para recomendações exibidas como comparação de intervenções. Não extrapolar alvos parciais.
+export function coveredLevers(pillars: ForecastPillar[], levers: ForecastLever[]) {
+  return levers.filter(
+    (lever) =>
+      lever.targetPillarIds.length > 0 &&
+      lever.targetPillarIds.every((id) => {
+        const matches = pillars.filter((p) => p.pillarId === id);
+        if (matches.length !== 1) return false;
+        const [p] = matches;
+        return (
+          p.visible === true &&
+          Number.isFinite(p.score) &&
+          p.score >= 0 &&
+          p.score <= 1000 &&
+          Number.isFinite(p.weight) &&
+          p.weight > 0
+        );
+      }),
+  );
+}

@@ -8,11 +8,12 @@ const ROLE_PERSPECTIVE: Record<string, GuidePerspective> = {
   DGP_RH: "rh",
   SST_PROFISSIONAL: "sst",
   SESMT_SAUDE: "sst",
+  C_LEVEL: "direcao",
   DIRETOR: "direcao",
   PLATFORM_ADMIN: "plataforma",
 };
 
 /** Papel desconhecido ou ausente cai em "colaborador", o perfil de menor alcance. */
 export function perspectiveForRole(role: string | null | undefined): GuidePerspective {
-  return (role ? ROLE_PERSPECTIVE[role] : undefined) ?? "colaborador";
+  return role && Object.hasOwn(ROLE_PERSPECTIVE, role) ? ROLE_PERSPECTIVE[role] : "colaborador";
 }

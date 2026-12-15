@@ -23,5 +23,7 @@ const SEGMENT_ROLE_TO_PROFILE: Record<string, Record<string, FlorenciaProfile>> 
 
 /** Retorna null para combinação desconhecida — nunca inventa um perfil. */
 export function resolveProfile(segment: string, role: string): FlorenciaProfile | null {
-  return SEGMENT_ROLE_TO_PROFILE[segment]?.[role] ?? null;
+  if (!Object.hasOwn(SEGMENT_ROLE_TO_PROFILE, segment)) return null;
+  const profiles = SEGMENT_ROLE_TO_PROFILE[segment];
+  return Object.hasOwn(profiles, role) ? profiles[role] : null;
 }
