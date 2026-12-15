@@ -770,7 +770,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <footer className="border-t border-border/60 pt-6 pb-28 xl:py-6 print:hidden">
           <div className="mx-auto max-w-7xl px-6 text-xs text-muted-foreground">
-            4 Lentes VitalOS™ · MVP mock-first em construção
+            4 Lentes VitalOS™ · Instituto Felicidade para Todos
           </div>
         </footer>
       </motion.div>
