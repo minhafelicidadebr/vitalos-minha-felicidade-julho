@@ -28,6 +28,7 @@ carrega sozinha quando relevante; leia-a quando a situação bater, não sempre.
 | `nr1-copsoq-defensibility-guard` | **projeto** | Qualquer copy, relatório ou feature tocando NR-1/COPSOQ II/risco psicossocial/PGR — impede claim de conformidade automática, mistura Domínio A/B, ranking individual. Doutrina de produto, não generalizável. |
 | `ai-governance-edge-wrapper` | **projeto** | Implementando/revisando qualquer feature de IA (`src/engine/ai/`, `src/lib/ai/`) DESTE repo. (Versão genérica: `ai-feature-governance-guard`, global.) |
 | `ux-ix-premium-accessibility-guard` | **projeto** | Toda rota ou componente novo/alterado — mobile-first, a11y, os 4 estados obrigatórios, tom não punitivo, zero ranking/gamificação tóxica. (Versão genérica: `ui-accessibility-premium-guard`, global.) |
+| `vitalos-ecc-perfil` + 8 skills ECC | **projeto** | Integração enxuta do ECC (sem hooks): `strategic-compact`, `iterative-retrieval`, `contract-first`, `product-capability`, `click-path-audit`, `eval-harness`, `test-collaboration`, `code-tour`. O perfil diz qual usar; uma por vez. Espelho para Codex em `.agents/skills/`. Ver `docs/vitalos/ecc/INTEGRACAO_ECC_ENXUTA.md`. |
 
 **Regras de sessão (sempre válidas, reforçadas em `surgical-implementation-guard`):**
 - Trabalho novo entra em branch (`chore/*`/`feat/*`/`fix/*`) — nunca commit
