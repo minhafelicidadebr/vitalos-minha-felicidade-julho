@@ -2,7 +2,7 @@
 import { afterEach, test, expect } from "bun:test";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { DiscoveryMap } from "./DiscoveryMap";
-import { themes, invitation } from "./discoveries";
+import { themes, invitation, coverUrl, embedUrl } from "./discoveries";
 afterEach(cleanup);
 test("nove referências públicas distintas sem rastreamento, respostas ou dados de sessão", () => {
   const items = themes.flatMap((t) => [...t.items]);
@@ -77,4 +77,44 @@ test("opt-in por conta e organização, retomada e remoção", () => {
   ui.rerender(<DiscoveryMap account={a} />);
   open();
   expect(ui.getByRole("status").textContent).toContain("0 de 9");
+});
+
+test("Cine TED de protótipo: capa e player oficiais do TED, com crédito e aviso de licença", () => {
+  for (const item of themes.flatMap((t) => [...t.items])) {
+    expect(coverUrl(item)).toMatch(
+      /^https:\/\/pi\.tedcdn\.com\/r\/(pe\.tedcdn\.com|talkstar-photos\.s3\.amazonaws\.com)\//,
+    );
+    expect(embedUrl(item)).toBe("https://embed.ted.com/talks/" + item.slug + "?language=pt-br");
+    expect(item.watchFor.length).toBeGreaterThan(20);
+  }
+  const ui = render(<DiscoveryMap />);
+  fireEvent.click(ui.getByText("Mapa de Descobertas"));
+  const img = ui.container.querySelector("img");
+  expect(img?.getAttribute("src")).toContain("pi.tedcdn.com");
+  expect(img?.getAttribute("alt")).toContain("Julian Treasure");
+  expect(ui.container.textContent).toContain("uso comercial exige licença do TED");
+  expect(ui.container.textContent).not.toMatch(/\bXP\b(?! e sem nota)/);
+  // Nenhum player carrega antes de a pessoa abrir o Cine e escolher assistir.
+  expect(document.querySelector("iframe")).toBeNull();
+  fireEvent.click(ui.getByRole("button", { name: /5 ways to listen better/ }));
+  expect(document.querySelector("iframe")).toBeNull();
+  expect(ui.getByText(/Como mostrar que você ouviu/, { selector: "p.font-serif" })).toBeTruthy();
+  fireEvent.click(ui.getByRole("button", { name: "Assistir aqui" }));
+  const frame = document.querySelector("iframe");
+  expect(frame?.getAttribute("src")).toBe(
+    "https://embed.ted.com/talks/julian_treasure_5_ways_to_listen_better?language=pt-br",
+  );
+  expect(frame?.getAttribute("title")).toContain("player oficial do TED");
+  fireEvent.click(ui.getByRole("button", { name: "Ir para a prática" }));
+  expect(document.querySelector("iframe")).toBeNull();
+  const before = JSON.stringify({ ...localStorage });
+  fireEvent.change(ui.getByLabelText(/Uma frase para você/), {
+    target: { value: "frase privada" },
+  });
+  expect(JSON.stringify({ ...localStorage })).toBe(before);
+  const dialog = document.querySelector('[role="dialog"]')!;
+  fireEvent.click(dialog.querySelector('button[aria-pressed="false"]')!);
+  // O restante da página fica oculto para leitores de tela enquanto a janela está aberta.
+  expect(document.querySelector('[role="status"]')?.textContent).toContain("1 de 9");
+  expect(dialog.textContent).not.toMatch(/acertou|pontua|ranking/i);
 });

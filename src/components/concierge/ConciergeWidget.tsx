@@ -156,7 +156,7 @@ export function ConciergeWidget() {
       {/* Abaixo de xl existe a barra inferior fixa (AppShell, bottom-3, ~4rem): o lançador
           fica acima dela para não cobrir o último item (WCAG 2.4.11). */}
       <div
-        className={`fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-5 z-[60] flex-col items-end gap-3 print:hidden xl:bottom-[max(1.25rem,env(safe-area-inset-bottom))] ${open ? "hidden xl:flex" : "flex"}`}
+        className={`fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-5 z-[60] flex-col items-end gap-3 print:hidden [body[data-scroll-locked]_&]:hidden xl:bottom-[max(1.25rem,env(safe-area-inset-bottom))] ${open ? "hidden xl:flex" : "flex"}`}
       >
         <a
           href={whatsappLink("Olá! Quero falar com um consultor VitalOS.")}
