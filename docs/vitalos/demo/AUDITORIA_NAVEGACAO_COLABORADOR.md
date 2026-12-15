@@ -293,3 +293,10 @@ Cada rota foi aberta no navegador com o perfil Colaborador. A coluna "Funciona n
   - recorte de 1600×640 px em WebP, com cerca de 100 KB;
   - um véu escuro mantém o título legível nos temas claro e escuro;
   - é estática e não tem animação.
+
+### Cine TED no menu Aprender (15/12)
+
+- **Onde fica:** o item "Cine TED" vem logo depois da Academia da Felicidade, no topo e na gaveta do celular.
+- **O que faz:** leva a `/academia#cine-ted`, abre o Mapa de Descobertas e põe o foco nele.
+- **O que não muda:** não há rota nova nem permissão nova. O item só aparece para o Colaborador e só quando a Academia já está visível para ele (`withSectionLinks`, em `nav-groups-by-role.ts`).
+- **Aviso de protótipo:** o aviso e o crédito ao TED continuam em cada janela do player.

@@ -1,7 +1,8 @@
 import { DiscoveryMap } from "@/features/florencia/DiscoveryMap";
 import { PracticeLibrary } from "@/features/florencia/PracticeLibrary";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { CINE_TED_ANCHOR } from "@/app/shell/nav-groups-by-role";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -112,6 +113,30 @@ function AcademiaPage() {
     };
   }, [index, packId, roleId, institutional]);
 
+  // Menu "Aprender → Cine TED": chega por âncora, abre o Mapa de Descobertas e leva o foco até ele.
+  const ready =
+    status.state !== "idle" && status.state !== "loading" && roleContext.source !== "pending";
+  const hash = useRouterState({ select: (state) => state.location.hash });
+  useEffect(() => {
+    if (!ready || hash !== CINE_TED_ANCHOR) return;
+    // A seção pode montar um pouco depois (dados da conta); tenta por até ~3 s.
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const open = () => {
+      const section = document.getElementById(CINE_TED_ANCHOR);
+      const map = section?.querySelector("details");
+      if (!section || !map) {
+        if (tries++ < 30) timer = setTimeout(open, 100);
+        return;
+      }
+      map.open = true;
+      section.scrollIntoView({ block: "start" });
+      map.querySelector("summary")?.focus({ preventScroll: true });
+    };
+    timer = setTimeout(open, 0);
+    return () => clearTimeout(timer);
+  }, [hash, ready, packId]);
+
   if (status.state === "idle" || status.state === "loading" || roleContext.source === "pending") {
     return (
       <AppShell>
@@ -198,6 +223,7 @@ function AcademiaPage() {
         {packId === "enterprise" && <CienciaEntry />}
         {packId === "enterprise" && <PracticeLibrary key={sessionKey} />}
         {packId === "enterprise" && (
+          <div id={CINE_TED_ANCHOR} className="scroll-mt-24">
           <DiscoveryMap
             account={
               institutional && participation.org?.userId === sessionKey
@@ -205,6 +231,7 @@ function AcademiaPage() {
                 : undefined
             }
           />
+          </div>
         )}
 
         {packId === "enterprise" && (

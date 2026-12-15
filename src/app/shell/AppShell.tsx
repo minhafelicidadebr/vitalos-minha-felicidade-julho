@@ -44,7 +44,12 @@ import { DemoModeNotice } from "./DemoModeNotice";
  */
 
 // Mapeia ids de navegação do pack para rotas implementadas.
-import { itemsOfGroup, navGroupsForRole, navItemLabel } from "./nav-groups-by-role";
+import {
+  itemsOfGroup,
+  navGroupsForRole,
+  navItemLabel,
+  withSectionLinks,
+} from "./nav-groups-by-role";
 const NAV_ROUTES: Record<string, string> = {
   overview: "/", // por papel, abaixo
   ivo: "/ivo",
@@ -336,7 +341,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const groupedIds = new Set(navGroups.flatMap((g) => g.items));
   const groupsRendered = navGroups.map((g) => ({
     ...g,
-    items: itemsOfGroup(g, visibleItems),
+    items: withSectionLinks(effectiveRoleId, g.id, itemsOfGroup(g, visibleItems)),
   })).filter((g) => g.items.length > 0);
   const extras = visibleItems.filter((i) => i.id !== "overview" && !groupedIds.has(i.id));
   // Para o Colaborador, a Academia é a proposta de valor principal: no topo ela abre o grupo
@@ -478,6 +483,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                           <li key={item.id}>
                             <Link
                               to={item.to!}
+                              hash={item.hash}
+                              activeOptions={{ includeHash: Boolean(item.hash) }}
                               onClick={() => setMobileOpen(false)}
                               className="flex min-h-[44px] items-center rounded-xl px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted/60"
                               activeProps={{
@@ -567,6 +574,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <DropdownMenuItem key={item.id} asChild>
                         <Link
                           to={item.to!}
+                          hash={item.hash}
+                          activeOptions={{ includeHash: Boolean(item.hash) }}
                           className="cursor-pointer"
                           activeProps={{ className: "bg-secondary text-secondary-foreground" }}
                         >

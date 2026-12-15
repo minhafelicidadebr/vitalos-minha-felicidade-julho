@@ -153,3 +153,26 @@ export function itemsOfGroup<T extends { id: string }>(group: NavGroupDef, visib
 export function navItemLabel(roleId: string | null | undefined, id: string, packLabel: string) {
   return (roleId === "COLABORADOR" && COLABORADOR_ITEM_LABELS[id]) || packLabel;
 }
+
+/** Âncora da seção do Cine TED (Mapa de Descobertas) dentro da página da Academia. */
+export const CINE_TED_ANCHOR = "cine-ted";
+
+export type NavLinkItem = { id: string; label: string; to?: string; hash?: string };
+
+/**
+ * Atalhos de apresentação dentro de um grupo: apontam para uma seção de uma página que o
+ * papel JÁ vê (âncora), nunca para rota nova. Hoje: "Cine TED" logo após a Academia, em
+ * Aprender, só para o Colaborador e só se a Academia estiver visível para ele.
+ */
+export function withSectionLinks<T extends NavLinkItem>(
+  roleId: string | null | undefined,
+  groupId: string,
+  items: T[],
+): (NavLinkItem & { to: string })[] {
+  const links = items.filter((i): i is T & { to: string } => Boolean(i.to));
+  if (roleId !== "COLABORADOR" || groupId !== "comunidade") return links;
+  const academy = links.findIndex((i) => i.id === "academy");
+  if (academy < 0) return links;
+  const cine = { id: "cine-ted", label: "Cine TED", to: links[academy]!.to, hash: CINE_TED_ANCHOR };
+  return [...links.slice(0, academy + 1), cine, ...links.slice(academy + 1)];
+}
