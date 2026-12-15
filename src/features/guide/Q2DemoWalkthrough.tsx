@@ -63,7 +63,7 @@ function Walkthrough({ step, search }: Props) {
   return (
     <section aria-labelledby="q2-demo-title" className="mx-auto my-6 max-w-6xl px-4 sm:px-6">
       <div className="space-y-4 rounded-2xl border border-primary/25 bg-card p-5 sm:p-7">
-        <p className="text-sm font-medium text-primary">{step === "q5" ? "Q5 · Caso fictício do Q2" : "Demonstração Q2 · Empresa fictícia"}</p>
+        <p className="text-sm font-medium text-primary">{step === "q5" ? "Q5 · Caso fictício do Q2" : "Demonstração Q2 · TechCorp Ltda (fictícia)"}</p>
         <h2 ref={title} tabIndex={-1} id="q2-demo-title" className="font-serif text-2xl text-foreground">{heading}</h2>
         {step === "entrada" ? <>
           <p>Experimente o mesmo caso em três papéis. O RH escolhe uma prática, a liderança registra o andamento e a equipe recebe a devolutiva.</p>

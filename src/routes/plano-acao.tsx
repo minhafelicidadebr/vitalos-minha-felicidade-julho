@@ -1473,7 +1473,7 @@ function PlanoAcao() {
                     handleDownloadPdf(
                       demoPlan,
                       demoLogSummary,
-                      "Organização demonstração",
+                      "TechCorp Ltda (fictícia)",
                       `${demoPlan.season.name} · demonstração`,
                       "demo-plano-vivo",
                     )
