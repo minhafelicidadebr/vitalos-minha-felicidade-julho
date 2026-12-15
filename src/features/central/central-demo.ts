@@ -5,7 +5,7 @@ import type { GuideLens, GuidePerspective } from "@/domain/guide/guide-types";
 import type { GuideServerContext, GuideTask } from "@/lib/guide/guide-entry";
 import type { CentralReady } from "./CentralView";
 
-export const DEMO_ORG = "Organização Exemplo Ltda. (fictícia)";
+export const DEMO_ORG = "TechCorp Ltda (fictícia)";
 export const DEMO_SEAL = "Demonstração · dados fictícios";
 /** Ambiente que nunca está em `verifiedIn`: nenhum selo vira "Disponível" na demonstração. */
 export const DEMO_ENVIRONMENT = "demonstracao";
