@@ -1,0 +1,217 @@
+<section class="sheet" id="radar">
+  <header>
+    <span class="brand">VitalOS</span
+    ><span class="tag"
+      >AFT &nbsp; / &nbsp; 04 &nbsp; Artigo vivo &nbsp; · &nbsp; Radar de atenção</span
+    >
+  </header>
+  <div class="intro">
+    <h2>Quantas vezes você abriria a caixa?</h2>
+    <p>
+      Em 20 minutos, chegam pedidos nos minutos 3, 7, 11 e 15. O prazo de espera é de até 5 minutos.
+      Antes de testar, antecipe o que muda quando você agrupa os pedidos.
+    </p>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div class="options" id="intervalControls">
+        <button data-minutes="10" aria-pressed="true">A cada 10 min</button
+        ><button data-minutes="5" aria-pressed="false">A cada 5 min</button>
+      </div>
+      <label class="options" style="cursor: pointer; min-height: 44px"
+        ><input type="checkbox" id="urgent" /> Urgência no minuto 13</label
+      >
+    </div>
+    <div class="timeline">
+      <b>Imediata</b>
+      <div id="immediate" class="ticks" aria-hidden="true"></div>
+    </div>
+    <div class="timeline">
+      <b>Agrupada</b>
+      <div id="batched" class="ticks" aria-hidden="true"></div>
+    </div>
+    <div aria-live="polite" class="band focus" id="radarResult">
+      4 → 2 aberturas. A espera máxima passa de 0 para 9 minutos. O primeiro e o terceiro pedidos
+      ultrapassam o prazo.
+    </div>
+    <p class="small hint" id="calculation" style="margin-top: 12px">
+      Chegada → atendimento em minutos. 3 → 10, 7 → 10, 11 → 20, 15 → 20.
+    </p>
+  </div>
+  <div class="two">
+    <div class="band soft">
+      <b>Confira a regra</b>
+      <p style="margin-top: 6px">
+        Abra a caixa no próximo intervalo com pedidos, incluindo o minuto exato da chegada. Uma
+        urgência sempre abre a caixa à parte.
+      </p>
+    </div>
+    <div class="band warm">
+      <b>Onde termina a evidência?</b>
+      <p style="margin-top: 6px">
+        O estudo descreve uma associação entre divagação e experiência relatada. Esta conta fictícia
+        não mede foco recuperado, felicidade ou produtividade.
+      </p>
+    </div>
+  </div>
+  <footer>
+    <span
+      >Killingsworth e Gilbert &nbsp; · &nbsp; Science, 2010 &nbsp; · &nbsp; DOI
+      10.1126/science.1192439 &nbsp; · &nbsp; Resumo</span
+    ><span>AFT</span>
+  </footer>
+</section>
+
+<section class="sheet" id="plano">
+  <header>
+    <span class="brand">VitalOS</span
+    ><span class="tag"
+      >AFT &nbsp; / &nbsp; 05 &nbsp; Artigo vivo &nbsp; · &nbsp; Plano Se–Então</span
+    >
+  </header>
+  <div class="intro">
+    <h2>Quando a boa intenção vira um acordo?</h2>
+    <p>
+      Um plantão termina. A equipe quer evitar que a fila fique sem responsável. Monte o acordo e
+      veja que decisão ainda precisa de alguém com autonomia.
+    </p>
+  </div>
+  <div class="two">
+    <div class="spaced checks" id="parts">
+      <span class="tag">Escolha os elementos do plano</span>
+      <label><input type="checkbox" checked /> Situação · Faltam dez minutos para a troca</label>
+      <label
+        ><input type="checkbox" checked /> Obstáculo · A próxima equipe ainda não confirmou</label
+      >
+      <label
+        ><input type="checkbox" checked /> Ação · Pedir confirmação de quem assume a fila</label
+      >
+      <label><input type="checkbox" checked /> Responsável · Liderança de plantão</label>
+      <label><input type="checkbox" /> Cobertura · Acionar a coordenação na ausência</label>
+      <label><input type="checkbox" checked /> Revisão · Verificar na manhã seguinte</label>
+    </div>
+    <div class="spaced" aria-live="polite">
+      <div class="card dark">
+        <span class="tag">Ensaio de acordo</span>
+        <p id="agreement" style="margin-top: 14px"></p>
+      </div>
+      <div class="card soft">
+        <h3 id="partCount">Cinco elementos presentes</h3>
+        <div class="meter" id="meter" aria-hidden="true"></div>
+        <p id="missing" style="margin-top: 15px"></p>
+      </div>
+    </div>
+  </div>
+  <div class="band focus">
+    <b>Troque o contexto</b> &nbsp; A pessoa indicada para cobrir a fila também faltou. Quem tem
+    autoridade para reorganizar o trabalho? O exercício verifica as peças do acordo. Não estima a
+    chance de sucesso.
+  </div>
+  <footer>
+    <span
+      >Gollwitzer e Sheeran &nbsp; · &nbsp; 2006 &nbsp; · &nbsp; DOI 10.1016/S0065-2601(06)38002-1
+      &nbsp; · &nbsp; Registro bibliográfico</span
+    ><span>AFT</span>
+  </footer>
+</section>
+
+<script>
+  const select = (selector) => document.querySelector(selector);
+  const write = (selector, value) => {
+    select(selector).textContent = value;
+  };
+  function onChoice(id, callback) {
+    const buttons = select(id).querySelectorAll("button");
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        for (const option of buttons)
+          option.setAttribute("aria-pressed", String(button === option));
+        callback(button.dataset);
+      });
+    }
+  }
+  let interval = 10;
+  const arrivals = [3, 7, 11, 15];
+  function timeline(id, openings, urgent) {
+    const line = select(id);
+    line.replaceChildren();
+    for (let minute = 1; minute <= 20; minute++) {
+      const cell = document.createElement("span");
+      cell.textContent = String(minute);
+      if (openings.has(minute)) cell.className = id === "#immediate" ? "hit" : "series";
+      if (urgent && minute === 13) cell.className = "urg";
+      line.appendChild(cell);
+    }
+  }
+  function renderRadar() {
+    const urgent = select("#urgent").checked;
+    const times = arrivals.map((m) => Math.ceil(m / interval) * interval);
+    const openings = new Set(times);
+    const wait = Math.max(...times.map((m, i) => m - arrivals[i]));
+    timeline("#immediate", new Set(arrivals), urgent);
+    timeline("#batched", openings, urgent);
+    write(
+      "#radarResult",
+      arrivals.length +
+        Number(urgent) +
+        " → " +
+        (openings.size + Number(urgent)) +
+        " aberturas. A espera máxima passa de 0 para " +
+        wait +
+        " minutos. " +
+        (wait > 5
+          ? "O primeiro e o terceiro pedidos ultrapassam o prazo."
+          : "O prazo é respeitado. Os pedidos de 11 e 15 minutos entram no mesmo lote."),
+    );
+    write(
+      "#calculation",
+      "Chegada → atendimento em minutos. " +
+        arrivals.map((m, i) => m + " → " + times[i]).join(", ") +
+        (urgent ? ". Urgência atendida no minuto 13 em ambos." : "."),
+    );
+  }
+  onChoice("#intervalControls", ({ minutes }) => {
+    interval = Number(minutes);
+    renderRadar();
+  });
+  select("#urgent").onchange = renderRadar;
+  renderRadar();
+  const questions = [
+    "Quando o acordo entra em ação?",
+    "Que obstáculo precisa ser previsto?",
+    "O que a pessoa responsável pode fazer agora?",
+    "Quem tem autorização para agir?",
+    "Se a equipe não responder, quem organiza a cobertura?",
+    "Quando a equipe verifica o resultado?",
+  ];
+  function renderPlan() {
+    const parts = Array.from(document.querySelectorAll("#parts input"), (option) => option.checked);
+    const [time, obstacle, action, owner, backup, review] = parts;
+    const snippets = [
+      time ? "Faltam dez minutos para a troca." : "[Quando?]",
+      obstacle ? "Se a próxima equipe ainda não confirmou," : "[Em que condição?]",
+      owner ? "a liderança de plantão" : "[quem?]",
+      action ? "pede confirmação de quem assume a fila." : "[qual ação?]",
+      backup ? "Na ausência, aciona a coordenação." : "[Qual cobertura?]",
+      review ? "A equipe revê o acordo na manhã seguinte." : "[Quando revisar?]",
+    ];
+    write("#agreement", snippets.join(" "));
+    const count = parts.filter(Boolean).length;
+    write("#partCount", count + " de 6 elementos presentes");
+    write(
+      "#missing",
+      count === parts.length
+        ? "Estrutura completa. A coordenação concordou e tem condições de garantir a cobertura?"
+        : questions[parts.indexOf(false)],
+    );
+    const meter = select("#meter");
+    meter.replaceChildren();
+    for (const included of parts) {
+      const point = document.createElement("i");
+      if (included) point.className = "on";
+      meter.appendChild(point);
+    }
+  }
+  select("#parts").onchange = renderPlan;
+  renderPlan();
+</script>

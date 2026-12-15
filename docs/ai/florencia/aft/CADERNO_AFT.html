@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>VitalOS · Decisões de projeto para a AFT</title>
+<style>
+:root{--ink:#122f29;--muted:#45615b;--dark:#0b3c37;--sea:#086455;--leaf:#dff1df;--cloud:#eef4ec;--paper:#f9f9f2;--line:#cddbd1;--gold:#ffd37c;--rust:#8d4019;--peach:#fff0dd;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#e2eae4;color:var(--ink);font:18px/1.4 "Liberation Sans",Arial,sans-serif}
+h1,h2,h3,p,figure,blockquote{margin:0}h1,h2,h3,.num{font-family:"Liberation Serif",Georgia,serif;font-weight:400;line-height:1.04;letter-spacing:-.025em}
+h1{font-size:74px;max-width:790px}h2{font-size:46px}h3{font-size:29px;line-height:1.12}strong,b{font-weight:700}
+a{color:inherit}button,a,input{font:inherit}button{min-height:44px;cursor:pointer;background:#fff;border:1px solid #b2c9bb;border-radius:10px;padding:9px 15px;color:var(--ink);font-size:16px;font-weight:600}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #0764e3;outline-offset:3px}button[aria-pressed=true],button.solid{background:var(--dark);color:#fff;border-color:var(--dark)}button:hover{box-shadow:inset 0 0 0 2px #65a898}
+nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--dark);color:white;padding:10px;flex-wrap:wrap}
+nav a{font-size:14px;font-weight:600;text-decoration:none;display:inline-flex;min-height:44px;align-items:center;padding:6px 11px;border-radius:8px}nav a:hover{background:#286159}nav button{background:transparent;border-color:#659d83;color:#fff;font-size:14px}
+.sheet{position:relative;width:min(1200px,100%);min-height:820px;display:flex;flex-direction:column;margin:24px auto;padding:34px 55px 24px;scroll-margin-top:86px;background:var(--paper);box-shadow:0 6px 30px #1a493016;gap:22px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:bold;font-size:24px;letter-spacing:-.04em}
+.brand:before{content:"";width:23px;height:23px;border-radius:50% 50% 0 50%;transform:rotate(-45deg);background:var(--sea);box-shadow:inset 0 -7px #83bc8b}
+.tag,.eyebrow,.step,footer{font-size:13px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--sea)}
+footer{margin-top:auto;font-size:12px;letter-spacing:.08em;border-top:1px solid var(--line);padding-top:14px;color:var(--muted)}
+.intro p{margin-top:10px;color:var(--muted);font-size:19px}.cards,.two,.three{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card,.band,.focus{border-radius:18px;padding:23px;background:white;border:1px solid var(--line);min-width:0}
+.card p+p,.card h3+p,.card h3+div,.card p+h3,.card h3+blockquote{margin-top:12px}
+.soft{background:var(--cloud);border-color:transparent}.warm{background:var(--peach);color:var(--rust);border-color:#eed6b6}
+.dark{background:var(--dark);color:white;border-color:var(--dark)}.dark .hint,.dark .tag,.dark .eyebrow{color:#b0e6cc}
+.focus{background:var(--leaf);border:0}.band{padding:16px 20px;font-size:17px}
+.hint{font-size:16px;color:var(--muted)}.body{font-size:18px}.spaced{display:flex;gap:12px;flex-direction:column}
+.line{padding:14px 0;border-bottom:1px solid var(--line)}
+.pill{font-size:14px;font-weight:600;background:var(--leaf);color:var(--dark);padding:6px 11px;border-radius:20px;display:inline-block}
+.pill.alert{background:var(--peach);color:var(--rust)}
+.num{font-size:43px;color:var(--sea)}.small{font-size:15px}
+.cover{background:var(--dark);color:#fff;isolation:isolate;overflow:hidden}.cover header,.cover footer{border-color:#ffffff38}
+.cover .brand:before{background:#9fdbb7;box-shadow:inset 0 -7px #659b86}.cover header .tag,.cover footer{color:#b8dcca}
+.cover .eyebrow{color:var(--gold);margin-top:32px}.cover .lead{font:22px/1.48 "Liberation Sans",sans-serif;color:#d4e8df;max-width:585px}
+.cover .three{margin-top:auto;gap:16px}.cover .three>div{padding:21px;color:var(--ink);background:var(--paper);border-radius:16px}
+.cover h3{font-size:28px;margin:8px 0}.cover footer{margin-top:10px}
+.cover svg{width:58%;position:absolute;right:0;bottom:140px;z-index:-1}
+.options{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.list{display:grid;gap:10px}.item{display:flex;align-items:flex-start;gap:16px;padding:14px 16px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.step{min-width:35px;border-right:1px solid var(--line);padding:4px 10px 4px 0}
+.item .hint{margin-top:4px}
+.video{display:grid;min-height:158px;align-content:center;justify-items:center;gap:11px;background:linear-gradient(132deg,#14574c,#0a352f);color:#fff;border-radius:14px;padding:18px}
+.wave{display:flex;align-items:center;justify-content:center;height:48px;gap:4px}.wave i{width:5px;background:#91d6b3;border-radius:5px}.wave i:nth-child(4n){background:var(--gold)}
+.timeline{display:flex;align-items:center;gap:10px;height:54px}
+.timeline>b{width:84px;font-size:14px}
+.ticks{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;flex:1}
+.ticks span{text-align:center;color:var(--muted);font-size:12px}.ticks span:before{display:block;content:"";height:24px;background:#e2ece5;border-radius:4px;margin-bottom:3px}
+.ticks span.hit:before{background:#127361}.ticks span.urg:before{background:#ce641f}.ticks span.series:before{background:#447ca4}
+table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:9px 7px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--muted)}
+.checks label{display:flex;gap:12px;align-items:center;background:white;padding:11px 15px;min-height:48px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+input[type=checkbox]{height:19px;width:19px;accent-color:var(--sea);flex-shrink:0}
+.cycle{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cycle span{padding:8px 13px;background:#e3efe5;color:var(--sea);border-radius:10px;font-size:15px;font-weight:700}
+.cycle b{font-weight:400;color:var(--muted)}
+.meter{display:flex;gap:5px;margin-top:14px}.meter i{height:10px;flex:1;background:#d5e2db;border-radius:6px}.meter i.on{background:var(--sea)}
+[hidden]{display:none!important}
+@media screen and (max-width:850px){
+.sheet{min-height:0;padding:24px 16px 16px;margin:10px auto;gap:18px;scroll-margin-top:10px}
+header,footer,.row{flex-wrap:wrap;gap:10px}header .tag{font-size:11px}.brand{font-size:20px}
+nav{position:static;gap:4px}nav a{padding:5px}h1{font-size:46px}h2{font-size:34px}h3{font-size:25px}
+.two,.three,.cards{grid-template-columns:minmax(0,1fr)!important;gap:14px}.card,.focus,.band{padding:16px}
+.cover .lead{font-size:19px}.cover svg{display:none}.cover .eyebrow{margin-top:8px}.item{padding:12px;gap:8px}.timeline{display:block;height:auto}.ticks{gap:1px}.ticks span{font-size:10px}.ticks span:before{height:18px}
+.table{overflow:auto}td,th{font-size:14px;padding:8px 4px;overflow-wrap:anywhere}footer{font-size:10px}body{font-size:17px}
+}
+@media screen and (min-width:851px) and (max-width:1110px){
+.cover svg{width:46%;bottom:122px}.cover .lead{max-width:57%}.sheet{padding:28px;scroll-margin-top:140px}
+}
+@media screen and (max-width:420px){
+.wave{gap:2px}.wave i{width:3px}.video{padding:12px}.ticks span{font-size:9px}.step{min-width:25px;padding-right:6px}.cover h1{font-size:39px}.card.dark h3[style]{font-size:28px!important}.sheet{overflow-wrap:anywhere}
+}
+@page{size:1200px 820px;margin:0}
+@media print{
+html,body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#engenharia,#parecer{gap:16px}
+#engenharia .card,#parecer .card{padding:18px}
+#engenharia .item{padding:11px 14px}
+#engenharia .list{gap:7px}
+#engenharia .card p{font-size:17px}
+#engenharia .band,#parecer .band{padding:12px 16px}
+#plano .card{padding:17px}
+#plano .card p{font-size:17px}
+#radar .card{padding:18px}
+#radar{gap:18px}
+nav,.webonly{display:none!important}#flashAnswer[hidden]{display:block!important}.sheet{margin:0;width:1200px;height:820px;min-height:820px;break-after:page;box-shadow:none}.sheet:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Seções do caderno"><a href="#inicio">AFT</a><a href="#rh">Curadoria</a><a href="#estudio">Estúdio</a><a href="#aula">Experiência</a><a href="#radar">Radar</a><a href="#plano">Se–Então</a><a href="#engenharia">Engenharia</a><a href="#parecer">Parecer</a><button type="button" id="print">Imprimir</button></nav>
+<main>
+<section id="inicio" class="sheet cover">
+<header><span class="brand">VitalOS</span><span class="tag">Instituto Felicidade para Todos &nbsp; / &nbsp; Caderno de decisão</span></header>
+<svg viewBox="0 0 660 490" aria-hidden="true">
+<circle cx="489" cy="190" r="173" fill="none" stroke="#6ea98e" stroke-dasharray="2 9" stroke-width="2"/>
+<circle cx="489" cy="190" r="136" fill="#155149"/><circle cx="489" cy="190" r="95" fill="#ffda80"/>
+<path d="M0 432Q137 257 311 302T660 157V490H0" fill="#428574"/>
+<path d="M0 469Q155 303 314 368T660 246V490H0" fill="#225f50"/>
+<path d="M10 478Q200 394 370 419T660 315V490H10" fill="#12483f"/>
+<path d="M70 400Q282 316 418 382T660 310" fill="none" stroke="#a2ddbc" stroke-width="2" stroke-dasharray="6 8"/>
+<g fill="#f7f5df"><circle cx="194" cy="364" r="6"/><circle cx="401" cy="374" r="6"/><circle cx="565" cy="378" r="6"/></g>
+</svg>
+<p class="eyebrow">AFT &nbsp; / &nbsp; Academia Felicidade para Todos</p>
+<h1>O que muda depois<br>que a aula termina?</h1>
+<p class="lead">A proposta é que alguém tome uma decisão melhor no trabalho e saiba explicar por quê. Para o RH, isso começa pela escolha do conteúdo. Para a FlorêncIA, começa pela fonte.</p>
+<div class="three">
+<div><span class="tag">01 &nbsp; Escolher</span><h3>Curadoria do RH</h3><p class="hint">Uma edição da AFT ou um material privado. Duas decisões de aprovação.</p></div>
+<div><span class="tag">02 &nbsp; Criar</span><h3>Estúdio da FlorêncIA</h3><p class="hint">Cada proposta de aprendizagem remete a um trecho verificável.</p></div>
+<div><span class="tag">03 &nbsp; Investigar</span><h3>Artigos vivos</h3><p class="hint">A pessoa testa uma hipótese, compara alternativas e explica sua escolha.</p></div>
+</div>
+<footer><span>Desenho para avaliação &nbsp; · &nbsp; Casos fictícios &nbsp; · &nbsp; 14 dez 2026</span><span>01 / 08</span></footer>
+</section>
+
+<section class="sheet" id="rh">
+<header><span class="brand">VitalOS</span><span class="tag">AFT &nbsp; / &nbsp; 01 &nbsp; Curadoria e alcance</span></header>
+<div class="intro"><h2>Quem decide o que aparece no feed?</h2><p>O IFT aprova a edição da AFT. O RH autoriza onde, para quem e por quanto tempo ela pode aparecer.</p></div>
+<div class="two">
+<div class="card">
+<div class="row"><span class="tag">RH &nbsp; / &nbsp; Empresa Alfa</span><span class="pill">Prévia fictícia</span></div>
+<h3 style="margin-top:18px">Escuta na passagem de turno</h3>
+<p class="hint">Conteúdo AFT · Edição 1 · Prática de 2 minutos</p>
+<div class="line"><b>Público</b> &nbsp; Equipes de atendimento de Alfa</div>
+<div class="line"><b>Período</b> &nbsp; 4 a 11 jan 2027 · 9h de Brasília</div>
+<div class="line"><b>Origem</b> &nbsp; Revisão IFT válida nesta simulação</div>
+<p class="hint" style="margin:16px 0 10px">Simule a decisão do RH dentro da janela de vigência.</p>
+<div class="options" id="rhControls"><button aria-pressed="true" data-state="pending">Pendente</button><button aria-pressed="false" data-state="active">Autorizar</button><button aria-pressed="false" data-state="revoked">Retirar</button></div>
+</div>
+<div class="spaced" aria-live="polite">
+<div class="card dark">
+<span class="eyebrow">Visão do colaborador &nbsp; / &nbsp; Alfa</span>
+<h3 style="margin-top:15px" id="feedTitle">O destaque ainda não aparece</h3>
+<p id="feedCopy">A revisão do conteúdo está em dia. Falta o RH autorizar a distribuição. A pessoa continua com suas práticas habituais.</p>
+</div>
+<div class="card soft"><span class="tag">Verificação de isolamento &nbsp; / &nbsp; Beta</span><h3 style="margin-top:10px">Nenhum conteúdo de Alfa</h3><p class="hint">A busca, a mídia, a tutoria e o link direto seguem a mesma regra. Beta não recebe título nem miniatura.</p></div>
+</div>
+</div>
+<div class="band focus"><b>Teste de decisão</b> &nbsp; Autorizar o destaque não altera a licença da biblioteca. Se a origem suspender a edição, os usos dependentes precisam ser revistos imediatamente.</div>
+<footer><span>Modelo de interação &nbsp; · &nbsp; Nenhum conteúdo é publicado</span><span>02 / 08</span></footer>
+</section>
+
+<section class="sheet" id="estudio">
+<header><span class="brand">VitalOS</span><span class="tag">AFT &nbsp; / &nbsp; 02 &nbsp; Autoria assistida</span></header>
+<div class="intro"><h2>Um cartão útil e uma pergunta bloqueada</h2><p>O vídeo interno da empresa Alfa contém uma instrução clara e duas datas incompatíveis.</p></div>
+<div class="two">
+<div class="card">
+<div class="row"><span class="tag">Vídeo institucional &nbsp; / &nbsp; v1</span><span class="pill">30 s · fictício</span></div>
+<div class="video" style="margin:16px 0"><div class="wave" aria-hidden="true"></div><span id="time" class="small">00:08 – 00:16 &nbsp; · &nbsp; Fala</span></div>
+<div class="options" id="sourceControls"><button data-clip="0" aria-pressed="true">Fala · 08 s</button><button data-clip="1" aria-pressed="false">Fala · 21 s</button><button data-clip="2" aria-pressed="false">Slide · 21 s</button></div>
+<p id="excerpt" aria-live="polite" style="margin-top:15px">“Antes de encerrar o turno, confirme com a próxima equipe quem assume a fila.”</p>
+</div>
+<div class="spaced">
+<div class="card soft"><span class="tag">Rascunho &nbsp; / &nbsp; Fonte s1</span><h3 style="margin-top:12px">Antes de encerrar o turno, o que confirmar e com quem?</h3><div class="options webonly" style="margin-top:13px"><button id="reveal" aria-controls="flashAnswer" aria-expanded="false">Revelar resposta</button><button id="locate">Ver trecho de apoio</button></div><p id="flashAnswer" style="margin-top:10px">Com a próxima equipe, confirme quem assume a fila.</p></div>
+<div class="card warm"><b>Publicação bloqueada · Fontes s2 e s3</b><p style="margin-top:8px">A fala indica quinta-feira. O slide indica sexta-feira. A pergunta sobre o prazo fica suspensa.</p><p><b>Para o revisor</b> &nbsp; Qual é o prazo vigente e onde está a correção autorizada?</p></div>
+</div>
+</div>
+<div class="band dark"><b>Quando a fonte mudar</b> &nbsp; A FlorêncIA propõe outra edição, sinaliza os itens afetados e pede nova revisão. A aprovação da versão anterior fica vinculada àquela versão.</div>
+<footer><span>Exemplo sintético MID-01 &nbsp; · &nbsp; Não houve processamento real de mídia</span><span>03 / 08</span></footer>
+</section>
+
+<section class="sheet" id="aula">
+<header><span class="brand">VitalOS</span><span class="tag">AFT &nbsp; / &nbsp; 03 &nbsp; Aprendizagem no trabalho</span></header>
+<div class="intro"><h2>Da informação à próxima conversa</h2><p>A mesma ideia pode ser aprendida em vídeo ou texto. A pergunta seguinte testa se ela cabe em outra situação.</p></div>
+<div class="cycle"><span>1 &nbsp; Descobrir</span><b>→</b><span>2 &nbsp; Assistir ou ler</span><b>→</b><span>3 &nbsp; Recordar</span><b>→</b><span>4 &nbsp; Decidir</span><b>→</b><span>5 &nbsp; Aplicar</span><b>→</b><span>6 &nbsp; Revisitar</span></div>
+<div class="two" style="grid-template-columns:1.1fr 1fr">
+<div class="card dark">
+<p class="eyebrow">AFT &nbsp; · &nbsp; Exemplo autoral de escuta</p>
+<h3 style="margin-top:16px;font-size:36px">Antes de oferecer uma solução, confirme o que ouviu.</h3>
+<p>Alguém diz “Tenho dois pedidos para hoje e não consigo terminar ambos”. Que pergunta faria primeiro?</p>
+<p class="hint">No produto, esta área recebe o player autorizado com capítulos e legenda ou um texto equivalente. Nenhum conteúdo externo é carregado neste caderno.</p>
+</div>
+<div class="card" aria-live="polite">
+<p class="tag">FlorêncIA &nbsp; / &nbsp; Teste uma decisão</p>
+<div class="spaced" id="answerControls" style="margin-top:14px">
+<button data-answer="0" aria-pressed="false">“Faça primeiro o mais rápido.”</button>
+<button data-answer="1" aria-pressed="false">“Qual pedido vence antes e quem depende dele?”</button>
+</div>
+<p id="answer" class="hint" style="margin-top:14px">Escolha uma resposta. Observe se ela investiga uma condição ou presume qual é a prioridade.</p>
+</div>
+</div>
+<div class="band focus"><b>Transferência sem pista</b> &nbsp; Durante o almoço, outra equipe assumirá o atendimento. Como confirmar que a fila ficará coberta? A pessoa precisa propor uma ação e justificar sua escolha em uma situação diferente.</div>
+<footer><span>Atividade de design &nbsp; · &nbsp; Sem pontuação nem registro de respostas</span><span>04 / 08</span></footer>
+</section>
+<section class="sheet" id="radar">
+<header><span class="brand">VitalOS</span><span class="tag">AFT &nbsp; / &nbsp; 04 &nbsp; Artigo vivo &nbsp; · &nbsp; Radar de atenção</span></header>
+<div class="intro"><h2>Quantas vezes você abriria a caixa?</h2><p>Em 20 minutos, chegam pedidos nos minutos 3, 7, 11 e 15. O prazo de espera é de até 5 minutos. Antes de testar, antecipe o que muda quando você agrupa os pedidos.</p></div>
+<div class="card">
+<div class="row">
+<div class="options" id="intervalControls"><button data-minutes="10" aria-pressed="true">A cada 10 min</button><button data-minutes="5" aria-pressed="false">A cada 5 min</button></div>
+<label class="options" style="cursor:pointer;min-height:44px"><input type="checkbox" id="urgent"> Urgência no minuto 13</label>
+</div>
+<div class="timeline"><b>Imediata</b><div id="immediate" class="ticks" aria-hidden="true"></div></div>
+<div class="timeline"><b>Agrupada</b><div id="batched" class="ticks" aria-hidden="true"></div></div>
+<div aria-live="polite" class="band focus" id="radarResult">4 → 2 aberturas. A espera máxima passa de 0 para 9 minutos. O primeiro e o terceiro pedidos ultrapassam o prazo.</div>
+<p class="small hint" id="calculation" style="margin-top:12px">Chegada → atendimento em minutos. 3 → 10, 7 → 10, 11 → 20, 15 → 20.</p>
+</div>
+<div class="two">
+<div class="band soft"><b>Confira a regra</b><p style="margin-top:6px">Abra a caixa no próximo intervalo com pedidos, incluindo o minuto exato da chegada. Uma urgência sempre abre a caixa à parte.</p></div>
+<div class="band warm"><b>Onde termina a evidência?</b><p style="margin-top:6px">O estudo descreve uma associação entre divagação e experiência relatada. Esta conta fictícia não mede foco recuperado, felicidade ou produtividade.</p></div>
+</div>
+<footer><span>Killingsworth e Gilbert &nbsp; · &nbsp; Science, 2010 &nbsp; · &nbsp; DOI 10.1126/science.1192439 &nbsp; · &nbsp; Resumo</span><span>05 / 08</span></footer>
+</section>
+
+<section class="sheet" id="plano">
+<header><span class="brand">VitalOS</span><span class="tag">AFT &nbsp; / &nbsp; 05 &nbsp; Artigo vivo &nbsp; · &nbsp; Plano Se–Então</span></header>
+<div class="intro"><h2>Quando a boa intenção vira um acordo?</h2><p>Um plantão termina. A equipe quer evitar que a fila fique sem responsável. Monte o acordo e veja que decisão ainda precisa de alguém com autonomia.</p></div>
+<div class="two">
+<div class="spaced checks" id="parts">
+<span class="tag">Escolha os elementos do plano</span>
+<label><input type="checkbox" checked> Situação · Faltam dez minutos para a troca</label>
+<label><input type="checkbox" checked> Obstáculo · A próxima equipe ainda não confirmou</label>
+<label><input type="checkbox" checked> Ação · Pedir confirmação de quem assume a fila</label>
+<label><input type="checkbox" checked> Responsável · Liderança de plantão</label>
+<label><input type="checkbox"> Cobertura · Acionar a coordenação na ausência</label>
+<label><input type="checkbox" checked> Revisão · Verificar na manhã seguinte</label>
+</div>
+<div class="spaced" aria-live="polite">
+<div class="card dark"><span class="tag">Ensaio de acordo</span><p id="agreement" style="margin-top:14px"></p></div>
+<div class="card soft"><h3 id="partCount">Cinco elementos presentes</h3><div class="meter" id="meter" aria-hidden="true"></div><p id="missing" style="margin-top:15px"></p></div>
+</div>
+</div>
+<div class="band focus"><b>Troque o contexto</b> &nbsp; A pessoa indicada para cobrir a fila também faltou. Quem tem autoridade para reorganizar o trabalho? O exercício verifica as peças do acordo. Não estima a chance de sucesso.</div>
+<footer><span>Gollwitzer e Sheeran &nbsp; · &nbsp; 2006 &nbsp; · &nbsp; DOI 10.1016/S0065-2601(06)38002-1 &nbsp; · &nbsp; Registro bibliográfico</span><span>06 / 08</span></footer>
+</section>
+
+<section class="sheet" id="engenharia">
+<header><span class="brand">VitalOS</span><span class="tag">AFT &nbsp; / &nbsp; 06 &nbsp; Estratégia de implementação</span></header>
+<div class="intro"><h2>Qual é a menor entrega que prova a ideia?</h2><p>Alfa publica e retira uma edição. Beta tenta acessá-la. Um participante resolve um caso novo. A equipe registra as evidências para que outra pessoa possa repetir o ensaio.</p></div>
+<div class="two" style="grid-template-columns:1.22fr 1fr">
+<div class="list">
+<div class="item"><span class="step">53</span><div><b>Um percurso sob controle</b><p class="hint">Alfa e Beta, artigo autoral e vídeo fictício com legenda. Simular a geração. Provar duas aprovações, retirada e isolamento inclusive por link direto.</p></div></div>
+<div class="item"><span class="step">54</span><div><b>FlorêncIA com fontes rastreáveis</b><p class="hint">Comparar fala, slides e trechos autorizados. Gerar rascunhos. Rever datas, negações e conflitos. Medir custo e correções por edição.</p></div></div>
+<div class="item"><span class="step">55</span><div><b>Curadoria em escala</b><p class="hint">Delegar revisão, agendar destaques e retirar uma edição de todos os canais dependentes. Registrar decisões e motivos.</p></div></div>
+<div class="item"><span class="step">56</span><div><b>Feed, tutoria e artigos vivos</b><p class="hint">Adaptar a mesma ideia a cada papel. Testar uma decisão sem ajuda hoje e outra em sete dias.</p></div></div>
+</div>
+<div class="spaced">
+<div class="card dark"><span class="eyebrow">Decisão técnica</span><h3 style="margin-top:13px">Cada edição carrega a sua origem.</h3><p>O servidor confere organização, direito, versão, público e vigência em cada uso. A FlorêncIA só consulta fontes permitidas. Revogar corta novas leituras.</p></div>
+<div class="card soft"><span class="tag">57 a 60 &nbsp; / &nbsp; Após as provas</span><p style="margin-top:12px">Passaporte de participação, missões, convite familiar e incentivos. Cada etapa exige critérios próprios. Um vídeo privado nunca vai para a família.</p></div>
+</div>
+</div>
+<div class="band focus"><b>Regra de investimento</b> &nbsp; Compare o tempo de revisão e o custo total por edição aprovada com a autoria manual. Se a automação não compensar, mantenha a curadoria e o editor manual.</div>
+<footer><span>Entrega proposta &nbsp; · &nbsp; Preserva a próxima ação METE e a separação entre educação e IVO</span><span>07 / 08</span></footer>
+</section>
+
+<section class="sheet" id="parecer">
+<header><span class="brand">VitalOS</span><span class="tag">AFT &nbsp; / &nbsp; 07 &nbsp; Roteiro para o comitê</span></header>
+<div class="intro"><h2>Que prova mudaria o parecer?</h2><p>Revisores humanos e IAs avaliam a mesma versão de forma independente. Cada nota precisa de um artefato. A equipe aponta a divergência e volta à fonte para resolvê-la.</p></div>
+<div class="two" style="grid-template-columns:1.35fr 1fr">
+<div class="card">
+<table aria-label="Critérios e pesos de revisão">
+<thead><tr><th>Critério</th><th>Peso</th><th>Prova a pedir</th></tr></thead>
+<tbody>
+<tr><td>Isolamento e direitos</td><td>25</td><td>Retirada e tentativa de Beta</td></tr>
+<tr><td>Fidelidade e ciência</td><td>20</td><td>Trecho, versão e limite</td></tr>
+<tr><td>Aprendizagem</td><td>20</td><td>Caso novo sem pista</td></tr>
+<tr><td>Experiência e acesso</td><td>15</td><td>Teclado, celular e texto</td></tr>
+<tr><td>Engenharia</td><td>10</td><td>Falha e recuperação</td></tr>
+<tr><td>Viabilidade</td><td>10</td><td>Custo e tempo de revisão</td></tr>
+</tbody>
+</table>
+<p class="hint" style="margin-top:16px"><b>De 0 a 4 por critério</b> &nbsp; Falha, desenho, demonstração, homologação e operação sustentada. Assinale “não avaliado” na falta de ensaio. Informe a cobertura.</p>
+</div>
+<div class="spaced">
+<div class="card dark"><span class="eyebrow">Decisão sugerida</span><h3 style="margin-top:12px">Aprovar o desenho para um ensaio local.</h3><p>Os 33 casos descrevem o que provar. Ainda faltam a implementação, a medição da aprendizagem e a validação autorizada.</p></div>
+<div class="card warm"><b>Veto independente da nota</b><p style="margin-top:6px">Direitos insuficientes, exposição privada, barreira de acesso essencial ou erro científico crítico impedem o avanço.</p></div>
+</div>
+</div>
+<div class="band soft"><b>Base inspecionada</b> &nbsp; VitalOS 802fdd4 e IFT 153a425. O endereço público dos artigos retornou 403 nesta consulta. Os oito laboratórios foram identificados no código do IFT. Este caderno é uma simulação local.</div>
+<footer><span>AFT &nbsp; · &nbsp; Nome de trabalho &nbsp; / &nbsp; Ver SUPERPROMPT_AFT.md e CASOS_AFT.json</span><span>08 / 08</span></footer>
+</section>
+</main>
+<script>
+'use strict';
+const select = selector => document.querySelector(selector);
+const write = (selector, value) => { select(selector).textContent = value; };
+select('#print').onclick = () => window.print();
+function onChoice(id, callback) {
+  const buttons = select(id).querySelectorAll('button');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const option of buttons) option.setAttribute('aria-pressed', String(button === option));
+      callback(button.dataset);
+    });
+  }
+}
+const stories = {
+  pending: ['O destaque ainda não aparece','A revisão do conteúdo está em dia. Falta o RH autorizar a distribuição. A pessoa continua com suas práticas habituais.'],
+  active: ['Escuta na passagem de turno','Sugerido pelo RH para sua equipe. Em dois minutos, ensaie uma pergunta que ajuda a confirmar quem assume uma tarefa.'],
+  revoked: ['Destaque retirado','A sugestão deixa o feed. Um acesso salvo precisa de uma nova verificação. Eventual acesso à biblioteca depende de uma permissão própria.']
+};
+onChoice('#rhControls', ({state}) => {
+  write('#feedTitle', stories[state][0]);
+  write('#feedCopy', stories[state][1]);
+});
+for (let i=0; i<35; i++) {
+  const bar = document.createElement('i');
+  bar.style.height = (6 + Math.round(39 * Math.abs(Math.cos(i * 13) * Math.sin(i * .84)))) + 'px';
+  select('.wave').appendChild(bar);
+}
+const excerpts = [
+  ['00:08 – 00:16 · Fala', '“Antes de encerrar o turno, confirme com a próxima equipe quem assume a fila.”'],
+  ['00:21 – 00:26 · Fala', '“O relatório deve ser entregue na quinta-feira.”'],
+  ['00:21 – 00:26 · Slide', '“Entrega do relatório na sexta-feira.”']
+];
+onChoice('#sourceControls', ({clip}) => {
+  write('#time', excerpts[clip][0]);
+  write('#excerpt', excerpts[clip][1]);
+});
+const flash = select('#flashAnswer');
+flash.hidden = true;
+select('#reveal').onclick = () => {
+  flash.hidden = !flash.hidden;
+  select('#reveal').setAttribute('aria-expanded', String(!flash.hidden));
+  write('#reveal', flash.hidden ? 'Revelar resposta' : 'Ocultar resposta');
+};
+select('#locate').onclick = () => {
+  const original = select('[data-clip="0"]');
+  original.click();
+  original.focus();
+};
+onChoice('#answerControls', ({answer}) => {
+  write('#answer', answer === '1'
+    ? 'Você investigou o prazo e quem depende dele. Agora confirme o entendimento com a pessoa antes de sugerir uma prioridade.'
+    : 'O pedido mais rápido pode ser o menos urgente. Que informação sobre o prazo ou o impacto falta ouvir antes de decidir?');
+});
+let interval = 10;
+const arrivals = [3,7,11,15];
+function timeline(id, openings, urgent) {
+  const line = select(id);
+  line.replaceChildren();
+  for (let minute=1; minute<=20; minute++) {
+    const cell = document.createElement('span');
+    cell.textContent = String(minute);
+    if (openings.has(minute)) cell.className = id === '#immediate' ? 'hit' : 'series';
+    if (urgent && minute === 13) cell.className = 'urg';
+    line.appendChild(cell);
+  }
+}
+function renderRadar() {
+  const urgent = select('#urgent').checked;
+  const times = arrivals.map(m => Math.ceil(m / interval) * interval);
+  const openings = new Set(times);
+  const wait = Math.max(...times.map((m, i) => m-arrivals[i]));
+  timeline('#immediate', new Set(arrivals), urgent);
+  timeline('#batched', openings, urgent);
+  write('#radarResult', (arrivals.length + Number(urgent)) + ' → ' + (openings.size + Number(urgent)) +
+    ' aberturas. A espera máxima passa de 0 para ' + wait + ' minutos. ' +
+    (wait > 5 ? 'O primeiro e o terceiro pedidos ultrapassam o prazo.' : 'O prazo é respeitado. Os pedidos de 11 e 15 minutos entram no mesmo lote.'));
+  write('#calculation', 'Chegada → atendimento em minutos. ' + arrivals.map((m,i) => m + ' → ' + times[i]).join(', ') +
+    (urgent ? '. Urgência atendida no minuto 13 em ambos.' : '.'));
+}
+onChoice('#intervalControls', ({minutes}) => { interval = Number(minutes); renderRadar(); });
+select('#urgent').onchange = renderRadar;
+renderRadar();
+const questions = [
+  'Quando o acordo entra em ação?',
+  'Que obstáculo precisa ser previsto?',
+  'O que a pessoa responsável pode fazer agora?',
+  'Quem tem autorização para agir?',
+  'Se a equipe não responder, quem organiza a cobertura?',
+  'Quando a equipe verifica o resultado?'
+];
+function renderPlan() {
+  const parts = Array.from(document.querySelectorAll('#parts input'), option => option.checked);
+  const [time, obstacle, action, owner, backup, review] = parts;
+  const snippets = [
+    time ? 'Faltam dez minutos para a troca.' : '[Quando?]',
+    obstacle ? 'Se a próxima equipe ainda não confirmou,' : '[Em que condição?]',
+    owner ? 'a liderança de plantão' : '[quem?]',
+    action ? 'pede confirmação de quem assume a fila.' : '[qual ação?]',
+    backup ? 'Na ausência, aciona a coordenação.' : '[Qual cobertura?]',
+    review ? 'A equipe revê o acordo na manhã seguinte.' : '[Quando revisar?]'
+  ];
+  write('#agreement', snippets.join(' '));
+  const count = parts.filter(Boolean).length;
+  write('#partCount', count + ' de 6 elementos presentes');
+  write('#missing', count === parts.length
+    ? 'Estrutura completa. A coordenação concordou e tem condições de garantir a cobertura?'
+    : questions[parts.indexOf(false)]);
+  const meter = select('#meter');
+  meter.replaceChildren();
+  for (const included of parts) {
+    const point = document.createElement('i');
+    if (included) point.className = 'on';
+    meter.appendChild(point);
+  }
+}
+select('#parts').onchange = renderPlan;
+renderPlan();
+</script>
+</body>
+</html>

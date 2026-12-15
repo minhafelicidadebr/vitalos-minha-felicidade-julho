@@ -1,0 +1,108 @@
+<section class="sheet" id="estudio">
+  <header>
+    <span class="brand">VitalOS</span
+    ><span class="tag">AFT &nbsp; / &nbsp; 02 &nbsp; Autoria assistida</span>
+  </header>
+  <div class="intro">
+    <h2>Um cartão útil e uma pergunta bloqueada</h2>
+    <p>O vídeo interno da empresa Alfa contém uma instrução clara e duas datas incompatíveis.</p>
+  </div>
+  <div class="two">
+    <div class="card">
+      <div class="row">
+        <span class="tag">Vídeo institucional &nbsp; / &nbsp; v1</span
+        ><span class="pill">30 s · fictício</span>
+      </div>
+      <div class="video" style="margin: 16px 0">
+        <div class="wave" aria-hidden="true"></div>
+        <span id="time" class="small">00:08 – 00:16 &nbsp; · &nbsp; Fala</span>
+      </div>
+      <div class="options" id="sourceControls">
+        <button data-clip="0" aria-pressed="true">Fala · 08 s</button
+        ><button data-clip="1" aria-pressed="false">Fala · 21 s</button
+        ><button data-clip="2" aria-pressed="false">Slide · 21 s</button>
+      </div>
+      <p id="excerpt" aria-live="polite" style="margin-top: 15px">
+        “Antes de encerrar o turno, confirme com a próxima equipe quem assume a fila.”
+      </p>
+    </div>
+    <div class="spaced">
+      <div class="card soft">
+        <span class="tag">Rascunho &nbsp; / &nbsp; Fonte s1</span>
+        <h3 style="margin-top: 12px">Antes de encerrar o turno, o que confirmar e com quem?</h3>
+        <div class="options webonly" style="margin-top: 13px">
+          <button id="reveal" aria-controls="flashAnswer" aria-expanded="false">
+            Revelar resposta</button
+          ><button id="locate">Ver trecho de apoio</button>
+        </div>
+        <p id="flashAnswer" style="margin-top: 10px">
+          Com a próxima equipe, confirme quem assume a fila.
+        </p>
+      </div>
+      <div class="card warm">
+        <b>Publicação bloqueada · Fontes s2 e s3</b>
+        <p style="margin-top: 8px">
+          A fala indica quinta-feira. O slide indica sexta-feira. A pergunta sobre o prazo fica
+          suspensa.
+        </p>
+        <p>
+          <b>Para o revisor</b> &nbsp; Qual é o prazo vigente e onde está a correção autorizada?
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="band dark">
+    <b>Quando a fonte mudar</b> &nbsp; A FlorêncIA propõe outra edição, sinaliza os itens afetados e
+    pede nova revisão. A aprovação da versão anterior fica vinculada àquela versão.
+  </div>
+  <footer>
+    <span>Exemplo sintético MID-01 &nbsp; · &nbsp; Não houve processamento real de mídia</span
+    ><span>AFT</span>
+  </footer>
+</section>
+
+<script>
+  const select = (selector) => document.querySelector(selector);
+  const write = (selector, value) => {
+    select(selector).textContent = value;
+  };
+  function onChoice(id, callback) {
+    const buttons = select(id).querySelectorAll("button");
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        for (const option of buttons)
+          option.setAttribute("aria-pressed", String(button === option));
+        callback(button.dataset);
+      });
+    }
+  }
+  for (let i = 0; i < 35; i++) {
+    const bar = document.createElement("i");
+    bar.style.height = 6 + Math.round(39 * Math.abs(Math.cos(i * 13) * Math.sin(i * 0.84))) + "px";
+    select(".wave").appendChild(bar);
+  }
+  const excerpts = [
+    [
+      "00:08 – 00:16 · Fala",
+      "“Antes de encerrar o turno, confirme com a próxima equipe quem assume a fila.”",
+    ],
+    ["00:21 – 00:26 · Fala", "“O relatório deve ser entregue na quinta-feira.”"],
+    ["00:21 – 00:26 · Slide", "“Entrega do relatório na sexta-feira.”"],
+  ];
+  onChoice("#sourceControls", ({ clip }) => {
+    write("#time", excerpts[clip][0]);
+    write("#excerpt", excerpts[clip][1]);
+  });
+  const flash = select("#flashAnswer");
+  flash.hidden = true;
+  select("#reveal").onclick = () => {
+    flash.hidden = !flash.hidden;
+    select("#reveal").setAttribute("aria-expanded", String(!flash.hidden));
+    write("#reveal", flash.hidden ? "Revelar resposta" : "Ocultar resposta");
+  };
+  select("#locate").onclick = () => {
+    const original = select('[data-clip="0"]');
+    original.click();
+    original.focus();
+  };
+</script>

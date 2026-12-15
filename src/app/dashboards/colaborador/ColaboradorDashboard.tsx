@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { GraduationCap } from "lucide-react";
+import { AftHighlight } from "@/components/academia/AftHighlight";
 import { useLiveEconomy } from "@/app/gamification/use-live-economy";
 import { useRecognition } from "@/app/gamification/use-recognition";
 import { useRealOrgSession, type RealOrgSession } from "@/app/identity/useRealOrgSession";
@@ -74,6 +75,11 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">{org.orgName}</p>
       </motion.div>
+
+      {/* Destaque escolhido pelo RH; some enquanto ACADEMIA_DISTRIBUTION estiver desligada. */}
+      {org.orgPackId === "enterprise" && (
+        <AftHighlight key={"aft/" + org.userId + "/" + org.orgId} />
+      )}
 
       {summary ? (
         <motion.div

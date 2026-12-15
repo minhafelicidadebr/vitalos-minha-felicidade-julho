@@ -1,0 +1,70 @@
+<section class="sheet spaced" aria-labelledby="rede">
+  <header>
+    <b class="brand">VitalOS</b><span class="tag">AFT · Oficina de redes · 2 min</span>
+  </header>
+  <h2 id="rede">Até onde uma ideia pode chegar?</h2>
+  <p>
+    O estudo de Fowler e Christakis acompanhou uma rede de adultos. Pessoas conectadas relataram
+    níveis de felicidade relacionados. Amizades entre pessoas parecidas e ambientes compartilhados
+    também podem contribuir.
+  </p>
+  <div class="card dark spaced">
+    <span class="tag">Cenário fictício · Escola parceira</span>
+    <h3>Uma oficina ofereceu 20 vagas. Doze pessoas participaram.</h3>
+    <p>O que podemos afirmar com esses registros?</p>
+    <div class="options" id="rede-opcoes">
+      <button type="button">A felicidade da turma aumentou</button>
+      <button type="button">Houve 12 participantes</button>
+    </div>
+    <output id="rede-retorno" aria-live="polite"></output>
+  </div>
+  <div class="card spaced" id="rede-praticas" hidden>
+    <b class="tag">Desafio concluído · Prática opcional</b>
+    <h3>Onde você gostaria de experimentar?</h3>
+    <p>
+      Escolha uma atividade ou deixe a roleta sugerir uma. Todas têm o mesmo valor. Nada será
+      enviado ou registrado.
+    </p>
+    <div class="options" id="rede-escolha">
+      <button class="solid">Girar roleta</button><button>Em casa</button
+      ><button>Por conta própria</button><button>Na comunidade</button><button>Agora não</button>
+    </div>
+    <div class="band focus" id="rede-atividade" aria-live="polite" hidden></div>
+  </div>
+  <p class="hint">
+    Fowler e Christakis · BMJ, 2008 · DOI 10.1136/bmj.a2338. O exemplo escolar é autoral. O
+    exercício não concede créditos nem vagas.
+  </p>
+</section>
+<script>
+  (() => {
+    const choices = document.querySelectorAll("#rede-opcoes button");
+    const panel = document.querySelector("#rede-praticas");
+    const result = document.querySelector("#rede-atividade");
+    const practices = [
+      "Em casa · Em dupla, cada pessoa conta uma pequena ajuda que recebeu. A outra resume o que ouviu e pergunta se entendeu. Repitam trocando os papéis. É possível passar a vez.",
+      "Por conta própria · Recorde uma ajuda que recebeu. Pense em um gesto possível para amanhã e em como perguntar se seria útil.",
+      "Na comunidade · Uma biblioteca distribuiu 30 livros. Isso prova que foram lidos? Pense em uma pergunta voluntária que ajude a descobrir o que as pessoas aprenderam.",
+    ];
+    choices.forEach(
+      (button, index) =>
+        (button.onclick = () => {
+          document.querySelector("#rede-retorno").textContent = index
+            ? "Isso. Participação indica alcance. Para investigar aprendizagem, proponha um caso novo."
+            : "Não medimos bem-estar. Que fato consta na lista de presença?";
+          if (index) panel.hidden = false;
+        }),
+    );
+    const buttons = document.querySelectorAll("#rede-escolha button");
+    buttons.forEach(
+      (button, index) =>
+        (button.onclick = () => {
+          const pick = index === 0 ? Math.floor(Math.random() * practices.length) : index - 1;
+          buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(index === i)));
+          result.hidden = false;
+          result.textContent =
+            practices[pick] ?? "Tudo bem. Seu desafio continua concluído nesta tela.";
+        }),
+    );
+  })();
+</script>
