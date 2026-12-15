@@ -140,13 +140,13 @@ CREATE FUNCTION public.aft_commit(
 ) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
 DECLARE
-  prior record; current_rev integer; g jsonb; g_rev integer; result jsonb;
+  prior record; current_rev integer; g jsonb; g_rev integer; v_result jsonb;
   r jsonb := p_mutation->'row';
   conflict jsonb := jsonb_build_object('ok',false,'code','conflict',
     'error','A curadoria mudou desde a sua última leitura. Recarregue.');
 BEGIN
-  SELECT fingerprint, result INTO prior FROM institutional.aft_requests
-    WHERE actor_key = p_actor_key AND request_id = p_request_id;
+  SELECT q.fingerprint, q.result INTO prior FROM institutional.aft_requests q
+    WHERE q.actor_key = p_actor_key AND q.request_id = p_request_id;
   IF FOUND THEN
     IF prior.fingerprint = p_fingerprint THEN RETURN prior.result; END IF;
     RETURN conflict;
@@ -190,10 +190,10 @@ BEGIN
     ELSE RAISE EXCEPTION 'aft_mutation_invalid';
   END CASE;
   UPDATE institutional.aft_scope_revisions SET revision = current_rev + 1 WHERE scope = p_scope;
-  result := jsonb_build_object('ok', true, 'revision', current_rev + 1, 'id', p_id);
+  v_result := jsonb_build_object('ok', true, 'revision', current_rev + 1, 'id', p_id);
   INSERT INTO institutional.aft_requests(actor_key, request_id, fingerprint, result)
-    VALUES (p_actor_key, p_request_id, p_fingerprint, result);
-  RETURN result;
+    VALUES (p_actor_key, p_request_id, p_fingerprint, v_result);
+  RETURN v_result;
 END $$;
 
 -- 5. Privilégios: tabelas sem acesso para ninguém além do dono; RPCs só para service_role.

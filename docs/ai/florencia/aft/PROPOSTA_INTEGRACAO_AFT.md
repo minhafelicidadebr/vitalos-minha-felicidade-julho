@@ -189,5 +189,12 @@ O `GUIA_RH_AFT.pdf` segue com as capturas do laboratório. Ele será substituíd
 - `supabase/migrations/20261215120000_aft_curation.sql` · tabelas em `institutional`, RPCs `aft_read`, `aft_find_request` e `aft_commit` só para `service_role`, `CHECK` de módulo ampliado para `AFT`. O `CHECK` antigo é localizado pelo conteúdo, não por um nome presumido.
 - `src/lib/academia/aft-store.server.ts` · `createSupabaseAftStore`, com nomes literais nas chamadas `.rpc()` para que `bun run parity` as cobre, e `readAftLicense`, que distingue habilitada, ausente, desabilitada e falha. Por padrão, o servidor usa o store do banco. `store: null` desliga o armazenamento explicitamente.
 - `src/lib/academia/aft-store.supabase.server.test.ts` · store do banco sobre um cliente falso que implementa as RPCs com o motor, mais erro e resposta fora do formato virando "indisponível".
-- **Ensaio em Postgres:** não executado. Não há Postgres nesta máquina e o Docker Desktop estava parado; rodar exigiria baixar uma imagem ou pacote. Antes de qualquer merge: aplicar num banco descartável, rodar a verificação de privilégios do rodapé e a bateria de `aft-store.server.test.ts` contra as RPCs.
+- **Ensaio em Postgres (15/12/2026):** executado localmente num container descartável e sem rede, com a imagem `public.ecr.aws/supabase/postgres:17.11.0.002`, que já estava na máquina (nada foi baixado). A cadeia inteira de migrations foi aplicada, inclusive a AFT, e a conferência de privilégios da própria migration passou. O ensaio achou um erro real: em `aft_commit`, a variável `result` colidia com a coluna `result` de `aft_requests`, e toda gravação falhava. A variável foi renomeada e as colunas foram qualificadas. Depois da correção:
+  - a bateria do armazenamento rodou contra as RPCs reais, com 8 de 8 testes, inclusive dois pedidos simultâneos (um grava e o outro conflita);
+  - `anon` e `authenticated` não executam as RPCs, e ninguém além do dono lê ou grava as tabelas, nem `service_role`;
+  - mutação com organização diferente do escopo é recusada (`aft_scope_mismatch`);
+  - edição gravada não pode ser alterada (`aft_immutable`);
+  - a licença `AFT` é aceita pelo `CHECK`, e módulo desconhecido é recusado.
+
+  Para reproduzir: `sh scripts/aft53/ensaio-pg/run.sh`. **Não testado:** `readAftLicense` pela API REST (PostgREST), o caminho navegador→servidor→banco e as permissões efetivas de um projeto Supabase real.
 - **Pendente para habilitar:** conceder a licença `AFT` exige incluir o módulo no contrato e no painel de módulos da plataforma (`module-contract.ts`, `readModules`). Hoje nenhuma organização tem licença AFT e a capacidade segue desligada.

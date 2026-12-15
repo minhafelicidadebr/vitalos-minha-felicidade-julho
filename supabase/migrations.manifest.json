@@ -1,7 +1,7 @@
 {
   "generatedFor": "supabase/migrations",
   "migrationCount": 75,
-  "rollupSha256": "a97a34777b7e137460fe3bfb77386aa805bfca2af5d60450a40574cc29c31b4f",
+  "rollupSha256": "433baf31543b92670bc6d57731c0cf3d147fbbdf3457a9d62b635f826f43d4ba",
   "migrations": [
     {
       "order": 1,
@@ -450,8 +450,8 @@
     {
       "order": 75,
       "name": "20261215120000_aft_curation.sql",
-      "sha256": "d2624231d56d6d880f4745458d1dee4d2c2742e518939074dd0ec9b18454e58c",
-      "bytes": 14191
+      "sha256": "2ec76d3f540c18d84146b9a7eab1214f5eecd9d46ecf32c57921e6bea582359c",
+      "bytes": 14209
     }
   ]
 }
