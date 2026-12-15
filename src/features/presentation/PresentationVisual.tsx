@@ -299,6 +299,31 @@ export function PresentationVisual({
         ))}
       </div>
     );
+  if (slide.kind === "perspectives")
+    return (
+      <div className="presentation-perspectives">
+        <p className="presentation-perspectives-hint">Toque em uma dimensão para explorar</p>
+        {slide.cards.map((card, i) => (
+          <button
+            key={card.label}
+            type="button"
+            className={`presentation-perspective presentation-dimension-${i}`}
+            onClick={(event) => onExplore?.(card, event.currentTarget)}
+            aria-label={`Explorar a dimensão ${card.label}: ${card.title}`}
+          >
+            <span className="presentation-perspective-index" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span className="presentation-perspective-copy">
+              <span className="presentation-perspective-label">{card.label}</span>
+              <span className="presentation-perspective-title">{card.title}</span>
+              <span className="presentation-perspective-question">{card.body}</span>
+            </span>
+            <ArrowUpRight size={20} aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    );
   if (slide.kind === "lenses")
     return (
       <div className="presentation-lens-grid">
