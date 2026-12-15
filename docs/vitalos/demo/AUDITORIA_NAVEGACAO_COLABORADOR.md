@@ -214,3 +214,44 @@ Cada rota foi aberta no navegador com o perfil Colaborador. A coluna "Funciona n
 2. Rótulos de menu por papel (proposta C), numa branch própria, coordenada com o Lovable por causa do `AppShell`.
 3. Tirar "Acesso & Escopos" e "Q3 · demonstração" do menu do Colaborador.
 4. Renomear "FlorescerIA" para "FlorêncIA" na navegação.
+
+---
+
+## Parte 7 · Correções aprovadas pela fundadora (15/12) e jornada final
+
+### IVO: massa fictícia completa
+
+- **Como era:** o pilar "Inclusão & Equidade" do ciclo T1-2026 tinha n=3, abaixo do k-anonimato. O "618" **vinha do motor oficial**, mas com esse pilar imputado como neutro. Por isso `/ivo` e a Devolutiva bloqueavam a nota.
+- **O que mudou:** o pilar agora tem n=40, coerente com os 38 do ciclo anterior, e a mesma média. A cobertura fica completa, 16 de 16 pilares.
+- **Novo resultado pelo motor oficial:**
+  - IVO: **627 · Organização Saudável**, +59 em relação a T4-2025 (568);
+  - lente Organização: 615.
+- **Valores fixos alinhados a 627 e +59:**
+  - série da Direção e carteira da Holding (`executivo-mock.ts`);
+  - Selo (`relatorios-mock.ts`);
+  - mensagem da FlorescerIA (`floresceria-mock.ts`);
+  - números ilustrativos da página inicial (`landing-copy.ts`).
+- **Coerência conferida:**
+  - mostram 627 e +59: a Visão Geral do Colaborador, `/ivo`, a Devolutiva, o RH, a Direção e o Selo;
+  - a Liderança mostra o IVO **da própria equipe**, 645 com 7 de 8 respondentes. É outro escopo, como esperado.
+- **Cobertura parcial preservada como cenário separado:**
+  - `ivoCurrentCycleCoberturaParcial` repete o ciclo com o pilar em n=3;
+  - os testes de cobertura insuficiente (`index-coverage.test.ts`, `SimulationLimit.test.tsx`) agora usam esse cenário;
+  - um teste novo garante que a massa da demonstração é completa e comparável e que o cenário parcial continua bloqueado.
+
+### Navegação (baixo risco, antes da reunião)
+
+- **Academia:** o Colaborador ganhou um atalho "Academia" no topo e na barra do celular. É só destaque de um item que ele já podia ver: nenhuma permissão nova.
+- **Itens técnicos removidos do Colaborador:**
+  - "Acesso & Escopos" foi tirado dos papéis do Colaborador;
+  - "Q3 · demonstração" também.
+  - Isso só restringe acesso, nunca amplia.
+- **Cabeçalho:** ficou mais compacto. Em 1366 px nenhum perfil tem mais rolagem horizontal; antes, o do RH transbordava 26 px.
+- **Limite conhecido:** em 1280 px o cabeçalho do RH ainda passa 16 px da tela.
+
+### Jornada final
+
+- **Entrada:** pelo CTA, com a senha de teste. O diálogo foi conferido no navegador; nas capturas automáticas a sessão é aberta pela mesma API.
+- **Telas:** 15 capturas em `capturas/jornada-final/`, com troca de perfil entre Colaborador, Líder, CHRO e C-Level.
+- **Tamanhos:** 1366, 1920, 768 e 360 px, todos sem rolagem horizontal.
+- **Verificação:** 5040 testes passam, `tsc` sem erros, build verde, `parity` OK.

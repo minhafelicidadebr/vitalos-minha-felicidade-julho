@@ -600,13 +600,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             {/* Desktop grouped nav */}
             <nav
-              className="ml-6 hidden flex-1 items-center gap-1 xl:ml-10 xl:flex"
+              className="ml-4 hidden flex-1 items-center gap-0.5 xl:ml-4 xl:flex"
               aria-label="Navegação principal"
             >
               {overview && (
                 <Link
                   to={overview.to!}
-                  className="rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
+                  className="whitespace-nowrap rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
                   activeProps={{ className: "bg-secondary text-secondary-foreground" }}
                 >
                   {overview.label}
@@ -625,7 +625,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <DropdownMenu key={g.id}>
                   <DropdownMenuTrigger asChild>
                     <button
-                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-secondary data-[state=open]:text-secondary-foreground"
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-secondary data-[state=open]:text-secondary-foreground"
                       aria-label={`${g.label} — abrir menu`}
                     >
                       {g.label}
