@@ -7,7 +7,12 @@ import {
   institutionalModulesFn,
   listPlatformModulesFn,
 } from "@/lib/api/module-access.functions";
-import { MODULE_MESSAGES, type ModuleState } from "@/lib/identity/module-contract";
+import {
+  MODULE_LABELS,
+  MODULE_MESSAGES,
+  type LicenseModule,
+  type ModuleState,
+} from "@/lib/identity/module-contract";
 import { loadIvoQ2Reading } from "@/lib/api/ivo-q2-reading.functions";
 import type { IvoQ2Outcome } from "@/lib/ivo/ivo-views";
 
@@ -35,7 +40,7 @@ export function PlatformModules({ accessToken }: { accessToken: string }) {
   const [pending, setPending] = useState<{
     requestId: string;
     organizationId: string;
-    module: "Q1" | "Q2";
+    module: LicenseModule;
     enabled: boolean;
     expectedRevision: number;
   } | null>(null);
@@ -105,8 +110,8 @@ export function PlatformModules({ accessToken }: { accessToken: string }) {
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3"
             >
               <span>
-                {m.module === "Q1" ? "Q1 · COPSOQ" : "Q2 · FIB-T"} —{" "}
-                {m.enabled ? "Habilitado" : "Não habilitado"} · revisão {m.revision}
+                {MODULE_LABELS[m.module]} — {m.enabled ? "Habilitado" : "Não habilitado"} · revisão{" "}
+                {m.revision}
               </span>
               <Button
                 variant="outline"
@@ -138,8 +143,9 @@ export function PlatformModules({ accessToken }: { accessToken: string }) {
             {org?.name} ({org?.slug})?
           </p>
           <p className="text-sm text-muted-foreground">
-            Desabilitar preserva os registros e bloqueia novas operações e leituras. Habilitar Q1
-            mantém o método pendente.
+            {pending.module === "AFT"
+              ? "A licença AFT só libera conteúdo quando a curadoria estiver ligada neste ambiente. Retirar a licença esconde as edições da empresa e preserva o histórico."
+              : "Desabilitar preserva os registros e bloqueia novas operações e leituras. Habilitar Q1 mantém o método pendente."}
           </p>
           <Button disabled={busy} onClick={() => void save()}>
             {busy ? "Salvando…" : "Confirmar alteração"}
@@ -226,7 +232,7 @@ export function InstitutionalModules() {
       <div className="grid gap-4 sm:grid-cols-2">
         {modules?.map((m) => (
           <article key={m.module} className="space-y-3 rounded-2xl border bg-card p-5">
-            <h3 className="font-medium">{m.module === "Q1" ? "Q1 · COPSOQ" : "Q2 · FIB-T"}</h3>
+            <h3 className="font-medium">{MODULE_LABELS[m.module]}</h3>
             <p className="text-sm text-muted-foreground">
               {!m.enabled
                 ? MODULE_MESSAGES.disabled

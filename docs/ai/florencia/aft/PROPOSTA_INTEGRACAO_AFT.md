@@ -197,4 +197,12 @@ O `GUIA_RH_AFT.pdf` segue com as capturas do laboratório. Ele será substituíd
   - a licença `AFT` é aceita pelo `CHECK`, e módulo desconhecido é recusado.
 
   Para reproduzir: `sh scripts/aft53/ensaio-pg/run.sh`. **Não testado:** `readAftLicense` pela API REST (PostgREST), o caminho navegador→servidor→banco e as permissões efetivas de um projeto Supabase real.
-- **Pendente para habilitar:** conceder a licença `AFT` exige incluir o módulo no contrato e no painel de módulos da plataforma (`module-contract.ts`, `readModules`). Hoje nenhuma organização tem licença AFT e a capacidade segue desligada.
+- **Licença pelo painel (15/12, branch `claude/aft-licenca-modulos`):** o painel de módulos da plataforma passou a listar **AFT · Academia Felicidade para Todos** ao lado de Q1 e Q2.
+  - **Quem concede:** só o administrador de plataforma (`verifyPlatformAdmin`) concede ou retira. O pedido usa o mesmo caminho de Q1 e Q2: `org_module_changes`, gatilho `change_module`, revisão e repetição idempotente.
+  - **O que não muda:**
+    - AFT não vira instrumento: `moduleSchema` e os gates de onda continuam só com Q1 e Q2;
+    - a visão institucional do RH continua mostrando só Q1 e Q2;
+    - a curadoria aparece no painel do RH quando a capacidade estiver ligada.
+  - **Sem a migration:** o `CHECK` recusa `AFT`, e o painel responde que o ambiente ainda não aceita a licença, sem gravar nada.
+  - **Testes:** `src/lib/identity/module-license-aft.test.ts`.
+  - **Para habilitar:** licença e capacidade continuam desligadas em todos os ambientes. Os passos que pedem autorização estão em `PLANO_AUTORIZACOES_AFT.md`.

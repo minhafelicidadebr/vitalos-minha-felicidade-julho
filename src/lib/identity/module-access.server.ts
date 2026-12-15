@@ -1,13 +1,22 @@
 import { verifyPlatformAdmin } from "@/lib/api/org-invite.server";
 import { requireOrgAdmin } from "@/lib/auth/authorize.server";
-import { MODULE_MESSAGES, type EnterpriseModule, type ModuleState } from "./module-contract";
+import {
+  MODULE_MESSAGES,
+  PANEL_MODULES,
+  type EnterpriseModule,
+  type LicenseModule,
+  type ModuleState,
+} from "./module-contract";
 
 async function db() {
   return (await import("@/integrations/supabase/client.server")).supabaseAdmin as any;
 }
 export const moduleForInstrument = (instrument: string): EnterpriseModule | null =>
   instrument === "COPSOQ" ? "Q1" : instrument === "FIB_T" ? "Q2" : null;
-export async function readModules(orgId: string): Promise<ModuleState[] | null> {
+export async function readModules(
+  orgId: string,
+  modules: readonly LicenseModule[] = ["Q1", "Q2"],
+): Promise<ModuleState[] | null> {
   try {
     const { data, error } = await (
       await db()
@@ -16,7 +25,7 @@ export async function readModules(orgId: string): Promise<ModuleState[] | null> 
       .select("module,enabled,revision,updated_at,updated_by")
       .eq("org_id", orgId);
     if (error || !data) return null;
-    return (["Q1", "Q2"] as const).map(
+    return modules.map(
       (module) =>
         data.find((r: ModuleState) => r.module === module) ?? {
           module,
@@ -115,7 +124,7 @@ export async function listPlatformModules(token: string) {
     const organizations = await Promise.all(
       data.map(async (org: { id: string; name: string; slug: string }) => ({
         ...org,
-        modules: await readModules(org.id),
+        modules: await readModules(org.id, PANEL_MODULES),
       })),
     );
     return { ok: true as const, organizations };
@@ -123,18 +132,21 @@ export async function listPlatformModules(token: string) {
     return { ok: false as const, error: MODULE_MESSAGES.unavailable };
   }
 }
-export async function changeModule(input: {
-  accessToken: string;
-  organizationId: string;
-  module: EnterpriseModule;
-  enabled: boolean;
-  expectedRevision: number;
-  requestId: string;
-}) {
+export async function changeModule(
+  input: {
+    accessToken: string;
+    organizationId: string;
+    module: LicenseModule;
+    enabled: boolean;
+    expectedRevision: number;
+    requestId: string;
+  },
+  deps: { verify?: typeof verifyPlatformAdmin; client?: () => Promise<any> } = {},
+) {
   try {
-    const actor = await verifyPlatformAdmin(input.accessToken);
+    const actor = await (deps.verify ?? verifyPlatformAdmin)(input.accessToken);
     if (!actor.authorized) return { ok: false as const, error: MODULE_MESSAGES.forbidden };
-    const client = await db();
+    const client = await (deps.client ?? db)();
     const row = {
       actor_id: actor.userId,
       request_id: input.requestId,
@@ -173,11 +185,17 @@ export async function changeModule(input: {
       ok: false as const,
       error: /revision_conflict/.test(result.error.message)
         ? MODULE_MESSAGES.revision_conflict
-        : MODULE_MESSAGES.unavailable,
+        : input.module === "AFT" && isModuleCheckViolation(result.error)
+          ? MODULE_MESSAGES.aft_pending
+          : MODULE_MESSAGES.unavailable,
     };
   } catch {
     return { ok: false as const, error: MODULE_MESSAGES.unavailable };
   }
+}
+// Sem a migration da AFT, o CHECK de módulo recusa 'AFT' (SQLSTATE 23514).
+function isModuleCheckViolation(error: { code?: string; message?: string }) {
+  return error.code === "23514" || /module_check|check constraint/i.test(error.message ?? "");
 }
 export async function institutionalModules(token: string) {
   const auth = await requireOrgAdmin(token);
