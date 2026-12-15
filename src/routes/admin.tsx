@@ -3,7 +3,7 @@
 // Em modo demo: mostra instrução para ativar Lovable Cloud.
 
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Copy, Plus, Waves, Database, CheckCircle2, AlertCircle,
@@ -100,9 +100,6 @@ function AdminPage() {
   const [inviteCount, setInviteCount] = useState(30);
   const [label, setLabel] = useState("");
   const [creating, setCreating] = useState(false);
-  // Mesmo pedido entre novas tentativas: se a resposta se perder, repetir
-  // devolve a mesma onda e os mesmos links, nunca uma segunda onda.
-  const createRequestId = useRef<string | null>(null);
   const [created, setCreated] = useState<CreatedWave | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
@@ -167,11 +164,9 @@ function AdminPage() {
         setError("Sessão expirada. Faça login novamente.");
         return;
       }
-      createRequestId.current ??= crypto.randomUUID();
       const result = await adminCreateWave({
         data: {
           accessToken,
-          requestId: createRequestId.current,
           instrument,
           label: label.trim() || undefined,
           inviteCount,
@@ -181,10 +176,8 @@ function AdminPage() {
 
       if ("error" in result && result.error) {
         setError(String(result.error));
-        // Pedido já usado com outra configuração: o próximo envio é um pedido novo.
-        if (result.reason === "request_conflict") createRequestId.current = null;
+        if (result.waveId) void fetchWaves();
       } else if ("ok" in result && result.ok) {
-        createRequestId.current = null;
         setCreated({
           waveId: result.waveId!,
           inviteLinks: result.inviteLinks!,
@@ -196,7 +189,7 @@ function AdminPage() {
         fetchWaves();
       }
     } catch {
-      setError("Não foi possível confirmar a criação da onda. Verifique a conexão e tente novamente: a nova tentativa não cria uma onda duplicada.");
+      setError("Erro ao criar onda. Verifique a conexão com o Cloud.");
     } finally {
       setCreating(false);
     }
