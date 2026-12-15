@@ -97,7 +97,7 @@ export const REPORTS: ReportDef[] = [
 export const SEAL_STATUS = {
   currentLevelName: "Organização Saudável",
   currentBadge: "saudavel",
-  ivoScore: 619,
+  ivoScore: 627,
   nextLevelName: "Organização Sustentável",
   nextLevelMin: 650,
   requirements: [
@@ -105,7 +105,7 @@ export const SEAL_STATUS = {
       id: "r1",
       label: "IVO ≥ 650 por 2 temporadas consecutivas",
       done: false,
-      detail: "Atual: 619 (1ª temporada na faixa)",
+      detail: "Atual: 627 (1ª temporada na faixa)",
     },
     { id: "r2", label: "Participação ≥ 70%", done: true, detail: "78% ✓" },
     {

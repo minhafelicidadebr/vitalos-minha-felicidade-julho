@@ -281,7 +281,7 @@
     {
       "id": "q3_demo",
       "label": "Q3 PERMA+V · demonstração",
-      "roles": ["COLABORADOR", "LIDER_EQUIPE", "RH_ADMIN", "SST_PROFISSIONAL"],
+      "roles": ["LIDER_EQUIPE", "RH_ADMIN", "SST_PROFISSIONAL"],
       "group": "medir"
     },
     {
@@ -319,7 +319,21 @@
     {
       "id": "access",
       "label": "Acesso & Escopos",
-      "roles": "all",
+      "roles": [
+        "PLATFORM_ADMIN",
+        "HOLDING_ADMIN",
+        "GESTOR_CARTEIRA",
+        "CHRO",
+        "RH_ADMIN",
+        "C_LEVEL",
+        "LIDER_EQUIPE",
+        "EMBAIXADOR",
+        "SST_PROFISSIONAL",
+        "CIPA_MEMBRO",
+        "CONSULTOR_EXTERNO",
+        "PARCEIRO_LOCAL",
+        "CUSTOMER_SUCCESS"
+      ],
       "group": "confianca"
     },
     {

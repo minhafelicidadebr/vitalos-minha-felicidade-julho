@@ -7,8 +7,7 @@ export const DEMO_ORG = {
 } as const;
 
 // Current cycle T1/2026
-// Expected IVO ≈ 619 — "Organização Saudável"
-// inclusao_equidade: n=3 → k-anonymity (hidden, uses mean=3.0 neutro no cálculo)
+// IVO calculado pelo motor oficial: 627 — "Organização Saudável" (cobertura completa, 16/16 pilares com n ≥ 5)
 // Críticos: equilibrio_autonomia (≈475pts), condicoes_carga (≈450pts)
 // Fortes: proposito_significado, crescimento_maestria, sustentabilidade_bem_comum (≈775pts)
 export const ivoCurrentCycle: IVOInput = {
@@ -33,13 +32,22 @@ export const ivoCurrentCycle: IVOInput = {
     // ORGANIZAÇÃO — Cultura & Sistema
     { pillarId: "condicoes_carga", mean: 2.8, n: 62 },
     { pillarId: "cultura_bem_estar", mean: 3.6, n: 56 },
-    { pillarId: "inclusao_equidade", mean: 3.7, n: 3 }, // k-anonymity: oculto na UI
+    { pillarId: "inclusao_equidade", mean: 3.7, n: 40 },
     { pillarId: "sustentabilidade_bem_comum", mean: 4.1, n: 42 },
   ],
 };
 
+// Cenário metodológico SEPARADO: o mesmo ciclo com um pilar abaixo do k-anonimato (n=3).
+// Serve para demonstrar e testar a proteção de cobertura parcial (nota e tendência ocultas).
+export const ivoCurrentCycleCoberturaParcial: IVOInput = {
+  ...ivoCurrentCycle,
+  aggregates: ivoCurrentCycle.aggregates.map((a) =>
+    a.pillarId === "inclusao_equidade" ? { ...a, n: 3 } : a,
+  ),
+};
+
 // Previous cycle T4/2025
-// Expected IVO ≈ 568 — delta vs atual: ≈ +51 pts
+// Expected IVO ≈ 568 — delta vs atual: +59 pts
 export const ivoPreviousCycle: IVOInput = {
   organizationId: "techcorp-ltda",
   cycleId: "T4-2025",

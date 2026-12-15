@@ -9,6 +9,7 @@ import {
   Menu,
   ShieldCheck,
   Sparkles,
+  GraduationCap,
   type LucideIcon,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
@@ -409,11 +410,26 @@ export function AppShell({ children }: { children: ReactNode }) {
     items: visibleItems.filter((vi) => g.items.includes(vi.id)),
   })).filter((g) => g.items.length > 0);
   const extras = visibleItems.filter((i) => i.id !== "overview" && !groupedIds.has(i.id));
+  // Para o Colaborador, a Academia é a proposta de valor principal: ganha atalho próprio no
+  // topo e na barra do celular. Só destaca um item que o papel JÁ pode ver (sem nova permissão).
+  const academyShortcut =
+    effectiveRoleId === "COLABORADOR" ? visibleItems.find((i) => i.id === "academy") : undefined;
   const mobileTabs = [
     { id: "inicio", label: "Início", to: roleHome, icon: Home, routes: [roleHome] },
+    ...(academyShortcut
+      ? [
+          {
+            id: "academia",
+            label: "Academia",
+            to: academyShortcut.to!,
+            icon: GraduationCap,
+            routes: [academyShortcut.to!, "/academia/ciencia"],
+          },
+        ]
+      : []),
     ...groupsRendered
       .filter((group) => MOBILE_GROUP_ICONS[group.id] && group.items[0])
-      .slice(0, 3)
+      .slice(0, academyShortcut ? 2 : 3)
       .map((group) => ({
         id: group.id,
         label: group.label,
@@ -594,6 +610,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                   activeProps={{ className: "bg-secondary text-secondary-foreground" }}
                 >
                   {overview.label}
+                </Link>
+              )}
+              {academyShortcut && (
+                <Link
+                  to={academyShortcut.to!}
+                  className="rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
+                  activeProps={{ className: "bg-secondary text-secondary-foreground" }}
+                >
+                  Academia
                 </Link>
               )}
               {groupsRendered.map((g) => (

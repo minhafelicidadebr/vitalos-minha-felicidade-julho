@@ -8,7 +8,7 @@ export const CLEVEL_TREND = [
   { cycle: "T2/2025", score: 531 },
   { cycle: "T3/2025", score: 549 },
   { cycle: "T4/2025", score: 568 },
-  { cycle: "T1/2026", score: 619 },
+  { cycle: "T1/2026", score: 627 },
 ] as const;
 
 // Vitality P&L resumido (Bloco 16 trará fórmulas editáveis completas)
@@ -226,7 +226,7 @@ export const HOLDING_PORTFOLIO: PortfolioCompany[] = [
     name: "TechCorp Ltda",
     sector: "Tecnologia",
     employees: 480,
-    ivoScore: 619,
+    ivoScore: 627,
     maturityName: "Organização Saudável",
     participationPct: 78,
     adoptionHealth: "saudável",

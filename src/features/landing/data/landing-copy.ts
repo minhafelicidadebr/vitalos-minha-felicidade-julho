@@ -1114,9 +1114,9 @@ export const DASHBOARD_PREVIEW = {
   title: "Veja a vitalidade ganhar forma",
   note: "Pré-visualização ilustrativa com dados fictícios — não representa nenhuma organização real.",
   metrics: [
-    { label: "Índice de Vitalidade", value: "619", sub: "/1000 · Saudável" },
+    { label: "Índice de Vitalidade", value: "627", sub: "/1000 · Saudável" },
     { label: "Participação", value: "78%", sub: "agregada (n≥5)" },
-    { label: "Tendência", value: "↑ +51", sub: "vs. ciclo anterior" },
+    { label: "Tendência", value: "↑ +59", sub: "vs. ciclo anterior" },
   ],
   dimensions: [
     { name: "EU", score: 71 },

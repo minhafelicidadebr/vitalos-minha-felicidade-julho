@@ -1,14 +1,14 @@
 import { test, expect } from "bun:test";
 import { visibleScores, comparablePair, comparableSimulations } from "./index-coverage";
 import { calculateIVO } from "./ivo-engine";
-import { ivoCurrentCycle } from "@/mocks/ivo-mock";
+import { ivoCurrentCycle, ivoCurrentCycleCoberturaParcial, ivoPreviousCycle } from "@/mocks/ivo-mock";
 import framework from "@/domain/packs/enterprise/ivo-framework.json";
 import type { ProprietaryIndex } from "../pack/pack-types";
 import { assessEsg, evidenceCoverage } from "../esg/evidence-coverage";
 import { ESG_MAPPING } from "@/mocks/esg-mock";
 
 const index = framework as unknown as ProprietaryIndex;
-const partial = calculateIVO(ivoCurrentCycle, index);
+const partial = calculateIVO(ivoCurrentCycleCoberturaParcial, index);
 const full = calculateIVO(
   {
     ...ivoCurrentCycle,
@@ -134,4 +134,12 @@ test("copiloto, fechamento e prévia de privacidade exigem o mesmo par", () => {
   expect(comparablePair(full, null)).toBe(false);
   expect(comparablePair(partial, previous)).toBe(false);
   expect(comparablePair(full, { ...partial, cycleId: "anterior" })).toBe(false);
+});
+test("a massa da demonstração tem cobertura completa e série comparável; o cenário parcial continua bloqueado", () => {
+  const atual = calculateIVO(ivoCurrentCycle, index);
+  const anterior = calculateIVO(ivoPreviousCycle, index);
+  expect(atual.lenses.flatMap((l) => l.pillars).every((p) => p.visible)).toBe(true);
+  expect(atual.ivoScore).toBe(627);
+  expect(comparableSimulations([atual, anterior])).toBe(true);
+  expect(comparableSimulations([partial, anterior])).toBe(false);
 });
