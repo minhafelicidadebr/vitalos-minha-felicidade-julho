@@ -255,3 +255,31 @@ Cada rota foi aberta no navegador com o perfil Colaborador. A coluna "Funciona n
 - **Telas:** 15 capturas em `capturas/jornada-final/`, com troca de perfil entre Colaborador, Líder, CHRO e C-Level.
 - **Tamanhos:** 1366, 1920, 768 e 360 px, todos sem rolagem horizontal.
 - **Verificação:** 5040 testes passam, `tsc` sem erros, build verde, `parity` OK.
+
+---
+
+## Parte 8 · Menu por papel e Cine TED (aprovados pela fundadora em 15/12)
+
+### Menu do Colaborador (alternativa C)
+
+- **Fonte:** a Parte 4 desta auditoria. Não encontrei no repositório orientações do Codex sobre os textos do menu.
+- **Grupos do Colaborador:** Meu bem-estar · Agir · Aprender · Evoluir · Confiança, além do atalho **Academia**.
+  - Evoluir reúne Cronograma, Diploma Vivo e Mapa de Forças.
+  - Aprender abre pela Academia.
+- **Rótulos de itens:** "Prioridades e medidas" passa a "Desafios da equipe", e "FlorescerIA" passa a "FlorêncIA". As duas mudanças valem só para o Colaborador.
+- **Escopo:**
+  - mudou só a apresentação, em `src/app/shell/nav-groups-by-role.ts`;
+  - as rotas, `navForRole` e o pack continuam iguais;
+  - os demais papéis mantêm o menu de gestão.
+  - Testes: `nav-groups-by-role.test.ts`.
+
+### Cine TED (protótipo)
+
+- **O que tem:** no Mapa de Descobertas, cada palestra tem a capa oficial, tirada do oEmbed do TED, e abre o player oficial `embed.ted.com` numa janela própria.
+- **Percurso:**
+  1. pergunta para levar ao vídeo;
+  2. o que observar;
+  3. prática, com uma frase opcional que não é salva.
+- Não há nota nem pontos por acerto.
+- **Crédito ao TED** em cada janela, com o aviso de que é um protótipo de demonstração e de que o uso comercial exige licença do TED.
+- **Sem internet:** fica o fundo da marca com o tema, e o link para o site do TED.

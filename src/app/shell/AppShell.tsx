@@ -44,6 +44,7 @@ import { DemoModeNotice } from "./DemoModeNotice";
  */
 
 // Mapeia ids de navegação do pack para rotas implementadas.
+import { itemsOfGroup, navGroupsForRole, navItemLabel } from "./nav-groups-by-role";
 const NAV_ROUTES: Record<string, string> = {
   overview: "/", // por papel, abaixo
   ivo: "/ivo",
@@ -188,80 +189,6 @@ const DEMO_PERSONAS_FALLBACK = [
   "HOLDING_ADMIN",
 ] as const;
 
-// Grupos do ciclo do produto. Itens fora destes grupos caem em "Mais".
-type NavGroupDef = { id: string; label: string; hint?: string; items: string[] };
-const NAV_GROUPS: NavGroupDef[] = [
-  {
-    id: "medir",
-    label: "Medir",
-    hint: "Onde a vitalidade está hoje",
-    items: ["wave", "waves", "ivo", "q3_demo", "pulses", "espelho", "signals", "trend", "season"],
-  },
-  {
-    id: "agir",
-    label: "Agir",
-    hint: "O que fazer a seguir",
-    items: [
-      "devolutiva",
-      "priorities",
-      "forecast",
-      "action_plan",
-      "synthesis",
-      "copilot",
-      "missions",
-      "recognition",
-      "vitrine",
-    ],
-  },
-  {
-    id: "provar",
-    label: "Provar",
-    hint: "Evidência e certificação",
-    items: ["impact", "experiments", "reports", "esg_report", "certification", "cycle_close", "cycle_book"],
-  },
-  {
-    id: "estrategico",
-    label: "Estratégico",
-    hint: "Visão de board e portfólio",
-    items: [
-      "program",
-      "sectors",
-      "panorama",
-      "benchmark",
-      "lupa_da_escuta",
-      "esg",
-      "fibt",
-      "viat",
-      "domain_b",
-      "matrix",
-      "drivers",
-    ],
-  },
-  {
-    id: "comunidade",
-    label: "Comunidade",
-    hint: "Pessoas, forças e cultura",
-    items: [
-      "academy",
-      "q1_technical",
-      "review",
-      "practice_journal",
-      "weekly_loop",
-      "expedition",
-      "diploma",
-      "ambassadorships",
-      "lab",
-      "ai",
-    ],
-  },
-  {
-    id: "confianca",
-    label: "Confiança",
-    hint: "Método, privacidade e governança",
-    items: ["methodology", "privacy", "access", "data_pipeline"],
-  },
-];
-
 const MOBILE_GROUP_ICONS: Record<string, LucideIcon> = {
   medir: Activity,
   agir: Sparkles,
@@ -395,6 +322,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     ? navForRole(pack, effectiveRoleId)
         .map((item) => ({
           ...item,
+          label: navItemLabel(effectiveRoleId, item.id, item.label),
           to:
             item.id === "overview"
               ? roleHome
@@ -404,10 +332,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     : [];
 
   const overview = visibleItems.find((i) => i.id === "overview");
-  const groupedIds = new Set(NAV_GROUPS.flatMap((g) => g.items));
-  const groupsRendered = NAV_GROUPS.map((g) => ({
+  const navGroups = navGroupsForRole(effectiveRoleId);
+  const groupedIds = new Set(navGroups.flatMap((g) => g.items));
+  const groupsRendered = navGroups.map((g) => ({
     ...g,
-    items: visibleItems.filter((vi) => g.items.includes(vi.id)),
+    items: itemsOfGroup(g, visibleItems),
   })).filter((g) => g.items.length > 0);
   const extras = visibleItems.filter((i) => i.id !== "overview" && !groupedIds.has(i.id));
   // Para o Colaborador, a Academia é a proposta de valor principal: ganha atalho próprio no
