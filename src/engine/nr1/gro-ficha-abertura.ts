@@ -144,3 +144,47 @@ export function avaliarFicha(ficha: FichaAberturaGro): AvaliacaoFicha {
     pendencias: p,
   };
 }
+
+// ─── Leitura estrutural (mesmo contrato da ficha) ───────────────────────────────
+// Usada na fronteira do servidor antes de gravar: confere tipos e enums, sem julgar o conteúdo
+// (isso é de `avaliarFicha`). Devolve null quando a forma não é uma FichaAberturaGro.
+
+const ESTRATEGIAS: readonly EstrategiaConducao[] = ["questionario", "oficina", "observacao", "combinada"];
+const FUNCOES: readonly FuncaoResponsavel[] = ["elaboracao", "aplicacao", "aprovacao"];
+const STATUS_INSTRUMENTO: readonly StatusInstrumento[] = ["validado_com_respaldo", "demonstrativo", "nenhum"];
+const obj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const str = (v: unknown, max = 2000): v is string => typeof v === "string" && v.length <= max;
+
+export function lerFichaAbertura(v: unknown): FichaAberturaGro | null {
+  if (!obj(v)) return null;
+  const d = v.decisaoDirecao, j = v.justificativaPorPorte, i = v.instrumento, rs = v.responsaveis;
+  if (!str(v.organizacao, 200) || !str(v.estabelecimento, 200) || !str(v.escopo) || !str(v.data, 10)) return null;
+  if (!obj(d) || !str(d.texto) || !str(d.aprovadoPor, 200) || !str(d.data, 10)) return null;
+  if (!ESTRATEGIAS.includes(v.estrategiaConducao as EstrategiaConducao)) return null;
+  if (!obj(j) || !str(j.porte, 100) || typeof j.numeroTrabalhadores !== "number" || !str(j.texto)) return null;
+  if (!Array.isArray(rs) || rs.length > 50) return null;
+  for (const r of rs)
+    if (!obj(r) || !str(r.nome, 160) || !str(r.papel, 160) || !str(r.qualificacao, 500) || !FUNCOES.includes(r.funcao as FuncaoResponsavel))
+      return null;
+  if (!obj(i) || !str(i.nome, 200) || !str(i.versao, 100) || !STATUS_INSTRUMENTO.includes(i.status as StatusInstrumento)) return null;
+  if (i.fonteValidacao !== undefined && !str(i.fonteValidacao, 500)) return null;
+  return {
+    organizacao: v.organizacao,
+    estabelecimento: v.estabelecimento,
+    decisaoDirecao: { texto: d.texto, aprovadoPor: d.aprovadoPor, data: d.data },
+    escopo: v.escopo,
+    estrategiaConducao: v.estrategiaConducao as EstrategiaConducao,
+    justificativaPorPorte: { porte: j.porte, numeroTrabalhadores: j.numeroTrabalhadores, texto: j.texto },
+    responsaveis: rs.map((r) => {
+      const x = r as Record<string, string>;
+      return { nome: x.nome!, papel: x.papel!, qualificacao: x.qualificacao!, funcao: x.funcao as FuncaoResponsavel };
+    }),
+    instrumento: {
+      nome: i.nome,
+      versao: i.versao,
+      status: i.status as StatusInstrumento,
+      ...(i.fonteValidacao !== undefined ? { fonteValidacao: i.fonteValidacao as string } : {}),
+    },
+    data: v.data,
+  };
+}
