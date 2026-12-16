@@ -20,6 +20,7 @@
     "test": "bun test src",
     "parity": "bun run scripts/schema-parity-check.ts",
     "secret-scan": "bun run scripts/build-secret-scan.ts",
+    "docs:arvore-gro": "bun run scripts/generate-arvore-gro-doc.ts",
     "db:replay": "bun run scripts/db-replay-proof.ts --mode=clean",
     "db:replay:preprod": "bun run scripts/db-replay-proof.ts --mode=preprod",
     "db:replay:upgrade": "bun run scripts/db-replay-proof.ts --mode=upgrade",
