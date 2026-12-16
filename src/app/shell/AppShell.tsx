@@ -43,7 +43,7 @@ import { DemoModeNotice } from "./DemoModeNotice";
  */
 
 // Mapeia ids de navegação do pack para rotas implementadas.
-const NAV_ROUTES: Record<string, string> = {
+export const NAV_ROUTES: Record<string, string> = {
   overview: "/", // por papel, abaixo
   ivo: "/ivo",
   pulses: "/pulse",
@@ -79,6 +79,7 @@ const NAV_ROUTES: Record<string, string> = {
   impact: "/impacto",
   experiments: "/experimentos",
   domain_b: "/sst",
+  nr1_painel: "/nr1/painel",
   signals: "/sinais",
   privacy: "/privacidade",
   methodology: "/metodologia",
@@ -232,6 +233,7 @@ const NAV_GROUPS: NavGroupDef[] = [
       "fibt",
       "viat",
       "domain_b",
+      "nr1_painel",
       "matrix",
       "drivers",
     ],

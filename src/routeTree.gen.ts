@@ -108,6 +108,7 @@ import { Route as IvoIntegralPrepararQ1RouteImport } from './routes/ivo-integral
 import { Route as IvoIntegralQ2RouteImport } from './routes/ivo-integral.q2'
 import { Route as IvoIntegralSinteseRouteImport } from './routes/ivo-integral.sintese'
 import { Route as Nr1GroRouteImport } from './routes/nr1_.gro'
+import { Route as Nr1PainelRouteImport } from './routes/nr1_.painel'
 import { Route as PropostaEcossistemaRouteImport } from './routes/proposta_.ecossistema'
 import { Route as ApiFibtHmlAttestationRouteImport } from './routes/api.fibt-hml.attestation'
 import { Route as ApiPropostaEcossistemaRouteImport } from './routes/api.proposta_.ecossistema'
@@ -609,6 +610,11 @@ const Nr1GroRoute = Nr1GroRouteImport.update({
   path: '/nr1/gro',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Nr1PainelRoute = Nr1PainelRouteImport.update({
+  id: '/nr1_/painel',
+  path: '/nr1/painel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PropostaEcossistemaRoute = PropostaEcossistemaRouteImport.update({
   id: '/proposta_/ecossistema',
   path: '/proposta/ecossistema',
@@ -734,6 +740,7 @@ export interface FileRoutesByFullPath {
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
   '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
   '/nr1/gro': typeof Nr1GroRoute
+  '/nr1/painel': typeof Nr1PainelRoute
   '/proposta/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral/': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
@@ -840,6 +847,7 @@ export interface FileRoutesByTo {
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
   '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
   '/nr1/gro': typeof Nr1GroRoute
+  '/nr1/painel': typeof Nr1PainelRoute
   '/proposta/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
@@ -947,6 +955,7 @@ export interface FileRoutesById {
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
   '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
   '/nr1_/gro': typeof Nr1GroRoute
+  '/nr1_/painel': typeof Nr1PainelRoute
   '/proposta_/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral/': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
@@ -1055,6 +1064,7 @@ export interface FileRouteTypes {
     | '/ivo-integral/q2'
     | '/ivo-integral/sintese'
     | '/nr1/gro'
+    | '/nr1/painel'
     | '/proposta/ecossistema'
     | '/ivo-integral/'
     | '/api/fibt-hml/attestation'
@@ -1161,6 +1171,7 @@ export interface FileRouteTypes {
     | '/ivo-integral/q2'
     | '/ivo-integral/sintese'
     | '/nr1/gro'
+    | '/nr1/painel'
     | '/proposta/ecossistema'
     | '/ivo-integral'
     | '/api/fibt-hml/attestation'
@@ -1267,6 +1278,7 @@ export interface FileRouteTypes {
     | '/ivo-integral/q2'
     | '/ivo-integral/sintese'
     | '/nr1_/gro'
+    | '/nr1_/painel'
     | '/proposta_/ecossistema'
     | '/ivo-integral/'
     | '/api/fibt-hml/attestation'
@@ -1374,6 +1386,7 @@ export interface RootRouteChildren {
   IvoIntegralQ2Route: typeof IvoIntegralQ2Route
   IvoIntegralSinteseRoute: typeof IvoIntegralSinteseRoute
   Nr1GroRoute: typeof Nr1GroRoute
+  Nr1PainelRoute: typeof Nr1PainelRoute
   PropostaEcossistemaRoute: typeof PropostaEcossistemaRoute
   IvoIntegralIndexRoute: typeof IvoIntegralIndexRoute
   ApiFibtHmlAttestationRoute: typeof ApiFibtHmlAttestationRoute
@@ -2077,6 +2090,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Nr1GroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nr1_/painel': {
+      id: '/nr1_/painel'
+      path: '/nr1/painel'
+      fullPath: '/nr1/painel'
+      preLoaderRoute: typeof Nr1PainelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/proposta_/ecossistema': {
       id: '/proposta_/ecossistema'
       path: '/proposta/ecossistema'
@@ -2214,6 +2234,7 @@ const rootRouteChildren: RootRouteChildren = {
   IvoIntegralQ2Route: IvoIntegralQ2Route,
   IvoIntegralSinteseRoute: IvoIntegralSinteseRoute,
   Nr1GroRoute: Nr1GroRoute,
+  Nr1PainelRoute: Nr1PainelRoute,
   PropostaEcossistemaRoute: PropostaEcossistemaRoute,
   IvoIntegralIndexRoute: IvoIntegralIndexRoute,
   ApiFibtHmlAttestationRoute: ApiFibtHmlAttestationRoute,
