@@ -8,6 +8,7 @@
 import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
 import { PGR_MEASURES } from "@/mocks/pgr-nr1-mock";
 import { MTE_FACTORS_DRAFT } from "@/domain/nr1/mte-factors.draft";
+import { controlCatalog } from "@/domain/survey/q1-preparation";
 import {
   ONDA1_DIMENSIONS,
   ONDA1_EVIDENCE,
@@ -120,6 +121,10 @@ const EXEMPLO_GRUPOS = [
   { groupId: "equipe_c", expostos: 3 },
 ];
 const EXEMPLO_ROTULOS = { turno_a: "Turno A", turno_b: "Turno B", equipe_c: "Equipe C" };
+// Rótulos de tela vindos do domínio (o motor Fig. 39 recebe vocabulário por parâmetro).
+const ROTULOS_DIMENSOES = Object.fromEntries(NR1_CROSSWALK.dimensions.map((d) => [d.id, d.label]));
+const ROTULOS_DRIVERS = Object.fromEntries(NR1_CROSSWALK.drivers.map((d) => [d.id, d.label]));
+const ROTULOS_CONTROLES = Object.fromEntries(controlCatalog.flatMap((g) => g.items.map(([k, l]) => [k, l] as [string, string])));
 
 function exemplo(dataEmissao: string): { draft: InventoryDraft; planos: Array<{ groupId: string; plan: PgrPlan }> } {
   const draft = buildInventoryDraft({
@@ -152,7 +157,7 @@ export function exampleFig39Input(ficha: Pick<FichaAberturaGro, "organizacao" | 
     draft,
     planos,
     grupos: EXEMPLO_GRUPOS,
-    rotulos: { grupos: EXEMPLO_ROTULOS },
+    rotulos: { grupos: EXEMPLO_ROTULOS, dimensoes: ROTULOS_DIMENSOES, drivers: ROTULOS_DRIVERS, controles: ROTULOS_CONTROLES },
   };
 }
 
@@ -162,7 +167,7 @@ export function buildExampleEmission(
   ficha: FichaAberturaGro,
   now: Date,
   nextVersion: number,
-  opts: { canalResposta?: string; assinaturasInventario?: GroVersionRecord["signatures"] } = {},
+  opts: { canalResposta?: string } = {},
 ): EmissionRequest {
   const fig39 = exampleFig39Input(ficha, now, `${kind}.v${nextVersion}`);
   switch (kind) {
@@ -180,7 +185,9 @@ export function buildExampleEmission(
           planos: fig39.planos,
           versao: fig39.versao,
           dataEmissao: fig39.dataEmissao,
-          assinaturas: (opts.assinaturasInventario ?? []).map((s) => ({ papel: s.role, nome: s.name, data: s.signedAt.slice(0, 10) })),
+          // O conteúdo gravado é o texto sem assinatura; as assinaturas desta versão ficam no
+          // registro próprio (data e papel) e a leitura as sobrepõe ao exibir.
+          assinaturas: [],
           publico: "trabalhadores",
           canalResposta: opts.canalResposta?.trim() ?? "",
         },
@@ -276,12 +283,8 @@ export async function emitGroDocument(input: Base & { kind: GroKind; canalRespos
     return { ok: false, category: "invalid", error: "Informe o canal de resposta dos trabalhadores antes de emitir a transparência." } as const;
   const doTipo = lido.view.versions.filter((v) => v.kind === input.kind);
   const proxima = 1 + doTipo.reduce((m, v) => Math.max(m, v.version), 0);
-  const inventario = lido.view.versions.filter((v) => v.kind === "inventario").sort((a, b) => b.version - a.version)[0];
   const now = (deps.now ?? (() => new Date()))();
-  const req = buildExampleEmission(input.kind, ficha, now, proxima, {
-    canalResposta: input.canalResposta,
-    assinaturasInventario: inventario?.signatures,
-  });
+  const req = buildExampleEmission(input.kind, ficha, now, proxima, { canalResposta: input.canalResposta });
   const r = await emitDocumentVersion(auth.access, req, deps.client);
   return r.ok ? ({ ok: true, version: r.version, contentSha256: r.contentSha256 } as const) : fail(r);
 }

@@ -5,6 +5,7 @@ import { AppShell } from "@/app/shell/AppShell";
 import { currentIvoAccessToken } from "@/components/ivo/ivo-session";
 import { GroWorkspace, type GroActions, type GroStatus } from "@/components/nr1/gro/GroWorkspace";
 import { GRO_COPY } from "@/domain/nr1/gro-copy";
+import { cycleOfInstant, formatCycleKey } from "@/domain/ivo/cycle-key";
 import type { GroWorkspaceView } from "@/lib/nr1/gro-workspace.server";
 import {
   createGroLinkFn,
@@ -33,6 +34,8 @@ function GroPage() {
   const [attempt, setAttempt] = useState(0);
   const [linkBase, setLinkBase] = useState("");
   useEffect(() => setLinkBase(window.location.origin), []);
+  // Sem `ciclo` na URL vale o ciclo corrente: é nele que o SST está designado.
+  const cycle = search.ciclo ?? formatCycleKey(cycleOfInstant(new Date().toISOString()));
 
   useEffect(() => {
     let active = true;
@@ -40,7 +43,7 @@ function GroPage() {
     void (async () => {
       try {
         const accessToken = await currentIvoAccessToken();
-        const out = await loadGroWorkspaceFn({ data: { accessToken, cycle: search.ciclo } });
+        const out = await loadGroWorkspaceFn({ data: { accessToken, cycle } });
         if (!active) return;
         if (out.ok) {
           setView(out.view);
@@ -64,14 +67,13 @@ function GroPage() {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search.ciclo, attempt]);
+  }, [cycle, attempt]);
 
   const reload = () => setAttempt((n) => n + 1);
   const withToken = async <T,>(run: (accessToken: string) => Promise<T>) => {
     const accessToken = await currentIvoAccessToken();
     return accessToken ? run(accessToken) : SEM_SESSAO;
   };
-  const cycle = search.ciclo;
   const actions: GroActions = {
     saveForm: (ficha) => withToken((t) => saveGroFormFn({ data: { accessToken: t, cycle, ficha: ficha as unknown as Record<string, unknown> } })),
     emit: (kind, canalResposta) => withToken((t) => emitGroDocumentFn({ data: { accessToken: t, cycle, kind, canalResposta } })),

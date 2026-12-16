@@ -334,7 +334,7 @@ function AssinaturasCard({ view, actions, onChanged }: { view: GroWorkspaceView;
         O RH assina pela organização; o SST designado no ciclo assina como responsável técnico. Uma versão sai do rascunho quando a organização assina.
       </p>
       {role && (
-        <Field label={`Seu nome, como ${GRO_SIGN_ROLE_LABEL[role].toLowerCase()}`}>
+        <Field label={`Seu nome, como ${role === "rt" ? "responsável técnico (SST)" : "organização"}`}>
           <input className={inputCls} value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" />
         </Field>
       )}

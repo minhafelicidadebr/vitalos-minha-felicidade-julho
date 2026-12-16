@@ -142,6 +142,26 @@ describe("leitura pública por link", () => {
     expect(screen.getByRole("alert").textContent).toBe(GRO_COPY.publicInvalid);
   });
 
+  test("texto da transparência segue as assinaturas registradas da versão, não as do momento da emissão", async () => {
+    const t = world();
+    await saveGroForm({ ...t.base, ficha: FICHA_EXEMPLO }, t.deps("rh"));
+    await emitGroDocument({ ...t.base, kind: "transparencia", canalResposta: "CIPA" }, t.deps("rh"));
+    const l = await createGroLink({ ...t.base, audience: "trabalhadores", validDays: 7 }, t.deps("rh"));
+    if (!l.ok) throw new Error(l.error);
+    const ler = async () => {
+      cleanup();
+      const pub = await loadGroPublic(l.token, t.db.client);
+      render(<GroPublicReader state={{ status: "ready", audience: pub!.audience, versions: pub!.versions }} />);
+      return document.querySelector("pre")!.textContent!;
+    };
+    expect(await ler()).toContain("RASCUNHO – não assinado");
+    const id = (await t.view("rh")).versions[0]!.id;
+    await signGroDocument({ ...t.base, versionId: id, signerName: "Diretora Exemplo" }, t.deps("rh"));
+    const texto = await ler();
+    expect(texto).not.toContain("RASCUNHO");
+    expect(texto).toMatch(/Assinaturas: organização Diretora Exemplo em 2026-12-16/);
+  });
+
   test("mostra a versão vigente, o selo, as assinaturas e o histórico só dos tipos do público", async () => {
     const t = world();
     await saveGroForm({ ...t.base, ficha: FICHA_EXEMPLO }, t.deps("rh"));

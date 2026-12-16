@@ -1,7 +1,7 @@
 import { GRO_AUDIENCE_LABEL, GRO_COPY, GRO_KIND_LABEL, GRO_SIGN_ROLE_LABEL } from "@/domain/nr1/gro-copy";
 import type { GroKind, GroLinkAudience, GroPublicVersion } from "@/lib/nr1/gro-records.server";
 import type { InventarioFig39 } from "@/engine/nr1/inventory-fig39-engine";
-import { versaoTransparenciaParaTexto, type VersaoTransparencia } from "@/engine/nr1/transparencia-engine";
+import { MARCA_RASCUNHO, versaoTransparenciaParaTexto, type VersaoTransparencia } from "@/engine/nr1/transparencia-engine";
 import type { PgrPlan } from "@/engine/nr1/pgr-engine";
 import { PRIORITY_LABEL, RISK_LABEL } from "@/engine/nr1/pgr-engine";
 import { InventarioFig39Table } from "./InventarioFig39Table";
@@ -11,12 +11,26 @@ export type GroPublicState = { status: "loading" } | { status: "invalid" } | { s
 
 const ORDEM: GroKind[] = ["transparencia", "inventario", "plano", "criterios"];
 
-function Conteudo({ v }: { v: GroPublicVersion }) {
+/** O texto gravado não traz assinatura: a situação vem do registro de assinaturas da versão. */
+export function comAssinaturasDaVersao(t: VersaoTransparencia, v: GroPublicVersion): VersaoTransparencia {
+  const assinado = v.status === "assinado";
+  return {
+    ...t,
+    metadados: {
+      ...t.metadados,
+      assinaturas: v.signatures.map((s) => ({ papel: s.role, nome: s.name, data: s.signedAt.slice(0, 10) })),
+      situacao: assinado ? "assinado" : "rascunho",
+      marca: assinado ? null : MARCA_RASCUNHO,
+    },
+  };
+}
+
+function Conteudo({ v, grupos }: { v: GroPublicVersion; grupos: Map<string, string> }) {
   const c = (v.content ?? {}) as Record<string, unknown>;
   if (v.kind === "inventario" && c.inventario)
     return <InventarioFig39Table inv={c.inventario as InventarioFig39} caption={`${GRO_KIND_LABEL.inventario} · v${v.version}`} />;
   if (v.kind === "transparencia" && c.transparencia)
-    return <pre className="whitespace-pre-wrap break-words font-sans text-sm">{versaoTransparenciaParaTexto(c.transparencia as VersaoTransparencia)}</pre>;
+    return <pre className="whitespace-pre-wrap break-words font-sans text-sm">{versaoTransparenciaParaTexto(comAssinaturasDaVersao(c.transparencia as VersaoTransparencia, v))}</pre>;
   if (v.kind === "criterios" && typeof c.documento === "string")
     return <pre className="max-h-[32rem] overflow-auto whitespace-pre-wrap break-words font-sans text-sm">{c.documento}</pre>;
   if (v.kind === "plano" && Array.isArray(c.planos))
@@ -24,7 +38,7 @@ function Conteudo({ v }: { v: GroPublicVersion }) {
       <div className="space-y-3">
         {(c.planos as Array<{ groupId: string; plan: PgrPlan }>).map((p) => (
           <div key={p.groupId} className="rounded-lg border border-border p-3">
-            <h4 className="font-medium">Grupo {p.groupId}</h4>
+            <h4 className="font-medium">{grupos.get(p.groupId) ?? `Grupo ${p.groupId}`}</h4>
             <ul className="mt-1 space-y-1 text-sm">
               {p.plan.risks.map((r) => (
                 <li key={r.driverId}>
@@ -53,6 +67,10 @@ export function GroPublicReader({ state }: { state: GroPublicState }) {
       </p>
     );
   const tipos = ORDEM.filter((k) => state.versions.some((v) => v.kind === k));
+  // Nome dos grupos para o plano: vem do inventário da mesma leitura, quando o público o recebe.
+  const grupos = new Map<string, string>();
+  for (const v of state.versions)
+    for (const l of ((v.content as { inventario?: InventarioFig39 } | null)?.inventario?.linhas ?? [])) grupos.set(l.groupId, l.grupo);
   return (
     <div className="min-w-0 space-y-6">
       <p className="text-sm text-muted-foreground">
@@ -84,7 +102,7 @@ export function GroPublicReader({ state }: { state: GroPublicState }) {
                 );
               })}
             </ul>
-            <Conteudo v={vigente} />
+            <Conteudo v={vigente} grupos={grupos} />
             {lista.length > 1 && (
               <details className="text-sm">
                 <summary className="min-h-11 cursor-pointer py-2 font-medium">Histórico ({lista.length} versões)</summary>
