@@ -6,7 +6,10 @@
 // teste de origem garante que este arquivo não importa nenhum deles. A coleta real do Q1 segue
 // bloqueada até o aceite, então a adesão sai como estado, sem número.
 
-import { buildPainelOverview, type PainelRecordVersion, type RiskLevelName } from "@/engine/nr1/painel-gro-engine";
+import { buildPainelOverview, type PainelRecords, type PainelRecordVersion, type RiskLevelName } from "@/engine/nr1/painel-gro-engine";
+import { driverPrioritario, frentesPrioritarias, maturidadeDoMapa, trilhaDeAuditoria } from "@/engine/nr1/painel-gro-p3-engine";
+// Matriz canônica versionada de drivers (registro, não dado de pessoas).
+import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
 import { levelByCriteria, Q1_CRITERIA_V1 } from "@/engine/nr1/q1-criteria";
 import { K_EXPOSTOS } from "@/engine/nr1/inventory-fig39-engine";
 import { ARVORE_GRO_Q1_V1 } from "@/domain/nr1/gro-tree/arvore-gro";
@@ -43,8 +46,13 @@ export function recordsFromRpc(raw: Record<string, unknown>) {
       kind: str(r.kind),
       version: Number(r.version) || 0,
       status: r.status === "assinado" ? "assinado" : "rascunho",
-      signatures: Array.isArray(r.signatures) ? (r.signatures as Array<Record<string, unknown>>).map((s) => ({ role: str(s.role) })) : [],
+      // Nome de quem assinou não entra no painel: papel e data bastam para a trilha.
+      signatures: Array.isArray(r.signatures)
+        ? (r.signatures as Array<Record<string, unknown>>).map((s) => ({ role: str(s.role), signedAt: typeof s.signedAt === "string" ? s.signedAt : null }))
+        : [],
       content: r.content,
+      emittedAt: typeof r.emittedAt === "string" ? r.emittedAt : null,
+      contentSha256: typeof r.contentSha256 === "string" ? r.contentSha256 : null,
     };
   });
   const links = (Array.isArray(raw.links) ? raw.links : []).map((l) => {
@@ -59,6 +67,16 @@ export function sealPainelView(view: PainelGroView): PainelGroOutcome {
   const parsed = PainelGroViewSchema.safeParse(view);
   if (!parsed.success) return { ok: false, category: "backend", error: "A resposta do painel violou o contrato e foi bloqueada." };
   return { ok: true, view: parsed.data };
+}
+
+/** Blocos 6, 7, 9 e 11 — mesma montagem no caminho real e na demonstração. */
+export function blocosP3(records: PainelRecords) {
+  return {
+    maturidade: maturidadeDoMapa(ARVORE_GRO_Q1_V1.folhas, ARVORE_GRO_Q1_V1.ramos.map((r) => r.id)),
+    auditoria: trilhaDeAuditoria(records.versions),
+    frentes: frentesPrioritarias(records.versions, levelForCriteria, NR1_CROSSWALK),
+    driver: driverPrioritario(records.versions, levelForCriteria, NR1_CROSSWALK),
+  };
 }
 
 export async function loadPainelGro(input: { accessToken?: string; cycle?: string }, deps: PainelGroDeps = {}): Promise<PainelGroOutcome> {
@@ -96,6 +114,7 @@ export async function loadPainelGro(input: { accessToken?: string; cycle?: strin
     // Os documentos desta fase são montados da base sintética da Onda 1: o aviso acompanha.
     notice: records.versions.length > 0 ? PAINEL_COPY.exampleDocsNotice : null,
     ...overview,
+    ...blocosP3(records),
     safeguards: { kMin: PAINEL_SAFEGUARDS.kMin, ids: [...PAINEL_SAFEGUARDS.ids] },
   });
 }

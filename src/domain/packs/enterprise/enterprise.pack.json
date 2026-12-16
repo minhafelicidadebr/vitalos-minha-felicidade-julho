@@ -440,7 +440,7 @@
     {
       "id": "nr1_painel",
       "label": "Painel do Ciclo GRO",
-      "roles": ["RH_ADMIN", "CHRO", "C_LEVEL", "SST_PROFISSIONAL"],
+      "roles": ["RH_ADMIN", "SST_PROFISSIONAL"],
       "domain": "B",
       "group": "gestao"
     },

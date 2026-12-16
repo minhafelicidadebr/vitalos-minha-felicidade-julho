@@ -53,11 +53,12 @@ describe("política de rota derivada do pack", () => {
 });
 
 describe("Painel do Ciclo GRO · módulos filtrados pela mesma política de rota", () => {
-  test("a rota do painel é guardada pelo item nr1_painel (RH, CHRO, C-level, SST; nunca colaborador)", () => {
+  test("a rota do painel é guardada pelo item nr1_painel (RH e SST; CHRO/C-level aguardam o papel no servidor)", () => {
     expect(routeGuardNavId(navigation, NAV_ROUTES, "/nr1/painel")).toBe("nr1_painel");
     const item = navigation.find((n) => n.id === "nr1_painel")!;
-    for (const r of ["RH_ADMIN", "CHRO", "C_LEVEL", "SST_PROFISSIONAL"]) expect(canSeeNavItem(item, r)).toBe(true);
-    for (const r of ["COLABORADOR", "LIDER_EQUIPE", "CIPA_MEMBRO", "EMBAIXADOR"]) expect(canSeeNavItem(item, r)).toBe(false);
+    for (const r of ["RH_ADMIN", "SST_PROFISSIONAL"]) expect(canSeeNavItem(item, r)).toBe(true);
+    // Sem papel de leitura no servidor, o menu não promete o que o servidor recusa (D0.1).
+    for (const r of ["CHRO", "C_LEVEL", "COLABORADOR", "LIDER_EQUIPE", "CIPA_MEMBRO", "EMBAIXADOR"]) expect(canSeeNavItem(item, r)).toBe(false);
   });
 
   test("filterByRoutePolicy: livre passa, guardado só para o papel do item; sem navegação, nada", async () => {

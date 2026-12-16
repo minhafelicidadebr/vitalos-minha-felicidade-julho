@@ -60,10 +60,8 @@ describe("PainelShell", () => {
     expect(visiblePainelModules(undefined, "RH_ADMIN")).toEqual([]);
   });
 
-  test("C-level só vê os módulos cujas rotas o pack libera para C-level", () => {
-    const mods = visiblePainelModules(navigation, "C_LEVEL");
-    expect(mods.some((m) => m.id === "visao")).toBe(true);
-    expect(mods.length).toBeLessThanOrEqual(PAINEL_MODULES.length);
-    expect(mods.some((m) => m.id === "trilhas")).toBe(false); // /drivers não é de C-level no pack
+  test("CHRO e C-level ainda não recebem o painel (o servidor não tem o papel de leitura; D0.1)", () => {
+    for (const r of ["CHRO", "C_LEVEL"]) expect(visiblePainelModules(navigation, r)).toEqual([]);
+    expect(visiblePainelModules(navigation, "SST_PROFISSIONAL").length).toBeLessThanOrEqual(PAINEL_MODULES.length);
   });
 });

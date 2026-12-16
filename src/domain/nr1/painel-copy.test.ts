@@ -47,8 +47,8 @@ describe("Painel do Ciclo GRO · mapa de módulos", () => {
     }
   });
 
-  test("blocos em 'a fazer' (6, 7, 9–12) citam folha e fatias reais", () => {
-    expect(PAINEL_PENDING_BLOCKS.map((b) => b.n)).toEqual([6, 7, 9, 10, 11, 12]);
+  test("blocos em 'a fazer' (10 e 12) citam folha e fatias reais", () => {
+    expect(PAINEL_PENDING_BLOCKS.map((b) => b.n)).toEqual([10, 12]);
     for (const b of PAINEL_PENDING_BLOCKS) {
       const f = folhas.get(b.leaf.folha);
       expect(f).toBeDefined();

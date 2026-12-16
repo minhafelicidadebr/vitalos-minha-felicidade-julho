@@ -273,11 +273,7 @@ export const PAINEL_JOURNEY_COPY = {
 
 /** Blocos que ficam no lugar em "a fazer" (6, 7, 9–12), cada um com a folha que o libera. */
 export const PAINEL_PENDING_BLOCKS = [
-  { id: "maturidade", n: 6, title: "Pulso de maturidade", leaf: { folha: "6.5", fatias: ["M6", "G6"] }, why: "Sem medição proativa e reativa registrada, nenhum eixo de maturidade tem lastro." },
-  { id: "referencia", n: 7, title: "Referência e trilha de auditoria", leaf: { folha: "8.3", fatias: ["G2"] }, why: "Comparação com outras organizações e histórico íntegro exigem base real e versões encadeadas." },
-  { id: "frentes", n: 9, title: "Frentes prioritárias × drivers", leaf: { folha: "6.2", fatias: ["M6"] }, why: "Cada frente precisa de fator assinado, medida na organização do trabalho e versão da matriz de drivers." },
   { id: "heatmap", n: 10, title: "Mapa de calor e tendência", leaf: { folha: "4.7", fatias: ["G3", "M8"] }, why: "Tendência exige revisão periódica e mais de um ciclo publicado." },
-  { id: "driver", n: 11, title: "Driver prioritário", leaf: { folha: "4.5", fatias: ["M1", "M4", "M6"] }, why: "A recomendação de driver só entra com a classificação fechada, a versão da matriz e o aviso orientativo." },
   { id: "alertas", n: 12, title: "Alertas", leaf: { folha: "3.4", fatias: ["G6"] }, why: "Indicadores de apoio (PCMSO, afastamentos) ainda são lacuna; evento sentinela nunca aparece como número." },
 ] as const;
 

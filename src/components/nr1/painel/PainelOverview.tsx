@@ -34,6 +34,8 @@ import {
 import type { PainelGroView, PainelKpiValue } from "@/lib/nr1/painel-gro.contract";
 import { DemoStamp, GuideButton, PainelCard, PendingBlock } from "./PainelBits";
 import { PainelHero } from "./PainelHero";
+import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
+import { DriverBlock, type DriverLabels, FrontsBlock, MaturityBlock, ReferenceBlock } from "./PainelP3Blocks";
 import { moduleHref, PAINEL_ICONS } from "./PainelShell";
 
 const moduleById = (id: string): PainelModule | undefined => PAINEL_MODULES.find((m) => m.id === id);
@@ -301,6 +303,12 @@ function Journey({ view }: { view: PainelGroView }) {
   );
 }
 
+/** Rótulos canônicos da matriz de drivers (mesmo registro usado pelo servidor). */
+const CROSSWALK_LABELS: DriverLabels = {
+  driver: Object.fromEntries(NR1_CROSSWALK.drivers.map((d) => [d.id, d.label])),
+  dimension: Object.fromEntries(NR1_CROSSWALK.dimensions.map((d) => [d.id, d.label])),
+};
+
 const pending = (id: (typeof PAINEL_PENDING_BLOCKS)[number]["id"]) => {
   const b = PAINEL_PENDING_BLOCKS.find((x) => x.id === id)!;
   return <PendingBlock n={b.n} title={b.title} leaf={b.leaf} why={b.why} />;
@@ -332,17 +340,17 @@ export function PainelOverview({ view }: { view: PainelGroView }) {
       {/* 5 */}
       <Kpis view={view} />
       {/* 6 */}
-      {pending("maturidade")}
+      <MaturityBlock view={view} />
       {/* 7 */}
-      <div className="grid gap-5 lg:grid-cols-2">{pending("referencia")}</div>
+      <ReferenceBlock view={view} />
       {/* 8 */}
       <Journey view={view} />
       {/* 9 */}
-      {pending("frentes")}
+      <FrontsBlock view={view} labels={CROSSWALK_LABELS} />
       {/* 10 */}
       {pending("heatmap")}
       {/* 11 */}
-      {pending("driver")}
+      <DriverBlock view={view} labels={CROSSWALK_LABELS} />
       {/* 12 */}
       {pending("alertas")}
       <p className="text-[11px] leading-relaxed text-muted-foreground">{PAINEL_COPY.disclaimer}</p>

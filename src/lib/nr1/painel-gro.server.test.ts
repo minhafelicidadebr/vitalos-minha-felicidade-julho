@@ -102,7 +102,9 @@ describe("loadPainelGro · caminho real (I5: todo número vem dos registros)", (
 
   test("origem estática: o caminho real não importa base sintética, mock, fixture nem a demo", () => {
     const src = readFileSync(join(import.meta.dir, "painel-gro.server.ts"), "utf8");
-    for (const banned of ["fixtures", "@/mocks/", "painel-gro.demo", "gro-workspace.server", "synthetic"]) expect(src.includes(banned)).toBe(false);
+    for (const banned of ["fixtures", "painel-gro.demo", "gro-workspace.server", "synthetic", "pgr-nr1-mock"]) expect(src.includes(banned)).toBe(false);
+    // Único import de @/mocks permitido: a matriz canônica versionada de drivers (registro, não dado).
+    expect([...src.matchAll(/from "@\/mocks\/([^"]+)"/g)].map((m) => m[1])).toEqual(["nr1-crosswalk-mock"]);
     const engine = readFileSync(join(import.meta.dir, "..", "..", "engine", "nr1", "painel-gro-engine.ts"), "utf8");
     expect(engine).not.toMatch(/from "@\/domain|from "@\/mocks/);
   });

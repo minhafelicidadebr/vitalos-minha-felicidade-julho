@@ -19,8 +19,10 @@ export interface PainelRecordVersion {
   kind: string;
   version: number;
   status: "assinado" | "rascunho";
-  signatures: ReadonlyArray<{ role: string }>;
+  signatures: ReadonlyArray<{ role: string; signedAt?: string | null }>;
   content?: unknown;
+  emittedAt?: string | null;
+  contentSha256?: string | null;
 }
 
 export interface PainelRecords {

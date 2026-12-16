@@ -15,6 +15,40 @@ export const KpiValueSchema = z.union([
   z.object({ kind: z.literal("protegido") }).strict(),
 ]);
 
+const semLastro = z.enum(["nao_emitido", "aguardando_rt", "criterio_desconhecido"]);
+const riskLevel = z.enum(["baixo", "moderado", "alto", "critico"]);
+
+export const MaturidadeSchema = z
+  .object({
+    ruleId: z.string(),
+    ramos: z.array(z.object({ ramo: int, total: int, comEvidencia: int, parcial: int }).strict()),
+    nivel: int.min(1).max(5),
+    percentual: int.max(100),
+    comeceFolha: z.string().nullable(),
+  })
+  .strict();
+
+export const AuditEntrySchema = z
+  .object({
+    kind: z.enum(["inventario", "plano", "transparencia", "criterios"]),
+    version: int,
+    status: z.enum(["assinado", "rascunho"]),
+    emittedAt: z.string().nullable(),
+    sha: z.string().regex(/^[a-f0-9]{12}$/).nullable(),
+    signatures: z.array(z.object({ role: z.enum(["organizacao", "rt"]), signedAt: z.string().nullable() }).strict()),
+  })
+  .strict();
+
+export const FrentesSchema = z.union([
+  z.object({ estado: z.literal("ok"), itens: z.array(z.object({ dimensionId: z.string(), driverId: z.string(), riskLevel, grupo: z.string().max(120) }).strict()).max(3) }).strict(),
+  z.object({ estado: semLastro }).strict(),
+]);
+
+export const DriverSchema = z.union([
+  z.object({ estado: z.literal("ok"), driverId: z.string(), topDimensionId: z.string().nullable(), prioritario: z.boolean(), matrixVersion: z.string() }).strict(),
+  z.object({ estado: z.union([semLastro, z.literal("sem_exposicao")]) }).strict(),
+]);
+
 export const PainelGroViewSchema = z
   .object({
     modo: z.enum(["real", "demonstracao"]),
@@ -33,6 +67,10 @@ export const PainelGroViewSchema = z
       z.object({ kind: z.literal("folha"), folha: z.string(), fatias: z.array(z.string()) }).strict(),
       z.object({ kind: z.literal("nenhuma") }).strict(),
     ]),
+    maturidade: MaturidadeSchema,
+    auditoria: z.array(AuditEntrySchema).max(12),
+    frentes: FrentesSchema,
+    driver: DriverSchema,
     safeguards: z
       .object({
         kMin: int.min(5),
@@ -44,6 +82,8 @@ export const PainelGroViewSchema = z
 
 export type PainelGroView = z.infer<typeof PainelGroViewSchema>;
 export type PainelKpiValue = z.infer<typeof KpiValueSchema>;
+export type PainelFrentes = z.infer<typeof FrentesSchema>;
+export type PainelDriver = z.infer<typeof DriverSchema>;
 
 export type PainelGroOutcome =
   | { ok: true; view: PainelGroView }

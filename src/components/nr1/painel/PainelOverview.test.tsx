@@ -25,7 +25,7 @@ async function open(view: PainelGroView) {
 }
 
 describe("PainelOverview", () => {
-  test("12 blocos na ordem da referência; 6, 7, 9–12 em 'a fazer' com a folha que os libera", async () => {
+  test("12 blocos na ordem da referência; só 10 e 12 seguem em 'a fazer' com a folha que os libera", async () => {
     const ui = await open(demoView());
     const labels = [
       "Roteiro de decisão do ciclo GRO",
@@ -41,9 +41,36 @@ describe("PainelOverview", () => {
     ];
     const tops = labels.map((l) => ui.getByLabelText(l));
     for (let i = 1; i < tops.length; i++) expect(tops[i - 1]!.compareDocumentPosition(tops[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect([...document.querySelectorAll("[data-pending-block]")].map((e) => e.getAttribute("data-pending-block"))).toEqual(["6", "7", "9", "10", "11", "12"]);
+    expect([...document.querySelectorAll("[data-pending-block]")].map((e) => e.getAttribute("data-pending-block"))).toEqual(["10", "12"]);
     expect(ui.getByLabelText("Alertas").textContent).toMatch(/Libera com a folha 3\.4 \(G6\)/);
     expect(ui.getByRole("navigation", { name: "Atalhos do ciclo GRO" }).querySelectorAll("a")).toHaveLength(4);
+  });
+
+  test("P3: frentes do inventário assinado, driver com versão da matriz e aviso, trilha sem hash inventado", async () => {
+    const v = demoView();
+    await open(v);
+    expect(v.frentes.estado).toBe("ok");
+    const frentes = [...document.querySelectorAll("[data-frente]")].map((e) => e.getAttribute("data-frente"));
+    expect(frentes.length).toBeGreaterThan(0);
+    for (const d of ["burnout", "offensive_behaviors"]) expect(frentes).not.toContain(d);
+    const versao = document.querySelector("[data-matrix-version]");
+    if (v.driver.estado === "ok") {
+      expect(versao?.getAttribute("data-matrix-version")).toBe(v.driver.matrixVersion);
+      expect(versao?.textContent).toMatch(/orientativa/);
+    }
+    for (const a of v.auditoria) expect(a.sha).toBeNull();
+  });
+
+  test("P4: 'Criar ação' abre rascunho pela fonte, com salvar desabilitado e motivo", async () => {
+    const ui = await open(demoView());
+    fireEvent.click(ui.getAllByRole("button", { name: /Criar ação/ })[0]!);
+    const dialog = await within(document.body).findByRole("dialog");
+    const tiers = [...dialog.querySelectorAll("[data-tier]")].map((e) => e.getAttribute("data-tier"));
+    const ordem = ["eliminacao", "organizacao", "administrativa", "monitoramento"];
+    expect(tiers.map((t) => ordem.indexOf(t!))).toEqual([...tiers.map((t) => ordem.indexOf(t!))].sort((a, b) => a - b));
+    const salvar = within(dialog).getByRole("button", { name: "Salvar no plano" }) as HTMLButtonElement;
+    expect(salvar.disabled).toBe(true);
+    expect(dialog.textContent).toMatch(/aguarda autorização/);
   });
 
   test("modo demonstração: selo no hero, na prioridade, em cada KPI e na jornada, e aviso de dados sintéticos", async () => {

@@ -12,7 +12,7 @@ import { PAINEL_COPY, PAINEL_JOURNEY } from "@/domain/nr1/painel-copy";
 import { ONDA2_CYCLE_KEY, ONDA2_REFERENCE_DATE, onda1CoverageFor } from "@/domain/nr1/q1-nr1-onda1.fixtures";
 import { buildEmissionContent } from "./gro-records.server";
 import { exampleFig39Input } from "./gro-workspace.server";
-import { levelForCriteria, PAINEL_SAFEGUARDS, sealPainelView } from "./painel-gro.server";
+import { blocosP3, levelForCriteria, PAINEL_SAFEGUARDS, sealPainelView } from "./painel-gro.server";
 import type { PainelGroOutcome } from "./painel-gro.contract";
 
 export const DEMO_ORG = { organizacao: "Organização Exemplo (fictícia)", estabelecimento: "Unidade Centro" };
@@ -26,9 +26,10 @@ export function demoRecords(referenceDate: string): PainelRecords {
   return {
     forms: [{ organizacao: DEMO_ORG.organizacao }],
     versions: [
-      { kind: "inventario", version: 1, status: "assinado", signatures: [{ role: "organizacao" }, { role: "rt" }], content: inventario },
-      { kind: "plano", version: 1, status: "assinado", signatures: [{ role: "organizacao" }], content: plano },
-      { kind: "criterios", version: 1, status: "rascunho", signatures: [] },
+      // Sem hash: a demo não grava versão, então a trilha mostra "sem hash gravado" (nada inventado).
+      { kind: "inventario", version: 1, status: "assinado", signatures: [{ role: "organizacao", signedAt: `${referenceDate}T14:10:00Z` }, { role: "rt", signedAt: `${referenceDate}T16:40:00Z` }], content: inventario, emittedAt: `${referenceDate}T13:00:00Z` },
+      { kind: "plano", version: 1, status: "assinado", signatures: [{ role: "organizacao", signedAt: `${referenceDate}T17:05:00Z` }], content: plano, emittedAt: `${referenceDate}T16:55:00Z` },
+      { kind: "criterios", version: 1, status: "rascunho", signatures: [], emittedAt: `${referenceDate}T12:30:00Z` },
     ],
     links: [],
   };
@@ -60,6 +61,7 @@ export function loadPainelGroDemo(): PainelGroOutcome {
     orgName: DEMO_ORG.organizacao,
     notice: PAINEL_COPY.demoNotice,
     ...overview,
+    ...blocosP3(records),
     safeguards: { kMin: PAINEL_SAFEGUARDS.kMin, ids: [...PAINEL_SAFEGUARDS.ids] },
   });
 }
