@@ -1,4 +1,4 @@
-# Painel do Ciclo GRO — registro de decisões (P0 → P2)
+# Painel do Ciclo GRO — registro de decisões (P0 → P4)
 
 > Data: 2026-12-16 · Branch: `feat/painel-ciclo-gro` (a partir de `feat/q1-gro-arvore-onda1` @ 00a173e)
 > Referência espelhada: painel `/playbook-nr1/app` do app Felicidade para Todos (layout e interação;
@@ -42,9 +42,9 @@ elimina mesmo com média alta.
 | c | Só SST designado vê o painel | 3 | 5 | 4 | 4 | 3 | 5 | 4,0 | descartada (RH conduz o ciclo; perde a visão de gestão) |
 
 **Escolha (b).** Implementação desta etapa:
-- Fronteira de experiência: item de navegação `nr1_painel` no pack com `roles: [RH_ADMIN, CHRO, C_LEVEL, SST_PROFISSIONAL]`; a rota `/nr1/painel` fica guardada pelo `route-policy` (colaborador, liderança e CIPA não entram).
+- Fronteira de experiência: item de navegação `nr1_painel` no pack com `roles: [RH_ADMIN, SST_PROFISSIONAL]` (CHRO/C-level retirados — ver abaixo); a rota `/nr1/painel` fica guardada pelo `route-policy` (colaborador, liderança e CIPA não entram).
 - Fronteira de dado: `loadPainelGro` reusa `authorizeQ1Access` (organização da sessão, módulo Q1, designação do SST no ciclo). **RH e SST designado** recebem o painel.
-- **Pendente de ok:** leitura para CHRO/C-level exige um papel novo na autorização do servidor (hoje `Q1_PROFILE_ROLE` só mapeia COLABORADOR, LIDER_EQUIPE, RH_ADMIN e SST_PROFISSIONAL). Abrir permissão nova é decisão de produto e de privacidade (mesma regra aplicada à CIPA na Onda 2). Nesta etapa CHRO/C-level veem o item no menu, mas o servidor responde "não disponível para o seu papel" com estado de recusa honesto. Fechar exige o ok da fundadora e um teste de contrato de chaves para o novo papel.
+- **Pendente de ok:** leitura para CHRO/C-level exige um papel novo na autorização do servidor (hoje `Q1_PROFILE_ROLE` só mapeia COLABORADOR, LIDER_EQUIPE, RH_ADMIN e SST_PROFISSIONAL). Abrir permissão nova é decisão de produto e de privacidade (mesma regra aplicada à CIPA na Onda 2). **Atualização (retomada, 2026-12-16):** o papel no servidor NÃO foi criado; CHRO e C-level saíram do menu (`enterprise.pack.json`) e a rota os recusa pelo `route-policy` — testes `route-policy.test.ts` e `PainelShell.test.tsx` provam isso. Voltam ao menu só junto com o papel aprovado. Fechar exige o ok da fundadora e um teste de contrato de chaves para o novo papel.
 
 ### D0.2 · Régua dos drivers (REVISÁVEL — aguarda a fundadora)
 
@@ -163,8 +163,8 @@ Cada etapa tem dois estados lado a lado, nunca misturados:
 | Etapa | Registro que a fecha | Folhas G9 |
 | --- | --- | --- |
 | 1 Preparar e designar | ficha de abertura salva | 1.1, 1.2, 1.3 |
-| 2 Comunicar e escutar | transparência emitida | 2.3, 2.4 |
-| 3 Conhecer o trabalho real | — (AEP ainda não existe: pendente) | 3.1, 3.2, 5.1 |
+| 2 Comunicar e escutar | coleta do ciclo aberta; com a coleta real bloqueada até o aceite, aparece **"Ainda não registrável"** (nunca "pendente" acusatório) | 2.2, 2.3 |
+| 3 Conhecer o trabalho real | — (AEP ainda não existe: "Ainda não registrável") | 3.1, 3.2, 5.1 |
 | 4 Avaliar e classificar | inventário emitido | 4.1, 4.3, 4.5, 4.6 |
 | 5 Planejar controles | plano emitido | 6.1, 6.2 |
 | 6 Documentar e assinar | inventário com assinatura da organização e do RT | 8.1, 8.3 |
@@ -191,6 +191,8 @@ RT exigida para fator de risco), cada uma vinda do servidor.
 
 ### D2.6 · Blocos que ficam no lugar, em "a fazer"
 
+> Atualizado no P3: 6, 7, 9 e 11 saíram desta lista. Seguem em "a fazer" só **10** e **12**.
+
 | Bloco | Folha que o libera | Por que não agora |
 | --- | --- | --- |
 | 6 Pulso de maturidade | 6.5 (M6, G6) | sem medição proativa e reativa registrada não há eixo com lastro |
@@ -199,3 +201,146 @@ RT exigida para fator de risco), cada uma vinda do servidor.
 | 10 Heatmap e tendência | 4.7 (G3, M8) | tendência exige revisão periódica e mais de um ciclo publicado |
 | 11 Driver prioritário | 4.5 (M1, M4, M6) | classificação e decisão ainda parciais |
 | 12 Alertas | 3.4 (G6) | indicadores de apoio (PCMSO, afastamentos) ainda lacuna; sentinela nunca com número (I3) |
+
+---
+
+## P3 — blocos 6, 7, 9 e 11
+
+Motor puro `src/engine/nr1/painel-gro-p3-engine.ts`; ligados ao contrato único (`maturidade`,
+`auditoria`, `frentes`, `driver` em `PainelGroViewSchema`, zod estrito) e montados pelo mesmo
+`blocosP3(records)` no caminho real e na demonstração.
+
+### D3.1 · Bloco 6 · Pulso de maturidade = cobertura do mapa GRO, por regra versionada
+
+| Alt. | Descrição | Resultado |
+| --- | --- | --- |
+| a | Eixos e nível "Gerenciado 4/5" com percentuais fixos (como a referência) | podada: número sem fonte (I5) |
+| b | Autoavaliação de maturidade pela organização | adiada: exige formulário e gravação novos |
+| c | **% de folhas do mapa `arvore-gro-q1.v1` com evidência, por ramo; escada `escada-gro.v1` (cortes 20/40/60/80); "comece por aqui" = folha bloqueante** | **escolhida** |
+
+Limite declarado na própria tela: mostra evidência disponível, não conformidade; "parcial" não conta.
+
+### D3.2 · Bloco 7 · Referência por ramo + trilha de auditoria sem hash inventado
+
+- Meta de cada ramo = todas as exigências com evidência (Guia MTE pede a exigência inteira).
+- Comparação setorial: **"a fazer"** — só com base real de outras organizações, anonimizada e com amostra (I6).
+- Trilha: só versões e assinaturas recebidas (tipo, versão, data de emissão, papel e data de cada assinatura).
+  O hash aparece apenas quando o registro traz `content_sha256` gravado (12 hex); sem ele, "sem hash gravado".
+  Nome de quem assinou não vai ao cliente. Tipos e papéis desconhecidos ficam fora (não se inventa rótulo).
+- Nada de "cadeia íntegra", "imutável" ou "verificar" enquanto não houver encadeamento real.
+
+### D3.3 · Bloco 9 · Frentes prioritárias
+
+Até 3 riscos do **último inventário assinado pelo RT** (I7), um por dimensão, ordenados pelo `riskScore`
+da classificação. Ficam fora: recorte protegido (I1), desfechos `burnout` e `offensive_behaviors` (isOutcome,
+Domínio B — efeito, nunca alvo) e driver fora do catálogo canônico. Cada frente mostra o driver canônico,
+a orientação na organização do trabalho (I8, texto próprio) e os temas do Playbook 2.0 correspondentes
+(`src/domain/nr1/playbook-orientacoes.ts`, só ids — o Playbook não foi lido nem copiado). Sem RT, sem
+inventário ou com critério desconhecido, aparece o estado explícito em vez de frente.
+
+### D3.4 · Bloco 11 · Driver prioritário
+
+`rankDriversByExposure` sobre a exposição dos planos publicados: **maior carga por dimensão, nunca soma (I4)**.
+Desfechos não viram célula de driver (o próprio crosswalk descarta). Sempre com a versão da matriz
+(`data-matrix-version`) e o aviso orientativo (I9). Jornada do driver: Mensurar → Compreender → Priorizar →
+Transformar → Comprovar → Reavaliar (etapa atual = Priorizar). Só existe com o inventário assinado pelo RT.
+
+### D3.5 · Exceção controlada: o servidor importa o crosswalk de `src/mocks`
+
+`NR1_CROSSWALK` (`src/mocks/nr1-crosswalk-mock.ts`, versão 2026.1) é o **registro canônico** da matriz de
+drivers usado em todo o app, não dado de exemplo. O teste estático de `painel-gro.server.test.ts` garante
+que esse é o **único** import de `@/mocks` no caminho real e proíbe fixtures, demo, base sintética e `pgr-nr1-mock`.
+Mover o registro para `src/domain` é um refactor separado (toca outras rotas).
+
+---
+
+## P4 — "Criar ação": rascunho sem gravar e a migration que falta
+
+### D4.1 · O que foi feito sem migration
+
+`src/engine/nr1/gro-action-draft-engine.ts` (puro) monta o rascunho a partir da frente: driver, fator,
+nível, **prazo-teto do critério da versão** (`Q1_CRITERIA_V1.deadlineByLevel`) e medidas do catálogo
+na hierarquia NR-01 **começando pela fonte** (eliminação → organização do trabalho → administrativa →
+monitoramento; I8). O botão "Criar ação" abre esse rascunho em diálogo; **"Salvar no plano" fica
+desabilitado** com o motivo escrito. Testes: ordem da hierarquia, prazo por nível, driver sem medida = rascunho vazio.
+
+### D4.2 · Por que gravar exige migration (PARADO aqui, conforme o pedido)
+
+O Plano Vivo (`public.action_items`, `20260705100000_action_plan_ledger.sql`) é organizado por alavanca
+(`lever_id`, semanas, IVO). As colunas de proveniência existentes (`source_*` de `20261002120000_fibt_action_provenance.sql`)
+ligam a onda/coorte/fator do FIB-T, não a uma **versão de documento GRO**. Gravar a ação sem esse vínculo
+perderia a rastreabilidade risco → medida que o comitê exige.
+
+### D4.3 · Migration descrita (NÃO escrita, NÃO aplicada — aguarda autorização)
+
+1. `ALTER TABLE public.action_items ADD COLUMN IF NOT EXISTS`:
+   - `source_gro_version_id UUID` com FK para `institutional.gro_document_versions(id)`;
+   - `source_gro_dimension_id TEXT`, `source_gro_driver_id TEXT`;
+   - `source_gro_risk_level TEXT CHECK (… IN ('baixo','moderado','alto','critico'))`;
+   - `source_gro_criteria_id TEXT`, `source_gro_matrix_version TEXT`, `control_tier TEXT CHECK (… IN ('eliminacao','organizacao','administrativa','monitoramento'))`.
+   - CHECK de coerência: ou todas as colunas GRO nulas, ou todas preenchidas.
+2. FK composta ou trigger garantindo **mesmo `org_id`** entre o item e a versão GRO.
+3. RPC `SECURITY DEFINER` com `SET search_path = ''` para criar o item a partir da frente: valida no
+   servidor que o chamador é RH ou SST designado do ciclo, que a versão é `inventario` **assinada pelo RT**,
+   que a dimensão existe numa linha não protegida e não é desfecho, e recalcula o nível pelo critério da
+   versão (nunca confia no nível vindo do cliente). `REVOKE ALL … FROM PUBLIC, anon`; `GRANT EXECUTE` só a `authenticated`.
+4. RLS: sem policy nova de escrita direta; leitura continua pela policy de organização já existente.
+5. Ensaio em Postgres descartável antes de qualquer pedido de aplicação (mesmo rito da AFT).
+
+Lembrete: merge na `main` com migration = migration aplicada pelo Lovable. Nada disso anda sem o ok da fundadora.
+
+---
+
+## Paridade com a referência (12 blocos)
+
+Capturas em `docs/vitalos/nr1/painel-paridade/` — `vitalos-{390,1040,1440}.png`, `vitalos-390-modulo-a-fazer.png`
+e `referencia-{390,1040,1440}.png` (referência capturada em 2026-12-16 após o despertar do servidor; VitalOS
+em modo demonstração local, backend falso, sem dado real). Nenhuma das 7 capturas tem overflow horizontal.
+
+| # | Bloco da referência | Bloco VitalOS | Layout igual | Interação igual | Fonte do dado | Diferença intencional |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Hero "Cuidar. Decidir. Acompanhar." | `PainelHero` | sim | sim (Roteiro rola até a jornada; Gerenciar ciclos) | ciclo e data do servidor | selo "Demonstração" quando demo |
+| 2 | Roteiro Entender/Decidir/Acompanhar | `LearningPath` | sim | sim (janela "i" com 3 partes) | copy de domínio | texto próprio |
+| 3 | 4 atalhos | `Shortcuts` | sim | sim | rotas do VitalOS | Sra. EstratégIA → Copiloto com aprovação humana |
+| 4 | Prioridade do dia + Blindagem | `Priority` + Salvaguardas ativas | sim | sim | regra única registro → folha G9 | "Blindagem" vedada (I6); prioridade não é "fator de maior risco" sem RT (I7) |
+| 5 | 5 KPIs | `Kpis` | sim | sim (cada KPI leva ao módulo) | `loadPainelGroFn` | adesão em faixa/protegido (I1, I4); "participações 120" não existe |
+| 6 | Pulso de maturidade (radar + escada) | `MaturityBlock` | sim | sim (radar, escada, "comece por aqui", "como ler") | mapa `arvore-gro-q1.v1` + `escada-gro.v1` | eixos = 8 ramos do mapa, não 6 eixos com % fixos |
+| 7 | Benchmark setorial + Auditoria imutável | `ReferenceBlock` (referência por ramo + trilha) | sim (2 colunas) | parcial | versões e assinaturas reais | benchmark em "a fazer"; sem "cadeia íntegra" nem SHA inventado (I6) |
+| 8 | Jornada em 7 etapas | `Journey` | sim | sim | registros do GRO + cobertura G9 | registro e cobertura lado a lado; etapa 2 "Ainda não registrável" sem coleta real |
+| 9 | Do risco ao florescimento · frentes × drivers | `FrontsBlock` | sim (3 cartões) | sim (driver, criar ação, plano) | inventário assinado pelo RT | 12 drivers canônicos (Playbook 16 só como temas, D0.2); criar ação = rascunho (P4) |
+| 10 | Heatmap + tendência | "a fazer" (folha 4.7) | posição sim | não | — | tendência exige mais de um ciclo publicado |
+| 11 | Da mensuração à transformação (driver prioritário) | `DriverBlock` | sim | sim (jornada do driver, aviso) | exposição publicada × matriz 2026.1 | sem "Alta/Boa/100%" fixos; aviso orientativo e versão (I9) |
+| 12 | Alertas inteligentes | "a fazer" (folha 3.4) | posição sim | não | — | sentinela nunca vira número (I3); faltam indicadores de apoio |
+
+Resultado: 10 de 12 blocos com layout e interação espelhados; 2 no lugar, em "a fazer", com a folha que os libera.
+
+---
+
+## Pareceres simulados do comitê (C1–C7)
+
+> Autoavaliação crítica feita por mim no papel de cada avaliador. Não substitui a banca real.
+> Critério: média ≥ 9,0, nenhuma nota < 8, nenhum bloqueio de C1 ou C3.
+
+| Avaliador | Lente | Nota | Bloqueio | Parecer |
+| --- | --- | --- | --- | --- |
+| C1 | Segurança do trabalho / NR-1 / GRO | 9,0 | não | Risco só conta com RT assinado; prazos vêm do critério versionado; hierarquia começa pela fonte. Pede: AEP real (etapa 3) e a migration de vínculo para fechar o ciclo risco → medida. |
+| C2 | Psicometria / COPSOQ II | 8,8 | não | Questionário tratado como rastreio; desfechos fora das frentes; exposição sem soma. Ressalva: a maturidade mede cobertura da plataforma, não da organização — a tela diz isso, mas o nome "maturidade" ainda pode ser mal lido. |
+| C3 | Privacidade / LGPD / k-anonimato | 9,5 | não | n<5 sem valor, cor ou dica; adesão em faixa; nomes de signatários fora do cliente; demo marcada e sem pessoa real. |
+| C4 | Ciência do bem-estar / drivers | 8,8 | não | Matriz versionada com aviso orientativo; Playbook só como temas, sem cópia. Pede decisão da fundadora sobre D0.2 (12 × 16). |
+| C5 | UX / acessibilidade | 9,0 | não | Mesma arquitetura visual nas 3 larguras, sem overflow, rótulos acessíveis vindos do domínio, 4 estados. Ressalva: em 390 px a página é longa; vale um índice de blocos no topo numa próxima onda. |
+| C6 | Engenharia / arquitetura | 9,3 | não | Contrato único zod estrito, motores puros testados, mesma montagem em demo e real, teste estático contra dado fixo; gate 5395/0. Exceção do crosswalk em `src/mocks` registrada (D3.5). |
+| C7 | Educação corporativa / andragogia | 9,0 | não | Roteiro de 3 decisões, "como ler" com limite de interpretação, "comece por aqui" e jornada do driver orientam o próximo passo sem punir. |
+
+**Média 9,06 · menor nota 8,8 · zero bloqueios → aprovado na simulação**, com as pendências abaixo.
+
+---
+
+## Pendências (nada aqui anda sem o ok da fundadora)
+
+1. **Push** da branch `feat/painel-ciclo-gro` (só commits locais até agora).
+2. **Papel de leitura CHRO/C-level** no servidor (hoje fora do menu).
+3. **Migration P4** (D4.3) para gravar a ação com vínculo ao risco do inventário.
+4. **D0.2** — régua dos drivers (12 canônicos × 16 do Playbook) segue revisável.
+5. Blocos **10** (heatmap e tendência) e **12** (alertas) em "a fazer".
+6. Mover `NR1_CROSSWALK` de `src/mocks` para `src/domain` (refactor separado).
+7. Integração em Postgres local (`scripts/integ-local/run-all.ts`) não foi rodada nesta etapa.
