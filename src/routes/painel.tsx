@@ -4,6 +4,7 @@ import { AppShell } from "@/app/shell/AppShell";
 import { Button } from "@/components/ui/button";
 import { usePack } from "@/engine/pack";
 import { Q1PreparationEntry } from "@/components/ivo/Q1PreparationEntry";
+import { GroEntry } from "@/components/nr1/gro/GroEntry";
 import { Q2DemoWalkthrough } from "@/features/guide/Q2DemoWalkthrough";
 
 export const Route = createFileRoute("/painel")({
@@ -78,6 +79,7 @@ function Painel() {
   return (
     <AppShell>
       <Q1PreparationEntry />
+      <GroEntry />
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border/40">
         <div

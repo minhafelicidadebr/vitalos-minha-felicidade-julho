@@ -107,9 +107,11 @@ import { Route as IvoIntegralGuiaRouteImport } from './routes/ivo-integral.guia'
 import { Route as IvoIntegralPrepararQ1RouteImport } from './routes/ivo-integral.preparar-q1'
 import { Route as IvoIntegralQ2RouteImport } from './routes/ivo-integral.q2'
 import { Route as IvoIntegralSinteseRouteImport } from './routes/ivo-integral.sintese'
+import { Route as Nr1GroRouteImport } from './routes/nr1_.gro'
 import { Route as PropostaEcossistemaRouteImport } from './routes/proposta_.ecossistema'
 import { Route as ApiFibtHmlAttestationRouteImport } from './routes/api.fibt-hml.attestation'
 import { Route as ApiPropostaEcossistemaRouteImport } from './routes/api.proposta_.ecossistema'
+import { Route as LeituraGroTokenRouteImport } from './routes/leitura.gro.$token'
 import { Route as RespondSTokenRouteImport } from './routes/respond.s.$token'
 
 const IndexRoute = IndexRouteImport.update({
@@ -602,6 +604,11 @@ const IvoIntegralSinteseRoute = IvoIntegralSinteseRouteImport.update({
   path: '/ivo-integral/sintese',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Nr1GroRoute = Nr1GroRouteImport.update({
+  id: '/nr1_/gro',
+  path: '/nr1/gro',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PropostaEcossistemaRoute = PropostaEcossistemaRouteImport.update({
   id: '/proposta_/ecossistema',
   path: '/proposta/ecossistema',
@@ -615,6 +622,11 @@ const ApiFibtHmlAttestationRoute = ApiFibtHmlAttestationRouteImport.update({
 const ApiPropostaEcossistemaRoute = ApiPropostaEcossistemaRouteImport.update({
   id: '/api/proposta_/ecossistema',
   path: '/api/proposta/ecossistema',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeituraGroTokenRoute = LeituraGroTokenRouteImport.update({
+  id: '/leitura/gro/$token',
+  path: '/leitura/gro/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RespondSTokenRoute = RespondSTokenRouteImport.update({
@@ -721,10 +733,12 @@ export interface FileRoutesByFullPath {
   '/ivo-integral/preparar-q1': typeof IvoIntegralPrepararQ1Route
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
   '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
+  '/nr1/gro': typeof Nr1GroRoute
   '/proposta/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral/': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
   '/api/proposta/ecossistema': typeof ApiPropostaEcossistemaRoute
+  '/leitura/gro/$token': typeof LeituraGroTokenRoute
   '/respond/s/$token': typeof RespondSTokenRoute
 }
 export interface FileRoutesByTo {
@@ -825,10 +839,12 @@ export interface FileRoutesByTo {
   '/ivo-integral/preparar-q1': typeof IvoIntegralPrepararQ1Route
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
   '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
+  '/nr1/gro': typeof Nr1GroRoute
   '/proposta/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
   '/api/proposta/ecossistema': typeof ApiPropostaEcossistemaRoute
+  '/leitura/gro/$token': typeof LeituraGroTokenRoute
   '/respond/s/$token': typeof RespondSTokenRoute
 }
 export interface FileRoutesById {
@@ -930,10 +946,12 @@ export interface FileRoutesById {
   '/ivo-integral/preparar-q1': typeof IvoIntegralPrepararQ1Route
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
   '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
+  '/nr1_/gro': typeof Nr1GroRoute
   '/proposta_/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral/': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
   '/api/proposta_/ecossistema': typeof ApiPropostaEcossistemaRoute
+  '/leitura/gro/$token': typeof LeituraGroTokenRoute
   '/respond/s/$token': typeof RespondSTokenRoute
 }
 export interface FileRouteTypes {
@@ -1036,10 +1054,12 @@ export interface FileRouteTypes {
     | '/ivo-integral/preparar-q1'
     | '/ivo-integral/q2'
     | '/ivo-integral/sintese'
+    | '/nr1/gro'
     | '/proposta/ecossistema'
     | '/ivo-integral/'
     | '/api/fibt-hml/attestation'
     | '/api/proposta/ecossistema'
+    | '/leitura/gro/$token'
     | '/respond/s/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1140,10 +1160,12 @@ export interface FileRouteTypes {
     | '/ivo-integral/preparar-q1'
     | '/ivo-integral/q2'
     | '/ivo-integral/sintese'
+    | '/nr1/gro'
     | '/proposta/ecossistema'
     | '/ivo-integral'
     | '/api/fibt-hml/attestation'
     | '/api/proposta/ecossistema'
+    | '/leitura/gro/$token'
     | '/respond/s/$token'
   id:
     | '__root__'
@@ -1244,10 +1266,12 @@ export interface FileRouteTypes {
     | '/ivo-integral/preparar-q1'
     | '/ivo-integral/q2'
     | '/ivo-integral/sintese'
+    | '/nr1_/gro'
     | '/proposta_/ecossistema'
     | '/ivo-integral/'
     | '/api/fibt-hml/attestation'
     | '/api/proposta_/ecossistema'
+    | '/leitura/gro/$token'
     | '/respond/s/$token'
   fileRoutesById: FileRoutesById
 }
@@ -1349,10 +1373,12 @@ export interface RootRouteChildren {
   IvoIntegralPrepararQ1Route: typeof IvoIntegralPrepararQ1Route
   IvoIntegralQ2Route: typeof IvoIntegralQ2Route
   IvoIntegralSinteseRoute: typeof IvoIntegralSinteseRoute
+  Nr1GroRoute: typeof Nr1GroRoute
   PropostaEcossistemaRoute: typeof PropostaEcossistemaRoute
   IvoIntegralIndexRoute: typeof IvoIntegralIndexRoute
   ApiFibtHmlAttestationRoute: typeof ApiFibtHmlAttestationRoute
   ApiPropostaEcossistemaRoute: typeof ApiPropostaEcossistemaRoute
+  LeituraGroTokenRoute: typeof LeituraGroTokenRoute
   RespondSTokenRoute: typeof RespondSTokenRoute
 }
 
@@ -2044,6 +2070,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IvoIntegralSinteseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nr1_/gro': {
+      id: '/nr1_/gro'
+      path: '/nr1/gro'
+      fullPath: '/nr1/gro'
+      preLoaderRoute: typeof Nr1GroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/proposta_/ecossistema': {
       id: '/proposta_/ecossistema'
       path: '/proposta/ecossistema'
@@ -2063,6 +2096,13 @@ declare module '@tanstack/react-router' {
       path: '/api/proposta/ecossistema'
       fullPath: '/api/proposta/ecossistema'
       preLoaderRoute: typeof ApiPropostaEcossistemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leitura/gro/$token': {
+      id: '/leitura/gro/$token'
+      path: '/leitura/gro/$token'
+      fullPath: '/leitura/gro/$token'
+      preLoaderRoute: typeof LeituraGroTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/respond/s/$token': {
@@ -2173,10 +2213,12 @@ const rootRouteChildren: RootRouteChildren = {
   IvoIntegralPrepararQ1Route: IvoIntegralPrepararQ1Route,
   IvoIntegralQ2Route: IvoIntegralQ2Route,
   IvoIntegralSinteseRoute: IvoIntegralSinteseRoute,
+  Nr1GroRoute: Nr1GroRoute,
   PropostaEcossistemaRoute: PropostaEcossistemaRoute,
   IvoIntegralIndexRoute: IvoIntegralIndexRoute,
   ApiFibtHmlAttestationRoute: ApiFibtHmlAttestationRoute,
   ApiPropostaEcossistemaRoute: ApiPropostaEcossistemaRoute,
+  LeituraGroTokenRoute: LeituraGroTokenRoute,
   RespondSTokenRoute: RespondSTokenRoute,
 }
 export const routeTree = rootRouteImport
