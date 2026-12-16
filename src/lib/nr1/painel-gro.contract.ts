@@ -1,0 +1,50 @@
+// Painel do Ciclo GRO · contrato ÚNICO da resposta do servidor (D2.1).
+// Objetos estritos: campo fora do contrato = resposta bloqueada no servidor. O estado `protegido`
+// não tem campo de valor (I1); adesão só sai em faixa ou percentual após o encerramento (I4).
+import { z } from "zod";
+
+const int = z.number().int().nonnegative();
+const situacao = z.enum(["diferencial", "ja_fazemos", "parcial", "lacuna"]);
+
+export const KpiValueSchema = z.union([
+  z.object({ kind: z.literal("ciclo"), cycleKey: z.string().regex(/^(20[0-9]{2}|2100)-T[1-4]$/), coleta: z.enum(["bloqueada", "aberta", "encerrada"]) }).strict(),
+  z.object({ kind: z.literal("contagem"), value: int, of: int.nullable() }).strict(),
+  z.object({ kind: z.literal("faixa"), min: int.max(80), max: int.max(100) }).strict().refine((f) => f.max - f.min === 20 && f.min % 20 === 0, "faixa fora da régua de 20 pontos"),
+  z.object({ kind: z.literal("percentual"), value: int.max(100) }).strict(),
+  z.object({ kind: z.literal("estado"), estado: z.enum(["sem_coleta", "aguardando_rt", "criterio_desconhecido", "nao_emitido"]) }).strict(),
+  z.object({ kind: z.literal("protegido") }).strict(),
+]);
+
+export const PainelGroViewSchema = z
+  .object({
+    modo: z.enum(["real", "demonstracao"]),
+    audience: z.enum(["rh", "sst_designado"]),
+    cycleKey: z.string().regex(/^(20[0-9]{2}|2100)-T[1-4]$/),
+    referenceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    orgName: z.string().max(200).nullable(),
+    /** Aviso de origem do conteúdo (ex.: documentos montados da base sintética da Onda 1). */
+    notice: z.string().max(400).nullable(),
+    kpis: z
+      .object({ ciclo: KpiValueSchema, adesao: KpiValueSchema, fatores: KpiValueSchema, medidas: KpiValueSchema, documentos: KpiValueSchema })
+      .strict(),
+    journey: z.array(z.object({ id: z.string(), registro: z.enum(["feito", "pendente", "a_fazer"]), cobertura: situacao }).strict()).length(7),
+    priority: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("registro"), stepId: z.string() }).strict(),
+      z.object({ kind: z.literal("folha"), folha: z.string(), fatias: z.array(z.string()) }).strict(),
+      z.object({ kind: z.literal("nenhuma") }).strict(),
+    ]),
+    safeguards: z
+      .object({
+        kMin: int.min(5),
+        ids: z.array(z.enum(["k_anonimato", "dominios_separados", "sentinela_sem_numero", "rt_assina_risco"])),
+      })
+      .strict(),
+  })
+  .strict();
+
+export type PainelGroView = z.infer<typeof PainelGroViewSchema>;
+export type PainelKpiValue = z.infer<typeof KpiValueSchema>;
+
+export type PainelGroOutcome =
+  | { ok: true; view: PainelGroView }
+  | { ok: false; category: "unavailable" | "unauthenticated" | "forbidden" | "module_disabled" | "not_designated" | "backend"; error: string };

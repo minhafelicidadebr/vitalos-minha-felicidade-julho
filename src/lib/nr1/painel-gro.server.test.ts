@@ -1,0 +1,197 @@
+// Painel do Ciclo GRO · caminho real, modo demonstração e invariantes I1, I4, I5, I7 (P2).
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { FICHA_EXEMPLO } from "@/components/nr1/gro/GroWorkspace";
+import {
+  adesaoKpi,
+  buildPainelOverview,
+  faixaDeAdesao,
+  fatoresKpi,
+  folhaBloqueante,
+  type PainelRecordVersion,
+} from "@/engine/nr1/painel-gro-engine";
+import { ARVORE_GRO_Q1_V1 } from "@/domain/nr1/gro-tree/arvore-gro";
+import { PAINEL_JOURNEY } from "@/domain/nr1/painel-copy";
+import { ORG_A, TOKEN, depsFor, newWorld } from "./q1-access.test-support";
+import { memoryGroDb } from "./gro-memory.test-support";
+import { emitGroDocument, saveGroForm, signGroDocument, createGroLink, loadGroWorkspace, type GroWorkspaceDeps } from "./gro-workspace.server";
+import { levelForCriteria, loadPainelGro, type PainelGroDeps } from "./painel-gro.server";
+import { demoRecords, loadPainelGroDemo } from "./painel-gro.demo";
+import { PainelGroViewSchema } from "./painel-gro.contract";
+
+const NOW = new Date("2026-12-16T15:00:00Z");
+
+function world() {
+  const w = newWorld();
+  const db = memoryGroDb({ "u-rh": { orgId: ORG_A, role: "RH_ADMIN" }, "u-sst": { orgId: ORG_A, role: "SST_PROFISSIONAL" } });
+  const deps = (who: string): GroWorkspaceDeps & PainelGroDeps => ({ ...depsFor(w, who), client: db.client, now: () => NOW, newToken: () => "t".repeat(43) });
+  const base = { accessToken: TOKEN, cycle: "2027-T1" };
+  const painel = async (who = "rh") => {
+    const r = await loadPainelGro(base, deps(who));
+    if (!r.ok) throw new Error(r.error);
+    return r.view;
+  };
+  return { base, deps, painel };
+}
+
+describe("loadPainelGro · autorização (D0.1)", () => {
+  test("RH e SST designado recebem; colaborador, liderança, CIPA e SST não designado não", async () => {
+    const t = world();
+    expect((await t.painel("rh")).audience).toBe("rh");
+    expect((await t.painel("sst")).audience).toBe("sst_designado");
+    for (const who of ["colab", "lider", "cipa"]) expect((await loadPainelGro(t.base, t.deps(who))).ok).toBe(false);
+    const naoDesignado = await loadPainelGro(t.base, t.deps("sst2"));
+    expect(naoDesignado.ok === false && naoDesignado.category).toBe("not_designated");
+  });
+
+  test("sem sessão: recusa honesta, nada montado", async () => {
+    const t = world();
+    const r = await loadPainelGro({ cycle: "2027-T1" }, t.deps("rh"));
+    expect(r.ok === false && r.category).toBe("unauthenticated");
+  });
+});
+
+describe("loadPainelGro · caminho real (I5: todo número vem dos registros)", () => {
+  test("organização sem registros: zeros e estados, prioridade = ficha de abertura, sem aviso de exemplo", async () => {
+    const v = await (world()).painel();
+    expect(v.modo).toBe("real");
+    expect(v.kpis.ciclo).toEqual({ kind: "ciclo", cycleKey: "2027-T1", coleta: "bloqueada" });
+    expect(v.kpis.adesao).toEqual({ kind: "estado", estado: "sem_coleta" });
+    expect(v.kpis.fatores).toEqual({ kind: "estado", estado: "nao_emitido" });
+    expect(v.kpis.medidas).toEqual({ kind: "estado", estado: "nao_emitido" });
+    expect(v.kpis.documentos).toEqual({ kind: "contagem", value: 0, of: 0 });
+    expect(v.priority).toEqual({ kind: "registro", stepId: "preparar" });
+    expect(v.notice).toBeNull();
+    expect(v.orgName).toBeNull();
+    expect(PainelGroViewSchema.safeParse(v).success).toBe(true);
+  });
+
+  test("os números acompanham os registros: emitir e assinar muda KPI, jornada e prioridade", async () => {
+    const t = world();
+    await saveGroForm({ ...t.base, ficha: FICHA_EXEMPLO }, t.deps("rh"));
+    await emitGroDocument({ ...t.base, kind: "inventario" }, t.deps("rh"));
+    let v = await t.painel();
+    expect(v.orgName).toBe(FICHA_EXEMPLO.organizacao);
+    expect(v.kpis.documentos).toEqual({ kind: "contagem", value: 0, of: 1 });
+    // I7: inventário emitido sem assinatura do RT não conta fator.
+    expect(v.kpis.fatores).toEqual({ kind: "estado", estado: "aguardando_rt" });
+    expect(v.priority).toEqual({ kind: "registro", stepId: "planejar" });
+    expect(v.notice).toMatch(/base sintética/);
+
+    const ws = await loadGroWorkspace(t.base, t.deps("rh"));
+    if (!ws.ok) throw new Error(ws.error);
+    const invId = ws.view.versions.find((x) => x.kind === "inventario")!.id;
+    await signGroDocument({ ...t.base, versionId: invId, signerName: "Diretora Exemplo" }, t.deps("rh"));
+    await signGroDocument({ ...t.base, versionId: invId, signerName: "Eng. Exemplo" }, t.deps("sst"));
+    await emitGroDocument({ ...t.base, kind: "plano" }, t.deps("rh"));
+    v = await t.painel();
+    expect(v.kpis.documentos).toEqual({ kind: "contagem", value: 1, of: 2 });
+    expect(v.kpis.fatores.kind).toBe("contagem");
+    expect(v.kpis.medidas.kind).toBe("contagem");
+    if (v.kpis.medidas.kind === "contagem") expect(v.kpis.medidas.of).toBeGreaterThan(0);
+    expect(v.journey.find((s) => s.id === "documentar")?.registro).toBe("feito");
+    expect(v.priority).toEqual({ kind: "registro", stepId: "acompanhar" });
+
+    await createGroLink({ ...t.base, audience: "trabalhadores", validDays: 30 }, t.deps("rh"));
+    v = await t.painel();
+    expect(v.journey.find((s) => s.id === "acompanhar")?.registro).toBe("feito");
+    // Sem registro pendente, a prioridade vira a folha bloqueante do mapa G9.
+    expect(v.priority.kind).toBe("folha");
+  });
+
+  test("origem estática: o caminho real não importa base sintética, mock, fixture nem a demo", () => {
+    const src = readFileSync(join(import.meta.dir, "painel-gro.server.ts"), "utf8");
+    for (const banned of ["fixtures", "@/mocks/", "painel-gro.demo", "gro-workspace.server", "synthetic"]) expect(src.includes(banned)).toBe(false);
+    const engine = readFileSync(join(import.meta.dir, "..", "..", "engine", "nr1", "painel-gro-engine.ts"), "utf8");
+    expect(engine).not.toMatch(/from "@\/domain|from "@\/mocks/);
+  });
+});
+
+describe("invariantes de privacidade (I1, I4)", () => {
+  test("I1: total indisponível vira protegido, sem nenhum campo de valor", () => {
+    const k = adesaoKpi("aberta", { state: "indisponivel" });
+    expect(k).toEqual({ kind: "protegido" });
+    expect(Object.keys(k)).toEqual(["kind"]);
+    // O contrato recusa 'protegido' com valor pendurado.
+    const v = loadPainelGroDemo();
+    if (!v.ok) throw new Error(v.error);
+    const forged = { ...v.view, kpis: { ...v.view.kpis, adesao: { kind: "protegido", value: 3 } } };
+    expect(PainelGroViewSchema.safeParse(forged).success).toBe(false);
+  });
+
+  test("I4: adesão em faixa de 20 pontos com a coleta aberta; percentual só após encerrar; bloqueada = sem número", () => {
+    expect(faixaDeAdesao(0)).toEqual({ min: 0, max: 20 });
+    expect(faixaDeAdesao(72.4)).toEqual({ min: 60, max: 80 });
+    expect(faixaDeAdesao(100)).toEqual({ min: 80, max: 100 });
+    expect(adesaoKpi("aberta", { state: "visible", ratePct: 72.4 })).toEqual({ kind: "faixa", min: 60, max: 80 });
+    expect(adesaoKpi("encerrada", { state: "visible", ratePct: 72.4 })).toEqual({ kind: "percentual", value: 72 });
+    expect(adesaoKpi("bloqueada", { state: "visible", ratePct: 72.4 })).toEqual({ kind: "estado", estado: "sem_coleta" });
+  });
+
+  test("I4: fatores contam DIMENSÕES distintas — a mesma dimensão em dois grupos conta uma vez; recorte protegido não entra", () => {
+    const linha = (groupId: string, dimensionId: string, score: number, protegido = false) => ({
+      groupId,
+      dimensionId,
+      celulas: { nivel: protegido ? { estado: "protegido" } : { estado: "preenchido", valor: "x" } },
+      origemClassificacao: protegido ? null : { driverId: "d", riskScore: score },
+    });
+    const inv: PainelRecordVersion = {
+      kind: "inventario",
+      version: 1,
+      status: "assinado",
+      signatures: [{ role: "organizacao" }, { role: "rt" }],
+      content: {
+        inventario: {
+          criteriaId: "q1-criteria.v1",
+          linhas: [linha("turno_a", "ritmo", 16), linha("turno_b", "ritmo", 16), linha("turno_a", "papeis", 12), linha("equipe_c", "influencia", 16, true), linha("turno_a", "apoio", 1)],
+        },
+      },
+    };
+    const k = fatoresKpi([inv], levelForCriteria);
+    expect(k.kind).toBe("contagem");
+    if (k.kind === "contagem") expect(k.value).toBeLessThanOrEqual(2);
+    // Critério desconhecido: não arrisca classificar.
+    const outro = { ...inv, content: { inventario: { ...(inv.content as { inventario: object }).inventario, criteriaId: "q1-criteria.v9" } } };
+    expect(fatoresKpi([outro], levelForCriteria)).toEqual({ kind: "estado", estado: "criterio_desconhecido" });
+  });
+});
+
+describe("jornada, prioridade e modo demonstração", () => {
+  test("regra da folha bloqueante: lacuna antes de parcial, ramo menor, id menor", () => {
+    expect(folhaBloqueante(ARVORE_GRO_Q1_V1.folhas)?.id).toBe("1.3");
+    expect(folhaBloqueante([{ id: "4.2", ramo: 4, situacao: "parcial", fatias: [] }, { id: "6.10", ramo: 6, situacao: "lacuna", fatias: [] }, { id: "6.9", ramo: 6, situacao: "lacuna", fatias: [] }])?.id).toBe("6.9");
+    expect(folhaBloqueante([{ id: "1.1", ramo: 1, situacao: "ja_fazemos", fatias: [] }])).toBeNull();
+  });
+
+  test("etapas que dependem de módulo inexistente (AEP) ou da coleta bloqueada nunca viram prioridade", () => {
+    const o = buildPainelOverview({
+      cycleKey: "2027-T1",
+      referenceDate: "2026-12-16",
+      coleta: "bloqueada",
+      adesaoTotal: null,
+      records: { forms: [{ organizacao: "X" }], versions: [], links: [] },
+      levelOf: levelForCriteria,
+      leaves: ARVORE_GRO_Q1_V1.folhas,
+      journey: PAINEL_JOURNEY,
+    });
+    expect(o.journey.find((s) => s.id === "trabalho_real")?.registro).toBe("a_fazer");
+    expect(o.journey.find((s) => s.id === "comunicar")?.registro).toBe("a_fazer");
+    expect(o.priority).toEqual({ kind: "registro", stepId: "avaliar" });
+    // Cobertura vem do mapa G9 (pior situação da etapa).
+    expect(o.journey.find((s) => s.id === "trabalho_real")?.cobertura).toBe("parcial");
+  });
+
+  test("demo: mesmo contrato, modo demonstracao, montada pelos motores; dados fictícios rotulados", () => {
+    const r = loadPainelGroDemo();
+    if (!r.ok) throw new Error(r.error);
+    expect(r.view.modo).toBe("demonstracao");
+    expect(r.view.orgName).toMatch(/fictícia/);
+    expect(r.view.kpis.adesao.kind === "faixa" || r.view.kpis.adesao.kind === "protegido").toBe(true);
+    expect(r.view.kpis.fatores.kind).toBe("contagem");
+    expect(r.view.priority).toEqual({ kind: "registro", stepId: "acompanhar" });
+    // Registros de demo saem dos mesmos motores que gravam documentos reais.
+    const inv = demoRecords(r.view.referenceDate).versions[0]!;
+    expect((inv.content as { inventario: { formato: string } }).inventario.formato).toBe("guia-mte-fig39");
+  });
+});

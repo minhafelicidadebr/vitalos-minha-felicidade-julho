@@ -1,0 +1,65 @@
+// Painel do Ciclo GRO · MODO DEMONSTRAÇÃO (D0.4).
+//
+// Único módulo do painel que lê a base sintética. Monta registros FICTÍCIOS com os mesmos motores
+// que gravam os documentos de verdade (inventário Fig. 39 e plano), passa pelo MESMO motor da visão
+// geral e sai pelo MESMO contrato zod, com `modo: "demonstracao"` — a tela põe o selo em cada bloco.
+
+import { computeCoverage } from "@/engine/nr1/coverage-engine";
+import { publishCoverage } from "@/engine/nr1/publication-projection";
+import { buildPainelOverview, type PainelRecords, type PublishedTotal } from "@/engine/nr1/painel-gro-engine";
+import { ARVORE_GRO_Q1_V1 } from "@/domain/nr1/gro-tree/arvore-gro";
+import { PAINEL_COPY, PAINEL_JOURNEY } from "@/domain/nr1/painel-copy";
+import { ONDA2_CYCLE_KEY, ONDA2_REFERENCE_DATE, onda1CoverageFor } from "@/domain/nr1/q1-nr1-onda1.fixtures";
+import { buildEmissionContent } from "./gro-records.server";
+import { exampleFig39Input } from "./gro-workspace.server";
+import { levelForCriteria, PAINEL_SAFEGUARDS, sealPainelView } from "./painel-gro.server";
+import type { PainelGroOutcome } from "./painel-gro.contract";
+
+export const DEMO_ORG = { organizacao: "Organização Exemplo (fictícia)", estabelecimento: "Unidade Centro" };
+
+/** Registros fictícios: ficha salva, inventário assinado (organização e RT), plano assinado pela organização, critérios em rascunho, sem link. */
+export function demoRecords(referenceDate: string): PainelRecords {
+  const now = new Date(`${referenceDate}T12:00:00Z`);
+  const fig39 = exampleFig39Input(DEMO_ORG, now, "inventario.v1");
+  const inventario = buildEmissionContent({ kind: "inventario", input: fig39 }).content;
+  const plano = buildEmissionContent({ kind: "plano", planos: fig39.planos ?? [], draft: fig39.draft }).content;
+  return {
+    forms: [{ organizacao: DEMO_ORG.organizacao }],
+    versions: [
+      { kind: "inventario", version: 1, status: "assinado", signatures: [{ role: "organizacao" }, { role: "rt" }], content: inventario },
+      { kind: "plano", version: 1, status: "assinado", signatures: [{ role: "organizacao" }], content: plano },
+      { kind: "criterios", version: 1, status: "rascunho", signatures: [] },
+    ],
+    links: [],
+  };
+}
+
+export function demoAdesaoTotal(): PublishedTotal {
+  const total = publishCoverage(computeCoverage(onda1CoverageFor("base"))).total;
+  return total.state === "visible" ? { state: "visible", ratePct: total.ratePct } : { state: total.state };
+}
+
+export function loadPainelGroDemo(): PainelGroOutcome {
+  const referenceDate = ONDA2_REFERENCE_DATE;
+  const records = demoRecords(referenceDate);
+  const overview = buildPainelOverview({
+    cycleKey: ONDA2_CYCLE_KEY,
+    referenceDate,
+    coleta: "aberta",
+    adesaoTotal: demoAdesaoTotal(),
+    records,
+    levelOf: levelForCriteria,
+    leaves: ARVORE_GRO_Q1_V1.folhas,
+    journey: PAINEL_JOURNEY,
+  });
+  return sealPainelView({
+    modo: "demonstracao",
+    audience: "rh",
+    cycleKey: ONDA2_CYCLE_KEY,
+    referenceDate,
+    orgName: DEMO_ORG.organizacao,
+    notice: PAINEL_COPY.demoNotice,
+    ...overview,
+    safeguards: { kMin: PAINEL_SAFEGUARDS.kMin, ids: [...PAINEL_SAFEGUARDS.ids] },
+  });
+}

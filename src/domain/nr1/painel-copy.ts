@@ -137,6 +137,8 @@ export const PAINEL_COPY = {
     empty: "Ainda não há registros do GRO neste ciclo. Comece pela ficha de abertura.",
   },
   demoStamp: "Demonstração",
+  exampleDocsNotice:
+    "Nesta fase, o conteúdo dos documentos emitidos é montado da base sintética de exemplo da Onda 1. As contagens refletem os registros reais desta organização; os grupos e sinais dentro dos documentos não são de pessoas reais.",
   demoNotice: "Modo demonstração: dados sintéticos montados pelos mesmos motores e pelo mesmo contrato do caminho real. Nenhuma pessoa real.",
   disclaimer:
     "Painel educativo de gestão do GRO psicossocial. Não substitui o PGR nem a avaliação de profissional habilitado; questionário é rastreio, e risco do inventário exige triangulação e assinatura do responsável técnico.",
@@ -200,6 +202,9 @@ export const PAINEL_KPI_COPY = {
     nao_emitido: "Ainda não emitido",
   },
   de: (a: number, b: number) => `${a} de ${b}`,
+  coleta: { bloqueada: "Coleta real bloqueada até o aceite", aberta: "Coleta aberta", encerrada: "Coleta encerrada" },
+  protegidoHint: "Total retido para não revelar recorte protegido",
+  faixa: (min: number, max: number) => `${min}–${max}%`,
 } as const;
 
 export const PAINEL_PRIORITY_COPY = {
@@ -224,7 +229,7 @@ export const PAINEL_SAFEGUARD_COPY: Record<PainelSafeguardId, { title: string; b
 /** Jornada em 7 etapas (bloco 8): cada etapa liga um registro da organização a folhas G9. */
 export type PainelJourneyRecord =
   | "ficha"
-  | "transparencia"
+  | "coleta"
   | "aep"
   | "inventario"
   | "plano"
@@ -243,7 +248,7 @@ export interface PainelJourneyStepDef {
 
 export const PAINEL_JOURNEY: readonly PainelJourneyStepDef[] = [
   { id: "preparar", code: "ETAPA 01", label: "Preparar e designar", record: "ficha", leaves: ["1.1", "1.2", "1.3"], module: "empresa", action: "Salvar a ficha de abertura do GRO" },
-  { id: "comunicar", code: "ETAPA 02", label: "Comunicar e escutar", record: "transparencia", leaves: ["2.3", "2.4"], module: "documentos", action: "Emitir a versão de transparência com canal de resposta" },
+  { id: "comunicar", code: "ETAPA 02", label: "Comunicar e escutar", record: "coleta", leaves: ["2.2", "2.3"], module: "ciclos", action: "Abrir a coleta do ciclo com o comunicado aos trabalhadores" },
   { id: "trabalho_real", code: "ETAPA 03", label: "Conhecer o trabalho real", record: "aep", leaves: ["3.1", "3.2", "5.1"], module: "aep", action: "Registrar a análise do trabalho real (AEP)" },
   { id: "avaliar", code: "ETAPA 04", label: "Avaliar e classificar", record: "inventario", leaves: ["4.1", "4.3", "4.5", "4.6"], module: "documentos", action: "Emitir o inventário de riscos (Fig. 39)" },
   { id: "planejar", code: "ETAPA 05", label: "Planejar controles", record: "plano", leaves: ["6.1", "6.2"], module: "documentos", action: "Emitir o plano de ação com responsáveis" },
@@ -254,7 +259,7 @@ export const PAINEL_JOURNEY: readonly PainelJourneyStepDef[] = [
 export const PAINEL_JOURNEY_COPY = {
   title: "Jornada do ciclo GRO (7 etapas)",
   help: "Como ler a jornada",
-  registro: { feito: "Registro feito", pendente: "Registro pendente" },
+  registro: { feito: "Registro feito", pendente: "Registro pendente", a_fazer: "Ainda não registrável" },
   cobertura: "Cobertura da plataforma",
   situacao: { diferencial: "Diferencial", ja_fazemos: "Coberta", parcial: "Parcial", lacuna: "Lacuna" },
   guide: {
