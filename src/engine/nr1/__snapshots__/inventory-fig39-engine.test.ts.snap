@@ -1,0 +1,19 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`G2 · exportação CSV snapshot estável 1`] = `
+"\uFEFFInventário de riscos psicossociais (formato Guia MTE, Fig. 39a/b)
+Organização;"Org; Fictícia"
+Estabelecimento;"Unidade ""Centro"""
+Registro;pendente
+Versão;v1
+Data de emissão;2026-12-16
+Critérios;q1-criteria.v1
+Situação;Rascunho: perigo só é achado após validação do SST
+
+Grupo;Dimensão avaliada;Processo/Área;Atividade/Posto de trabalho;Perigo;Fonte ou circunstância;Possíveis agravos à saúde;Nº de expostos;Medidas de prevenção implementadas;Exposição: duração;Exposição: frequência;Exposição: intensidade;Vínculo com a AEP;Severidade;Probabilidade;Nível de risco;Classificação e prioridade;Critérios (versão)
+Turno A;demands_quant;Atendimento;Central;Cenário sintético: ritmo sem pausa coberta na primeira hora do turno, com possível fadiga e tensão.;breaks;pendente — agravos a descrever pelo SST;32;Pausa protegida na primeira hora;jornada inteira;diária;'=alta;AEP-01;Alta;Alta;Alto (9);Tolerável — manter e monitorar · prioridade Alta · prazo Menor que 3 meses;q1-criteria.v1
+Turno A;community;Atendimento;Central;pendente — a descrever e validar pelo SST;pendente — sem evidência observada;pendente — agravos a descrever pelo SST;32;pendente — medidas implementadas não informadas;pendente — duração não caracterizada;pendente — frequência não caracterizada;pendente — intensidade não caracterizada;pendente — AEP não vinculada;Severa;Baixa;Moderado (4);Tolerável — manter e monitorar · prioridade Moderada · prazo Menor que 9 meses;q1-criteria.v1
+Equipe C;demands_quant;pendente — processo/área não informado;pendente — atividade/posto não informado;pendente — a descrever e validar pelo SST;pendente — sem evidência observada;pendente — agravos a descrever pelo SST;protegido;pendente — medidas implementadas não informadas;pendente — duração não caracterizada;pendente — frequência não caracterizada;pendente — intensidade não caracterizada;pendente — AEP não vinculada;protegido;protegido;protegido;protegido;q1-criteria.v1
+Equipe C;community;pendente — processo/área não informado;pendente — atividade/posto não informado;pendente — a descrever e validar pelo SST;pendente — sem evidência observada;pendente — agravos a descrever pelo SST;protegido;pendente — medidas implementadas não informadas;pendente — duração não caracterizada;pendente — frequência não caracterizada;pendente — intensidade não caracterizada;pendente — AEP não vinculada;protegido;protegido;protegido;protegido;q1-criteria.v1
+"
+`;
