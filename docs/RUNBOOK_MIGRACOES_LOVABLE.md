@@ -511,6 +511,27 @@ para outra pessoa sem consentimento dela. Fechado por
 re-rodar a verificação de `EXECUTE` DEPOIS de aplicar, nunca confiar que o
 `REVOKE` da própria migration "grudou".**
 
+## Registros do GRO — ficha, versões emitidas, assinaturas e links (Q1 · Onda 1B)
+
+`supabase/migrations/20261216120000_q1_gro_records.sql` — 4 tabelas em `institutional`
+(`gro_opening_forms`, `gro_document_versions`, `gro_document_signatures`, `gro_read_links`) e 7 RPCs
+SECURITY DEFINER com `search_path = pg_catalog`, todas executáveis **só por `service_role`** (padrão
+Q1 desde 20261118; a leitura pública por link passa pelo servidor, nunca por `anon`). Invariantes:
+
+- ficha, versões e assinaturas são somente-acréscimo (trigger recusa UPDATE/DELETE, até do dono);
+- link guarda só o SHA-256 do token; a única alteração aceita é revogar uma vez;
+- conteúdo emitido recusa chave de resposta individual (CHECK com jsonpath) e o hash é calculado pelo banco;
+- escrita só por `RH_ADMIN`; assinatura do RT só por `SST_PROFISSIONAL`; leitura por ambos;
+- token inválido, expirado ou revogado devolve `{}` sem distinguir o motivo;
+- retenção mínima de 20 anos (NR-1 1.5.7.3.3.1): **não criar rotina de expurgo**.
+
+Prova local: `supabase/tests/11_q1_gro_records.sql` (52 checagens, dentro de `bun run db:replay`) e
+`sh scripts/q1-gro/ensaio-pg/run.sh` (camada servidor contra as RPCs reais).
+
+**Ação da fundadora, só quando autorizar a aplicação:** colar o arquivo inteiro no SQL editor do
+Lovable Cloud, conferir a query de verificação comentada no rodapé (esperado `f, f, t` por RPC) e
+rodar `NOTIFY pgrst, 'reload schema';`. Idempotente: colar de novo é no-op.
+
 ## Ordem de aplicação recomendada (S0 → S6.75, cumulativa)
 
 1. `20260703120000_reconcile_prod_drift.sql`

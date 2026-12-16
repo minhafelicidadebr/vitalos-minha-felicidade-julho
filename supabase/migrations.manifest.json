@@ -1,7 +1,7 @@
 {
   "generatedFor": "supabase/migrations",
-  "migrationCount": 76,
-  "rollupSha256": "62a555c69ec9fb544b78b0a42d63dbf3d7f9d5e399b41594b5deacaf4bf9a847",
+  "migrationCount": 77,
+  "rollupSha256": "66adaa0c2148c45ff38466fc10587dda639ff84158374e7bf2521753baedada1",
   "migrations": [
     {
       "order": 1,
@@ -458,6 +458,12 @@
       "name": "20261209160000_q1_org_hazard_register.sql",
       "sha256": "9bf01ca1388fceed2aaccdc9d575677d451519baee0acd602f4373cd3137f2c4",
       "bytes": 5981
+    },
+    {
+      "order": 77,
+      "name": "20261216120000_q1_gro_records.sql",
+      "sha256": "cf6db52f72636301ea928743b0475f2059bd1481ae51d2e9caa952daa6072478",
+      "bytes": 26247
     }
   ]
 }

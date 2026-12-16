@@ -277,6 +277,10 @@ describe("as suítes de prova em SQL estão presentes e cobrem o achado", () => 
             // title_visible_at (migration local 20261119120000, não aplicada remotamente).
             // Transação com ROLLBACK; qualquer FAIL aborta a suíte.
             "10_q2_ledger_actor_scope.sql",
+            // Q1 Onda 1B — registros do GRO (migration local 20261216120000, não aplicada
+            // remotamente): isolamento por org, somente-acréscimo, assinatura única, conteúdo só
+            // agregado, link por hash com audiência, anon/authenticated sem alcance. ROLLBACK.
+            "11_q1_gro_records.sql",
         ]);
     });
 
