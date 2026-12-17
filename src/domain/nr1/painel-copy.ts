@@ -45,9 +45,12 @@ export type PainelIcon =
   | "documentos"
   | "governanca"
   | "trilhas"
+  | "intersecao"
   | "copiloto";
 
 export const PAINEL_ROUTE = "/nr1/painel";
+/** Módulo interno do painel (W1): abre a funcionalidade sem sair do layout. */
+export const PAINEL_MODULE_ROUTE = "/nr1/painel/$modulo";
 
 export const PAINEL_PHASES: readonly PainelPhase[] = [
   { id: 1, code: "01", label: "Visão & Diagnóstico" },
@@ -87,13 +90,21 @@ export const PAINEL_MODULES: readonly PainelModule[] = [
       why: "Os gatilhos de análise ergonômica do trabalho ainda não estão modelados. A AET é conduzida por profissional habilitado; o painel só vai registrar o gatilho e o encaminhamento.",
     },
   },
-  { id: "matriz", phase: 2, label: "Matriz de riscos", hint: "Probabilidade × severidade por fator", icon: "matriz", destination: rota("/plano-nr1") },
+  { id: "riscos", phase: 2, label: "Matriz de riscos", hint: "Probabilidade × severidade por fator", icon: "matriz", destination: rota("/plano-nr1") },
   { id: "criterios", phase: 2, label: "Critérios de risco", hint: "Documento de critérios versionado", icon: "criterios", destination: rota("/nr1/gro") },
   { id: "controles", phase: 3, label: "Medidas de controle", hint: "Hierarquia: da fonte ao monitoramento", icon: "controles", destination: rota("/plano-nr1") },
   { id: "plano", phase: 3, label: "Plano de ação", hint: "Responsável, prazo e evidência", icon: "plano", destination: rota("/plano-acao") },
   { id: "documentos", phase: 3, label: "Documentos", hint: "Versões, assinaturas e links", icon: "documentos", destination: rota("/nr1/gro") },
   { id: "governanca", phase: 3, label: "Governança & LGPD", hint: "Consentimento e anonimato", icon: "governanca", destination: rota("/privacidade") },
   { id: "trilhas", phase: 4, label: "Trilhas de trabalho saudável", hint: "Drivers e práticas de organização", icon: "trilhas", destination: rota("/drivers") },
+  {
+    id: "matriz",
+    phase: 4,
+    label: "Matriz de intersecção",
+    hint: "12 drivers × COPSOQ II × FIB-T",
+    icon: "intersecao",
+    destination: rota("/matriz"),
+  },
   { id: "copiloto", phase: 4, label: "Copiloto", hint: "Apoio com aprovação humana", icon: "copiloto", destination: rota("/copiloto") },
 ];
 
@@ -139,6 +150,11 @@ export const PAINEL_COPY = {
     demoCta: "Ver em modo demonstração",
     signIn: "Entrar com outra conta",
     empty: "Ainda não há registros do GRO neste ciclo. Comece pela ficha de abertura.",
+  },
+  modulo: {
+    loading: "Abrindo o módulo…",
+    notFoundTitle: "Este módulo não está disponível para o seu perfil",
+    notFoundBody: "O menu ao lado mostra só o que o seu papel pode abrir. Volte à visão geral ou escolha outro módulo.",
   },
   demoStamp: "Demonstração",
   exampleDocsNotice:
@@ -194,7 +210,7 @@ export const PAINEL_KPI_COPY = {
   sectionLabel: "Indicadores do ciclo",
   ciclo: { label: "Ciclo de escuta", hint: "Estado da coleta neste ciclo", module: "ciclos" },
   adesao: { label: "Adesão", hint: "Em faixa até o encerramento", module: "unidades" },
-  fatores: { label: "Fatores alto ou crítico", hint: "Inventário assinado pelo RT", module: "matriz" },
+  fatores: { label: "Fatores alto ou crítico", hint: "Inventário assinado pelo RT", module: "riscos" },
   medidas: { label: "Medidas com responsável", hint: "Do plano emitido", module: "plano" },
   documentos: { label: "Documentos assinados", hint: "Versões com assinatura da organização", module: "documentos" },
   estados: {

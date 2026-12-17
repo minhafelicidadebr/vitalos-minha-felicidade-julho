@@ -36,7 +36,7 @@ import { DemoStamp, GuideButton, PainelCard, PendingBlock } from "./PainelBits";
 import { PainelHero } from "./PainelHero";
 import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
 import { DriverBlock, type DriverLabels, FrontsBlock, MaturityBlock, ReferenceBlock, type SaveActionHandler } from "./PainelP3Blocks";
-import { moduleHref, PAINEL_ICONS } from "./PainelShell";
+import { keepPainelSearch, moduleHref, PAINEL_ICONS } from "./PainelShell";
 
 const moduleById = (id: string): PainelModule | undefined => PAINEL_MODULES.find((m) => m.id === id);
 
@@ -45,7 +45,7 @@ function ModuleLink({ id, className, children }: { id: string; className?: strin
   if (!m) return null;
   const href = moduleHref(m);
   return (
-    <Link to={href.to} search={href.search as never} className={className}>
+    <Link to={href.to} params={href.params as never} search={keepPainelSearch as never} className={className}>
       {children}
     </Link>
   );

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { motion, MotionConfig } from "framer-motion";
 import {
@@ -336,7 +336,30 @@ function VitalOsMark({ className = "h-6 w-6" }: { className?: string }) {
   );
 }
 
+/**
+ * Tela renderizada DENTRO de outra casca (ex.: módulos do Painel do Ciclo GRO em /nr1/painel/$modulo).
+ * Com o provedor ativo, o AppShell da tela vira só o miolo: a casca externa já fez o portão de demo,
+ * a sessão e a guarda de papel, e o chamador é responsável por aplicar a política da rota original
+ * (o painel usa `visiblePainelModules`, a mesma route-policy). Fora do provedor nada muda.
+ */
+const AppShellEmbedded = createContext(false);
+
+export function EmbeddedInShell({ children }: { children: ReactNode }) {
+  return <AppShellEmbedded.Provider value={true}>{children}</AppShellEmbedded.Provider>;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
+  const embedded = useContext(AppShellEmbedded);
+  return embedded ? <>{children}</> : <AppShellFrame>{children}</AppShellFrame>;
+}
+
+/** Guarda das sub-rotas do painel: /nr1/painel/<módulo> segue a política do próprio painel. */
+function guardPath(pathname: string): string {
+  if (pathname.startsWith("/nr1/painel/")) return "/nr1/painel";
+  return GUARD_ALIASES[pathname] ?? pathname;
+}
+
+function AppShellFrame({ children }: { children: ReactNode }) {
   const { pack, sectorLabel } = usePack();
   const { roleId, setRole } = usePersona();
   const { reduceMotion } = useA11y();
@@ -347,7 +370,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // valendo para qualquer pack (falha fechada quando o pack não tem o item).
   const guardedNavId =
     DEMO_ROUTE_POLICIES[pathname] ??
-    routeGuardNavId(pack?.navigation as unknown as NavItemDef[] | undefined, NAV_ROUTES, GUARD_ALIASES[pathname] ?? pathname);
+    routeGuardNavId(pack?.navigation as unknown as NavItemDef[] | undefined, NAV_ROUTES, guardPath(pathname));
 
   // Portão de demonstração — fronteira única entre a landing pública e o app
   // de showcase. Até a sessão HttpOnly ser conferida no servidor, o acesso

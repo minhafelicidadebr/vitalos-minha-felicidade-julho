@@ -1036,7 +1036,7 @@ function RealPlanSection({
 
 // ─── Página ──────────────────────────────────────────────────────────────────
 
-function PlanoAcao() {
+export function PlanoAcao() {
   const { pack } = usePack();
   const governance =
     ((pack as { actionPlanGovernance?: ActionPlanGovernance } | null)?.actionPlanGovernance ??

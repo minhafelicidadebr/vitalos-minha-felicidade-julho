@@ -113,6 +113,7 @@ import { Route as PropostaEcossistemaRouteImport } from './routes/proposta_.ecos
 import { Route as ApiFibtHmlAttestationRouteImport } from './routes/api.fibt-hml.attestation'
 import { Route as ApiPropostaEcossistemaRouteImport } from './routes/api.proposta_.ecossistema'
 import { Route as LeituraGroTokenRouteImport } from './routes/leitura.gro.$token'
+import { Route as Nr1PainelModuloRouteImport } from './routes/nr1_.painel_.$modulo'
 import { Route as RespondSTokenRouteImport } from './routes/respond.s.$token'
 
 const IndexRoute = IndexRouteImport.update({
@@ -635,6 +636,11 @@ const LeituraGroTokenRoute = LeituraGroTokenRouteImport.update({
   path: '/leitura/gro/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Nr1PainelModuloRoute = Nr1PainelModuloRouteImport.update({
+  id: '/nr1_/painel_/$modulo',
+  path: '/nr1/painel/$modulo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RespondSTokenRoute = RespondSTokenRouteImport.update({
   id: '/respond/s/$token',
   path: '/respond/s/$token',
@@ -746,6 +752,7 @@ export interface FileRoutesByFullPath {
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
   '/api/proposta/ecossistema': typeof ApiPropostaEcossistemaRoute
   '/leitura/gro/$token': typeof LeituraGroTokenRoute
+  '/nr1/painel/$modulo': typeof Nr1PainelModuloRoute
   '/respond/s/$token': typeof RespondSTokenRoute
 }
 export interface FileRoutesByTo {
@@ -853,6 +860,7 @@ export interface FileRoutesByTo {
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
   '/api/proposta/ecossistema': typeof ApiPropostaEcossistemaRoute
   '/leitura/gro/$token': typeof LeituraGroTokenRoute
+  '/nr1/painel/$modulo': typeof Nr1PainelModuloRoute
   '/respond/s/$token': typeof RespondSTokenRoute
 }
 export interface FileRoutesById {
@@ -961,6 +969,7 @@ export interface FileRoutesById {
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
   '/api/proposta_/ecossistema': typeof ApiPropostaEcossistemaRoute
   '/leitura/gro/$token': typeof LeituraGroTokenRoute
+  '/nr1_/painel_/$modulo': typeof Nr1PainelModuloRoute
   '/respond/s/$token': typeof RespondSTokenRoute
 }
 export interface FileRouteTypes {
@@ -1070,6 +1079,7 @@ export interface FileRouteTypes {
     | '/api/fibt-hml/attestation'
     | '/api/proposta/ecossistema'
     | '/leitura/gro/$token'
+    | '/nr1/painel/$modulo'
     | '/respond/s/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1177,6 +1187,7 @@ export interface FileRouteTypes {
     | '/api/fibt-hml/attestation'
     | '/api/proposta/ecossistema'
     | '/leitura/gro/$token'
+    | '/nr1/painel/$modulo'
     | '/respond/s/$token'
   id:
     | '__root__'
@@ -1284,6 +1295,7 @@ export interface FileRouteTypes {
     | '/api/fibt-hml/attestation'
     | '/api/proposta_/ecossistema'
     | '/leitura/gro/$token'
+    | '/nr1_/painel_/$modulo'
     | '/respond/s/$token'
   fileRoutesById: FileRoutesById
 }
@@ -1392,6 +1404,7 @@ export interface RootRouteChildren {
   ApiFibtHmlAttestationRoute: typeof ApiFibtHmlAttestationRoute
   ApiPropostaEcossistemaRoute: typeof ApiPropostaEcossistemaRoute
   LeituraGroTokenRoute: typeof LeituraGroTokenRoute
+  Nr1PainelModuloRoute: typeof Nr1PainelModuloRoute
   RespondSTokenRoute: typeof RespondSTokenRoute
 }
 
@@ -2125,6 +2138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeituraGroTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nr1_/painel_/$modulo': {
+      id: '/nr1_/painel_/$modulo'
+      path: '/nr1/painel/$modulo'
+      fullPath: '/nr1/painel/$modulo'
+      preLoaderRoute: typeof Nr1PainelModuloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/respond/s/$token': {
       id: '/respond/s/$token'
       path: '/respond/s/$token'
@@ -2240,6 +2260,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFibtHmlAttestationRoute: ApiFibtHmlAttestationRoute,
   ApiPropostaEcossistemaRoute: ApiPropostaEcossistemaRoute,
   LeituraGroTokenRoute: LeituraGroTokenRoute,
+  Nr1PainelModuloRoute: Nr1PainelModuloRoute,
   RespondSTokenRoute: RespondSTokenRoute,
 }
 export const routeTree = rootRouteImport

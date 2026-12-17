@@ -22,11 +22,11 @@ const tree = readFileSync(join(import.meta.dir, "..", "..", "routeTree.gen.ts"),
 const folhas = new Map(ARVORE_GRO_Q1_V1.folhas.map((f) => [f.id, f]));
 
 describe("Painel do Ciclo GRO · mapa de módulos", () => {
-  test("4 fases na ordem da referência e 14 módulos com id único", () => {
+  test("4 fases na ordem da referência e 15 módulos com id único", () => {
     expect(PAINEL_PHASES.map((p) => p.code)).toEqual(["01", "02", "03", "04"]);
-    expect(PAINEL_MODULES).toHaveLength(14);
-    expect(new Set(PAINEL_MODULES.map((m) => m.id)).size).toBe(14);
-    expect(PAINEL_PHASES.map((p) => PAINEL_MODULES.filter((m) => m.phase === p.id).length)).toEqual([4, 4, 4, 2]);
+    expect(PAINEL_MODULES).toHaveLength(15);
+    expect(new Set(PAINEL_MODULES.map((m) => m.id)).size).toBe(15);
+    expect(PAINEL_PHASES.map((p) => PAINEL_MODULES.filter((m) => m.phase === p.id).length)).toEqual([4, 4, 4, 3]);
   });
 
   test("todo destino de rota aponta para uma rota que existe no app", () => {

@@ -55,7 +55,7 @@ export const Route = createFileRoute("/copiloto")({
 
 type Decision = "pending" | "approved" | "dismissed";
 
-function CopilotoPage() {
+export function CopilotoPage() {
   const { current, previous } = useIvo();
   const { index, gamification } = usePack();
 

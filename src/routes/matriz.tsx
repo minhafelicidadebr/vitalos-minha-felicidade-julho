@@ -42,7 +42,7 @@ function strengthClass(s: number): string {
   return "bg-muted/30";
 }
 
-function MatrizPage() {
+export function MatrizPage() {
   const { exposure } = useSectorNR1();
   const [lens, setLens] = useState<Instrument>("copsoq");
   const [filter, setFilter] = useState<"ALL" | Priority>("ALL");

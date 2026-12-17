@@ -14,6 +14,7 @@ import {
   ClipboardCheck,
   Database,
   FileText,
+  Grid3x3,
   LayoutDashboard,
   ListChecks,
   Menu,
@@ -28,6 +29,7 @@ import { cn } from "@/lib/utils";
 import {
   PAINEL_COPY,
   PAINEL_PHASES,
+  PAINEL_MODULE_ROUTE,
   PAINEL_ROUTE,
   type PainelIcon,
   type PainelModule,
@@ -48,6 +50,7 @@ export const PAINEL_ICONS: Record<PainelIcon, LucideIcon> = {
   documentos: FileText,
   governanca: ShieldCheck,
   trilhas: BookOpen,
+  intersecao: Grid3x3,
   copiloto: Sparkles,
 };
 
@@ -59,10 +62,14 @@ export const PHASE_DOT: Record<PainelPhaseId, string> = {
   4: "bg-phase-4",
 };
 
-/** Destino navegável de um módulo: rota existente ou a página "a fazer" dentro do painel. */
-export function moduleHref(m: PainelModule): { to: string; search?: { modulo: string } } {
-  return m.destination.kind === "rota" ? { to: m.destination.to } : { to: PAINEL_ROUTE, search: { modulo: m.id } };
+/** Destino navegável de um módulo (W1): SEMPRE dentro do painel. A visão geral é o próprio painel;
+ * os demais abrem em /nr1/painel/$modulo, com a tela da rota original sem sair do layout. */
+export function moduleHref(m: PainelModule): { to: string; params?: { modulo: string } } {
+  return m.id === "visao" ? { to: PAINEL_ROUTE } : { to: PAINEL_MODULE_ROUTE, params: { modulo: m.id } };
 }
+
+/** Mantém o modo demonstração e o ciclo ao navegar entre módulos. */
+export const keepPainelSearch = (prev: Record<string, unknown>) => ({ demo: prev.demo, ciclo: prev.ciclo });
 
 function PhaseNavigation({ modules, activeId, onNavigate }: { modules: readonly PainelModule[]; activeId: string; onNavigate?: () => void }) {
   return (
@@ -87,7 +94,8 @@ function PhaseNavigation({ modules, activeId, onNavigate }: { modules: readonly 
                   <li key={m.id}>
                     <Link
                       to={href.to}
-                      search={href.search as never}
+                      params={href.params as never}
+                      search={keepPainelSearch as never}
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(
@@ -149,7 +157,7 @@ export function PainelShell({ modules, activeId, orgName, children }: PainelShel
   const isSubpage = activeId !== "visao";
   const back = () => {
     if (typeof window !== "undefined" && window.history.length > 1) router.history.back();
-    else void router.navigate({ to: PAINEL_ROUTE });
+    else void router.navigate({ to: PAINEL_ROUTE, search: keepPainelSearch as never });
   };
 
   return (
@@ -206,7 +214,7 @@ export function PainelShell({ modules, activeId, orgName, children }: PainelShel
                 <span className="text-muted-foreground" aria-hidden="true">
                   /
                 </span>
-                <Link to={PAINEL_ROUTE} className="truncate text-muted-foreground underline-offset-2 hover:text-primary hover:underline">
+                <Link to={PAINEL_ROUTE} search={keepPainelSearch as never} className="truncate text-muted-foreground underline-offset-2 hover:text-primary hover:underline">
                   {PAINEL_COPY.trailPanel}
                 </Link>
                 <span className="text-muted-foreground" aria-hidden="true">
@@ -216,7 +224,7 @@ export function PainelShell({ modules, activeId, orgName, children }: PainelShel
                   {current?.label}
                 </span>
               </nav>
-              <Link to={PAINEL_ROUTE} className="shrink-0 text-[11px] font-bold text-primary hover:underline">
+              <Link to={PAINEL_ROUTE} search={keepPainelSearch as never} className="shrink-0 text-[11px] font-bold text-primary hover:underline">
                 {PAINEL_COPY.trailOverview}
               </Link>
             </div>

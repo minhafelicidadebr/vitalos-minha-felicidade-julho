@@ -7,6 +7,8 @@ import type { NavItemDef } from "@/engine/rbac/rbac";
 import { PAINEL_MODULES, PAINEL_PHASES, type PainelModule } from "@/domain/nr1/painel-copy";
 import { PainelShell } from "./PainelShell";
 import { PainelTodoModule } from "./PainelTodoModule";
+import { PAINEL_MODULE_PAGES } from "./painel-module-content";
+import { AppShell, EmbeddedInShell } from "@/app/shell/AppShell";
 import { visiblePainelModules } from "./use-painel-modules";
 
 afterEach(cleanup);
@@ -29,13 +31,13 @@ function open(modules: PainelModule[], activeId: string) {
 }
 
 describe("PainelShell", () => {
-  test("RH vê as 4 fases e os 14 módulos na barra lateral, com o selo k≥5 e o cartão da organização", async () => {
+  test("RH vê as 4 fases e os 15 módulos na barra lateral, com o selo k≥5 e o cartão da organização", async () => {
     const mods = visiblePainelModules(navigation, "RH_ADMIN");
-    expect(mods).toHaveLength(14);
+    expect(mods).toHaveLength(15);
     const ui = open(mods, "visao");
     const nav = await ui.findByRole("navigation", { name: "Módulos do Painel do Ciclo GRO" });
     for (const p of PAINEL_PHASES) expect(within(nav).getByText(`${p.code} · ${p.label}`)).toBeTruthy();
-    expect(within(nav).getAllByRole("link")).toHaveLength(14);
+    expect(within(nav).getAllByRole("link")).toHaveLength(15);
     expect(within(nav).getByRole("link", { name: /Visão geral/ }).getAttribute("aria-current")).toBe("page");
     expect(ui.getAllByText("Organização Exemplo").length).toBeGreaterThan(0);
     expect(ui.getByText(/recortes com menos de 5 pessoas ficam protegidos/)).toBeTruthy();
@@ -47,11 +49,44 @@ describe("PainelShell", () => {
     const mods = visiblePainelModules(navigation, "RH_ADMIN");
     const ui = open(mods, "aet");
     const nav = await ui.findByRole("navigation", { name: "Módulos do Painel do Ciclo GRO" });
-    expect(within(nav).getByRole("link", { name: /Ergonomia \(AET\)/ }).getAttribute("href")).toBe("/nr1/painel?modulo=aet");
+    expect(within(nav).getByRole("link", { name: /Ergonomia \(AET\)/ }).getAttribute("href")).toBe("/nr1/painel/aet");
     const trail = ui.getByRole("navigation", { name: "Trilha" });
     expect(within(trail).getByText("Ergonomia (AET)")).toBeTruthy();
     expect(ui.getByText(/Folha 5\.2 da árvore GRO/)).toBeTruthy();
     expect(ui.getByText("Fecha com: G7")).toBeTruthy();
+  });
+
+  test("W1: nenhum item do menu sai do layout — todos apontam para /nr1/painel ou /nr1/painel/<módulo>", async () => {
+    const mods = visiblePainelModules(navigation, "RH_ADMIN");
+    const ui = open(mods, "visao");
+    const nav = await ui.findByRole("navigation", { name: "Módulos do Painel do Ciclo GRO" });
+    const hrefs = within(nav)
+      .getAllByRole("link")
+      .map((a) => a.getAttribute("href") ?? "");
+    expect(hrefs).toHaveLength(15);
+    for (const h of hrefs) expect(h).toMatch(/^\/nr1\/painel(\/[a-z]+)?$/);
+    expect(new Set(hrefs).size).toBe(15);
+  });
+
+  test("W1: todo módulo com tela própria tem o miolo registrado para abrir dentro do painel", () => {
+    for (const m of PAINEL_MODULES) {
+      if (m.id === "visao" || m.destination.kind !== "rota") continue;
+      expect(PAINEL_MODULE_PAGES[m.destination.to]).toBeDefined();
+    }
+  });
+
+  test("W1: dentro do painel, o AppShell da tela vira só o miolo (sem segunda casca)", () => {
+    const ui = within(
+      render(
+        <EmbeddedInShell>
+          <AppShell>
+            <p>miolo do módulo</p>
+          </AppShell>
+        </EmbeddedInShell>,
+      ).container,
+    );
+    expect(ui.getByText("miolo do módulo")).toBeTruthy();
+    expect(ui.queryByRole("banner")).toBeNull();
   });
 
   test("colaborador, liderança e CIPA não recebem módulo nenhum; sem papel resolvido, nada", () => {
