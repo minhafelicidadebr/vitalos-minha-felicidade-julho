@@ -411,3 +411,14 @@ Fica para a próxima fatia.
 6. Mover `NR1_CROSSWALK` de `src/mocks` para `src/domain` (refactor separado).
 7. Integração em Postgres local (`scripts/integ-local/run-all.ts`) não rodada: a pilha `vitalos-q1q2-integ` e a porta 8094 estão em uso pela demo da Onda 1B, e o script derruba a pilha ao final.
 8. **Menu dentro do layout** (D5.4) e páginas de drivers/aprendizagem com a matriz Q1 → drivers: próxima fatia.
+
+## Fatias W1–W4 (17/12) · menu no layout, Guia MTE, catálogo e Mundo do Driver
+
+| # | Decisão | Onde |
+| --- | --- | --- |
+| W1 | Cada módulo do menu abre **dentro** do PainelShell em `/nr1/painel/$modulo`, reaproveitando a página existente (AppShell em modo embutido). A Matriz entra como módulo da fase 04. | `nr1_.painel_.$modulo.tsx`, `painel-module-content.tsx` |
+| W2 | Cada módulo declara as folhas da árvore GRO que atende (34 folhas, cada uma em exatamente um módulo) e mostra o subitem do Guia, a situação e o que falta. É a situação da VitalOS, não avaliação da organização. | `painel-guia-mte.ts`, `PainelGuiaHeader.tsx` |
+| W3 | **Ponto único de exposição** do Q1: real = exposição publicada do Cofre de Ciclos (k≥5, papéis do painel: RH, SST designado, CHRO, C-level); demonstração = persona de setor, sempre com selo. A /matriz, o catálogo e o Mundo do Driver leem dele. Não há matriz paralela: a /matriz é a camada 1. | `lib/nr1/exposicao-q1*.ts`, `DriversCatalog.tsx` |
+| W4 | **Mundo do Driver** em `/nr1/painel/drivers/$driverId`, na ordem da referência. Conteúdo próprio em `src/domain`; quiz, flashcards e assistente gerados do crosswalk e do catálogo de medidas, com os motores de `src/engine/learning`. Estudo citado sempre com selo "a conferir". Progresso de maestria só no navegador. "Aplicar" leva às frentes de risco do painel, onde nasce o rascunho de ação. A /matriz (célula e driver) abre esse mundo. | `DriverWorld.tsx`, `driver-world-content.ts`, `driver-world-engine.ts` |
+
+Pendências desta rodada: a CIPA vê a /matriz, mas a leitura da exposição real segue a regra do painel (recusada) — decisão da fundadora; camada empírica (W5, n≥50) não iniciada; vídeos do mundo do driver ficam como cenas em texto, sem gravação nova.

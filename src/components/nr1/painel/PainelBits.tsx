@@ -83,7 +83,9 @@ export function PainelCard({
   aside,
   children,
   className,
+  id,
 }: {
+  id?: string;
   title?: ReactNode;
   label?: string;
   demo: boolean;
@@ -93,7 +95,7 @@ export function PainelCard({
   className?: string;
 }) {
   return (
-    <section aria-label={label} className={cn("relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6", className)}>
+    <section id={id} aria-label={label} className={cn("relative scroll-mt-24 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6", className)}>
       {stripe && <div aria-hidden="true" className={cn("absolute inset-x-0 top-0 h-1", stripe)} />}
       {(title || demo || aside) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">

@@ -4,6 +4,8 @@ import type { MeteAxis } from "@/engine/nr1/crosswalk-engine";
 
 export const DRIVERS_CATALOGO_ROUTE = "/nr1/painel/drivers";
 export const DRIVER_WORLD_ROUTE = "/nr1/painel/drivers/$driverId";
+/** Âncora das frentes de risco na visão geral do painel, onde nasce o rascunho de ação (W4 · Aplicar). */
+export const FRENTES_ANCHOR = "frentes-de-risco";
 
 export const DRIVERS_CATALOGO_COPY = {
   pageTitle: "Drivers de trabalho saudável · Painel do Ciclo GRO · VitalOS",

@@ -1,5 +1,5 @@
 // Painel do Ciclo GRO · blocos 6, 7, 9 e 11 (P3). Presentacional: tudo chega pronto no contrato.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { buildGroActionDraft } from "@/engine/nr1/gro-action-draft-engine";
@@ -11,6 +11,7 @@ import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, Responsi
 import { cn } from "@/lib/utils";
 import { ARVORE_GRO_Q1_V1 } from "@/domain/nr1/gro-tree/arvore-gro";
 import { GRO_KIND_LABEL, GRO_SIGN_ROLE_LABEL } from "@/domain/nr1/gro-copy";
+import { FRENTES_ANCHOR } from "@/domain/nr1/drivers-catalogo-copy";
 import { DRIVER_JOURNEY, PAINEL_P3_COPY, PLAYBOOK_ORIENTACOES } from "@/domain/nr1/playbook-orientacoes";
 import type { PainelGroView } from "@/lib/nr1/painel-gro.contract";
 import { GuideButton, PainelCard } from "./PainelBits";
@@ -177,8 +178,13 @@ export function ReferenceBlock({ view }: { view: PainelGroView }) {
 // ─── 9 ─────────────────────────────────────────────────────────────────────────
 export function FrontsBlock({ view, labels, onSave }: { view: PainelGroView; labels: DriverLabels; onSave?: SaveActionHandler }) {
   const f = view.frentes;
+  // "Aplicar no plano" (Mundo do Driver) chega com a âncora antes de o painel terminar de carregar.
+  useEffect(() => {
+    if (window.location.hash === `#${FRENTES_ANCHOR}`) document.getElementById(FRENTES_ANCHOR)?.scrollIntoView({ block: "start" });
+  }, []);
   return (
     <PainelCard
+      id={FRENTES_ANCHOR}
       label={C.rotulos.frentes}
       demo={view.modo === "demonstracao"}
       stripe="bg-gradient-to-r from-phase-4 via-phase-2 to-phase-1"

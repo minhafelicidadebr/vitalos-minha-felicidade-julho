@@ -71,6 +71,8 @@ export function moduleHref(m: PainelModule): { to: string; params?: { modulo: st
 }
 
 /** Mantém o modo demonstração e o ciclo ao navegar entre módulos. */
+/** Link para rota-mãe não é "página atual" (evita aria-current por prefixo). */
+export const EXACT = { exact: true, includeSearch: false } as const;
 export const keepPainelSearch = (prev: Record<string, unknown>) => ({ demo: prev.demo, ciclo: prev.ciclo });
 
 function PhaseNavigation({ modules, activeId, onNavigate }: { modules: readonly PainelModule[]; activeId: string; onNavigate?: () => void }) {
@@ -218,7 +220,7 @@ export function PainelShell({ modules, activeId, orgName, children }: PainelShel
                 <span className="text-muted-foreground" aria-hidden="true">
                   /
                 </span>
-                <Link to={PAINEL_ROUTE} search={keepPainelSearch as never} className="truncate text-muted-foreground underline-offset-2 hover:text-primary hover:underline">
+                <Link to={PAINEL_ROUTE} search={keepPainelSearch as never} activeOptions={EXACT} className="truncate text-muted-foreground underline-offset-2 hover:text-primary hover:underline">
                   {PAINEL_COPY.trailPanel}
                 </Link>
                 <span className="text-muted-foreground" aria-hidden="true">
@@ -228,7 +230,7 @@ export function PainelShell({ modules, activeId, orgName, children }: PainelShel
                   {current?.label}
                 </span>
               </nav>
-              <Link to={PAINEL_ROUTE} search={keepPainelSearch as never} className="shrink-0 text-[11px] font-bold text-primary hover:underline">
+              <Link to={PAINEL_ROUTE} search={keepPainelSearch as never} activeOptions={EXACT} className="shrink-0 text-[11px] font-bold text-primary hover:underline">
                 {PAINEL_COPY.trailOverview}
               </Link>
             </div>

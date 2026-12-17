@@ -19,6 +19,8 @@ import { NR1_CROSSWALK as R } from "@/mocks/nr1-crosswalk-mock";
 import { ExposicaoSelo } from "@/components/nr1/exposicao/ExposicaoSelo";
 import { useExposicaoQ1 } from "@/components/nr1/exposicao/use-exposicao-q1";
 import { EXPOSICAO_COPY } from "@/domain/nr1/exposicao-copy";
+import { DRIVER_WORLD_ROUTE } from "@/domain/nr1/drivers-catalogo-copy";
+import { keepPainelSearch } from "@/components/nr1/painel/PainelShell";
 import { exposuresDe } from "@/lib/nr1/exposicao-q1";
 
 export const Route = createFileRoute("/matriz")({
@@ -199,7 +201,15 @@ export function MatrizPage() {
                     className="self-center pr-2 text-right text-xs leading-tight text-foreground"
                     style={{ opacity: rowDim }}
                   >
-                    {d.label}
+                    <Link
+                      to={DRIVER_WORLD_ROUTE}
+                      params={{ driverId: d.id }}
+                      search={keepPainelSearch as never}
+                      data-mundo-driver={d.id}
+                      className="rounded underline-offset-2 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {d.label}
+                    </Link>
                     <span className="block text-[10px] capitalize text-muted-foreground">{d.meteAxis}</span>
                   </div>
                   {columns.map((c) => {
@@ -297,8 +307,10 @@ export function MatrizPage() {
               </Field>
             </dl>
             <Link
-              to="/driver/$driverId"
+              to={DRIVER_WORLD_ROUTE}
               params={{ driverId: selDriver.id }}
+              search={keepPainelSearch as never}
+              data-mundo-driver={selDriver.id}
               className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-border/60 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Abrir o Mundo do Driver

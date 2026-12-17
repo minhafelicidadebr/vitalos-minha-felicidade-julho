@@ -159,8 +159,8 @@ export function DriversCatalog() {
                   return (
                     <li key={d.driverId} data-driver={d.driverId} data-rank={d.rank}>
                       <Link
-                        to={DRIVER_WORLD_ROUTE as never}
-                        params={{ driverId: d.driverId } as never}
+                        to={DRIVER_WORLD_ROUTE}
+                        params={{ driverId: d.driverId }}
                         search={keepPainelSearch as never}
                         className={cn(
                           "flex h-full flex-col rounded-2xl border bg-card p-4 shadow-xs transition-colors hover:border-primary",

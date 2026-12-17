@@ -116,6 +116,7 @@ import { Route as LeituraGroTokenRouteImport } from './routes/leitura.gro.$token
 import { Route as Nr1PainelModuloRouteImport } from './routes/nr1_.painel_.$modulo'
 import { Route as Nr1PainelDriversRouteImport } from './routes/nr1_.painel_.drivers'
 import { Route as RespondSTokenRouteImport } from './routes/respond.s.$token'
+import { Route as Nr1PainelDriversDriverIdRouteImport } from './routes/nr1_.painel_.drivers_.$driverId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -652,6 +653,12 @@ const RespondSTokenRoute = RespondSTokenRouteImport.update({
   path: '/respond/s/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Nr1PainelDriversDriverIdRoute =
+  Nr1PainelDriversDriverIdRouteImport.update({
+    id: '/nr1_/painel_/drivers_/$driverId',
+    path: '/nr1/painel/drivers/$driverId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -761,6 +768,7 @@ export interface FileRoutesByFullPath {
   '/nr1/painel/$modulo': typeof Nr1PainelModuloRoute
   '/nr1/painel/drivers': typeof Nr1PainelDriversRoute
   '/respond/s/$token': typeof RespondSTokenRoute
+  '/nr1/painel/drivers/$driverId': typeof Nr1PainelDriversDriverIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -870,6 +878,7 @@ export interface FileRoutesByTo {
   '/nr1/painel/$modulo': typeof Nr1PainelModuloRoute
   '/nr1/painel/drivers': typeof Nr1PainelDriversRoute
   '/respond/s/$token': typeof RespondSTokenRoute
+  '/nr1/painel/drivers/$driverId': typeof Nr1PainelDriversDriverIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -980,6 +989,7 @@ export interface FileRoutesById {
   '/nr1_/painel_/$modulo': typeof Nr1PainelModuloRoute
   '/nr1_/painel_/drivers': typeof Nr1PainelDriversRoute
   '/respond/s/$token': typeof RespondSTokenRoute
+  '/nr1_/painel_/drivers_/$driverId': typeof Nr1PainelDriversDriverIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1091,6 +1101,7 @@ export interface FileRouteTypes {
     | '/nr1/painel/$modulo'
     | '/nr1/painel/drivers'
     | '/respond/s/$token'
+    | '/nr1/painel/drivers/$driverId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1200,6 +1211,7 @@ export interface FileRouteTypes {
     | '/nr1/painel/$modulo'
     | '/nr1/painel/drivers'
     | '/respond/s/$token'
+    | '/nr1/painel/drivers/$driverId'
   id:
     | '__root__'
     | '/'
@@ -1309,6 +1321,7 @@ export interface FileRouteTypes {
     | '/nr1_/painel_/$modulo'
     | '/nr1_/painel_/drivers'
     | '/respond/s/$token'
+    | '/nr1_/painel_/drivers_/$driverId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1419,6 +1432,7 @@ export interface RootRouteChildren {
   Nr1PainelModuloRoute: typeof Nr1PainelModuloRoute
   Nr1PainelDriversRoute: typeof Nr1PainelDriversRoute
   RespondSTokenRoute: typeof RespondSTokenRoute
+  Nr1PainelDriversDriverIdRoute: typeof Nr1PainelDriversDriverIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2172,6 +2186,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RespondSTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nr1_/painel_/drivers_/$driverId': {
+      id: '/nr1_/painel_/drivers_/$driverId'
+      path: '/nr1/painel/drivers/$driverId'
+      fullPath: '/nr1/painel/drivers/$driverId'
+      preLoaderRoute: typeof Nr1PainelDriversDriverIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -2283,6 +2304,7 @@ const rootRouteChildren: RootRouteChildren = {
   Nr1PainelModuloRoute: Nr1PainelModuloRoute,
   Nr1PainelDriversRoute: Nr1PainelDriversRoute,
   RespondSTokenRoute: RespondSTokenRoute,
+  Nr1PainelDriversDriverIdRoute: Nr1PainelDriversDriverIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
