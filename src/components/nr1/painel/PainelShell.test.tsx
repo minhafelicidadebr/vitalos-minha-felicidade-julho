@@ -60,8 +60,13 @@ describe("PainelShell", () => {
     expect(visiblePainelModules(undefined, "RH_ADMIN")).toEqual([]);
   });
 
-  test("CHRO e C-level ainda não recebem o painel (o servidor não tem o papel de leitura; D0.1)", () => {
-    for (const r of ["CHRO", "C_LEVEL"]) expect(visiblePainelModules(navigation, r)).toEqual([]);
+  test("CHRO e C-level recebem o painel em leitura, só com módulos que a política de rota deles abre", () => {
+    const rh = new Set(visiblePainelModules(navigation, "RH_ADMIN").map((m) => m.id));
+    for (const r of ["CHRO", "C_LEVEL"]) {
+      const ids = visiblePainelModules(navigation, r).map((m) => m.id);
+      expect(ids).toContain("visao");
+      for (const id of ids) expect(rh.has(id)).toBe(true);
+    }
     expect(visiblePainelModules(navigation, "SST_PROFISSIONAL").length).toBeLessThanOrEqual(PAINEL_MODULES.length);
   });
 });

@@ -16,6 +16,8 @@ export type Situacao = "diferencial" | "ja_fazemos" | "parcial" | "lacuna";
 export type Coleta = "bloqueada" | "aberta" | "encerrada";
 
 export interface PainelRecordVersion {
+  /** Id da versão no banco (ausente na demonstração). Nunca vai ao cliente. */
+  id?: string;
   kind: string;
   version: number;
   status: "assinado" | "rascunho";
@@ -29,6 +31,8 @@ export interface PainelRecords {
   forms: ReadonlyArray<{ organizacao: string }>;
   versions: ReadonlyArray<PainelRecordVersion>;
   links: ReadonlyArray<{ audience: string; expiresAt: string; revokedAt: string | null }>;
+  /** Medidas gravadas por versão do inventário e dimensão (só contagem). */
+  actions?: ReadonlyArray<{ versionId: string; dimensionId: string; count: number }>;
 }
 
 /** Total de adesão JÁ publicado (sem motivo de supressão). */

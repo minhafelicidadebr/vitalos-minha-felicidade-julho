@@ -15,11 +15,14 @@ export function PainelHero({
   referenceDate,
   demo,
   onRoteiro,
+  canManage = true,
 }: {
   orgName: string;
   referenceDate: string;
   demo: boolean;
   onRoteiro: () => void;
+  /** Leitura executiva não recebe o atalho de gestão de ciclos. */
+  canManage?: boolean;
 }) {
   return (
     <header className="relative overflow-hidden rounded-2xl bg-institutional-deep px-5 py-6 text-white shadow-sm sm:px-7 sm:py-7 dark:border dark:border-border">
@@ -46,6 +49,7 @@ export function PainelHero({
           >
             {PAINEL_COPY.hero.roteiro}
           </button>
+          {canManage && (
           <Link
             to="/ondas"
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-institutional-gold px-4 text-xs font-bold text-institutional-deep shadow-xs transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
@@ -53,6 +57,7 @@ export function PainelHero({
             <span>{PAINEL_COPY.hero.ciclos}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
+          )}
         </div>
       </div>
     </header>

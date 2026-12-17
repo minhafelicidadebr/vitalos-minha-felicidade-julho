@@ -35,7 +35,7 @@ import type { PainelGroView, PainelKpiValue } from "@/lib/nr1/painel-gro.contrac
 import { DemoStamp, GuideButton, PainelCard, PendingBlock } from "./PainelBits";
 import { PainelHero } from "./PainelHero";
 import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
-import { DriverBlock, type DriverLabels, FrontsBlock, MaturityBlock, ReferenceBlock } from "./PainelP3Blocks";
+import { DriverBlock, type DriverLabels, FrontsBlock, MaturityBlock, ReferenceBlock, type SaveActionHandler } from "./PainelP3Blocks";
 import { moduleHref, PAINEL_ICONS } from "./PainelShell";
 
 const moduleById = (id: string): PainelModule | undefined => PAINEL_MODULES.find((m) => m.id === id);
@@ -148,10 +148,15 @@ function Priority({ view }: { view: PainelGroView }) {
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{body}</p>
             </div>
           </div>
-          {p.kind !== "nenhuma" && (
+          {p.kind !== "nenhuma" && view.audience === "executivo" && (
+            <p data-leitura-executiva className="mt-5 rounded-xl border border-border bg-muted/60 px-3.5 py-2.5 text-xs text-muted-foreground">
+              {PAINEL_COPY.leituraExecutiva}
+            </p>
+          )}
+          {p.kind !== "nenhuma" && view.audience !== "executivo" && (
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <ModuleLink id={target} className={cn("inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90", focusRing)}>
-                <span>Resolver agora</span>
+                <span>{PAINEL_PRIORITY_COPY.resolver}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </ModuleLink>
             </div>
@@ -314,7 +319,7 @@ const pending = (id: (typeof PAINEL_PENDING_BLOCKS)[number]["id"]) => {
   return <PendingBlock n={b.n} title={b.title} leaf={b.leaf} why={b.why} />;
 };
 
-export function PainelOverview({ view }: { view: PainelGroView }) {
+export function PainelOverview({ view, onSaveAction }: { view: PainelGroView; onSaveAction?: SaveActionHandler }) {
   const demo = view.modo === "demonstracao";
   const goToJourney = () => {
     const el = document.getElementById("painel-jornada");
@@ -330,7 +335,7 @@ export function PainelOverview({ view }: { view: PainelGroView }) {
         </p>
       )}
       {/* 1 */}
-      <PainelHero orgName={view.orgName ?? PAINEL_COPY.orgFallback} referenceDate={view.referenceDate} demo={demo} onRoteiro={goToJourney} />
+      <PainelHero orgName={view.orgName ?? PAINEL_COPY.orgFallback} referenceDate={view.referenceDate} demo={demo} onRoteiro={goToJourney} canManage={view.audience !== "executivo"} />
       {/* 2 */}
       <LearningPath />
       {/* 3 */}
@@ -346,7 +351,7 @@ export function PainelOverview({ view }: { view: PainelGroView }) {
       {/* 8 */}
       <Journey view={view} />
       {/* 9 */}
-      <FrontsBlock view={view} labels={CROSSWALK_LABELS} />
+      <FrontsBlock view={view} labels={CROSSWALK_LABELS} onSave={view.podeGravar ? onSaveAction : undefined} />
       {/* 10 */}
       {pending("heatmap")}
       {/* 11 */}

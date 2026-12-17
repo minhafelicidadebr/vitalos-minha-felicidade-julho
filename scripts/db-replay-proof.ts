@@ -278,6 +278,10 @@ const PACOTE_INSTITUCIONAL_Q1_Q2_LOCAL = [
     "20261128120000_member_invite_revoke_reissue.sql",
     "20261209160000_q1_org_hazard_register.sql",
     "20261216120000_q1_gro_records.sql",
+    // 17/12/2026 · Painel do Ciclo GRO: ações de risco ligadas à versão do inventário e leitura do
+    // painel (CHRO/C-level só leem, aprovado pela fundadora). Mesma regra: só replay clean.
+    "20261217120000_q1_gro_risk_actions.sql",
+    "20261217130000_q1_gro_panel_read.sql",
 ] as const;
 /** Clone do estado produtivo observado ANTES do PI-13 (ensaio de atualização com dados do ledger). */
 const CLONE_PI13_ANTERIOR = "pi13_estado_anterior";

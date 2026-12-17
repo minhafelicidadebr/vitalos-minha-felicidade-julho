@@ -15,6 +15,7 @@ export function memoryGroDb(roles: Record<string, { orgId: string; role: string 
   const versions: Row[] = [];
   const signatures: Row[] = [];
   const links: Row[] = [];
+  const actions: Row[] = [];
   let seq = 0;
   const uuid = () => `00000000-0000-4000-8000-${String(++seq).padStart(12, "0")}`;
   const role = (org: unknown, actor: unknown) => {
@@ -90,6 +91,53 @@ export function memoryGroDb(roles: Record<string, { orgId: string; role: string 
         links: r === "RH_ADMIN" ? links.filter((l) => l.org === a.p_org).map(({ org: _o, tokenHash: _t, ...l }) => l).reverse() : null,
       };
     },
+    // 20261217130000 · leitura mínima do painel (sem nome de signatário, sem id/hash de link).
+    gro_read_panel(a) {
+      const r = role(a.p_org, a.p_actor);
+      if (!r || !["RH_ADMIN", "SST_PROFISSIONAL", "CHRO", "C_LEVEL"].includes(r)) return { status: "forbidden" };
+      const ultima = forms.filter((f) => f.org === a.p_org).at(-1);
+      const counts = new Map<string, Row>();
+      for (const x of actions.filter((y) => y.org === a.p_org)) {
+        const k = `${x.versionId}|${x.dimensionId}`;
+        const c = counts.get(k) ?? { versionId: x.versionId, dimensionId: x.dimensionId, count: 0 };
+        c.count = Number(c.count) + 1;
+        counts.set(k, c);
+      }
+      return {
+        status: "ready",
+        role: r,
+        forms: ultima ? [{ payload: { organizacao: (ultima.payload as { organizacao?: unknown }).organizacao } }] : [],
+        versions: versionsJson(a.p_org, ["inventario", "plano", "transparencia", "criterios"]).map((v) => ({
+          ...v,
+          signatures: v.signatures.map((x) => ({ role: x.role, signedAt: x.signedAt })),
+        })),
+        links: links.filter((l) => l.org === a.p_org).reverse().map((l) => ({ audience: l.audience, expiresAt: l.expiresAt, revokedAt: l.revokedAt })),
+        actions: [...counts.values()],
+      };
+    },
+    // 20261217120000 · mesmas recusas da RPC (papel, inventário assinado pelo RT, linha visível).
+    gro_create_risk_actions(a) {
+      const r = role(a.p_org, a.p_actor);
+      if (r !== "RH_ADMIN" && r !== "SST_PROFISSIONAL") return { status: "forbidden" };
+      const v = versions.find((x) => x.id === a.p_version && x.org === a.p_org && x.kind === "inventario");
+      if (!v) return { status: "not_found" };
+      if (!signatures.some((x) => x.versionId === v.id && x.role === "rt")) return { status: "invalid" };
+      if (v.criteriaId !== a.p_criteria_id || ["burnout", "offensive_behaviors"].includes(String(a.p_dimension))) return { status: "invalid" };
+      type Linha = { dimensionId?: string; celulas?: { nivel?: { estado?: string } }; origemClassificacao?: { driverId?: string } };
+      const linhas = (v.content as { inventario?: { linhas?: Linha[] } }).inventario?.linhas ?? [];
+      const linha = linhas.find((l) => l.dimensionId === a.p_dimension && l.celulas?.nivel?.estado !== "protegido" && l.origemClassificacao?.driverId === a.p_driver);
+      if (!linha) return { status: "invalid" };
+      const ms = a.p_measures as Array<{ tier: string; action: string; responsible: string }>;
+      const tiers = ["eliminacao", "organizacao", "administrativa", "monitoramento"];
+      if (!Array.isArray(ms) || ms.length < 1 || ms.length > 12 || ms.some((m) => !tiers.includes(m.tier))) return { status: "invalid" };
+      let created = 0;
+      for (const m of ms) {
+        if (actions.some((x) => x.versionId === v.id && x.dimensionId === a.p_dimension && x.tier === m.tier && x.action === m.action)) continue;
+        actions.push({ id: uuid(), org: a.p_org, versionId: v.id, dimensionId: a.p_dimension, driverId: a.p_driver, tier: m.tier, action: m.action, riskLevel: a.p_risk_level });
+        created++;
+      }
+      return { status: "ready", created, total: actions.filter((x) => x.versionId === v.id && x.dimensionId === a.p_dimension).length };
+    },
     get_gro_documents_by_token(a) {
       const h = createHash("sha256").update(String(a.p_token), "utf8").digest("hex");
       const l = links.find((x) => x.tokenHash === h && x.revokedAt === null && Date.parse(String(x.expiresAt)) > clock().getTime());
@@ -105,5 +153,5 @@ export function memoryGroDb(roles: Record<string, { orgId: string; role: string 
       return { data: h(args), error: null };
     },
   };
-  return { client, forms, versions, signatures, links };
+  return { client, forms, versions, signatures, links, actions };
 }

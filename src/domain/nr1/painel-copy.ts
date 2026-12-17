@@ -100,6 +100,10 @@ export const PAINEL_MODULES: readonly PainelModule[] = [
 export const PAINEL_COPY = {
   brand: "VitalOS · NR-1",
   orgFallback: "Sua organização",
+  semSessao: "Sua sessão expirou. Entre de novo para gravar.",
+  falhaGravacao: "Não foi possível gravar agora. Nada foi gravado.",
+  /** CHRO e C-level (aprovado em 17/12/2026): leem o painel, não registram. */
+  leituraExecutiva: "Leitura executiva: você acompanha o ciclo; quem registra, assina e cria ação é o RH ou o SST designado.",
   subtitle: "GRO psicossocial · 12 drivers de trabalho saudável",
   kBadge: "k≥5",
   kBadgeLabel: "Anonimato coletivo: recortes com menos de 5 pessoas ficam protegidos",
@@ -210,6 +214,7 @@ export const PAINEL_KPI_COPY = {
 export const PAINEL_PRIORITY_COPY = {
   eyebrow: "Prioridade do dia",
   help: "Como priorizar?",
+  resolver: "Resolver agora",
   ruleNote: "Regra única: o primeiro registro que falta na jornada; depois, a exigência aberta do mapa GRO.",
   leafAction: (folha: string, fatias: readonly string[]) => `Folha ${folha} · fecha com ${fatias.join(", ")}`,
   safeguardsTitle: "Salvaguardas ativas",

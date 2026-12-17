@@ -80,6 +80,8 @@ export const PAINEL_P3_COPY = {
     playbook: "Temas do Playbook 2.0",
     abrirPlano: "Ver no plano de ação",
     criarAcao: "Criar ação",
+    verRascunho: "Ver rascunho de ação",
+    acoesRegistradas: (n: number) => `${n} ${n === 1 ? "medida registrada" : "medidas registradas"} para este risco`,
     vazio: "O inventário assinado não tem risco classificado em recorte visível.",
   },
   driver: {
@@ -108,8 +110,12 @@ export const PAINEL_P3_COPY = {
     campos: { fator: "Fator", nivel: "Nível", prazo: "Prazo", medidas: "Medidas na hierarquia de controle" },
     semMedida: "Nenhuma medida de catálogo para este driver; descreva a medida com a equipe.",
     salvar: "Salvar no plano",
-    salvarBloqueado:
-      "Salvar ainda não está disponível: o plano de ação não tem vínculo com o risco do inventário. A mudança no banco está descrita e aguarda autorização.",
+    salvando: "Gravando…",
+    salvarDemo: "Na demonstração nada é gravado. No ambiente real, o RH ou o SST designado grava estas medidas ligadas à versão do inventário assinada pelo RT.",
+    salvarLeitura: "Leitura executiva: você vê o rascunho, mas quem grava é o RH ou o SST designado no ciclo.",
+    salvarNota: "Grava as medidas acima ligadas à versão do inventário assinada pelo RT, com o nível, o prazo e a versão da matriz. O banco confere tudo de novo.",
+    salvo: (created: number, total: number) =>
+      created === 0 ? `Estas medidas já estavam registradas (${total} no total para este risco).` : `${created} ${created === 1 ? "medida gravada" : "medidas gravadas"} (${total} no total para este risco).`,
     fechar: "Fechar",
   },
 } as const;

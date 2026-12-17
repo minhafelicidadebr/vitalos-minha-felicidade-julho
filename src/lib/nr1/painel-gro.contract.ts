@@ -40,7 +40,7 @@ export const AuditEntrySchema = z
   .strict();
 
 export const FrentesSchema = z.union([
-  z.object({ estado: z.literal("ok"), itens: z.array(z.object({ dimensionId: z.string(), driverId: z.string(), riskLevel, grupo: z.string().max(120) }).strict()).max(3) }).strict(),
+  z.object({ estado: z.literal("ok"), itens: z.array(z.object({ dimensionId: z.string(), driverId: z.string(), riskLevel, grupo: z.string().max(120), acoes: int.min(0) }).strict()).max(3) }).strict(),
   z.object({ estado: semLastro }).strict(),
 ]);
 
@@ -52,7 +52,9 @@ export const DriverSchema = z.union([
 export const PainelGroViewSchema = z
   .object({
     modo: z.enum(["real", "demonstracao"]),
-    audience: z.enum(["rh", "sst_designado"]),
+    audience: z.enum(["rh", "sst_designado", "executivo"]),
+    /** Só RH e SST designado gravam, e só no caminho real. Executivo e demonstração: leitura. */
+    podeGravar: z.boolean(),
     cycleKey: z.string().regex(/^(20[0-9]{2}|2100)-T[1-4]$/),
     referenceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     orgName: z.string().max(200).nullable(),

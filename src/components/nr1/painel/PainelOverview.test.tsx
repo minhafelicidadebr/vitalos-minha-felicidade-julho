@@ -61,7 +61,7 @@ describe("PainelOverview", () => {
     for (const a of v.auditoria) expect(a.sha).toBeNull();
   });
 
-  test("P4: 'Criar ação' abre rascunho pela fonte, com salvar desabilitado e motivo", async () => {
+  test("P4 · demonstração: 'Criar ação' abre rascunho pela fonte, com salvar desabilitado e motivo", async () => {
     const ui = await open(demoView());
     fireEvent.click(ui.getAllByRole("button", { name: /Criar ação/ })[0]!);
     const dialog = await within(document.body).findByRole("dialog");
@@ -70,7 +70,48 @@ describe("PainelOverview", () => {
     expect(tiers.map((t) => ordem.indexOf(t!))).toEqual([...tiers.map((t) => ordem.indexOf(t!))].sort((a, b) => a - b));
     const salvar = within(dialog).getByRole("button", { name: "Salvar no plano" }) as HTMLButtonElement;
     expect(salvar.disabled).toBe(true);
-    expect(dialog.textContent).toMatch(/aguarda autorização/);
+    expect(dialog.textContent).toMatch(/Na demonstração nada é gravado/);
+  });
+
+  test("P4 · caminho real: RH grava pela função recebida e vê o resultado", async () => {
+    const v: PainelGroView = { ...demoView(), modo: "real", notice: null, podeGravar: true };
+    const chamadas: string[] = [];
+    const root = createRootRoute();
+    const page = createRoute({
+      getParentRoute: () => root,
+      path: "/nr1/painel",
+      component: () => (
+        <PainelOverview
+          view={v}
+          onSaveAction={async (d) => {
+            chamadas.push(d);
+            return { ok: true, created: 3, total: 3 };
+          }}
+        />
+      ),
+    });
+    const router = createRouter({ routeTree: root.addChildren([page]), history: createMemoryHistory({ initialEntries: ["/nr1/painel"] }) });
+    const ui = within(render(<RouterProvider router={router} />).container);
+    fireEvent.click((await ui.findAllByRole("button", { name: /Criar ação/ }))[0]!);
+    const dialog = await within(document.body).findByRole("dialog");
+    const salvar = within(dialog).getByRole("button", { name: "Salvar no plano" }) as HTMLButtonElement;
+    expect(salvar.disabled).toBe(false);
+    fireEvent.click(salvar);
+    await within(dialog).findByText(/3 medidas gravadas/);
+    expect(chamadas).toEqual([v.frentes.estado === "ok" ? v.frentes.itens[0]!.dimensionId : ""]);
+  });
+
+  test("leitura executiva: sem 'Resolver agora', sem 'Gerenciar ciclos', sem botão de gravar", async () => {
+    const v: PainelGroView = { ...demoView(), modo: "real", notice: null, audience: "executivo", podeGravar: false };
+    const ui = await open(v);
+    expect(document.querySelector("[data-leitura-executiva]")).not.toBeNull();
+    expect(ui.queryByText("Resolver agora")).toBeNull();
+    expect(ui.queryByText("Gerenciar ciclos")).toBeNull();
+    expect(ui.queryAllByRole("button", { name: /Criar ação/ })).toHaveLength(0);
+    fireEvent.click(ui.getAllByRole("button", { name: /Ver rascunho de ação/ })[0]!);
+    const dialog = await within(document.body).findByRole("dialog");
+    expect(within(dialog).queryByRole("button", { name: "Salvar no plano" })).toBeNull();
+    expect(dialog.textContent).toMatch(/Leitura executiva/);
   });
 
   test("modo demonstração: selo no hero, na prioridade, em cada KPI e na jornada, e aviso de dados sintéticos", async () => {

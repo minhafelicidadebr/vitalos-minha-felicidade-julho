@@ -56,6 +56,8 @@ export function loadPainelGroDemo(): PainelGroOutcome {
   return sealPainelView({
     modo: "demonstracao",
     audience: "rh",
+    // Demonstração nunca grava: o botão "Salvar no plano" fica desligado com o motivo.
+    podeGravar: false,
     cycleKey: ONDA2_CYCLE_KEY,
     referenceDate,
     orgName: DEMO_ORG.organizacao,

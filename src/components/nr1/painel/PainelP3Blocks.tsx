@@ -21,6 +21,9 @@ const pct = (a: number, b: number) => (b === 0 ? 0 : Math.round((a / b) * 100));
 const ramoNome = (id: number) => ARVORE_GRO_Q1_V1.ramos.find((r) => r.id === id)?.nome ?? String(id);
 const fmtData = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }) : "—");
 
+/** Grava as medidas de uma frente (caminho real). Ausente = só leitura. */
+export type SaveActionHandler = (dimensionId: string) => Promise<{ ok: true; created: number; total: number } | { ok: false; error: string }>;
+
 export interface DriverLabels {
   driver: Record<string, string>;
   dimension: Record<string, string>;
@@ -172,7 +175,7 @@ export function ReferenceBlock({ view }: { view: PainelGroView }) {
 }
 
 // ─── 9 ─────────────────────────────────────────────────────────────────────────
-export function FrontsBlock({ view, labels }: { view: PainelGroView; labels: DriverLabels }) {
+export function FrontsBlock({ view, labels, onSave }: { view: PainelGroView; labels: DriverLabels; onSave?: SaveActionHandler }) {
   const f = view.frentes;
   return (
     <PainelCard
@@ -219,7 +222,13 @@ export function FrontsBlock({ view, labels }: { view: PainelGroView; labels: Dri
                     </span>
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
                   </Link>
-                  <CreateActionButton frente={it} labels={labels} />
+                  {it.acoes > 0 && (
+                    <p data-acoes={it.acoes} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
+                      <ShieldCheck className="h-3.5 w-3.5 text-phase-3" aria-hidden="true" />
+                      {C.frentes.acoesRegistradas(it.acoes)}
+                    </p>
+                  )}
+                  <CreateActionButton frente={it} labels={labels} view={view} onSave={onSave} />
                   <Link to="/plano-nr1" className={cn("inline-flex min-h-9 items-center justify-between text-xs text-muted-foreground hover:text-foreground", focusRing)}>
                     <span className="inline-flex items-center gap-1.5">
                       <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
@@ -238,8 +247,34 @@ export function FrontsBlock({ view, labels }: { view: PainelGroView; labels: Dri
 }
 
 // ─── P4 · rascunho de ação ────────────────────────────────────────────────────
-function CreateActionButton({ frente, labels }: { frente: { driverId: string; dimensionId: string; riskLevel: RiskLevelName }; labels: DriverLabels }) {
+function CreateActionButton({
+  frente,
+  labels,
+  view,
+  onSave,
+}: {
+  frente: { driverId: string; dimensionId: string; riskLevel: RiskLevelName };
+  labels: DriverLabels;
+  view: PainelGroView;
+  onSave?: SaveActionHandler;
+}) {
   const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const executivo = view.audience === "executivo";
+  const podeSalvar = view.modo === "real" && view.podeGravar && !!onSave;
+  const motivo = view.modo === "demonstracao" ? C.acao.salvarDemo : executivo ? C.acao.salvarLeitura : C.acao.salvarNota;
+  const salvar = async () => {
+    if (!onSave || saving) return;
+    setSaving(true);
+    setResult(null);
+    try {
+      const r = await onSave(frente.dimensionId);
+      setResult(r.ok ? { ok: true, text: C.acao.salvo(r.created, r.total) } : { ok: false, text: r.error });
+    } finally {
+      setSaving(false);
+    }
+  };
   const draft = buildGroActionDraft(frente, PGR_MEASURES, Q1_CRITERIA_V1.deadlineByLevel);
   const A = C.acao;
   const prazo = draft.deadline.kind === "teto_meses" && draft.deadline.months !== null ? A.prazo.teto_meses(draft.deadline.months) : draft.deadline.kind === "imediato" ? A.prazo.imediato : A.prazo.continuo;
@@ -248,7 +283,7 @@ function CreateActionButton({ frente, labels }: { frente: { driverId: string; di
       <button type="button" onClick={() => setOpen(true)} className={cn("inline-flex min-h-9 items-center justify-between text-left text-xs font-semibold hover:text-primary", focusRing)}>
         <span className="inline-flex items-center gap-1.5">
           <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          {C.frentes.criarAcao}
+          {executivo ? C.frentes.verRascunho : C.frentes.criarAcao}
         </span>
         <ArrowRight className="h-3 w-3" aria-hidden="true" />
       </button>
@@ -292,11 +327,26 @@ function CreateActionButton({ frente, labels }: { frente: { driverId: string; di
             </ol>
           )}
           <div className="space-y-2 border-t border-border pt-3">
-            <button type="button" disabled aria-describedby="painel-salvar-bloqueado" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-muted px-4 text-xs font-bold text-muted-foreground">
-              {A.salvar}
-            </button>
-            <p id="painel-salvar-bloqueado" className="text-[11px] text-muted-foreground">
-              {A.salvarBloqueado}
+            {!executivo && (
+              <button
+                type="button"
+                disabled={!podeSalvar || saving || draft.measures.length === 0}
+                onClick={() => void salvar()}
+                aria-describedby={`painel-salvar-${frente.dimensionId}`}
+                className={cn(
+                  "inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 text-xs font-bold",
+                  podeSalvar && draft.measures.length > 0 ? "bg-primary text-primary-foreground hover:opacity-90" : "bg-muted text-muted-foreground",
+                  focusRing,
+                )}
+              >
+                {saving ? A.salvando : A.salvar}
+              </button>
+            )}
+            <p id={`painel-salvar-${frente.dimensionId}`} className="text-[11px] text-muted-foreground">
+              {motivo}
+            </p>
+            <p role="status" aria-live="polite" data-save-result={result ? (result.ok ? "ok" : "erro") : undefined} className={cn("text-xs font-semibold", result?.ok ? "text-foreground" : "text-destructive")}>
+              {result?.text}
             </p>
           </div>
         </DialogContent>

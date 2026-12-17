@@ -32,6 +32,13 @@ export const Q1_PROFILE_ROLE: Readonly<Record<string, Exclude<Q1Audience, "sst_d
   SST_PROFISSIONAL: "sst",
 };
 
+/**
+ * Painel do Ciclo GRO · perfis que SÓ LEEM o painel (aprovado pela fundadora em 17/12/2026).
+ * Não entram em Q1_PROFILE_ROLE: nenhuma outra tela do Q1 muda, e nenhuma escrita os aceita
+ * (o banco recusa de novo em todas as RPCs de escrita do GRO).
+ */
+export const PAINEL_GRO_LEITURA_EXECUTIVA: readonly string[] = ["CHRO", "C_LEVEL"];
+
 export const ONDA1_SECTIONS: Readonly<Record<Q1Audience, readonly Onda1Section[]>> = {
   // Trabalhador: devolutiva do grupo e como participar. Nada por grupo, nenhuma contagem.
   trabalhador: ["devolutiva"],

@@ -184,7 +184,9 @@ BEGIN
        AND (has_function_privilege('anon', p.oid, 'EXECUTE') OR has_function_privilege('authenticated', p.oid, 'EXECUTE')
             OR NOT has_function_privilege('service_role', p.oid, 'EXECUTE')))
     AND (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-          WHERE n.nspname = 'public' AND (p.proname LIKE 'gro\_%' OR p.proname = 'get_gro_documents_by_token')) = 7);
+          WHERE n.nspname = 'public' AND (p.proname LIKE 'gro\_%' OR p.proname = 'get_gro_documents_by_token')
+            -- RPCs do painel (20261217120000/130000) têm prova própria em 12_q1_gro_panel.sql.
+            AND p.proname NOT IN ('gro_create_risk_actions', 'gro_read_panel')) = 7);
   INSERT INTO proof VALUES ('as 7 RPCs são SECURITY DEFINER com search_path fixo', (
     SELECT bool_and(p.prosecdef AND p.proconfig @> ARRAY['search_path=pg_catalog'])
       FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace

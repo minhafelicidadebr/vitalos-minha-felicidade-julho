@@ -26,6 +26,8 @@ export function newWorld(): World {
       sst: { userId: "u-sst", orgId: ORG_A, role: "SST_PROFISSIONAL" },
       sst2: { userId: "u-sst2", orgId: ORG_A, role: "SST_PROFISSIONAL" },
       cipa: { userId: "u-cipa", orgId: ORG_A, role: "CIPA_MEMBRO" },
+      chro: { userId: "u-chro", orgId: ORG_A, role: "CHRO" },
+      clevel: { userId: "u-clevel", orgId: ORG_A, role: "C_LEVEL" },
       rhBeta: { userId: "u-rh-b", orgId: ORG_B, role: "RH_ADMIN" },
       sstBeta: { userId: "u-sst-b", orgId: ORG_B, role: "SST_PROFISSIONAL" },
     },

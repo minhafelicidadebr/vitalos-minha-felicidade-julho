@@ -1,7 +1,7 @@
 {
   "generatedFor": "supabase/migrations",
-  "migrationCount": 77,
-  "rollupSha256": "66adaa0c2148c45ff38466fc10587dda639ff84158374e7bf2521753baedada1",
+  "migrationCount": 79,
+  "rollupSha256": "9202d9f48d12b38c2cbb5395c81909d2dac4d5b845c1abeddbaa26fbd3a36841",
   "migrations": [
     {
       "order": 1,
@@ -464,6 +464,18 @@
       "name": "20261216120000_q1_gro_records.sql",
       "sha256": "cf6db52f72636301ea928743b0475f2059bd1481ae51d2e9caa952daa6072478",
       "bytes": 26247
+    },
+    {
+      "order": 78,
+      "name": "20261217120000_q1_gro_risk_actions.sql",
+      "sha256": "a0039e7ab85da7de147f95f7cf8971c2e37e5eb18e09d35fe3ec0d97a8b6bd94",
+      "bytes": 9865
+    },
+    {
+      "order": 79,
+      "name": "20261217130000_q1_gro_panel_read.sql",
+      "sha256": "7e4d6a04fad4f6eefd9668d4d6f726337552ab367930d55d94ea27999c55e0cc",
+      "bytes": 5348
     }
   ]
 }

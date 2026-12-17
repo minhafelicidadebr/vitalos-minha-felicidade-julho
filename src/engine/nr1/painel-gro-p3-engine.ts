@@ -102,6 +102,11 @@ const latest = (versions: ReadonlyArray<PainelRecordVersion>, kind: string, pred
 
 export type SemLastro = "nao_emitido" | "aguardando_rt" | "criterio_desconhecido";
 
+/** O inventário que sustenta frentes e ações: a versão mais nova assinada pelo RT (I7). */
+export function inventarioComRt(versions: ReadonlyArray<PainelRecordVersion>): PainelRecordVersion | undefined {
+  return latest(versions, "inventario", (x) => signedBy(x, "rt"));
+}
+
 export interface Frente {
   dimensionId: string;
   driverId: string;

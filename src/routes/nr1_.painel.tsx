@@ -9,7 +9,7 @@ import { PainelOverview } from "@/components/nr1/painel/PainelOverview";
 import { usePainelModules } from "@/components/nr1/painel/use-painel-modules";
 import { PAINEL_COPY } from "@/domain/nr1/painel-copy";
 import type { PainelGroView } from "@/lib/nr1/painel-gro.contract";
-import { loadPainelGroFn } from "@/lib/api/painel-gro.functions";
+import { loadPainelGroFn, saveGroRiskActionFn } from "@/lib/api/painel-gro.functions";
 
 // Painel do Ciclo GRO (RH e SST designado). Casca com 4 fases e 14 módulos; módulos que ainda não
 // existem abrem aqui (`?modulo=`) no estado "a fazer". Todo número vem de `loadPainelGroFn`, que
@@ -62,6 +62,21 @@ function PainelPage() {
     };
   }, [demo, search.ciclo, attempt]);
 
+  // "Salvar no plano" (P4): grava pelo servidor e recarrega o painel sem piscar a tela.
+  const saveAction = async (dimensionId: string) => {
+    const accessToken = await currentIvoAccessToken();
+    if (!accessToken) return { ok: false as const, error: PAINEL_COPY.semSessao };
+    try {
+      const out = await saveGroRiskActionFn({ data: { accessToken, cycle: search.ciclo, dimensionId } });
+      if (!out.ok) return { ok: false as const, error: out.error };
+      const fresh = await loadPainelGroFn({ data: { accessToken, cycle: search.ciclo } });
+      if (fresh.ok) setView(fresh.view);
+      return out;
+    } catch {
+      return { ok: false as const, error: PAINEL_COPY.falhaGravacao };
+    }
+  };
+
   const todo = modules.find((m) => m.id === search.modulo && m.destination.kind === "a_fazer");
 
   return (
@@ -80,7 +95,7 @@ function PainelPage() {
             </div>
           </div>
         ) : status === "ready" && view ? (
-          <PainelOverview view={view} />
+          <PainelOverview view={view} onSaveAction={demo ? undefined : saveAction} />
         ) : (
           <section role="alert" className="rounded-2xl border border-border bg-card p-6 shadow-xs">
             <h1 className="font-serif text-2xl font-semibold">{status === "denied" ? PAINEL_COPY.states.deniedTitle : PAINEL_COPY.states.errorTitle}</h1>
