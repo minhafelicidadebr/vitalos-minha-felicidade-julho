@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AppShell } from "@/app/shell/AppShell";
 import { currentIvoAccessToken } from "@/components/ivo/ivo-session";
 import { PainelShell } from "@/components/nr1/painel/PainelShell";
+import { PainelGuiaHeader } from "@/components/nr1/painel/PainelGuiaHeader";
 import { PainelTodoModule } from "@/components/nr1/painel/PainelTodoModule";
 import { PainelOverview } from "@/components/nr1/painel/PainelOverview";
 import { usePainelModules } from "@/components/nr1/painel/use-painel-modules";
@@ -63,7 +64,10 @@ function PainelPage() {
             </div>
           </div>
         ) : status === "ready" && view ? (
-          <PainelOverview view={view} onSaveAction={demo ? undefined : saveAction} />
+          <>
+            <PainelOverview view={view} onSaveAction={demo ? undefined : saveAction} />
+            <PainelGuiaHeader moduleId="visao" />
+          </>
         ) : (
           <section role="alert" className="rounded-2xl border border-border bg-card p-6 shadow-xs">
             <h1 className="font-serif text-2xl font-semibold">{status === "denied" ? PAINEL_COPY.states.deniedTitle : PAINEL_COPY.states.errorTitle}</h1>

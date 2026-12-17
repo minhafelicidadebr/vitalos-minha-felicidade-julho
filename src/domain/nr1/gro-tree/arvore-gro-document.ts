@@ -14,7 +14,7 @@ export const SITUACAO_LABEL: Record<SituacaoGro, string> = {
   lacuna: "Lacuna",
 };
 
-const SITUACAO_SIGNIFICADO: Record<SituacaoGro, string> = {
+export const SITUACAO_SIGNIFICADO: Record<SituacaoGro, string> = {
   diferencial: "A VitalOS vai além do que a exigência pede.",
   ja_fazemos: "A evidência já é produzida hoje.",
   parcial: "Existe parte da evidência; a fatia indicada completa.",

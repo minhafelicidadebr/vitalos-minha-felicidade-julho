@@ -105,3 +105,16 @@ describe("PainelShell", () => {
     expect(visiblePainelModules(navigation, "SST_PROFISSIONAL").length).toBeLessThanOrEqual(PAINEL_MODULES.length);
   });
 });
+
+describe("W2 · cabeçalho do Guia MTE", () => {
+  test("mostra folhas, situação, subitem e o que falta, sem prometer conformidade", async () => {
+    const { PainelGuiaHeader } = await import("./PainelGuiaHeader");
+    const { container } = render(<PainelGuiaHeader moduleId="plano" />);
+    const ui = within(container);
+    expect(ui.getByText("4 folhas da árvore GRO neste módulo")).toBeTruthy();
+    expect(ui.getByText(/6\.2 · Plano de ação completo/)).toBeTruthy();
+    expect(ui.getAllByText(/Subitem:/).length).toBe(4);
+    expect(ui.getByText(/Não é avaliação nem certificação da sua organização/)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/conforme|blindagem|certificad[oa] pelo/i);
+  });
+});

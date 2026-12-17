@@ -50,7 +50,7 @@ try {
         for (const l of erros().slice(-8)) log(`console: ${l}`);
         throw e;
       }
-      await Bun.sleep(1200);
+      await Bun.sleep(4000);
       await shot(cdp, OUT, `${t.nome}-vitalos-${w}`, log, false);
       if (!t.ref) continue;
       try {

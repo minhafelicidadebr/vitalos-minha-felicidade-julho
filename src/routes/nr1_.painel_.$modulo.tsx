@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { AppShell, EmbeddedInShell } from "@/app/shell/AppShell";
 import { PainelShell, keepPainelSearch } from "@/components/nr1/painel/PainelShell";
+import { PainelGuiaHeader } from "@/components/nr1/painel/PainelGuiaHeader";
 import { PainelTodoModule } from "@/components/nr1/painel/PainelTodoModule";
 import { painelModulePage } from "@/components/nr1/painel/painel-module-content";
 import { usePainelModules } from "@/components/nr1/painel/use-painel-modules";
@@ -47,6 +48,7 @@ function PainelModulePage() {
   return (
     <AppShell>
       <PainelShell modules={modules} activeId={module?.id ?? modulo} orgName={view?.orgName}>
+        {module && <PainelGuiaHeader moduleId={module.id} />}
         {module?.destination.kind === "a_fazer" ? (
           <PainelTodoModule module={module} />
         ) : Page ? (
