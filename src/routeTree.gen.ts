@@ -114,6 +114,7 @@ import { Route as ApiFibtHmlAttestationRouteImport } from './routes/api.fibt-hml
 import { Route as ApiPropostaEcossistemaRouteImport } from './routes/api.proposta_.ecossistema'
 import { Route as LeituraGroTokenRouteImport } from './routes/leitura.gro.$token'
 import { Route as Nr1PainelModuloRouteImport } from './routes/nr1_.painel_.$modulo'
+import { Route as Nr1PainelDriversRouteImport } from './routes/nr1_.painel_.drivers'
 import { Route as RespondSTokenRouteImport } from './routes/respond.s.$token'
 
 const IndexRoute = IndexRouteImport.update({
@@ -641,6 +642,11 @@ const Nr1PainelModuloRoute = Nr1PainelModuloRouteImport.update({
   path: '/nr1/painel/$modulo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Nr1PainelDriversRoute = Nr1PainelDriversRouteImport.update({
+  id: '/nr1_/painel_/drivers',
+  path: '/nr1/painel/drivers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RespondSTokenRoute = RespondSTokenRouteImport.update({
   id: '/respond/s/$token',
   path: '/respond/s/$token',
@@ -753,6 +759,7 @@ export interface FileRoutesByFullPath {
   '/api/proposta/ecossistema': typeof ApiPropostaEcossistemaRoute
   '/leitura/gro/$token': typeof LeituraGroTokenRoute
   '/nr1/painel/$modulo': typeof Nr1PainelModuloRoute
+  '/nr1/painel/drivers': typeof Nr1PainelDriversRoute
   '/respond/s/$token': typeof RespondSTokenRoute
 }
 export interface FileRoutesByTo {
@@ -861,6 +868,7 @@ export interface FileRoutesByTo {
   '/api/proposta/ecossistema': typeof ApiPropostaEcossistemaRoute
   '/leitura/gro/$token': typeof LeituraGroTokenRoute
   '/nr1/painel/$modulo': typeof Nr1PainelModuloRoute
+  '/nr1/painel/drivers': typeof Nr1PainelDriversRoute
   '/respond/s/$token': typeof RespondSTokenRoute
 }
 export interface FileRoutesById {
@@ -970,6 +978,7 @@ export interface FileRoutesById {
   '/api/proposta_/ecossistema': typeof ApiPropostaEcossistemaRoute
   '/leitura/gro/$token': typeof LeituraGroTokenRoute
   '/nr1_/painel_/$modulo': typeof Nr1PainelModuloRoute
+  '/nr1_/painel_/drivers': typeof Nr1PainelDriversRoute
   '/respond/s/$token': typeof RespondSTokenRoute
 }
 export interface FileRouteTypes {
@@ -1080,6 +1089,7 @@ export interface FileRouteTypes {
     | '/api/proposta/ecossistema'
     | '/leitura/gro/$token'
     | '/nr1/painel/$modulo'
+    | '/nr1/painel/drivers'
     | '/respond/s/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1188,6 +1198,7 @@ export interface FileRouteTypes {
     | '/api/proposta/ecossistema'
     | '/leitura/gro/$token'
     | '/nr1/painel/$modulo'
+    | '/nr1/painel/drivers'
     | '/respond/s/$token'
   id:
     | '__root__'
@@ -1296,6 +1307,7 @@ export interface FileRouteTypes {
     | '/api/proposta_/ecossistema'
     | '/leitura/gro/$token'
     | '/nr1_/painel_/$modulo'
+    | '/nr1_/painel_/drivers'
     | '/respond/s/$token'
   fileRoutesById: FileRoutesById
 }
@@ -1405,6 +1417,7 @@ export interface RootRouteChildren {
   ApiPropostaEcossistemaRoute: typeof ApiPropostaEcossistemaRoute
   LeituraGroTokenRoute: typeof LeituraGroTokenRoute
   Nr1PainelModuloRoute: typeof Nr1PainelModuloRoute
+  Nr1PainelDriversRoute: typeof Nr1PainelDriversRoute
   RespondSTokenRoute: typeof RespondSTokenRoute
 }
 
@@ -2145,6 +2158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Nr1PainelModuloRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nr1_/painel_/drivers': {
+      id: '/nr1_/painel_/drivers'
+      path: '/nr1/painel/drivers'
+      fullPath: '/nr1/painel/drivers'
+      preLoaderRoute: typeof Nr1PainelDriversRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/respond/s/$token': {
       id: '/respond/s/$token'
       path: '/respond/s/$token'
@@ -2261,6 +2281,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPropostaEcossistemaRoute: ApiPropostaEcossistemaRoute,
   LeituraGroTokenRoute: LeituraGroTokenRoute,
   Nr1PainelModuloRoute: Nr1PainelModuloRoute,
+  Nr1PainelDriversRoute: Nr1PainelDriversRoute,
   RespondSTokenRoute: RespondSTokenRoute,
 }
 export const routeTree = rootRouteImport

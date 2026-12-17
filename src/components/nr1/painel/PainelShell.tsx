@@ -65,7 +65,9 @@ export const PHASE_DOT: Record<PainelPhaseId, string> = {
 /** Destino navegável de um módulo (W1): SEMPRE dentro do painel. A visão geral é o próprio painel;
  * os demais abrem em /nr1/painel/$modulo, com a tela da rota original sem sair do layout. */
 export function moduleHref(m: PainelModule): { to: string; params?: { modulo: string } } {
-  return m.id === "visao" ? { to: PAINEL_ROUTE } : { to: PAINEL_MODULE_ROUTE, params: { modulo: m.id } };
+  if (m.id === "visao") return { to: PAINEL_ROUTE };
+  if (m.painelPath) return { to: m.painelPath };
+  return { to: PAINEL_MODULE_ROUTE, params: { modulo: m.id } };
 }
 
 /** Mantém o modo demonstração e o ciclo ao navegar entre módulos. */
@@ -96,6 +98,8 @@ function PhaseNavigation({ modules, activeId, onNavigate }: { modules: readonly 
                       to={href.to}
                       params={href.params as never}
                       search={keepPainelSearch as never}
+                      // O estado ativo é o do painel (activeId), não o casamento de prefixo do roteador.
+                      activeOptions={{ exact: true, includeSearch: false }}
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(

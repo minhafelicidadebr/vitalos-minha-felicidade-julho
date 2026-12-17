@@ -28,6 +28,8 @@ export interface PainelModule {
   hint: string;
   icon: PainelIcon;
   destination: PainelDestination;
+  /** Página própria dentro do painel (ex.: catálogo de drivers); sem ela, abre em /nr1/painel/<id>. */
+  painelPath?: string;
 }
 
 /** Ícones por nome: o domínio não importa componente; a tela resolve o nome. */
@@ -96,7 +98,7 @@ export const PAINEL_MODULES: readonly PainelModule[] = [
   { id: "plano", phase: 3, label: "Plano de ação", hint: "Responsável, prazo e evidência", icon: "plano", destination: rota("/plano-acao") },
   { id: "documentos", phase: 3, label: "Documentos", hint: "Versões, assinaturas e links", icon: "documentos", destination: rota("/nr1/gro") },
   { id: "governanca", phase: 3, label: "Governança & LGPD", hint: "Consentimento e anonimato", icon: "governanca", destination: rota("/privacidade") },
-  { id: "trilhas", phase: 4, label: "Trilhas de trabalho saudável", hint: "Drivers e práticas de organização", icon: "trilhas", destination: rota("/drivers") },
+  { id: "trilhas", phase: 4, label: "Trilhas de trabalho saudável", hint: "Drivers e práticas de organização", icon: "trilhas", destination: rota("/drivers"), painelPath: "/nr1/painel/drivers" },
   {
     id: "matriz",
     phase: 4,

@@ -16,7 +16,10 @@ import {
   type Priority,
 } from "@/engine/nr1/crosswalk-engine";
 import { NR1_CROSSWALK as R } from "@/mocks/nr1-crosswalk-mock";
-import { useSectorNR1 } from "@/hooks/use-sector-nr1";
+import { ExposicaoSelo } from "@/components/nr1/exposicao/ExposicaoSelo";
+import { useExposicaoQ1 } from "@/components/nr1/exposicao/use-exposicao-q1";
+import { EXPOSICAO_COPY } from "@/domain/nr1/exposicao-copy";
+import { exposuresDe } from "@/lib/nr1/exposicao-q1";
 
 export const Route = createFileRoute("/matriz")({
   head: () => ({ meta: [{ title: "Matriz de Intersecção — 4 Lentes VitalOS™" }] }),
@@ -43,7 +46,10 @@ function strengthClass(s: number): string {
 }
 
 export function MatrizPage() {
-  const { exposure } = useSectorNR1();
+  // Ponto único de exposição (W3): Q1 publicado (k≥5) na sessão real; persona de setor só na demo.
+  const exposicao = useExposicaoQ1();
+  const exposure = useMemo(() => (exposicao.status === "ready" ? exposuresDe(exposicao.exposicao) : []), [exposicao]);
+  const isDemo = exposicao.status === "ready" && exposicao.exposicao.origem === "demo_setor";
   const [lens, setLens] = useState<Instrument>("copsoq");
   const [filter, setFilter] = useState<"ALL" | Priority>("ALL");
   const [sel, setSel] = useState<{ d: string; dim: string } | null>(null);
@@ -53,7 +59,7 @@ export function MatrizPage() {
     [lens],
   );
 
-  // Medir → Transformar: a exposição COPSOQ do SETOR ATIVO prioriza os drivers.
+  // Medir → Transformar: a exposição COPSOQ publicada (ou a da demonstração) prioriza os drivers.
   const focus = useMemo(
     () => rankDriversByExposure(R, exposure).filter((x) => x.priority).slice(0, 3),
     [exposure],
@@ -101,6 +107,8 @@ export function MatrizPage() {
           ))}
         </div>
 
+        <ExposicaoSelo state={exposicao} />
+
         {/* Onde focar agora — Medir→Transformar */}
         {focus.length > 0 && (
           <motion.div
@@ -115,8 +123,8 @@ export function MatrizPage() {
               <p className="text-sm font-medium text-foreground">Onde focar agora</p>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Pela exposição COPSOQ agregada (demonstração, k≥5), os drivers de maior necessidade
-              coletiva são{" "}
+              {EXPOSICAO_COPY.focoFonte(isDemo)} (k≥5), os drivers de maior necessidade coletiva
+              são{" "}
               {focus.map((f, i) => (
                 <span key={f.driverId}>
                   <span className="font-medium text-foreground">{f.label}</span>
