@@ -27,7 +27,7 @@ export const Route = createFileRoute("/privacidade")({
   component: PrivacidadePage,
 });
 
-function PrivacidadePage() {
+export function PrivacidadePage() {
   const { current, previous } = useIvo();
 
   // Estado dos consentimentos pessoais (o colaborador no controle).

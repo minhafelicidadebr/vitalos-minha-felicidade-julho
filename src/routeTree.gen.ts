@@ -108,11 +108,15 @@ import { Route as IvoIntegralPrepararQ1RouteImport } from './routes/ivo-integral
 import { Route as IvoIntegralQ2RouteImport } from './routes/ivo-integral.q2'
 import { Route as IvoIntegralSinteseRouteImport } from './routes/ivo-integral.sintese'
 import { Route as Nr1GroRouteImport } from './routes/nr1_.gro'
+import { Route as Nr1PainelRouteImport } from './routes/nr1_.painel'
 import { Route as PropostaEcossistemaRouteImport } from './routes/proposta_.ecossistema'
 import { Route as ApiFibtHmlAttestationRouteImport } from './routes/api.fibt-hml.attestation'
 import { Route as ApiPropostaEcossistemaRouteImport } from './routes/api.proposta_.ecossistema'
 import { Route as LeituraGroTokenRouteImport } from './routes/leitura.gro.$token'
+import { Route as Nr1PainelModuloRouteImport } from './routes/nr1_.painel_.$modulo'
+import { Route as Nr1PainelDriversRouteImport } from './routes/nr1_.painel_.drivers'
 import { Route as RespondSTokenRouteImport } from './routes/respond.s.$token'
+import { Route as Nr1PainelDriversDriverIdRouteImport } from './routes/nr1_.painel_.drivers_.$driverId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -609,6 +613,11 @@ const Nr1GroRoute = Nr1GroRouteImport.update({
   path: '/nr1/gro',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Nr1PainelRoute = Nr1PainelRouteImport.update({
+  id: '/nr1_/painel',
+  path: '/nr1/painel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PropostaEcossistemaRoute = PropostaEcossistemaRouteImport.update({
   id: '/proposta_/ecossistema',
   path: '/proposta/ecossistema',
@@ -629,11 +638,27 @@ const LeituraGroTokenRoute = LeituraGroTokenRouteImport.update({
   path: '/leitura/gro/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Nr1PainelModuloRoute = Nr1PainelModuloRouteImport.update({
+  id: '/nr1_/painel_/$modulo',
+  path: '/nr1/painel/$modulo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Nr1PainelDriversRoute = Nr1PainelDriversRouteImport.update({
+  id: '/nr1_/painel_/drivers',
+  path: '/nr1/painel/drivers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RespondSTokenRoute = RespondSTokenRouteImport.update({
   id: '/respond/s/$token',
   path: '/respond/s/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Nr1PainelDriversDriverIdRoute =
+  Nr1PainelDriversDriverIdRouteImport.update({
+    id: '/nr1_/painel_/drivers_/$driverId',
+    path: '/nr1/painel/drivers/$driverId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -734,12 +759,16 @@ export interface FileRoutesByFullPath {
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
   '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
   '/nr1/gro': typeof Nr1GroRoute
+  '/nr1/painel': typeof Nr1PainelRoute
   '/proposta/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral/': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
   '/api/proposta/ecossistema': typeof ApiPropostaEcossistemaRoute
   '/leitura/gro/$token': typeof LeituraGroTokenRoute
+  '/nr1/painel/$modulo': typeof Nr1PainelModuloRoute
+  '/nr1/painel/drivers': typeof Nr1PainelDriversRoute
   '/respond/s/$token': typeof RespondSTokenRoute
+  '/nr1/painel/drivers/$driverId': typeof Nr1PainelDriversDriverIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -840,12 +869,16 @@ export interface FileRoutesByTo {
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
   '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
   '/nr1/gro': typeof Nr1GroRoute
+  '/nr1/painel': typeof Nr1PainelRoute
   '/proposta/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
   '/api/proposta/ecossistema': typeof ApiPropostaEcossistemaRoute
   '/leitura/gro/$token': typeof LeituraGroTokenRoute
+  '/nr1/painel/$modulo': typeof Nr1PainelModuloRoute
+  '/nr1/painel/drivers': typeof Nr1PainelDriversRoute
   '/respond/s/$token': typeof RespondSTokenRoute
+  '/nr1/painel/drivers/$driverId': typeof Nr1PainelDriversDriverIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -947,12 +980,16 @@ export interface FileRoutesById {
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
   '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
   '/nr1_/gro': typeof Nr1GroRoute
+  '/nr1_/painel': typeof Nr1PainelRoute
   '/proposta_/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral/': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
   '/api/proposta_/ecossistema': typeof ApiPropostaEcossistemaRoute
   '/leitura/gro/$token': typeof LeituraGroTokenRoute
+  '/nr1_/painel_/$modulo': typeof Nr1PainelModuloRoute
+  '/nr1_/painel_/drivers': typeof Nr1PainelDriversRoute
   '/respond/s/$token': typeof RespondSTokenRoute
+  '/nr1_/painel_/drivers_/$driverId': typeof Nr1PainelDriversDriverIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1055,12 +1092,16 @@ export interface FileRouteTypes {
     | '/ivo-integral/q2'
     | '/ivo-integral/sintese'
     | '/nr1/gro'
+    | '/nr1/painel'
     | '/proposta/ecossistema'
     | '/ivo-integral/'
     | '/api/fibt-hml/attestation'
     | '/api/proposta/ecossistema'
     | '/leitura/gro/$token'
+    | '/nr1/painel/$modulo'
+    | '/nr1/painel/drivers'
     | '/respond/s/$token'
+    | '/nr1/painel/drivers/$driverId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1161,12 +1202,16 @@ export interface FileRouteTypes {
     | '/ivo-integral/q2'
     | '/ivo-integral/sintese'
     | '/nr1/gro'
+    | '/nr1/painel'
     | '/proposta/ecossistema'
     | '/ivo-integral'
     | '/api/fibt-hml/attestation'
     | '/api/proposta/ecossistema'
     | '/leitura/gro/$token'
+    | '/nr1/painel/$modulo'
+    | '/nr1/painel/drivers'
     | '/respond/s/$token'
+    | '/nr1/painel/drivers/$driverId'
   id:
     | '__root__'
     | '/'
@@ -1267,12 +1312,16 @@ export interface FileRouteTypes {
     | '/ivo-integral/q2'
     | '/ivo-integral/sintese'
     | '/nr1_/gro'
+    | '/nr1_/painel'
     | '/proposta_/ecossistema'
     | '/ivo-integral/'
     | '/api/fibt-hml/attestation'
     | '/api/proposta_/ecossistema'
     | '/leitura/gro/$token'
+    | '/nr1_/painel_/$modulo'
+    | '/nr1_/painel_/drivers'
     | '/respond/s/$token'
+    | '/nr1_/painel_/drivers_/$driverId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1374,12 +1423,16 @@ export interface RootRouteChildren {
   IvoIntegralQ2Route: typeof IvoIntegralQ2Route
   IvoIntegralSinteseRoute: typeof IvoIntegralSinteseRoute
   Nr1GroRoute: typeof Nr1GroRoute
+  Nr1PainelRoute: typeof Nr1PainelRoute
   PropostaEcossistemaRoute: typeof PropostaEcossistemaRoute
   IvoIntegralIndexRoute: typeof IvoIntegralIndexRoute
   ApiFibtHmlAttestationRoute: typeof ApiFibtHmlAttestationRoute
   ApiPropostaEcossistemaRoute: typeof ApiPropostaEcossistemaRoute
   LeituraGroTokenRoute: typeof LeituraGroTokenRoute
+  Nr1PainelModuloRoute: typeof Nr1PainelModuloRoute
+  Nr1PainelDriversRoute: typeof Nr1PainelDriversRoute
   RespondSTokenRoute: typeof RespondSTokenRoute
+  Nr1PainelDriversDriverIdRoute: typeof Nr1PainelDriversDriverIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2077,6 +2130,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Nr1GroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nr1_/painel': {
+      id: '/nr1_/painel'
+      path: '/nr1/painel'
+      fullPath: '/nr1/painel'
+      preLoaderRoute: typeof Nr1PainelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/proposta_/ecossistema': {
       id: '/proposta_/ecossistema'
       path: '/proposta/ecossistema'
@@ -2105,11 +2165,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeituraGroTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nr1_/painel_/$modulo': {
+      id: '/nr1_/painel_/$modulo'
+      path: '/nr1/painel/$modulo'
+      fullPath: '/nr1/painel/$modulo'
+      preLoaderRoute: typeof Nr1PainelModuloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nr1_/painel_/drivers': {
+      id: '/nr1_/painel_/drivers'
+      path: '/nr1/painel/drivers'
+      fullPath: '/nr1/painel/drivers'
+      preLoaderRoute: typeof Nr1PainelDriversRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/respond/s/$token': {
       id: '/respond/s/$token'
       path: '/respond/s/$token'
       fullPath: '/respond/s/$token'
       preLoaderRoute: typeof RespondSTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nr1_/painel_/drivers_/$driverId': {
+      id: '/nr1_/painel_/drivers_/$driverId'
+      path: '/nr1/painel/drivers/$driverId'
+      fullPath: '/nr1/painel/drivers/$driverId'
+      preLoaderRoute: typeof Nr1PainelDriversDriverIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -2214,12 +2295,16 @@ const rootRouteChildren: RootRouteChildren = {
   IvoIntegralQ2Route: IvoIntegralQ2Route,
   IvoIntegralSinteseRoute: IvoIntegralSinteseRoute,
   Nr1GroRoute: Nr1GroRoute,
+  Nr1PainelRoute: Nr1PainelRoute,
   PropostaEcossistemaRoute: PropostaEcossistemaRoute,
   IvoIntegralIndexRoute: IvoIntegralIndexRoute,
   ApiFibtHmlAttestationRoute: ApiFibtHmlAttestationRoute,
   ApiPropostaEcossistemaRoute: ApiPropostaEcossistemaRoute,
   LeituraGroTokenRoute: LeituraGroTokenRoute,
+  Nr1PainelModuloRoute: Nr1PainelModuloRoute,
+  Nr1PainelDriversRoute: Nr1PainelDriversRoute,
   RespondSTokenRoute: RespondSTokenRoute,
+  Nr1PainelDriversDriverIdRoute: Nr1PainelDriversDriverIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

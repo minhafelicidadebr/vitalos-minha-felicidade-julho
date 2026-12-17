@@ -4,10 +4,12 @@
 // exposição agregada MEDIDA prioriza os drivers (Medir→Transformar). Honestidade: força ≠
 // causalidade; desfechos nunca são célula de driver; k-anon respeitado.
 
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Microscope, MousePointerClick, Sprout, Target } from "lucide-react";
+import { ArrowRight, BarChart3, Microscope, MousePointerClick, Sprout, Target } from "lucide-react";
+import { ImportanciaPainel } from "@/components/nr1/exposicao/ImportanciaPainel";
+import { IMPORTANCIA_COPY } from "@/domain/nr1/importancia-copy";
 import { AppShell } from "@/app/shell/AppShell";
 import {
   cellAt,
@@ -16,7 +18,12 @@ import {
   type Priority,
 } from "@/engine/nr1/crosswalk-engine";
 import { NR1_CROSSWALK as R } from "@/mocks/nr1-crosswalk-mock";
-import { useSectorNR1 } from "@/hooks/use-sector-nr1";
+import { ExposicaoSelo } from "@/components/nr1/exposicao/ExposicaoSelo";
+import { useExposicaoQ1 } from "@/components/nr1/exposicao/use-exposicao-q1";
+import { EXPOSICAO_COPY } from "@/domain/nr1/exposicao-copy";
+import { DRIVER_WORLD_ROUTE } from "@/domain/nr1/drivers-catalogo-copy";
+import { keepPainelSearch } from "@/components/nr1/painel/PainelShell";
+import { exposuresDe } from "@/lib/nr1/exposicao-q1";
 
 export const Route = createFileRoute("/matriz")({
   head: () => ({ meta: [{ title: "Matriz de Intersecção — 4 Lentes VitalOS™" }] }),
@@ -42,9 +49,15 @@ function strengthClass(s: number): string {
   return "bg-muted/30";
 }
 
-function MatrizPage() {
-  const { exposure } = useSectorNR1();
+export function MatrizPage() {
+  // Ponto único de exposição (W3): Q1 publicado (k≥5) na sessão real; persona de setor só na demo.
+  const exposicao = useExposicaoQ1();
+  const exposure = useMemo(() => (exposicao.status === "ready" ? exposuresDe(exposicao.exposicao) : []), [exposicao]);
+  const isDemo = exposicao.status === "ready" && exposicao.exposicao.origem === "demo_setor";
   const [lens, setLens] = useState<Instrument>("copsoq");
+  // W5 · terceira lente: importância na sua organização (camada empírica).
+  const lenteInicial = (useSearch({ strict: false }) as { lente?: unknown }).lente === "importancia";
+  const [empirica, setEmpirica] = useState(lenteInicial);
   const [filter, setFilter] = useState<"ALL" | Priority>("ALL");
   const [sel, setSel] = useState<{ d: string; dim: string } | null>(null);
 
@@ -53,7 +66,7 @@ function MatrizPage() {
     [lens],
   );
 
-  // Medir → Transformar: a exposição COPSOQ do SETOR ATIVO prioriza os drivers.
+  // Medir → Transformar: a exposição COPSOQ publicada (ou a da demonstração) prioriza os drivers.
   const focus = useMemo(
     () => rankDriversByExposure(R, exposure).filter((x) => x.priority).slice(0, 3),
     [exposure],
@@ -101,6 +114,8 @@ function MatrizPage() {
           ))}
         </div>
 
+        <ExposicaoSelo state={exposicao} />
+
         {/* Onde focar agora — Medir→Transformar */}
         {focus.length > 0 && (
           <motion.div
@@ -115,8 +130,8 @@ function MatrizPage() {
               <p className="text-sm font-medium text-foreground">Onde focar agora</p>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Pela exposição COPSOQ agregada (demonstração, k≥5), os drivers de maior necessidade
-              coletiva são{" "}
+              {EXPOSICAO_COPY.focoFonte(isDemo)} (k≥5), os drivers de maior necessidade coletiva
+              são{" "}
               {focus.map((f, i) => (
                 <span key={f.driverId}>
                   <span className="font-medium text-foreground">{f.label}</span>
@@ -138,11 +153,12 @@ function MatrizPage() {
 
         {/* Controles */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-xl border border-border/70 bg-card p-1" role="tablist" aria-label="Lente de medição">
-            <LensTab active={lens === "copsoq"} onClick={() => { setLens("copsoq"); setSel(null); }} icon={Microscope} label="COPSOQ II · risco" />
-            <LensTab active={lens === "fibt"} onClick={() => { setLens("fibt"); setSel(null); }} icon={Sprout} label="FIB-T · ecossistema" />
+          <div className="inline-flex flex-wrap rounded-xl border border-border/70 bg-card p-1" role="tablist" aria-label="Lente de medição">
+            <LensTab active={!empirica && lens === "copsoq"} onClick={() => { setEmpirica(false); setLens("copsoq"); setSel(null); }} icon={Microscope} label="COPSOQ II · risco" />
+            <LensTab active={!empirica && lens === "fibt"} onClick={() => { setEmpirica(false); setLens("fibt"); setSel(null); }} icon={Sprout} label="FIB-T · ecossistema" />
+            <LensTab active={empirica} onClick={() => { setEmpirica(true); setSel(null); }} icon={BarChart3} label={IMPORTANCIA_COPY.lenteCurta} />
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className={empirica ? "hidden" : "ml-auto flex items-center gap-2"}>
             <span className="text-xs text-muted-foreground">Prioridade</span>
             <select
               value={filter}
@@ -158,6 +174,10 @@ function MatrizPage() {
           </div>
         </div>
 
+        {empirica ? (
+          <ImportanciaPainel />
+        ) : (
+          <>
         {/* Matriz */}
         <div className="overflow-x-auto pb-2">
           <div
@@ -191,7 +211,15 @@ function MatrizPage() {
                     className="self-center pr-2 text-right text-xs leading-tight text-foreground"
                     style={{ opacity: rowDim }}
                   >
-                    {d.label}
+                    <Link
+                      to={DRIVER_WORLD_ROUTE}
+                      params={{ driverId: d.id }}
+                      search={keepPainelSearch as never}
+                      data-mundo-driver={d.id}
+                      className="rounded underline-offset-2 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {d.label}
+                    </Link>
                     <span className="block text-[10px] capitalize text-muted-foreground">{d.meteAxis}</span>
                   </div>
                   {columns.map((c) => {
@@ -289,8 +317,10 @@ function MatrizPage() {
               </Field>
             </dl>
             <Link
-              to="/driver/$driverId"
+              to={DRIVER_WORLD_ROUTE}
               params={{ driverId: selDriver.id }}
+              search={keepPainelSearch as never}
+              data-mundo-driver={selDriver.id}
               className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-border/60 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Abrir o Mundo do Driver
@@ -302,6 +332,8 @@ function MatrizPage() {
             <MousePointerClick className="h-4 w-4 shrink-0" aria-hidden />
             Toque numa célula para ver a hipótese, a implicação NR-1/NR-17, a intervenção priorizada e a evidência.
           </div>
+        )}
+          </>
         )}
       </div>
     </AppShell>

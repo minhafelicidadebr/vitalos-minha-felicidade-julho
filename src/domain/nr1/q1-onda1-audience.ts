@@ -32,6 +32,20 @@ export const Q1_PROFILE_ROLE: Readonly<Record<string, Exclude<Q1Audience, "sst_d
   SST_PROFISSIONAL: "sst",
 };
 
+/**
+ * Painel do Ciclo GRO · perfis que SÓ LEEM o painel (aprovado pela fundadora em 17/12/2026).
+ * Não entram em Q1_PROFILE_ROLE: nenhuma outra tela do Q1 muda, e nenhuma escrita os aceita
+ * (o banco recusa de novo em todas as RPCs de escrita do GRO).
+ */
+export const PAINEL_GRO_LEITURA_EXECUTIVA: readonly string[] = ["CHRO", "C_LEVEL"];
+
+/**
+ * CIPA lê SÓ a exposição agregada do Q1 (Matriz e catálogo de drivers do painel) — decisão da
+ * fundadora em 17/12/2026. Não entra no Painel do Ciclo GRO, não lê a camada empírica e não grava
+ * nada: todas as escritas continuam em `authorizePainelGroAccess`, que recusa este perfil.
+ */
+export const EXPOSICAO_Q1_LEITURA_CIPA: readonly string[] = ["CIPA_MEMBRO"];
+
 export const ONDA1_SECTIONS: Readonly<Record<Q1Audience, readonly Onda1Section[]>> = {
   // Trabalhador: devolutiva do grupo e como participar. Nada por grupo, nenhuma contagem.
   trabalhador: ["devolutiva"],

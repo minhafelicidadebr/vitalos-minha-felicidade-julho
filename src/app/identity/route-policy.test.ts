@@ -51,3 +51,21 @@ describe("política de rota derivada do pack", () => {
     expect(canSeeNavItem(item, "RH_ADMIN")).toBe(true);
   });
 });
+
+describe("Painel do Ciclo GRO · módulos filtrados pela mesma política de rota", () => {
+  test("a rota do painel é guardada pelo item nr1_painel (RH, SST e leitura executiva de CHRO/C-level)", () => {
+    expect(routeGuardNavId(navigation, NAV_ROUTES, "/nr1/painel")).toBe("nr1_painel");
+    const item = navigation.find((n) => n.id === "nr1_painel")!;
+    // CHRO e C-level voltam ao menu junto com a leitura no servidor (aprovada em 17/12/2026).
+    for (const r of ["RH_ADMIN", "SST_PROFISSIONAL", "CHRO", "C_LEVEL"]) expect(canSeeNavItem(item, r)).toBe(true);
+    for (const r of ["COLABORADOR", "LIDER_EQUIPE", "CIPA_MEMBRO", "EMBAIXADOR"]) expect(canSeeNavItem(item, r)).toBe(false);
+  });
+
+  test("filterByRoutePolicy: livre passa, guardado só para o papel do item; sem navegação, nada", async () => {
+    const { filterByRoutePolicy } = await import("@/engine/rbac/route-policy");
+    const entries = [{ to: "/ivo" }, { to: "/ondas" }, { to: "/nr1/painel" }];
+    expect(filterByRoutePolicy(entries, (e) => e.to, navigation, NAV_ROUTES, "RH_ADMIN").map((e) => e.to)).toEqual(["/ivo", "/ondas", "/nr1/painel"]);
+    expect(filterByRoutePolicy(entries, (e) => e.to, navigation, NAV_ROUTES, "COLABORADOR").map((e) => e.to)).toEqual(["/ivo"]);
+    expect(filterByRoutePolicy(entries, (e) => e.to, undefined, NAV_ROUTES, "RH_ADMIN")).toEqual([]);
+  });
+});

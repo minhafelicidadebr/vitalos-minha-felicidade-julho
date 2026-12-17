@@ -17,7 +17,7 @@ export const Route = createFileRoute("/drivers")({
 
 const MACRO_ORDER = ["Condições", "Relações", "Desenvolvimento", "Sustentabilidade"] as const;
 
-function DriversPage() {
+export function DriversPage() {
   const needByDriver = useMemo(() => {
     const ranked = rankDriversByExposure(R, DEMO_COPSOQ_EXPOSURE);
     return new Map(ranked.map((n) => [n.driverId, n]));

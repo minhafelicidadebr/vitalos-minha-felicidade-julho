@@ -438,6 +438,13 @@
       "group": "gestao"
     },
     {
+      "id": "nr1_painel",
+      "label": "Painel do Ciclo GRO",
+      "roles": ["RH_ADMIN", "CHRO", "C_LEVEL", "SST_PROFISSIONAL"],
+      "domain": "B",
+      "group": "gestao"
+    },
+    {
       "id": "matrix",
       "label": "Matriz NR-1",
       "roles": ["SST_PROFISSIONAL", "CIPA_MEMBRO", "RH_ADMIN", "CHRO"],

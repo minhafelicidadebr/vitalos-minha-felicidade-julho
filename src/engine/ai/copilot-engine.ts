@@ -247,7 +247,7 @@ const GUARDRAIL_RULES: readonly GuardrailRule[] = [
   },
 ];
 
-function detectGuardrailViolation(question: string): string | null {
+export function detectGuardrailViolation(question: string): string | null {
   for (const rule of GUARDRAIL_RULES) {
     if (rule.match.test(question)) return rule.reason;
   }

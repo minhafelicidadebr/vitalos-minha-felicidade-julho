@@ -128,6 +128,8 @@ describe("privacidade · 0, 1 ou vários recortes suprimidos, por papel", () => 
       "src/engine/nr1/sst-group-separation.ts",
       "src/lib/api/onda1-role-view.functions.ts",
       "src/lib/nr1/onda1-role-view.server.ts",
+      // Painel do Ciclo GRO, só no modo demonstração: aplica a regra T e passa adiante apenas o total publicado.
+      "src/lib/nr1/painel-gro.demo.ts",
       "src/routes/inventario-q1-rascunho.tsx",
     ]);
   });

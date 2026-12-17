@@ -281,6 +281,11 @@ describe("as suítes de prova em SQL estão presentes e cobrem o achado", () => 
             // remotamente): isolamento por org, somente-acréscimo, assinatura única, conteúdo só
             // agregado, link por hash com audiência, anon/authenticated sem alcance. ROLLBACK.
             "11_q1_gro_records.sql",
+            // Painel do Ciclo GRO (migrations locais 20261217120000/130000, não aplicadas
+            // remotamente): leitura mínima do painel para RH, SST, CHRO e C-level; executivo
+            // recusado em toda escrita; ação de risco só sobre inventário assinado pelo RT, linha
+            // visível, sem desfecho; somente-acréscimo; anon/authenticated sem alcance. ROLLBACK.
+            "12_q1_gro_panel.sql",
         ]);
     });
 

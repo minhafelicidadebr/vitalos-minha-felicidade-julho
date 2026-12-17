@@ -6,7 +6,7 @@
 // `q1_technical_review` com a operação `inspect`, só service_role). Designação revogada ou de
 // outro ciclo = recusa. Perfil fora da lista (inclusive CIPA) = recusa, sem permissão nova.
 
-import { Q1_PROFILE_ROLE, type Q1Audience } from "@/domain/nr1/q1-onda1-audience";
+import { EXPOSICAO_Q1_LEITURA_CIPA, PAINEL_GRO_LEITURA_EXECUTIVA, Q1_PROFILE_ROLE, type Q1Audience } from "@/domain/nr1/q1-onda1-audience";
 import type { MembershipResult } from "@/lib/auth/authorize.server";
 
 export const Q1_CYCLE_PATTERN = /^(20[0-9]{2}|2100)-T[1-4]$/;
@@ -35,7 +35,8 @@ export const Q1_ACCESS_MESSAGES: Record<Q1AccessRefusal, string> = {
   backend: "Não foi possível validar o acesso agora. Nada foi montado.",
 };
 
-const refuse = (category: Q1AccessRefusal): Q1Access => ({ ok: false, category, error: Q1_ACCESS_MESSAGES[category] });
+type Q1Refusal = Extract<Q1Access, { ok: false }>;
+const refuse = (category: Q1AccessRefusal): Q1Refusal => ({ ok: false, category, error: Q1_ACCESS_MESSAGES[category] });
 
 async function defaultQ1Enabled(orgId: string): Promise<boolean> {
   const { readModules } = await import("@/lib/identity/module-access.server");
@@ -61,10 +62,10 @@ export async function readDesignatedReviewer(orgId: string, cycleKey: string): P
   return r.reviewerId ?? null;
 }
 
-export async function authorizeQ1Access(
-  input: { accessToken?: string; cycleKey: string },
-  deps: Q1AccessDeps = {},
-): Promise<Q1Access> {
+type Q1Member = { ok: true; orgId: string; userId: string; role: string } | Q1Refusal;
+
+/** Sessão → vínculo → módulo Q1. Comum a todo acesso Q1; o papel é decidido por quem chama. */
+async function resolveQ1Member(input: { accessToken?: string; cycleKey: string }, deps: Q1AccessDeps): Promise<Q1Member> {
   if (!Q1_CYCLE_PATTERN.test(input.cycleKey)) return refuse("forbidden");
   const state = deps.identityState
     ? deps.identityState()
@@ -86,7 +87,21 @@ export async function authorizeQ1Access(
   } catch {
     return refuse("backend");
   }
+  return { ok: true, orgId, userId, role };
+}
 
+export async function authorizeQ1Access(
+  input: { accessToken?: string; cycleKey: string },
+  deps: Q1AccessDeps = {},
+): Promise<Q1Access> {
+  const m = await resolveQ1Member(input, deps);
+  return m.ok ? q1AudienceOf(m, input.cycleKey, deps) : m;
+}
+
+/** Papel do perfil → público do Q1; SST só com designação ativa no ciclo. */
+async function q1AudienceOf(m: Extract<Q1Member, { ok: true }>, cycleKey: string, deps: Q1AccessDeps): Promise<Q1Access> {
+  const { orgId, userId, role } = m;
+  const input = { cycleKey };
   const base = Q1_PROFILE_ROLE[role];
   if (!base) return refuse("forbidden");
   if (base !== "sst") return { ok: true, orgId, userId, cycleKey: input.cycleKey, audience: base };
@@ -99,4 +114,43 @@ export async function authorizeQ1Access(
   }
   if (reviewer !== userId) return refuse("not_designated");
   return { ok: true, orgId, userId, cycleKey: input.cycleKey, audience: "sst_designado" };
+}
+
+/** Público do Painel do Ciclo GRO: RH, SST designado no ciclo, ou leitura executiva (CHRO/C-level). */
+export type PainelGroAudience = "rh" | "sst_designado" | "executivo";
+export type PainelGroAccess =
+  | { ok: true; orgId: string; userId: string; cycleKey: string; audience: PainelGroAudience }
+  | Extract<Q1Access, { ok: false }>;
+
+/**
+ * Acesso ao Painel do Ciclo GRO. RH e SST seguem a regra do Q1 (SST só com designação no ciclo);
+ * CHRO e C-level recebem `executivo`, que SÓ LÊ (aprovado pela fundadora em 17/12/2026). Qualquer
+ * outro perfil é recusado. Não altera `authorizeQ1Access`: nenhuma outra tela do Q1 muda.
+ */
+export async function authorizePainelGroAccess(input: { accessToken?: string; cycleKey: string }, deps: Q1AccessDeps = {}): Promise<PainelGroAccess> {
+  const m = await resolveQ1Member(input, deps);
+  if (!m.ok) return m;
+  if (PAINEL_GRO_LEITURA_EXECUTIVA.includes(m.role)) return { ok: true, orgId: m.orgId, userId: m.userId, cycleKey: input.cycleKey, audience: "executivo" };
+  const a = await q1AudienceOf(m, input.cycleKey, deps);
+  if (!a.ok) return a;
+  if (a.audience !== "rh" && a.audience !== "sst_designado") return refuse("forbidden");
+  return { ok: true, orgId: a.orgId, userId: a.userId, cycleKey: a.cycleKey, audience: a.audience };
+}
+
+/** Quem lê a exposição agregada publicada do Q1: o público do painel e, só para leitura, a CIPA. */
+export type ExposicaoQ1Audience = PainelGroAudience | "cipa_leitura";
+export type ExposicaoQ1Access =
+  | { ok: true; orgId: string; userId: string; cycleKey: string; audience: ExposicaoQ1Audience }
+  | Extract<Q1Access, { ok: false }>;
+
+/**
+ * Leitura da exposição agregada (W3 + decisão de 17/12/2026). Mesma resolução de sessão,
+ * organização e módulo Q1 do painel; a CIPA entra como `cipa_leitura`, que nenhuma escrita aceita
+ * (as escritas usam `authorizePainelGroAccess`, não esta função).
+ */
+export async function authorizeExposicaoQ1Access(input: { accessToken?: string; cycleKey: string }, deps: Q1AccessDeps = {}): Promise<ExposicaoQ1Access> {
+  const m = await resolveQ1Member(input, deps);
+  if (!m.ok) return m;
+  if (EXPOSICAO_Q1_LEITURA_CIPA.includes(m.role)) return { ok: true, orgId: m.orgId, userId: m.userId, cycleKey: input.cycleKey, audience: "cipa_leitura" };
+  return authorizePainelGroAccess(input, deps);
 }

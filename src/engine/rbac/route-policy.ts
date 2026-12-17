@@ -28,6 +28,29 @@ export function routeGuardNavId(
   return undefined;
 }
 
+/**
+ * Filtra entradas de um menu secundário (ex.: módulos do Painel do Ciclo GRO) pela MESMA política
+ * de rota do AppShell: a entrada aparece se o destino é livre ou se o papel passa no item do pack
+ * que guarda aquela rota. Entrada sem rota (módulo "a fazer") segue a política do próprio painel,
+ * informada pelo chamador em `pathOf`. Fail-closed: sem navegação do pack, nada aparece.
+ */
+export function filterByRoutePolicy<T>(
+  entries: readonly T[],
+  pathOf: (entry: T) => string,
+  navigation: ReadonlyArray<Pick<NavItemDef, "id" | "roles">> | null | undefined,
+  navRoutes: Readonly<Record<string, string>>,
+  roleId: string,
+): T[] {
+  if (!navigation) return [];
+  const byId = new Map(navigation.map((n) => [n.id, n] as const));
+  return entries.filter((entry) => {
+    const guard = routeGuardNavId(navigation, navRoutes, pathOf(entry));
+    if (!guard) return true;
+    const item = byId.get(guard);
+    return !!item && (item.roles === "all" || item.roles.includes(roleId));
+  });
+}
+
 /** Mapa rota → id do item, só para itens restritos por papel (útil em testes e auditoria). */
 export function buildRoutePolicy(
   navigation: NavigationLike,

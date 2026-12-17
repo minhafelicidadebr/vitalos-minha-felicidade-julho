@@ -289,3 +289,72 @@ export function buildReavaliacao(input: ReavaliacaoInput): ReavaliacaoResult {
     disclaimer,
   };
 }
+
+// ─── W6 · marca de eficácia por ação registrada (ciclo fechado) ───────────────────────────────
+//
+// Para cada medida gravada no plano (driver + dimensão + data), compara a exposição PUBLICADA da
+// mesma dimensão no último ciclo fechado ATÉ a data da ação (linha de base) com o último ciclo
+// fechado DEPOIS dela (reavaliação). É associação no tempo, nunca causa: sem grupo de controle,
+// outras mudanças da organização podem explicar a variação. Dimensão protegida (n < 5) ou desfecho
+// nunca entra; sem um dos dois ciclos, a marca é "inconclusiva" com o motivo.
+
+export type MarcaEficacia = "eficaz" | "sem_efeito" | "inconclusiva";
+export type MotivoInconclusiva = "sem_ciclo_posterior" | "sem_linha_de_base" | "dimensao_protegida";
+
+export interface AcaoRegistrada {
+  driverId: string;
+  dimensionId: string;
+  /** AAAA-MM-DD da primeira medida gravada para este driver e dimensão. */
+  since: string;
+}
+
+export interface CicloPublicado {
+  cycleId: string;
+  /** AAAA-MM-DD em que a coorte foi fechada e publicada. */
+  closedOn: string;
+  exposures: DimensionExposure[];
+}
+
+export interface EficaciaDeAcao {
+  driverId: string;
+  dimensionId: string;
+  marca: MarcaEficacia;
+  /** Exposição depois − antes, em pontos (negativo = caiu). `null` quando inconclusiva. */
+  delta: number | null;
+  motivo: MotivoInconclusiva | null;
+}
+
+/** Variação mínima (pontos de exposição, 0..100) para ler mudança; a mesma régua da reavaliação. */
+export const EFICACIA_LIMIAR = MEANINGFUL;
+
+export function marcarEficaciaDeAcoes(
+  registry: CrosswalkRegistry,
+  acoes: readonly AcaoRegistrada[],
+  ciclos: readonly CicloPublicado[],
+): EficaciaDeAcao[] {
+  // Uma marca por driver+dimensão, a partir da PRIMEIRA medida (o "antes" mais honesto).
+  const primeira = new Map<string, AcaoRegistrada>();
+  for (const a of acoes) {
+    const k = `${a.driverId}|${a.dimensionId}`;
+    const atual = primeira.get(k);
+    if (!atual || a.since < atual.since) primeira.set(k, a);
+  }
+  const ordenados = [...ciclos].sort((x, y) => x.closedOn.localeCompare(y.closedOn) || x.cycleId.localeCompare(y.cycleId));
+  const carga = (c: CicloPublicado | undefined, dim: string): number | null =>
+    c ? (visibleLoadMap(registry, c.exposures).get(dim) ?? null) : null;
+
+  return [...primeira.values()]
+    .sort((x, y) => x.driverId.localeCompare(y.driverId) || x.dimensionId.localeCompare(y.dimensionId))
+    .map((a) => {
+      const base: EficaciaDeAcao = { driverId: a.driverId, dimensionId: a.dimensionId, marca: "inconclusiva", delta: null, motivo: null };
+      const antes = ordenados.filter((c) => c.closedOn <= a.since).at(-1);
+      const depois = ordenados.filter((c) => c.closedOn > a.since).at(-1);
+      if (!depois) return { ...base, motivo: "sem_ciclo_posterior" };
+      if (!antes) return { ...base, motivo: "sem_linha_de_base" };
+      const l0 = carga(antes, a.dimensionId);
+      const l1 = carga(depois, a.dimensionId);
+      if (l0 === null || l1 === null) return { ...base, motivo: "dimensao_protegida" };
+      const delta = Math.round(l1 - l0);
+      return { ...base, marca: delta <= -EFICACIA_LIMIAR ? "eficaz" : "sem_efeito", delta };
+    });
+}

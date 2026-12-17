@@ -134,7 +134,7 @@ async function getAccessToken(): Promise<string | null> {
   return data.session?.access_token ?? null;
 }
 
-function OndasPage() {
+export function OndasPage() {
   const { packId, t } = usePack();
   const { source } = useEffectiveRole();
   const [load, setLoad] = useState<LoadState>({ state: "loading" });

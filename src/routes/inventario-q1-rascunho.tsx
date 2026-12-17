@@ -1,6 +1,6 @@
 import { operateProtectedPendingFn } from "@/lib/api/protected-pending.functions";
 import type { PendingSubmit } from "@/components/nr1/ProtectedPendingCard";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { AppShell } from "@/app/shell/AppShell";
@@ -25,8 +25,9 @@ export const Route = createFileRoute("/inventario-q1-rascunho")({
   component: InventoryDraftPage,
 });
 
-function InventoryDraftPage() {
-  const search = Route.useSearch();
+export function InventoryDraftPage() {
+  // strict:false: a mesma tela também abre dentro do Painel do Ciclo GRO (/nr1/painel/$modulo).
+  const search = useSearch({ strict: false }) as { ciclo?: string; cenario?: "base" | "diferenca" | "completo" | "varios" };
   const [status, setStatus] = useState<Onda1Status>("loading");
   const [view, setView] = useState<Onda1RoleView | null>(null);
   const [message, setMessage] = useState<string | undefined>();

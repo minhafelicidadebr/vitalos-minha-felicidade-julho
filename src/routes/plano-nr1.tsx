@@ -485,7 +485,7 @@ function RealPgrView({ org }: { org: RealOrgSession }) {
 
 // ─── Página ───────────────────────────────────────────────────────────────────
 
-function PgrPage() {
+export function PgrPage() {
   const { packId, sectorLabel } = usePack();
   const { exposure, measures } = useSectorNR1();
   const { loading: orgLoading, org: realOrg } = useRealOrgSession();

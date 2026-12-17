@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { buildReavaliacao, type CycleExposure } from "./reavaliacao-engine";
+import { buildReavaliacao, marcarEficaciaDeAcoes, type CicloPublicado, type CycleExposure } from "./reavaliacao-engine";
 import { buildPgrPlan } from "./pgr-engine";
 import { NR1_CROSSWALK, DEMO_COPSOQ_EXPOSURE } from "@/mocks/nr1-crosswalk-mock";
 import { NR1_CYCLES } from "@/mocks/nr1-reavaliacao-mock";
@@ -134,5 +134,54 @@ describe("reavaliacao-engine — bordas", () => {
     const r = buildReavaliacao(base);
     // 11 dimensões COPSOQ visíveis (community oculta) → contagem por ciclo = 11.
     expect(r.cycles[0]!.visibleDims).toBe(11);
+  });
+});
+
+describe("W6 · marca de eficácia por ação (associação, não causa)", () => {
+  const ciclo = (cycleId: string, closedOn: string, loads: Record<string, number>, protegidas: string[] = []): CicloPublicado => ({
+    cycleId,
+    closedOn,
+    exposures: [
+      ...Object.entries(loads).map(([dimensionId, load]) => ({ dimensionId, load, visible: true })),
+      ...protegidas.map((dimensionId) => ({ dimensionId, load: 0, visible: false })),
+    ],
+  });
+  const ciclos = [
+    ciclo("c1", "2027-01-10", { demands_quant: 72, influence: 60, social_support: 55 }, ["role_clarity"]),
+    ciclo("c2", "2027-04-10", { demands_quant: 63, influence: 58, social_support: 62 }),
+  ];
+  const marca = (driverId: string, dimensionId: string, since = "2027-02-01", cs = ciclos) =>
+    marcarEficaciaDeAcoes(NR1_CROSSWALK, [{ driverId, dimensionId, since }], cs)[0]!;
+
+  test("queda de exposição a partir do limiar → eficaz, com o delta", () => {
+    expect(marca("carga", "demands_quant")).toEqual({ driverId: "carga", dimensionId: "demands_quant", marca: "eficaz", delta: -9, motivo: null });
+  });
+  test("variação abaixo do limiar ou subida → sem efeito (nunca 'piorou por causa da ação')", () => {
+    expect(marca("autonomia", "influence").marca).toBe("sem_efeito");
+    const sobe = marca("apoio", "social_support");
+    expect(sobe.marca).toBe("sem_efeito");
+    expect(sobe.delta).toBe(7);
+  });
+  test("sem ciclo depois da ação, sem linha de base ou dimensão protegida → inconclusiva com o motivo", () => {
+    expect(marca("carga", "demands_quant", "2027-05-01")).toMatchObject({ marca: "inconclusiva", motivo: "sem_ciclo_posterior", delta: null });
+    expect(marca("carga", "demands_quant", "2026-12-01")).toMatchObject({ marca: "inconclusiva", motivo: "sem_linha_de_base" });
+    expect(marca("clareza", "role_clarity")).toMatchObject({ marca: "inconclusiva", motivo: "dimensao_protegida" });
+  });
+  test("desfecho nunca é marcado como eficácia", () => {
+    const cs = [ciclo("a", "2027-01-10", { burnout: 80 }), ciclo("b", "2027-04-10", { burnout: 40 })];
+    expect(marca("carga", "burnout", "2027-02-01", cs)).toMatchObject({ marca: "inconclusiva", motivo: "dimensao_protegida" });
+  });
+  test("a primeira medida do driver+dimensão define o 'antes'; a última reavaliação define o 'depois'", () => {
+    const cs = [...ciclos, ciclo("c3", "2027-07-10", { demands_quant: 50 })];
+    const r = marcarEficaciaDeAcoes(
+      NR1_CROSSWALK,
+      [
+        { driverId: "carga", dimensionId: "demands_quant", since: "2027-05-01" },
+        { driverId: "carga", dimensionId: "demands_quant", since: "2027-02-01" },
+      ],
+      cs,
+    );
+    expect(r).toHaveLength(1);
+    expect(r[0]!.delta).toBe(50 - 72);
   });
 });

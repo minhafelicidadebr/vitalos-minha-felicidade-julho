@@ -231,6 +231,56 @@ export async function readGroRecords(access: GroAccess, client?: GroRpcClient): 
   return r?.status === "ready" ? { ok: true, records: r } : failure(r);
 }
 
+// ─── Painel do Ciclo GRO (20261217120000 / 20261217130000) ─────────────────────
+
+export interface GroPanelAccess {
+  orgId: string;
+  userId: string;
+  audience: "rh" | "sst_designado" | "executivo";
+}
+
+/** Leitura mínima do painel: o banco aceita RH, SST, CHRO e C-level e não devolve nome de signatário. */
+export async function readGroPanel(access: GroPanelAccess, client?: GroRpcClient): Promise<{ ok: true; records: Reply } | GroFailure> {
+  const r = await call(client, (c) => c.rpc("gro_read_panel", { p_org: access.orgId, p_actor: access.userId }));
+  return r?.status === "ready" ? { ok: true, records: r } : failure(r);
+}
+
+export interface GroRiskActionRequest {
+  versionId: string;
+  dimensionId: string;
+  driverId: string;
+  riskLevel: "baixo" | "moderado" | "alto" | "critico";
+  criteriaId: string;
+  matrixVersion: string;
+  deadline: { kind: "imediato" | "teto_meses" | "continuo"; months: number | null };
+  measures: ReadonlyArray<{ tier: string; action: string; responsible: string }>;
+}
+
+/** Grava as medidas de uma frente. Leitura executiva nunca grava (o banco recusa de novo). */
+export async function createGroRiskActions(
+  access: GroPanelAccess,
+  req: GroRiskActionRequest,
+  client?: GroRpcClient,
+): Promise<{ ok: true; created: number; total: number } | GroFailure> {
+  if (access.audience !== "rh" && access.audience !== "sst_designado") return { ok: false, reason: "forbidden" };
+  const r = await call(client, (c) =>
+    c.rpc("gro_create_risk_actions", {
+      p_org: access.orgId,
+      p_actor: access.userId,
+      p_version: req.versionId,
+      p_dimension: req.dimensionId,
+      p_driver: req.driverId,
+      p_risk_level: req.riskLevel,
+      p_matrix_version: req.matrixVersion,
+      p_deadline_kind: req.deadline.kind,
+      p_deadline_months: req.deadline.kind === "teto_meses" ? req.deadline.months : null,
+      p_criteria_id: req.criteriaId,
+      p_measures: req.measures.map((m) => ({ tier: m.tier, action: m.action, responsible: m.responsible })),
+    }),
+  );
+  return r?.status === "ready" ? { ok: true, created: Number(r.created) || 0, total: Number(r.total) || 0 } : failure(r);
+}
+
 export interface GroPublicVersion {
   id: string;
   kind: GroKind;

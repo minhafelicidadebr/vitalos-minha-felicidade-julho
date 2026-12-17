@@ -52,7 +52,14 @@ function arquivosTs(dir: string, acc: string[] = []): string[] {
  * Task 10.1. Ampliar esta lista é decisão de privacidade — o teste força que
  * ela seja explícita, e não um efeito colateral de um refactor.
  */
-const LEITORES_AUTORIZADOS_DE_RESPOSTA = ["src/lib/api/capsule-aggregator.server.ts"];
+const LEITORES_AUTORIZADOS_DE_RESPOSTA = [
+  "src/lib/api/capsule-aggregator.server.ts",
+  // W5 (17/12/2026) · camada empírica da /matriz. Decisão de privacidade explícita, PENDENTE de aceite
+  // da fundadora antes de qualquer merge: só onda ENCERRADA (dado imutável, sem delta entre leituras),
+  // n ≥ 50, organização inteira (sem recorte) e saída só por driver. Provado no teste abaixo e em
+  // src/lib/nr1/importancia-q1.test.ts.
+  "src/lib/nr1/importancia-q1.server.ts",
+];
 
 const SERVICO_PAINEL = ["src", "lib", "fibt", "fibt-manager-control-center.server.ts"] as const;
 const PURO_PAINEL = ["src", "lib", "fibt", "fibt-manager-control-center.ts"] as const;
@@ -112,6 +119,17 @@ describe("fronteira de leitura publicada — caminho do painel FIB-T", () => {
       )
       .filter((arquivo) => !LEITORES_AUTORIZADOS_DE_RESPOSTA.includes(arquivo));
     expect(suspeitos).toEqual([]);
+  });
+
+  test("a camada empírica só lê respostas de onda ENCERRADA da própria organização", () => {
+    const fonte = semComentarios(ler("src", "lib", "nr1", "importancia-q1.server.ts"));
+    expect(fonte.includes('.eq("status", "sealed")')).toBe(true);
+    expect(fonte.includes('.eq("org_id", orgId)')).toBe(true);
+    expect(fonte.includes("authorizePainelGroAccess(")).toBe(true);
+    // As respostas entram no motor e não voltam: o retorno da função exportada é o contrato por driver.
+    const exportada = fonte.slice(fonte.indexOf("export async function loadImportanciaQ1"));
+    expect(exportada.length).toBeGreaterThan(200);
+    expect(/return[^;]*answers/.test(exportada)).toBe(false);
   });
 
   test("o publicador de cápsula de onda mantém o próprio controle de lote", () => {
