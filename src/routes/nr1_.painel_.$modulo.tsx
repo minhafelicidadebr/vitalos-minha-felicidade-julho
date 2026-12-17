@@ -17,6 +17,8 @@ export const Route = createFileRoute("/nr1_/painel_/$modulo")({
       ciclo: z.string().regex(/^(20[0-9]{2}|2100)-T[1-4]$/).optional(),
       // `.catch`: um `?demo=` malformado vira "sem demo" em vez de derrubar a página.
       demo: z.union([z.literal(1), z.literal("1"), z.literal(true)]).optional().catch(undefined),
+      // W5 · abre a /matriz direto na lente de importância (link do Mundo do Driver e do atalho).
+      lente: z.literal("importancia").optional().catch(undefined),
     })
     .passthrough(),
   head: () => ({ meta: [{ title: PAINEL_COPY.pageTitle }] }),

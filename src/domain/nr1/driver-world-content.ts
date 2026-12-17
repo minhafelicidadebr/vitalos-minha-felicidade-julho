@@ -83,12 +83,11 @@ export const DRIVER_WORLD_COPY = {
   },
   porque: {
     titulo: "Por que este driver para a sua organização",
-    posicao: (rank: number, total: number) => `Posição ${rank} de ${total} na ordem de atenção`,
+    posicao: (rank: number, total: number) => `Posição ${rank} de ${total} só pela exposição medida`,
     semMedicao: "Ainda não há exposição publicada para posicionar este driver; o conteúdo vale como preparação.",
     topo: (dim: string, load: number) => `Dimensão mais exposta ligada a ele: ${dim} (${load}/100)`,
     prioridade: "Par prioritário com exposição elevada (60/100 ou mais)",
     pesos: "Peso na matriz (força da ligação com cada dimensão do Q1)",
-    empirica: "A importância estatística na sua própria organização entra numa próxima etapa, só com amostra suficiente.",
   },
   estacoes: {
     titulo: "Estações de aprendizagem",

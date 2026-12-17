@@ -46,10 +46,11 @@ BEGIN
     'links', (SELECT coalesce(jsonb_agg(jsonb_build_object('audience', l.audience, 'expiresAt', l.expires_at, 'revokedAt', l.revoked_at)
                                         ORDER BY l.created_at DESC), '[]'::jsonb)
               FROM institutional.gro_read_links l WHERE l.org_id = p_org),
-    'actions', (SELECT coalesce(jsonb_agg(jsonb_build_object('versionId', a.inventory_version_id, 'dimensionId', a.dimension_id, 'count', a.n)
-                                          ORDER BY a.dimension_id), '[]'::jsonb)
-                FROM (SELECT inventory_version_id, dimension_id, count(*) AS n FROM institutional.gro_risk_actions
-                      WHERE org_id = p_org GROUP BY 1, 2) a));
+    'actions', (SELECT coalesce(jsonb_agg(jsonb_build_object('versionId', a.inventory_version_id, 'dimensionId', a.dimension_id,
+                                                             'driverId', a.driver_id, 'tier', a.control_tier, 'count', a.n)
+                                          ORDER BY a.dimension_id, a.driver_id, a.control_tier), '[]'::jsonb)
+                FROM (SELECT inventory_version_id, dimension_id, driver_id, control_tier, count(*) AS n FROM institutional.gro_risk_actions
+                      WHERE org_id = p_org GROUP BY 1, 2, 3, 4) a));
 END $$;
 
 REVOKE ALL ON FUNCTION public.gro_read_panel(uuid,uuid) FROM PUBLIC, anon, authenticated, service_role;

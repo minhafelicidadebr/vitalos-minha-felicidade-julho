@@ -11,6 +11,7 @@ import { buildPainelOverview, type PainelRecords, type PainelRecordVersion, type
 import { driverPrioritario, frentesPrioritarias, inventarioComRt, maturidadeDoMapa, trilhaDeAuditoria } from "@/engine/nr1/painel-gro-p3-engine";
 // Matriz canônica versionada de drivers (registro, não dado de pessoas).
 import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
+import type { ControlTier } from "@/engine/nr1/pgr-engine";
 import { levelByCriteria, Q1_CRITERIA_V1 } from "@/engine/nr1/q1-criteria";
 import { K_EXPOSTOS } from "@/engine/nr1/inventory-fig39-engine";
 import { ARVORE_GRO_Q1_V1 } from "@/domain/nr1/gro-tree/arvore-gro";
@@ -34,6 +35,7 @@ export function levelForCriteria(score: number, criteriaId: string): RiskLevelNa
 export const PAINEL_SAFEGUARDS = { kMin: K_EXPOSTOS, ids: ["k_anonimato", "dominios_separados", "sentinela_sem_numero", "rt_assina_risco"] as const };
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
+const CONTROL_TIERS = ["eliminacao", "organizacao", "administrativa", "monitoramento"] as const satisfies readonly ControlTier[];
 
 /** Normaliza a resposta da RPC de registros (jsonb) para a entrada do motor. */
 export function recordsFromRpc(raw: Record<string, unknown>) {
@@ -63,9 +65,17 @@ export function recordsFromRpc(raw: Record<string, unknown>) {
   });
   const actions = (Array.isArray(raw.actions) ? raw.actions : []).flatMap((a) => {
     const r = a as Record<string, unknown>;
-    return typeof r.versionId === "string" && typeof r.dimensionId === "string"
-      ? [{ versionId: r.versionId, dimensionId: r.dimensionId, count: Math.max(0, Number(r.count) || 0) }]
-      : [];
+    if (typeof r.versionId !== "string" || typeof r.dimensionId !== "string") return [];
+    const tier = typeof r.tier === "string" && (CONTROL_TIERS as readonly string[]).includes(r.tier) ? (r.tier as ControlTier) : undefined;
+    return [
+      {
+        versionId: r.versionId,
+        dimensionId: r.dimensionId,
+        ...(typeof r.driverId === "string" ? { driverId: r.driverId } : {}),
+        ...(tier ? { tier } : {}),
+        count: Math.max(0, Number(r.count) || 0),
+      },
+    ];
   });
   return { forms, versions, links, actions };
 }

@@ -24,6 +24,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EXACT, keepPainelSearch } from "@/components/nr1/painel/PainelShell";
 import { ExposicaoSelo } from "@/components/nr1/exposicao/ExposicaoSelo";
 import { useExposicaoQ1 } from "@/components/nr1/exposicao/use-exposicao-q1";
+import { DriverFatores } from "@/components/nr1/exposicao/ImportanciaPainel";
 import { temasDoDriver } from "./DriversCatalog";
 import { DRIVER_WORLD_ROUTE, DRIVERS_CATALOGO_ROUTE, FRENTES_ANCHOR } from "@/domain/nr1/drivers-catalogo-copy";
 import {
@@ -390,6 +391,7 @@ function WhyThisDriver({ driverId }: { driverId: string }) {
             {need.priority && <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">{C.porque.prioridade}</span>}
           </div>
         ))}
+      <DriverFatores driverId={driverId} />
       <div>
         <p className="text-xs font-semibold">{C.porque.pesos}</p>
         <ul className="mt-2 space-y-1.5">
@@ -404,7 +406,6 @@ function WhyThisDriver({ driverId }: { driverId: string }) {
           ))}
         </ul>
       </div>
-      <p className="text-[11px] text-muted-foreground">{C.porque.empirica}</p>
     </section>
   );
 }

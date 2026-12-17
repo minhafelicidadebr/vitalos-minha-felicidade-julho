@@ -4,10 +4,12 @@
 // exposição agregada MEDIDA prioriza os drivers (Medir→Transformar). Honestidade: força ≠
 // causalidade; desfechos nunca são célula de driver; k-anon respeitado.
 
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Microscope, MousePointerClick, Sprout, Target } from "lucide-react";
+import { ArrowRight, BarChart3, Microscope, MousePointerClick, Sprout, Target } from "lucide-react";
+import { ImportanciaPainel } from "@/components/nr1/exposicao/ImportanciaPainel";
+import { IMPORTANCIA_COPY } from "@/domain/nr1/importancia-copy";
 import { AppShell } from "@/app/shell/AppShell";
 import {
   cellAt,
@@ -53,6 +55,9 @@ export function MatrizPage() {
   const exposure = useMemo(() => (exposicao.status === "ready" ? exposuresDe(exposicao.exposicao) : []), [exposicao]);
   const isDemo = exposicao.status === "ready" && exposicao.exposicao.origem === "demo_setor";
   const [lens, setLens] = useState<Instrument>("copsoq");
+  // W5 · terceira lente: importância na sua organização (camada empírica).
+  const lenteInicial = (useSearch({ strict: false }) as { lente?: unknown }).lente === "importancia";
+  const [empirica, setEmpirica] = useState(lenteInicial);
   const [filter, setFilter] = useState<"ALL" | Priority>("ALL");
   const [sel, setSel] = useState<{ d: string; dim: string } | null>(null);
 
@@ -148,11 +153,12 @@ export function MatrizPage() {
 
         {/* Controles */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-xl border border-border/70 bg-card p-1" role="tablist" aria-label="Lente de medição">
-            <LensTab active={lens === "copsoq"} onClick={() => { setLens("copsoq"); setSel(null); }} icon={Microscope} label="COPSOQ II · risco" />
-            <LensTab active={lens === "fibt"} onClick={() => { setLens("fibt"); setSel(null); }} icon={Sprout} label="FIB-T · ecossistema" />
+          <div className="inline-flex flex-wrap rounded-xl border border-border/70 bg-card p-1" role="tablist" aria-label="Lente de medição">
+            <LensTab active={!empirica && lens === "copsoq"} onClick={() => { setEmpirica(false); setLens("copsoq"); setSel(null); }} icon={Microscope} label="COPSOQ II · risco" />
+            <LensTab active={!empirica && lens === "fibt"} onClick={() => { setEmpirica(false); setLens("fibt"); setSel(null); }} icon={Sprout} label="FIB-T · ecossistema" />
+            <LensTab active={empirica} onClick={() => { setEmpirica(true); setSel(null); }} icon={BarChart3} label={IMPORTANCIA_COPY.lenteCurta} />
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className={empirica ? "hidden" : "ml-auto flex items-center gap-2"}>
             <span className="text-xs text-muted-foreground">Prioridade</span>
             <select
               value={filter}
@@ -168,6 +174,10 @@ export function MatrizPage() {
           </div>
         </div>
 
+        {empirica ? (
+          <ImportanciaPainel />
+        ) : (
+          <>
         {/* Matriz */}
         <div className="overflow-x-auto pb-2">
           <div
@@ -322,6 +332,8 @@ export function MatrizPage() {
             <MousePointerClick className="h-4 w-4 shrink-0" aria-hidden />
             Toque numa célula para ver a hipótese, a implicação NR-1/NR-17, a intervenção priorizada e a evidência.
           </div>
+        )}
+          </>
         )}
       </div>
     </AppShell>

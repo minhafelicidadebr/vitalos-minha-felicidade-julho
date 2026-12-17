@@ -11,6 +11,8 @@
 // - I7: fator só conta a partir de inventário com assinatura do responsável técnico (`rt`).
 // - Toda contagem nasce dos registros recebidos; não há número fixo aqui.
 
+import type { ControlTier } from "./pgr-engine";
+
 export type RiskLevelName = "baixo" | "moderado" | "alto" | "critico";
 export type Situacao = "diferencial" | "ja_fazemos" | "parcial" | "lacuna";
 export type Coleta = "bloqueada" | "aberta" | "encerrada";
@@ -32,7 +34,7 @@ export interface PainelRecords {
   versions: ReadonlyArray<PainelRecordVersion>;
   links: ReadonlyArray<{ audience: string; expiresAt: string; revokedAt: string | null }>;
   /** Medidas gravadas por versão do inventário e dimensão (só contagem). */
-  actions?: ReadonlyArray<{ versionId: string; dimensionId: string; count: number }>;
+  actions?: ReadonlyArray<{ versionId: string; dimensionId: string; driverId?: string; tier?: ControlTier; count: number }>;
 }
 
 /** Total de adesão JÁ publicado (sem motivo de supressão). */
