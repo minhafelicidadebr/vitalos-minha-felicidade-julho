@@ -25,6 +25,7 @@ import { EXACT, keepPainelSearch } from "@/components/nr1/painel/PainelShell";
 import { ExposicaoSelo } from "@/components/nr1/exposicao/ExposicaoSelo";
 import { useExposicaoQ1 } from "@/components/nr1/exposicao/use-exposicao-q1";
 import { DriverFatores } from "@/components/nr1/exposicao/ImportanciaPainel";
+import { usePainelModules } from "@/components/nr1/painel/use-painel-modules";
 import { temasDoDriver } from "./DriversCatalog";
 import { DRIVER_WORLD_ROUTE, DRIVERS_CATALOGO_ROUTE, FRENTES_ANCHOR } from "@/domain/nr1/drivers-catalogo-copy";
 import {
@@ -446,6 +447,8 @@ function RoleLens({ driverId }: { driverId: string }) {
 }
 
 function Practices({ driverId, onApply }: { driverId: string; onApply: () => void }) {
+  // Só quem abre o painel inteiro leva a prática ao plano; a leitura agregada (CIPA) só lê.
+  const podeAplicar = usePainelModules().some((m) => m.id === "visao");
   const measures = sortByTier(PGR_MEASURES.filter((m) => m.driverId === driverId));
   const temas = temasDoDriver(driverId);
   return (
@@ -479,6 +482,7 @@ function Practices({ driverId, onApply }: { driverId: string; onApply: () => voi
           ))}
         </ol>
       )}
+      {podeAplicar && (
       <div className="flex flex-wrap items-center gap-3">
         <Link
           to={PAINEL_ROUTE as never}
@@ -494,6 +498,7 @@ function Practices({ driverId, onApply }: { driverId: string; onApply: () => voi
         </Link>
         <p className="max-w-md text-[11px] text-muted-foreground">{C.praticas.aplicarNota}</p>
       </div>
+      )}
     </div>
   );
 }

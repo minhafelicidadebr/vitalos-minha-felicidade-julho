@@ -31,6 +31,7 @@ export const IMPORTANCIA_COPY = {
   r2: (r2: number) => `R² do modelo completo: ${Math.round(r2 * 100)}%`,
   metodo: (m: string, v: string) => `Método ${m} (dominância sobre Spearman, bootstrap com semente fixa) · Matriz v${v}`,
   fatores: "Os três fatores",
+  semPapel: "A importância na sua organização é lida pelo RH, pelo SST designado e pela alta liderança. Aqui vale a matriz de referência.",
   verLente: "Ver os 12 drivers na lente de importância",
   formula: "Prioridade = exposição × importância × lacuna",
   lacunaNota: "Lacuna = parte da hierarquia de controle prevista para o driver ainda sem ação registrada no plano.",

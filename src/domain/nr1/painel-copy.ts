@@ -63,6 +63,20 @@ export const PAINEL_PHASES: readonly PainelPhase[] = [
 
 const rota = (to: string): PainelDestination => ({ kind: "rota", to });
 
+/**
+ * Módulos do painel que só LEEM a exposição agregada do Q1 (W3). São os únicos que um papel sem
+ * acesso ao painel inteiro pode abrir, e só se a política da rota de origem deixar (a CIPA,
+ * decisão de 17/12/2026). Nenhum deles grava.
+ */
+export const PAINEL_LEITURA_AGREGADA: readonly string[] = ["trilhas", "matriz"];
+
+/** Rota cuja política vale para uma sub-rota do painel: a do módulo de leitura agregada, ou a do painel. */
+export function painelGuardPath(pathname: string): string {
+  const resto = pathname.slice(PAINEL_ROUTE.length + 1).split("/")[0];
+  const m = PAINEL_MODULES.find((x) => PAINEL_LEITURA_AGREGADA.includes(x.id) && (x.painelPath ?? `${PAINEL_ROUTE}/${x.id}`) === `${PAINEL_ROUTE}/${resto}`);
+  return m && m.destination.kind === "rota" ? m.destination.to : PAINEL_ROUTE;
+}
+
 export const PAINEL_MODULES: readonly PainelModule[] = [
   { id: "visao", phase: 1, label: "Visão geral", hint: "Prioridade, indicadores e jornada", icon: "visao", destination: rota(PAINEL_ROUTE) },
   { id: "empresa", phase: 1, label: "Empresa", hint: "Ficha de abertura do GRO", icon: "empresa", destination: rota("/nr1/gro") },

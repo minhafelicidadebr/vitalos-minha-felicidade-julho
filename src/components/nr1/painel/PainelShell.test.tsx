@@ -89,10 +89,20 @@ describe("PainelShell", () => {
     expect(ui.queryByRole("banner")).toBeNull();
   });
 
-  test("colaborador, liderança e CIPA não recebem módulo nenhum; sem papel resolvido, nada", () => {
-    for (const r of ["COLABORADOR", "LIDER_EQUIPE", "CIPA_MEMBRO"]) expect(visiblePainelModules(navigation, r)).toEqual([]);
+  test("colaborador e liderança não recebem módulo nenhum; sem papel resolvido, nada", () => {
+    for (const r of ["COLABORADOR", "LIDER_EQUIPE"]) expect(visiblePainelModules(navigation, r)).toEqual([]);
     expect(visiblePainelModules(navigation, null)).toEqual([]);
     expect(visiblePainelModules(undefined, "RH_ADMIN")).toEqual([]);
+  });
+
+  test("CIPA recebe só os módulos de leitura agregada (drivers e Matriz), nunca a visão nem módulo que grava", async () => {
+    const { painelGuardPath } = await import("@/domain/nr1/painel-copy");
+    expect(visiblePainelModules(navigation, "CIPA_MEMBRO").map((m) => m.id).sort()).toEqual(["matriz", "trilhas"]);
+    // A guarda das sub-rotas segue a rota de origem só para esses módulos; o resto continua no painel.
+    expect(painelGuardPath("/nr1/painel/drivers")).toBe("/drivers");
+    expect(painelGuardPath("/nr1/painel/drivers/carga")).toBe("/drivers");
+    expect(painelGuardPath("/nr1/painel/matriz")).toBe("/matriz");
+    for (const p of ["/nr1/painel/plano", "/nr1/painel/controles", "/nr1/painel/aep", "/nr1/painel/driversx"]) expect(painelGuardPath(p)).toBe("/nr1/painel");
   });
 
   test("CHRO e C-level recebem o painel em leitura, só com módulos que a política de rota deles abre", () => {

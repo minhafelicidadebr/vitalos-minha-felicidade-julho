@@ -43,6 +43,10 @@ function deps(who: string, over: Partial<ImportanciaQ1Deps> = {}, reads = { wave
   };
 }
 
+// Cada leitura com n ≥ 50 roda a dominância (2^12 subconjuntos) × 201 amostras: sob a carga do gate
+// inteiro passa dos 5 s padrão do bun. O limite é de tempo de teste, não de produto.
+const PESADO = 60_000;
+
 describe("camada empírica · servidor (W5)", () => {
   const src = (f: string) =>
     readFileSync(join(import.meta.dir, f), "utf8")
@@ -63,7 +67,7 @@ describe("camada empírica · servidor (W5)", () => {
       expect(r.importancia.leitura.matrixVersion).toBe(NR1_CROSSWALK.version);
       expect(r.importancia.onda).toBe("11111111");
     }
-  });
+  }, PESADO);
 
   test("colaborador, liderança e CIPA são recusados sem ler onda nem resposta", async () => {
     const reads = { waves: 0, answers: 0 };
@@ -88,13 +92,13 @@ describe("camada empírica · servidor (W5)", () => {
     expect(json).not.toMatch(/replicates|answers|_1"|burnout|offensive/);
     expect(r.importancia.leitura.drivers.map((d) => d.driverId)).toEqual(NR1_CROSSWALK.drivers.map((d) => d.id));
     expect(json.length).toBeLessThan(6000);
-  });
+  }, PESADO);
 
   test("reprodutível: duas leituras da mesma onda são idênticas", async () => {
     const a = await loadImportanciaQ1({ accessToken: TOKEN }, deps("rh"));
     const b = await loadImportanciaQ1({ accessToken: TOKEN }, deps("rh"));
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
-  });
+  }, PESADO);
 
   test("falha de leitura → backend, nada mostrado", async () => {
     const r = await loadImportanciaQ1({ accessToken: TOKEN }, deps("rh", { loadAnswers: async () => { throw new Error("x"); } }));
@@ -114,7 +118,7 @@ describe("camada empírica · servidor (W5)", () => {
     if (!r.ok) throw new Error(r.error);
     expect(r.importancia.lacunas.carga).toBeLessThan(1);
     expect(r.importancia.lacunas.autonomia).toBe(1);
-  });
+  }, PESADO);
 
   test("escores por respondente aplicam a reversão; lacunas cobrem os 12 drivers", () => {
     const s = respondentScores([{ answers: { a: 1, b: 5 } }], [{ itemId: "a", pillarId: "x" }, { itemId: "b", pillarId: "x", reverse: true }], { min: 1, max: 5 });

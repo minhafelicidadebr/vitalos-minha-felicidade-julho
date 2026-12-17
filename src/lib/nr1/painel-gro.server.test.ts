@@ -109,6 +109,19 @@ describe("leitura executiva: CHRO e C-level (aprovada em 17/12/2026)", () => {
     }
     expect(t.db.actions).toHaveLength(0);
   });
+
+  test("CIPA (leitura agregada desde 17/12/2026) não grava, não emite e não abre o painel", async () => {
+    const t = world();
+    await cicloComInventarioAssinado(t);
+    const v = await t.painel("rh");
+    const dim = v.frentes.estado === "ok" ? v.frentes.itens[0]!.dimensionId : "x";
+    expect((await loadPainelGro(t.base, t.deps("cipa"))).ok).toBe(false);
+    const r = await saveGroRiskAction({ ...t.base, dimensionId: dim }, t.deps("cipa"));
+    expect(r.ok === false && r.category).toBe("forbidden");
+    expect((await emitGroDocument({ ...t.base, kind: "plano" }, t.deps("cipa"))).ok).toBe(false);
+    expect((await createGroLink({ ...t.base, audience: "inspecao", validDays: 30 }, t.deps("cipa"))).ok).toBe(false);
+    expect(t.db.actions).toHaveLength(0);
+  });
 });
 
 describe("P4 · Salvar no plano (ação ligada à versão do inventário)", () => {

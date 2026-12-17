@@ -36,6 +36,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { VitalOSBrand } from "@/components/brand/VitalOSBrand";
 import { DemoModeNotice } from "./DemoModeNotice";
+import { painelGuardPath } from "@/domain/nr1/painel-copy";
 
 /**
  * AppShell — header institucional + navegação dirigida pelo pack × papel,
@@ -353,9 +354,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   return embedded ? <>{children}</> : <AppShellFrame>{children}</AppShellFrame>;
 }
 
-/** Guarda das sub-rotas do painel: /nr1/painel/<módulo> segue a política do próprio painel. */
+/**
+ * Guarda das sub-rotas do painel: /nr1/painel/<módulo> segue a política do próprio painel, exceto
+ * os módulos de leitura agregada (catálogo de drivers e Matriz), que seguem a da rota de origem.
+ */
 function guardPath(pathname: string): string {
-  if (pathname.startsWith("/nr1/painel/")) return "/nr1/painel";
+  if (pathname.startsWith("/nr1/painel/")) return painelGuardPath(pathname);
   return GUARD_ALIASES[pathname] ?? pathname;
 }
 

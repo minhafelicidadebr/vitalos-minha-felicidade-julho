@@ -161,6 +161,8 @@ export function PainelShell({ modules, activeId, orgName, children }: PainelShel
   const org = orgName?.trim() || PAINEL_COPY.orgFallback;
   const current = modules.find((m) => m.id === activeId);
   const isSubpage = activeId !== "visao";
+  // Leitura agregada (CIPA) não tem a visão geral do painel: a trilha não aponta para ela.
+  const temVisao = modules.some((m) => m.id === "visao");
   const back = () => {
     if (typeof window !== "undefined" && window.history.length > 1) router.history.back();
     else void router.navigate({ to: PAINEL_ROUTE, search: keepPainelSearch as never });
@@ -220,9 +222,13 @@ export function PainelShell({ modules, activeId, orgName, children }: PainelShel
                 <span className="text-muted-foreground" aria-hidden="true">
                   /
                 </span>
-                <Link to={PAINEL_ROUTE} search={keepPainelSearch as never} activeOptions={EXACT} className="truncate text-muted-foreground underline-offset-2 hover:text-primary hover:underline">
-                  {PAINEL_COPY.trailPanel}
-                </Link>
+                {temVisao ? (
+                  <Link to={PAINEL_ROUTE} search={keepPainelSearch as never} activeOptions={EXACT} className="truncate text-muted-foreground underline-offset-2 hover:text-primary hover:underline">
+                    {PAINEL_COPY.trailPanel}
+                  </Link>
+                ) : (
+                  <span className="truncate text-muted-foreground">{PAINEL_COPY.trailPanel}</span>
+                )}
                 <span className="text-muted-foreground" aria-hidden="true">
                   /
                 </span>
@@ -230,9 +236,11 @@ export function PainelShell({ modules, activeId, orgName, children }: PainelShel
                   {current?.label}
                 </span>
               </nav>
-              <Link to={PAINEL_ROUTE} search={keepPainelSearch as never} activeOptions={EXACT} className="shrink-0 text-[11px] font-bold text-primary hover:underline">
-                {PAINEL_COPY.trailOverview}
-              </Link>
+              {temVisao && (
+                <Link to={PAINEL_ROUTE} search={keepPainelSearch as never} activeOptions={EXACT} className="shrink-0 text-[11px] font-bold text-primary hover:underline">
+                  {PAINEL_COPY.trailOverview}
+                </Link>
+              )}
             </div>
           )}
           {children}

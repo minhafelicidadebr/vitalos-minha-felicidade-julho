@@ -6,7 +6,7 @@
 // `q1_technical_review` com a operação `inspect`, só service_role). Designação revogada ou de
 // outro ciclo = recusa. Perfil fora da lista (inclusive CIPA) = recusa, sem permissão nova.
 
-import { PAINEL_GRO_LEITURA_EXECUTIVA, Q1_PROFILE_ROLE, type Q1Audience } from "@/domain/nr1/q1-onda1-audience";
+import { EXPOSICAO_Q1_LEITURA_CIPA, PAINEL_GRO_LEITURA_EXECUTIVA, Q1_PROFILE_ROLE, type Q1Audience } from "@/domain/nr1/q1-onda1-audience";
 import type { MembershipResult } from "@/lib/auth/authorize.server";
 
 export const Q1_CYCLE_PATTERN = /^(20[0-9]{2}|2100)-T[1-4]$/;
@@ -135,4 +135,22 @@ export async function authorizePainelGroAccess(input: { accessToken?: string; cy
   if (!a.ok) return a;
   if (a.audience !== "rh" && a.audience !== "sst_designado") return refuse("forbidden");
   return { ok: true, orgId: a.orgId, userId: a.userId, cycleKey: a.cycleKey, audience: a.audience };
+}
+
+/** Quem lê a exposição agregada publicada do Q1: o público do painel e, só para leitura, a CIPA. */
+export type ExposicaoQ1Audience = PainelGroAudience | "cipa_leitura";
+export type ExposicaoQ1Access =
+  | { ok: true; orgId: string; userId: string; cycleKey: string; audience: ExposicaoQ1Audience }
+  | Extract<Q1Access, { ok: false }>;
+
+/**
+ * Leitura da exposição agregada (W3 + decisão de 17/12/2026). Mesma resolução de sessão,
+ * organização e módulo Q1 do painel; a CIPA entra como `cipa_leitura`, que nenhuma escrita aceita
+ * (as escritas usam `authorizePainelGroAccess`, não esta função).
+ */
+export async function authorizeExposicaoQ1Access(input: { accessToken?: string; cycleKey: string }, deps: Q1AccessDeps = {}): Promise<ExposicaoQ1Access> {
+  const m = await resolveQ1Member(input, deps);
+  if (!m.ok) return m;
+  if (EXPOSICAO_Q1_LEITURA_CIPA.includes(m.role)) return { ok: true, orgId: m.orgId, userId: m.userId, cycleKey: input.cycleKey, audience: "cipa_leitura" };
+  return authorizePainelGroAccess(input, deps);
 }

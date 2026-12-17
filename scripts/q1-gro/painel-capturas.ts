@@ -35,7 +35,7 @@ try {
       .filter((e) => e.method === "Runtime.exceptionThrown" || (e.method === "Runtime.consoleAPICalled" && e.params.type === "error") || e.method === "Log.entryAdded")
       .map((e) => JSON.stringify(e.params).slice(0, 400));
   await navigate(cdp, `${APP}/`);
-  await cdp.eval(`localStorage.setItem("vita-persona", JSON.stringify({ state: { roleId: "RH_ADMIN" }, version: 0 })); true`);
+  await cdp.eval(`localStorage.setItem("vita-persona", JSON.stringify({ state: { roleId: ${JSON.stringify(process.env.VITALOS_CAPTURA_PAPEL ?? "RH_ADMIN")} }, version: 0 })); true`);
   const unlocked = await cdp.eval<string>(
     `fetch("/api/apresentacao?scope=demo", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ password: ${JSON.stringify(PASSWORD)} }) }).then(r => r.status + "")`,
   );

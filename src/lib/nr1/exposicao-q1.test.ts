@@ -50,10 +50,45 @@ describe("ponto único de exposição do Q1 (W3)", () => {
     expect(new Set(seen)).toEqual(new Set([ORG_A]));
   });
 
-  test("colaborador, liderança e CIPA são recusados e nada é lido", async () => {
+  test("CIPA lê a mesma exposição agregada, só da própria organização, com o mesmo selo de origem", async () => {
+    const w = newWorld();
+    const seen: string[] = [];
+    const history = async (org: string) => {
+      seen.push(org);
+      return [cap("c2", [["demands_quant", 82], ["social_support", 20]])];
+    };
+    const rh = await loadExposicaoQ1({ accessToken: TOKEN }, { ...depsFor(w, "rh"), loadHistory: history, now: NOW });
+    const cipa = await loadExposicaoQ1({ accessToken: TOKEN }, { ...depsFor(w, "cipa"), loadHistory: history, now: NOW });
+    expect(cipa.ok).toBe(true);
+    // Mesmo contrato, mesma origem e mesma versão da matriz que o RH: nada a mais, nada a menos.
+    expect(cipa).toEqual(rh);
+    expect(new Set(seen)).toEqual(new Set([ORG_A]));
+  });
+
+  test("CIPA não vê recorte com menos de 5 pessoas nem total que permita deduzi-lo", async () => {
+    const w = newWorld();
+    const r = await loadExposicaoQ1(
+      { accessToken: TOKEN },
+      { ...depsFor(w, "cipa"), loadHistory: async () => [cap("c", [["demands_quant", 70], ["work_pace", 91, false], ["influence", 33, false]])], now: NOW },
+    );
+    if (!r.ok || r.exposicao.origem !== "q1_publicado") throw new Error("esperava q1_publicado");
+    expect(exposuresDe(r.exposicao).map((x) => x.dimensionId)).toEqual(["demands_quant"]);
+    const txt = JSON.stringify(r);
+    expect(txt).not.toMatch(/work_pace|influence|\b91\b|\b33\b/);
+    // Sai só QUANTAS dimensões ficaram protegidas — nenhuma contagem de pessoas, nenhum total.
+    expect(r.exposicao.protegidas).toBe(2);
+    expect(txt).not.toMatch(/"n"|respondent|total/i);
+    const tudoProtegido = await loadExposicaoQ1(
+      { accessToken: TOKEN },
+      { ...depsFor(w, "cipa"), loadHistory: async () => [cap("c", [["demands_quant", 70, false]])], now: NOW },
+    );
+    expect(tudoProtegido.ok && tudoProtegido.exposicao.origem).toBe("protegida");
+  });
+
+  test("colaborador e liderança são recusados e nada é lido", async () => {
     const w = newWorld();
     let reads = 0;
-    for (const who of ["colab", "lider", "cipa"]) {
+    for (const who of ["colab", "lider"]) {
       const r = await loadExposicaoQ1({ accessToken: TOKEN }, { ...depsFor(w, who), loadHistory: async () => (reads++, []), now: NOW });
       expect(r.ok).toBe(false);
     }
