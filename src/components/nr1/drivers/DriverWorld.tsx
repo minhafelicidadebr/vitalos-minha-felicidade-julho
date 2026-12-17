@@ -3,7 +3,7 @@
 // → trilha de maestria → lente do papel → ferramentas → palco (práticas, assistente, quiz, flashcards,
 // vídeos) → matriz de práticas e estudos → drivers sinérgicos. Conteúdo em src/domain; motores de
 // aprendizagem reaproveitados de src/engine/learning; exposição do ponto único do Q1 (W3).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -30,6 +30,8 @@ import { usePainelView } from "@/components/nr1/painel/use-painel-view";
 import { currentIvoAccessToken } from "@/components/ivo/ivo-session";
 import { saveGroRiskActionFn } from "@/lib/api/painel-gro.functions";
 import { temasDoDriver } from "./DriversCatalog";
+import { NarracaoControles, NarracaoTranscricao, OuvirTambem, useNarracao } from "./DriverNarracao";
+import { narracoesDoDriver } from "@/domain/nr1/driver-narracao";
 import { DRIVER_WORLD_ROUTE, DRIVERS_CATALOGO_ROUTE, FRENTES_ANCHOR } from "@/domain/nr1/drivers-catalogo-copy";
 import {
   DRIVER_LENSES,
@@ -157,13 +159,15 @@ function DriverWorldBody({ driverId }: { driverId: string }) {
             </button>
           </div>
           <div className="lg:col-span-7">
-            <GuidedPresentation scenes={scenes} onSeen={() => mastery.mark("explorar")} />
+            <GuidedPresentation driverId={driverId} scenes={scenes} onSeen={() => mastery.mark("explorar")} />
           </div>
         </div>
       </header>
 
       {/* 2 · Por que este driver para a sua organização */}
       <WhyThisDriver driverId={driverId} />
+
+      <OuvirTambem itens={narracoesDoDriver(driverId)?.tambem ?? []} />
 
       {/* 3 · Estações de aprendizagem */}
       <section aria-labelledby="driver-estacoes" className="space-y-3">
@@ -314,12 +318,27 @@ function ToolLink({
   );
 }
 
-function GuidedPresentation({ scenes, onSeen }: { scenes: ReturnType<typeof driverScenes>; onSeen: () => void }) {
+function GuidedPresentation({ driverId, scenes, onSeen }: { driverId: string; scenes: ReturnType<typeof driverScenes>; onSeen: () => void }) {
   const [i, setI] = useState(0);
   const scene = scenes[i]!;
-  const go = (next: number) => {
+  const show = (next: number) => {
     setI(next);
     if (next === scenes.length - 1) onSeen();
+  };
+  const principal = useMemo(() => narracoesDoDriver(driverId)?.principal ?? null, [driverId]);
+  // A narração avança as cenas; a pessoa também pode ir e voltar (a faixa acompanha).
+  const onCena = useCallback(
+    (k: number) => {
+      const next = Math.min(k, scenes.length - 1);
+      setI(next);
+      if (next === scenes.length - 1) onSeen();
+    },
+    [scenes.length, onSeen],
+  );
+  const narracao = useNarracao(principal, onCena);
+  const go = (next: number) => {
+    show(next);
+    narracao?.irParaCena(next);
   };
   return (
     <div
@@ -330,7 +349,14 @@ function GuidedPresentation({ scenes, onSeen }: { scenes: ReturnType<typeof driv
       className="flex h-full flex-col rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:p-5"
     >
       <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-institutional-gold">{C.apresentacao.titulo}</p>
-      <p className="mt-0.5 text-[11px] text-white/70">{C.apresentacao.sub}</p>
+      <p className="mt-0.5 text-[11px] text-white/70">{narracao ? C.apresentacao.subNarrada : C.apresentacao.sub}</p>
+      {narracao ? (
+        <NarracaoControles n={narracao} />
+      ) : (
+        <p className="mt-2 text-[11px] text-white/70" data-narracao-preparo>
+          {C.apresentacao.preparo}
+        </p>
+      )}
       <ol className="mt-3 flex gap-1.5" aria-hidden="true">
         {scenes.map((s, k) => (
           <li key={s.id} className={cn("h-1 flex-1 rounded-full", k <= i ? "bg-institutional-gold" : "bg-white/20")} />
@@ -362,14 +388,18 @@ function GuidedPresentation({ scenes, onSeen }: { scenes: ReturnType<typeof driv
         </button>
       </div>
       <details className="mt-3 rounded-xl border border-white/15 bg-black/10 p-3 text-xs" onToggle={(e) => (e.currentTarget.open ? onSeen() : undefined)}>
-        <summary className="min-h-11 cursor-pointer content-center font-semibold">{C.apresentacao.transcricao}</summary>
-        <div className="mt-2 space-y-2 leading-relaxed text-white/85">
-          {scenes.map((s) => (
-            <p key={s.id}>
-              <strong>{s.title}.</strong> {s.body}
-            </p>
-          ))}
-        </div>
+        <summary className="min-h-11 cursor-pointer content-center font-semibold">{narracao ? C.apresentacao.transcricaoNarrada : C.apresentacao.transcricao}</summary>
+        {narracao ? (
+          <NarracaoTranscricao n={narracao} />
+        ) : (
+          <div className="mt-2 space-y-2 leading-relaxed text-white/85">
+            {scenes.map((s) => (
+              <p key={s.id}>
+                <strong>{s.title}.</strong> {s.body}
+              </p>
+            ))}
+          </div>
+        )}
       </details>
     </div>
   );
