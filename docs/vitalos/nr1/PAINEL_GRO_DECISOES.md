@@ -44,7 +44,7 @@ elimina mesmo com média alta.
 **Escolha (b).** Implementação desta etapa:
 - Fronteira de experiência: item de navegação `nr1_painel` no pack com `roles: [RH_ADMIN, SST_PROFISSIONAL]` (CHRO/C-level retirados — ver abaixo); a rota `/nr1/painel` fica guardada pelo `route-policy` (colaborador, liderança e CIPA não entram).
 - Fronteira de dado: `loadPainelGro` reusa `authorizeQ1Access` (organização da sessão, módulo Q1, designação do SST no ciclo). **RH e SST designado** recebem o painel.
-- **Pendente de ok:** leitura para CHRO/C-level exige um papel novo na autorização do servidor (hoje `Q1_PROFILE_ROLE` só mapeia COLABORADOR, LIDER_EQUIPE, RH_ADMIN e SST_PROFISSIONAL). Abrir permissão nova é decisão de produto e de privacidade (mesma regra aplicada à CIPA na Onda 2). **Atualização (retomada, 2026-12-16):** o papel no servidor NÃO foi criado; CHRO e C-level saíram do menu (`enterprise.pack.json`) e a rota os recusa pelo `route-policy` — testes `route-policy.test.ts` e `PainelShell.test.tsx` provam isso. Voltam ao menu só junto com o papel aprovado. Fechar exige o ok da fundadora e um teste de contrato de chaves para o novo papel.
+- **Pendente de ok:** leitura para CHRO/C-level exige um papel novo na autorização do servidor (hoje `Q1_PROFILE_ROLE` só mapeia COLABORADOR, LIDER_EQUIPE, RH_ADMIN e SST_PROFISSIONAL). Abrir permissão nova é decisão de produto e de privacidade (mesma regra aplicada à CIPA na Onda 2). **Atualização (retomada, 2026-12-16):** o papel no servidor NÃO foi criado; CHRO e C-level saíram do menu (`enterprise.pack.json`) e a rota os recusa pelo `route-policy` — testes `route-policy.test.ts` e `PainelShell.test.tsx` provam isso. Voltam ao menu só junto com o papel aprovado. **Atualização (17/12/2026, aprovado pela fundadora):** leitura executiva criada — ver D5.1.
 
 ### D0.2 · Régua dos drivers (REVISÁVEL — aguarda a fundadora)
 
@@ -271,7 +271,7 @@ O Plano Vivo (`public.action_items`, `20260705100000_action_plan_ledger.sql`) é
 ligam a onda/coorte/fator do FIB-T, não a uma **versão de documento GRO**. Gravar a ação sem esse vínculo
 perderia a rastreabilidade risco → medida que o comitê exige.
 
-### D4.3 · Migration descrita (NÃO escrita, NÃO aplicada — aguarda autorização)
+### D4.3 · Migration descrita em 16/12 (SUBSTITUÍDA pela D5.2 em 17/12)
 
 1. `ALTER TABLE public.action_items ADD COLUMN IF NOT EXISTS`:
    - `source_gro_version_id UUID` com FK para `institutional.gro_document_versions(id)`;
@@ -335,12 +335,79 @@ Resultado: 10 de 12 blocos com layout e interação espelhados; 2 no lugar, em "
 
 ---
 
+---
+
+## Rodada de 17/12/2026 — leitura executiva, ação gravada e ensaio da cadeia
+
+### D5.1 · Leitura executiva (CHRO e C-level) — aprovada pela fundadora em 17/12/2026
+
+- Novo público só do painel: `executivo` (`authorizePainelGroAccess` em `q1-access.server.ts`;
+  perfis em `PAINEL_GRO_LEITURA_EXECUTIVA`). `Q1_PROFILE_ROLE` e `authorizeQ1Access` não mudam:
+  nenhuma outra tela do Q1 passa a aceitar CHRO/C-level (teste prova).
+- Banco: `public.gro_read_panel` (migration 20261217130000) aceita RH_ADMIN, SST_PROFISSIONAL, CHRO
+  e C_LEVEL e devolve o mínimo do painel: nome da organização, versões com papel e data das
+  assinaturas (sem nome de quem assinou), links sem id/hash/autor e só a CONTAGEM de medidas.
+- Executivo só lê: sem "Resolver agora", sem "Gerenciar ciclos", sem botão de gravar; o rascunho
+  de ação abre como leitura. Toda RPC de escrita do GRO o recusa no banco (prova SQL 12).
+- Menu: `nr1_painel` volta a `[RH_ADMIN, CHRO, C_LEVEL, SST_PROFISSIONAL]`.
+
+### D5.2 · "Salvar no plano" — tabela própria do Domínio B (substitui D4.3)
+
+| Alt. | Descrição | Resultado |
+| --- | --- | --- |
+| a | Colunas `source_gro_*` em `public.action_items` (D4.3) | podada: o Plano Vivo é do Domínio A (alavanca, semanas, IVO); misturar viola a regra A/B |
+| b | **`institutional.gro_risk_actions`, ligada por FK à versão do inventário** | **escolhida** |
+
+- O cliente manda só a dimensão. O servidor (`painel-gro-acao.server.ts`) refaz a frente do
+  inventário mais novo assinado pelo RT, monta o rascunho com o mesmo motor da tela e grava pela
+  `public.gro_create_risk_actions`, que confere de novo: papel RH/SST da org com Q1, inventário da
+  mesma org ASSINADO PELO RT, critério da versão, linha visível com o mesmo driver, desfecho
+  recusado, hierarquia NR-01, 1 a 12 medidas, tudo-ou-nada, sem duplicar, somente-acréscimo.
+- O painel mostra "n medidas registradas para este risco" na frente (contagem vinda do banco).
+
+### D5.3 · Ensaio das migrations em Postgres descartável (17/12/2026)
+
+`bun run db:replay` (modo clean) e `bun run db:replay:preprod`, container local, nada remoto.
+
+| Modo | Cadeia | Passos ok / total | Provas novas |
+| --- | --- | --- | --- |
+| clean, antes das migrations novas | 75 de 77 aplicam | 29 / 45 | — |
+| clean, com as 2 novas | **77 de 79 aplicam** | 30 / 46 | `11_q1_gro_records` ok · `12_q1_gro_panel` **28/28** |
+| preprod (47 de base + pacotes G1, 10.1, R6, C8, PI-13) | aplica | 68 / 71 | 10, 11 e 12 falham: o pacote institucional não faz parte do preprod |
+
+As 16 falhas do modo clean **já existiam antes desta rodada** (mesmo número sem as migrations novas):
+provas 03–09 escritas antes do controle de módulos (`module_disabled`, `module_unsupported_instrument`,
+`module_origin_required`), reaplicação da M6A (`20260901120000`) que aborta porque sua lista fechada
+de funções em `public` não conhece as RPCs do GRO, e os ensaios de reaplicação da coorte (`20260909222000`).
+As migrations novas não criam falha nova; a M6A passa a citar também as 2 RPCs novas na mesma recusa.
+
+Migrations que iriam ao Lovable, nesta ordem (só as desta frente):
+
+| Ordem | Arquivo | Cria | Reversível |
+| --- | --- | --- | --- |
+| 1 | `20261216120000_q1_gro_records.sql` (Onda 1B) | 4 tabelas `institutional.gro_*`, 7 RPCs | só enquanto vazia; com registros, não (retenção NR-1 de 20 anos) |
+| 2 | `20261217120000_q1_gro_risk_actions.sql` | `institutional.gro_risk_actions` + `gro_create_risk_actions` | só enquanto vazia (mesma retenção) |
+| 3 | `20261217130000_q1_gro_panel_read.sql` | `gro_read_panel` (só leitura, não guarda dado) | sim, a qualquer momento (DROP FUNCTION) |
+
+Dependências: as três exigem antes o schema `institutional` (20261113195527), `org_module_entitlements`
+(20261115135955/142320), `public.organizations`, `public.profiles` e `auth.users`. Do Supabase
+gerenciado usam só o que ele já tem: `auth.users`, os papéis `anon`/`authenticated`/`service_role`,
+`sha256`/`gen_random_uuid` nativos e `NOTIFY pgrst`. Nenhuma extensão, cron, storage ou vault.
+
+### D5.4 · Achado de UX registrado — o menu sai do layout do painel
+
+Os itens do menu levam a rotas com a própria casca (AppShell): ao clicar, o usuário sai do layout
+de 4 fases. A fundadora quer cada funcionalidade aberta DENTRO do painel, como na referência, e as
+páginas de drivers e de aprendizagem no mesmo layout, ligadas aos resultados do Q1 por uma matriz.
+Fica para a próxima fatia.
+
 ## Pendências (nada aqui anda sem o ok da fundadora)
 
 1. **Push** da branch `feat/painel-ciclo-gro` (só commits locais até agora).
-2. **Papel de leitura CHRO/C-level** no servidor (hoje fora do menu).
-3. **Migration P4** (D4.3) para gravar a ação com vínculo ao risco do inventário.
+2. ~~Papel de leitura CHRO/C-level~~ — feito em 17/12 (D5.1), só local.
+3. **Aplicar fora da máquina** as migrations 20261217120000 e 20261217130000 (D5.3): exigem antes a cadeia institucional em produção.
 4. **D0.2** — régua dos drivers (12 canônicos × 16 do Playbook) segue revisável.
 5. Blocos **10** (heatmap e tendência) e **12** (alertas) em "a fazer".
 6. Mover `NR1_CROSSWALK` de `src/mocks` para `src/domain` (refactor separado).
-7. Integração em Postgres local (`scripts/integ-local/run-all.ts`) não foi rodada nesta etapa.
+7. Integração em Postgres local (`scripts/integ-local/run-all.ts`) não rodada: a pilha `vitalos-q1q2-integ` e a porta 8094 estão em uso pela demo da Onda 1B, e o script derruba a pilha ao final.
+8. **Menu dentro do layout** (D5.4) e páginas de drivers/aprendizagem com a matriz Q1 → drivers: próxima fatia.
