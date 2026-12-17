@@ -63,6 +63,7 @@ entram no IVO · conteúdo sem claim novo (regra 2 do `CLAUDE.md`) · UX: 4 esta
 - **Bloqueios antes de qualquer cálculo publicado:** (i) o manifesto do repositório é demonstrativo, sem licença de versão
   validada; (ii) política vigente de **não misturar Domínio A (bem-estar) e Domínio B (risco)**; (iii) decisão jurídica sobre
   licença (D5). Até lá: contrato e testes com leitura **sintética** são seguros; dados reais, não.
+  *10/12/2026: a licença deixou de bloquear (`../decisions/DECISAO_INSTRUMENTOS_USO_LIVRE_2026-12-10.md`); (i) segue só como status metodológico da redação e (ii) segue valendo.*
 - Mesmo núcleo para educação e eficácia: conteúdo por dimensão COPSOQ no registro §2.3; protocolo C8 idêntico.
 
 ## 5. Critérios de aceite da fatia (quando implementada)

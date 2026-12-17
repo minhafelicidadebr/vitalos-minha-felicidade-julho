@@ -44,6 +44,7 @@ import { Route as GovernoRouteImport } from './routes/governo'
 import { Route as GuiaEmpresarialRouteImport } from './routes/guia-empresarial'
 import { Route as HoldingRouteImport } from './routes/holding'
 import { Route as ImpactoRouteImport } from './routes/impacto'
+import { Route as InventarioQ1RascunhoRouteImport } from './routes/inventario-q1-rascunho'
 import { Route as IvoRouteImport } from './routes/ivo'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as LandingRouteImport } from './routes/landing'
@@ -89,6 +90,7 @@ import { Route as TrajetoriaRouteImport } from './routes/trajetoria'
 import { Route as ViatRouteImport } from './routes/viat'
 import { Route as VitrineRouteImport } from './routes/vitrine'
 import { Route as VozSeguraRouteImport } from './routes/voz-segura'
+import { Route as AcademiaCienciaRouteImport } from './routes/academia_.ciencia'
 import { Route as AceitarConviteTokenRouteImport } from './routes/aceitar-convite.$token'
 import { Route as ApiApresentacaoRouteImport } from './routes/api.apresentacao'
 import { Route as ApiGuiaRouteImport } from './routes/api.guia'
@@ -104,9 +106,12 @@ import { Route as IvoIntegralGovernancaRouteImport } from './routes/ivo-integral
 import { Route as IvoIntegralGuiaRouteImport } from './routes/ivo-integral.guia'
 import { Route as IvoIntegralPrepararQ1RouteImport } from './routes/ivo-integral.preparar-q1'
 import { Route as IvoIntegralQ2RouteImport } from './routes/ivo-integral.q2'
+import { Route as IvoIntegralSinteseRouteImport } from './routes/ivo-integral.sintese'
+import { Route as Nr1GroRouteImport } from './routes/nr1_.gro'
 import { Route as PropostaEcossistemaRouteImport } from './routes/proposta_.ecossistema'
 import { Route as ApiFibtHmlAttestationRouteImport } from './routes/api.fibt-hml.attestation'
 import { Route as ApiPropostaEcossistemaRouteImport } from './routes/api.proposta_.ecossistema'
+import { Route as LeituraGroTokenRouteImport } from './routes/leitura.gro.$token'
 import { Route as RespondSTokenRouteImport } from './routes/respond.s.$token'
 
 const IndexRoute = IndexRouteImport.update({
@@ -282,6 +287,11 @@ const HoldingRoute = HoldingRouteImport.update({
 const ImpactoRoute = ImpactoRouteImport.update({
   id: '/impacto',
   path: '/impacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InventarioQ1RascunhoRoute = InventarioQ1RascunhoRouteImport.update({
+  id: '/inventario-q1-rascunho',
+  path: '/inventario-q1-rascunho',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IvoRoute = IvoRouteImport.update({
@@ -509,6 +519,11 @@ const VozSeguraRoute = VozSeguraRouteImport.update({
   path: '/voz-segura',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademiaCienciaRoute = AcademiaCienciaRouteImport.update({
+  id: '/academia_/ciencia',
+  path: '/academia/ciencia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AceitarConviteTokenRoute = AceitarConviteTokenRouteImport.update({
   id: '/aceitar-convite/$token',
   path: '/aceitar-convite/$token',
@@ -584,6 +599,16 @@ const IvoIntegralQ2Route = IvoIntegralQ2RouteImport.update({
   path: '/ivo-integral/q2',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IvoIntegralSinteseRoute = IvoIntegralSinteseRouteImport.update({
+  id: '/ivo-integral/sintese',
+  path: '/ivo-integral/sintese',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Nr1GroRoute = Nr1GroRouteImport.update({
+  id: '/nr1_/gro',
+  path: '/nr1/gro',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PropostaEcossistemaRoute = PropostaEcossistemaRouteImport.update({
   id: '/proposta_/ecossistema',
   path: '/proposta/ecossistema',
@@ -597,6 +622,11 @@ const ApiFibtHmlAttestationRoute = ApiFibtHmlAttestationRouteImport.update({
 const ApiPropostaEcossistemaRoute = ApiPropostaEcossistemaRouteImport.update({
   id: '/api/proposta_/ecossistema',
   path: '/api/proposta/ecossistema',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeituraGroTokenRoute = LeituraGroTokenRouteImport.update({
+  id: '/leitura/gro/$token',
+  path: '/leitura/gro/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RespondSTokenRoute = RespondSTokenRouteImport.update({
@@ -641,6 +671,7 @@ export interface FileRoutesByFullPath {
   '/guia-empresarial': typeof GuiaEmpresarialRoute
   '/holding': typeof HoldingRoute
   '/impacto': typeof ImpactoRoute
+  '/inventario-q1-rascunho': typeof InventarioQ1RascunhoRoute
   '/ivo': typeof IvoRoute
   '/lab': typeof LabRoute
   '/landing': typeof LandingRoute
@@ -686,6 +717,7 @@ export interface FileRoutesByFullPath {
   '/viat': typeof ViatRoute
   '/vitrine': typeof VitrineRoute
   '/voz-segura': typeof VozSeguraRoute
+  '/academia/ciencia': typeof AcademiaCienciaRoute
   '/aceitar-convite/$token': typeof AceitarConviteTokenRoute
   '/api/apresentacao': typeof ApiApresentacaoRoute
   '/api/guia': typeof ApiGuiaRoute
@@ -700,10 +732,13 @@ export interface FileRoutesByFullPath {
   '/ivo-integral/guia': typeof IvoIntegralGuiaRoute
   '/ivo-integral/preparar-q1': typeof IvoIntegralPrepararQ1Route
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
+  '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
+  '/nr1/gro': typeof Nr1GroRoute
   '/proposta/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral/': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
   '/api/proposta/ecossistema': typeof ApiPropostaEcossistemaRoute
+  '/leitura/gro/$token': typeof LeituraGroTokenRoute
   '/respond/s/$token': typeof RespondSTokenRoute
 }
 export interface FileRoutesByTo {
@@ -742,6 +777,7 @@ export interface FileRoutesByTo {
   '/guia-empresarial': typeof GuiaEmpresarialRoute
   '/holding': typeof HoldingRoute
   '/impacto': typeof ImpactoRoute
+  '/inventario-q1-rascunho': typeof InventarioQ1RascunhoRoute
   '/ivo': typeof IvoRoute
   '/lab': typeof LabRoute
   '/landing': typeof LandingRoute
@@ -787,6 +823,7 @@ export interface FileRoutesByTo {
   '/viat': typeof ViatRoute
   '/vitrine': typeof VitrineRoute
   '/voz-segura': typeof VozSeguraRoute
+  '/academia/ciencia': typeof AcademiaCienciaRoute
   '/aceitar-convite/$token': typeof AceitarConviteTokenRoute
   '/api/apresentacao': typeof ApiApresentacaoRoute
   '/api/guia': typeof ApiGuiaRoute
@@ -801,10 +838,13 @@ export interface FileRoutesByTo {
   '/ivo-integral/guia': typeof IvoIntegralGuiaRoute
   '/ivo-integral/preparar-q1': typeof IvoIntegralPrepararQ1Route
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
+  '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
+  '/nr1/gro': typeof Nr1GroRoute
   '/proposta/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
   '/api/proposta/ecossistema': typeof ApiPropostaEcossistemaRoute
+  '/leitura/gro/$token': typeof LeituraGroTokenRoute
   '/respond/s/$token': typeof RespondSTokenRoute
 }
 export interface FileRoutesById {
@@ -844,6 +884,7 @@ export interface FileRoutesById {
   '/guia-empresarial': typeof GuiaEmpresarialRoute
   '/holding': typeof HoldingRoute
   '/impacto': typeof ImpactoRoute
+  '/inventario-q1-rascunho': typeof InventarioQ1RascunhoRoute
   '/ivo': typeof IvoRoute
   '/lab': typeof LabRoute
   '/landing': typeof LandingRoute
@@ -889,6 +930,7 @@ export interface FileRoutesById {
   '/viat': typeof ViatRoute
   '/vitrine': typeof VitrineRoute
   '/voz-segura': typeof VozSeguraRoute
+  '/academia_/ciencia': typeof AcademiaCienciaRoute
   '/aceitar-convite/$token': typeof AceitarConviteTokenRoute
   '/api/apresentacao': typeof ApiApresentacaoRoute
   '/api/guia': typeof ApiGuiaRoute
@@ -903,10 +945,13 @@ export interface FileRoutesById {
   '/ivo-integral/guia': typeof IvoIntegralGuiaRoute
   '/ivo-integral/preparar-q1': typeof IvoIntegralPrepararQ1Route
   '/ivo-integral/q2': typeof IvoIntegralQ2Route
+  '/ivo-integral/sintese': typeof IvoIntegralSinteseRoute
+  '/nr1_/gro': typeof Nr1GroRoute
   '/proposta_/ecossistema': typeof PropostaEcossistemaRoute
   '/ivo-integral/': typeof IvoIntegralIndexRoute
   '/api/fibt-hml/attestation': typeof ApiFibtHmlAttestationRoute
   '/api/proposta_/ecossistema': typeof ApiPropostaEcossistemaRoute
+  '/leitura/gro/$token': typeof LeituraGroTokenRoute
   '/respond/s/$token': typeof RespondSTokenRoute
 }
 export interface FileRouteTypes {
@@ -947,6 +992,7 @@ export interface FileRouteTypes {
     | '/guia-empresarial'
     | '/holding'
     | '/impacto'
+    | '/inventario-q1-rascunho'
     | '/ivo'
     | '/lab'
     | '/landing'
@@ -992,6 +1038,7 @@ export interface FileRouteTypes {
     | '/viat'
     | '/vitrine'
     | '/voz-segura'
+    | '/academia/ciencia'
     | '/aceitar-convite/$token'
     | '/api/apresentacao'
     | '/api/guia'
@@ -1006,10 +1053,13 @@ export interface FileRouteTypes {
     | '/ivo-integral/guia'
     | '/ivo-integral/preparar-q1'
     | '/ivo-integral/q2'
+    | '/ivo-integral/sintese'
+    | '/nr1/gro'
     | '/proposta/ecossistema'
     | '/ivo-integral/'
     | '/api/fibt-hml/attestation'
     | '/api/proposta/ecossistema'
+    | '/leitura/gro/$token'
     | '/respond/s/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1048,6 +1098,7 @@ export interface FileRouteTypes {
     | '/guia-empresarial'
     | '/holding'
     | '/impacto'
+    | '/inventario-q1-rascunho'
     | '/ivo'
     | '/lab'
     | '/landing'
@@ -1093,6 +1144,7 @@ export interface FileRouteTypes {
     | '/viat'
     | '/vitrine'
     | '/voz-segura'
+    | '/academia/ciencia'
     | '/aceitar-convite/$token'
     | '/api/apresentacao'
     | '/api/guia'
@@ -1107,10 +1159,13 @@ export interface FileRouteTypes {
     | '/ivo-integral/guia'
     | '/ivo-integral/preparar-q1'
     | '/ivo-integral/q2'
+    | '/ivo-integral/sintese'
+    | '/nr1/gro'
     | '/proposta/ecossistema'
     | '/ivo-integral'
     | '/api/fibt-hml/attestation'
     | '/api/proposta/ecossistema'
+    | '/leitura/gro/$token'
     | '/respond/s/$token'
   id:
     | '__root__'
@@ -1149,6 +1204,7 @@ export interface FileRouteTypes {
     | '/guia-empresarial'
     | '/holding'
     | '/impacto'
+    | '/inventario-q1-rascunho'
     | '/ivo'
     | '/lab'
     | '/landing'
@@ -1194,6 +1250,7 @@ export interface FileRouteTypes {
     | '/viat'
     | '/vitrine'
     | '/voz-segura'
+    | '/academia_/ciencia'
     | '/aceitar-convite/$token'
     | '/api/apresentacao'
     | '/api/guia'
@@ -1208,10 +1265,13 @@ export interface FileRouteTypes {
     | '/ivo-integral/guia'
     | '/ivo-integral/preparar-q1'
     | '/ivo-integral/q2'
+    | '/ivo-integral/sintese'
+    | '/nr1_/gro'
     | '/proposta_/ecossistema'
     | '/ivo-integral/'
     | '/api/fibt-hml/attestation'
     | '/api/proposta_/ecossistema'
+    | '/leitura/gro/$token'
     | '/respond/s/$token'
   fileRoutesById: FileRoutesById
 }
@@ -1251,6 +1311,7 @@ export interface RootRouteChildren {
   GuiaEmpresarialRoute: typeof GuiaEmpresarialRoute
   HoldingRoute: typeof HoldingRoute
   ImpactoRoute: typeof ImpactoRoute
+  InventarioQ1RascunhoRoute: typeof InventarioQ1RascunhoRoute
   IvoRoute: typeof IvoRoute
   LabRoute: typeof LabRoute
   LandingRoute: typeof LandingRoute
@@ -1296,6 +1357,7 @@ export interface RootRouteChildren {
   ViatRoute: typeof ViatRoute
   VitrineRoute: typeof VitrineRoute
   VozSeguraRoute: typeof VozSeguraRoute
+  AcademiaCienciaRoute: typeof AcademiaCienciaRoute
   AceitarConviteTokenRoute: typeof AceitarConviteTokenRoute
   ApiApresentacaoRoute: typeof ApiApresentacaoRoute
   ApiGuiaRoute: typeof ApiGuiaRoute
@@ -1310,10 +1372,13 @@ export interface RootRouteChildren {
   IvoIntegralGuiaRoute: typeof IvoIntegralGuiaRoute
   IvoIntegralPrepararQ1Route: typeof IvoIntegralPrepararQ1Route
   IvoIntegralQ2Route: typeof IvoIntegralQ2Route
+  IvoIntegralSinteseRoute: typeof IvoIntegralSinteseRoute
+  Nr1GroRoute: typeof Nr1GroRoute
   PropostaEcossistemaRoute: typeof PropostaEcossistemaRoute
   IvoIntegralIndexRoute: typeof IvoIntegralIndexRoute
   ApiFibtHmlAttestationRoute: typeof ApiFibtHmlAttestationRoute
   ApiPropostaEcossistemaRoute: typeof ApiPropostaEcossistemaRoute
+  LeituraGroTokenRoute: typeof LeituraGroTokenRoute
   RespondSTokenRoute: typeof RespondSTokenRoute
 }
 
@@ -1562,6 +1627,13 @@ declare module '@tanstack/react-router' {
       path: '/impacto'
       fullPath: '/impacto'
       preLoaderRoute: typeof ImpactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inventario-q1-rascunho': {
+      id: '/inventario-q1-rascunho'
+      path: '/inventario-q1-rascunho'
+      fullPath: '/inventario-q1-rascunho'
+      preLoaderRoute: typeof InventarioQ1RascunhoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ivo': {
@@ -1879,6 +1951,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VozSeguraRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academia_/ciencia': {
+      id: '/academia_/ciencia'
+      path: '/academia/ciencia'
+      fullPath: '/academia/ciencia'
+      preLoaderRoute: typeof AcademiaCienciaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/aceitar-convite/$token': {
       id: '/aceitar-convite/$token'
       path: '/aceitar-convite/$token'
@@ -1984,6 +2063,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IvoIntegralQ2RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ivo-integral/sintese': {
+      id: '/ivo-integral/sintese'
+      path: '/ivo-integral/sintese'
+      fullPath: '/ivo-integral/sintese'
+      preLoaderRoute: typeof IvoIntegralSinteseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nr1_/gro': {
+      id: '/nr1_/gro'
+      path: '/nr1/gro'
+      fullPath: '/nr1/gro'
+      preLoaderRoute: typeof Nr1GroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/proposta_/ecossistema': {
       id: '/proposta_/ecossistema'
       path: '/proposta/ecossistema'
@@ -2003,6 +2096,13 @@ declare module '@tanstack/react-router' {
       path: '/api/proposta/ecossistema'
       fullPath: '/api/proposta/ecossistema'
       preLoaderRoute: typeof ApiPropostaEcossistemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leitura/gro/$token': {
+      id: '/leitura/gro/$token'
+      path: '/leitura/gro/$token'
+      fullPath: '/leitura/gro/$token'
+      preLoaderRoute: typeof LeituraGroTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/respond/s/$token': {
@@ -2051,6 +2151,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuiaEmpresarialRoute: GuiaEmpresarialRoute,
   HoldingRoute: HoldingRoute,
   ImpactoRoute: ImpactoRoute,
+  InventarioQ1RascunhoRoute: InventarioQ1RascunhoRoute,
   IvoRoute: IvoRoute,
   LabRoute: LabRoute,
   LandingRoute: LandingRoute,
@@ -2096,6 +2197,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViatRoute: ViatRoute,
   VitrineRoute: VitrineRoute,
   VozSeguraRoute: VozSeguraRoute,
+  AcademiaCienciaRoute: AcademiaCienciaRoute,
   AceitarConviteTokenRoute: AceitarConviteTokenRoute,
   ApiApresentacaoRoute: ApiApresentacaoRoute,
   ApiGuiaRoute: ApiGuiaRoute,
@@ -2110,10 +2212,13 @@ const rootRouteChildren: RootRouteChildren = {
   IvoIntegralGuiaRoute: IvoIntegralGuiaRoute,
   IvoIntegralPrepararQ1Route: IvoIntegralPrepararQ1Route,
   IvoIntegralQ2Route: IvoIntegralQ2Route,
+  IvoIntegralSinteseRoute: IvoIntegralSinteseRoute,
+  Nr1GroRoute: Nr1GroRoute,
   PropostaEcossistemaRoute: PropostaEcossistemaRoute,
   IvoIntegralIndexRoute: IvoIntegralIndexRoute,
   ApiFibtHmlAttestationRoute: ApiFibtHmlAttestationRoute,
   ApiPropostaEcossistemaRoute: ApiPropostaEcossistemaRoute,
+  LeituraGroTokenRoute: LeituraGroTokenRoute,
   RespondSTokenRoute: RespondSTokenRoute,
 }
 export const routeTree = rootRouteImport

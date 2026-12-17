@@ -157,6 +157,12 @@
       "group": "agir"
     },
     {
+      "id": "synthesis",
+      "label": "Síntese do ciclo",
+      "roles": ["RH_ADMIN", "CHRO", "LIDER_EQUIPE"],
+      "group": "agir"
+    },
+    {
       "id": "forecast",
       "label": "Trajetória",
       "roles": ["RH_ADMIN", "CHRO", "C_LEVEL", "HOLDING_ADMIN", "GESTOR_CARTEIRA"],
@@ -327,6 +333,7 @@
     {
       "id": "academy",
       "label": "Academia do Florescimento",
+      "roleLabels": { "SST_PROFISSIONAL": "Academia Viva" },
       "roles": [
         "COLABORADOR",
         "EMBAIXADOR",
@@ -335,8 +342,15 @@
         "CHRO",
         "C_LEVEL",
         "HOLDING_ADMIN",
-        "GESTOR_CARTEIRA"
+        "GESTOR_CARTEIRA",
+        "SST_PROFISSIONAL"
       ],
+      "group": "gestao"
+    },
+    {
+      "id": "q1_technical",
+      "label": "Preparação técnica do Q1",
+      "roles": ["SST_PROFISSIONAL"],
       "group": "gestao"
     },
     {

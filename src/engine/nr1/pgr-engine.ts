@@ -23,6 +23,13 @@ import {
   type CrosswalkRegistry,
   type DimensionExposure,
 } from "./crosswalk-engine";
+import {
+  Q1_CRITERIA_V1,
+  levelByCriteria,
+  probabilityByCriteria,
+  severityBandForScore,
+  severityRuleScore,
+} from "./q1-criteria";
 
 // ─── Tipos de classificação NR-01 ──────────────────────────────────────────────
 
@@ -138,6 +145,8 @@ export interface PgrSummary {
 
 export interface PgrPlan {
   generatedAt: string;
+  /** Versão do contrato de critérios usada nesta classificação (E2). */
+  criteriaId: string;
   horizonWeeks: number;
   currentWeek: number;
   risks: PgrRisk[];
@@ -203,20 +212,25 @@ export const DECISION_LABEL: Record<RiskDecision, string> = {
 };
 
 // ─── Classificação de risco → prioridade/prazo (Guia MTE 2026, Quadro 5) ─────────
-// Crítico→imediato · Alto→<3 meses · Moderado→<9 meses · Baixo→monitoramento contínuo.
+// Números lidos do contrato versionado `q1-criteria.v1` (E2): Crítico→imediato ·
+// Alto→<3 meses · Moderado→<9 meses · Baixo→monitoramento contínuo.
 
-const PRIORITY_BY_LEVEL: Record<RiskLevel, RiskPriority> = {
-  critico: "altissima",
-  alto: "alta",
-  moderado: "moderada",
-  baixo: "baixa",
+const CRITERIA = Q1_CRITERIA_V1;
+
+const PRIORITY_BY_LEVEL: Record<RiskLevel, RiskPriority> = CRITERIA.priorityByLevel;
+
+const DEADLINE_TEXT: Record<RiskLevel, string> = {
+  critico: "Imediato",
+  alto: "Menor que 3 meses",
+  moderado: "Menor que 9 meses",
+  baixo: "Monitoramento contínuo",
 };
 
 const DEADLINE_BY_LEVEL: Record<RiskLevel, { label: string; months: number | null }> = {
-  critico: { label: "Imediato", months: null },
-  alto: { label: "Menor que 3 meses", months: 3 },
-  moderado: { label: "Menor que 9 meses", months: 9 },
-  baixo: { label: "Monitoramento contínuo", months: null },
+  critico: { label: DEADLINE_TEXT.critico, months: CRITERIA.deadlineByLevel.critico.months },
+  alto: { label: DEADLINE_TEXT.alto, months: CRITERIA.deadlineByLevel.alto.months },
+  moderado: { label: DEADLINE_TEXT.moderado, months: CRITERIA.deadlineByLevel.moderado.months },
+  baixo: { label: DEADLINE_TEXT.baixo, months: CRITERIA.deadlineByLevel.baixo.months },
 };
 
 // ─── Constantes da matriz e do scheduling ───────────────────────────────────────
@@ -262,10 +276,7 @@ interface Band<T> {
 
 /** Probabilidade a partir da exposição medida (0..100; alto = pior). */
 export function probabilityFromLoad(load: number): Band<ProbabilityBand> {
-  if (load >= 75) return { band: "muito_alta", score: 4 };
-  if (load >= 60) return { band: "alta", score: 3 };
-  if (load >= 40) return { band: "media", score: 2 };
-  return { band: "baixa", score: 1 };
+  return probabilityByCriteria(load, CRITERIA);
 }
 
 /**
@@ -280,14 +291,16 @@ export function driverSeverity(
     .filter((c) => c.driverId === driverId && c.priority)
     .map((c) => ({
       cell: c,
-      sev: c.critical ? 4 : c.priority === "P0" ? 3 : c.priority === "P1" ? 2 : 1,
+      sev: severityRuleScore(
+        c.critical ? "critical" : c.priority === "P0" ? "P0" : c.priority === "P1" ? "P1" : "P2_ou_sem_celula",
+        CRITERIA,
+      ).score,
     }))
     .sort((a, b) => b.sev - a.sev || b.cell.strength - a.cell.strength);
 
   const top = signals[0];
-  const score = top?.sev ?? 1;
-  const band: SeverityBand =
-    score >= 4 ? "severa" : score === 3 ? "alta" : score === 2 ? "moderada" : "leve";
+  const score = top?.sev ?? severityRuleScore("P2_ou_sem_celula", CRITERIA).score;
+  const band: SeverityBand = severityBandForScore(score, CRITERIA);
   return {
     band,
     score,
@@ -296,15 +309,16 @@ export function driverSeverity(
   };
 }
 
-/** Nível de risco da matriz NR-01 5×5 reduzida (probabilidade × severidade → 1..16). */
+/**
+ * Nível de risco da matriz 4×4 (probabilidade 1–4 × severidade 1–4 → pontuação 1..16),
+ * cortes do contrato `q1-criteria.v1`. Critério de gestão VitalOS, não do instrumento.
+ */
 export function classifyRisk(probabilityScore: number, severityScore: number): {
   level: RiskLevel;
   score: number;
 } {
   const score = probabilityScore * severityScore;
-  const level: RiskLevel =
-    score >= 12 ? "critico" : score >= 8 ? "alto" : score >= 4 ? "moderado" : "baixo";
-  return { level, score };
+  return { level: levelByCriteria(score, CRITERIA), score };
 }
 
 function deriveStatus(dueWeek: number, duration: number, currentWeek: number): MeasureStatus {
@@ -325,7 +339,10 @@ function residualRisk(level: RiskLevel, measures: PgrMeasure[]): RiskLevel {
   if (!hasSource) return level;
   const implemented = measures.filter((m) => m.status === "implementada").length;
   if (implemented === 0) return level;
-  const drop = implemented === measures.length ? 2 : 1;
+  const drop =
+    implemented === measures.length
+      ? CRITERIA.tolerability.residualDrop.allSourceImplemented
+      : CRITERIA.tolerability.residualDrop.partialImplemented;
   const idx = Math.max(0, RISK_RANK[level] - drop);
   return RISK_BY_RANK[idx]!;
 }
@@ -390,9 +407,13 @@ export function buildPgrPlan(input: PgrInput): PgrPlan {
     // pelo residual — risco é tolerável quando as medidas exigíveis o trazem a nível baixo.
     const residual = residualRisk(level, planMeasures);
     const deadline = DEADLINE_BY_LEVEL[level];
-    const tolerable = residual === "baixo";
+    const tolerable = residual === CRITERIA.tolerability.tolerableResidual;
     const decision: RiskDecision =
-      level === "critico" ? "acao_imediata" : tolerable ? "tolerável" : "adotar_acoes";
+      level === CRITERIA.tolerability.immediateActionLevel
+        ? "acao_imediata"
+        : tolerable
+          ? "tolerável"
+          : "adotar_acoes";
 
     return {
       driverId: driver.id,
@@ -440,6 +461,7 @@ export function buildPgrPlan(input: PgrInput): PgrPlan {
 
   return {
     generatedAt,
+    criteriaId: CRITERIA.id,
     horizonWeeks,
     currentWeek,
     risks,

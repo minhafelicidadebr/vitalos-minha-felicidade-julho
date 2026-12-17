@@ -1,5 +1,7 @@
 # CHECKLIST DE DILIGÊNCIA — Licenciamento de Versão Validada do Instrumento Psicossocial
 
+> **Superado por `docs/vitalos/decisions/DECISAO_INSTRUMENTOS_USO_LIVRE_2026-12-10.md` em 2026-12-10.** A licença de instrumento deixou de ser condição de avanço (decisão da fundadora). Conteúdo abaixo preservado como registro histórico.
+
 > Data de abertura: 2026-07-22 · Status: **ABERTO — execução externa do founder**
 > Origem: `docs/DECISAO_T5_TRILHO_LICENCIAMENTO_COPSOQ_2026-07-20.md` §6–§7
 > (Opção B decidida em 2026-07-22).

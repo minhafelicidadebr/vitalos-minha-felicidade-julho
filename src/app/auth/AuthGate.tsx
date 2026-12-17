@@ -20,6 +20,8 @@ const PUBLIC_PREFIXES = [
   "/apresentacao",
   // Guia da jornada: a leitura editorial tem a própria senha validada no servidor (/api/guia).
   "/guia-empresarial",
+  // Leitura dos documentos do GRO por link: o token é a credencial, validado só no servidor.
+  "/leitura/gro",
 ];
 
 // Rotas que executam ações reais (provisionamento, escrita privilegiada) —

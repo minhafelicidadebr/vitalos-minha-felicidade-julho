@@ -35,3 +35,23 @@ Encerrar e descartar:
 ```powershell
 docker compose -f scripts/integ-local/compose.yml --env-file scripts/integ-local/.env.integ down
 ```
+
+## Jornadas de navegador (regressão repetível)
+
+Com a pilha no ar, o app em `bun --no-env-file scripts/integ-local/app.ts` (porta 8094) e as jornadas de dados executadas (`mo2-journey.ts` cria contas e plano; `q1-review-journey.ts`, a conta SST):
+
+```powershell
+bun run e2e:integ
+```
+
+Dirige um Edge headless por CDP (sem dependência nova), só em loopback, e cobre: recusa da síntese por papel, painel da liderança sem dados de demonstração, Radar de Atenção (devolutiva só após a resposta, retomada após recarregar, diálogo com Escape e foco, bloqueio de ação fora do papel), isolamento do progresso entre contas, registro corrompido, elos dos estudos com o Q1 e o Q2 por papel, cartão Meu aprendizado na visão do colaborador, menu mobile, rolagem horizontal em 320, 375, 768 e 1440 px e acessibilidade (teclado com indicador de foco, tema claro e escuro, movimento reduzido e contraste AA calculado na página, só dentro dos blocos de Ciência em prática). Sai com código 1 se qualquer verificação falhar; mutação de UI (renomear "Próximo passo") a derruba. Não roda no CI do GitHub: precisa de Docker com as imagens da pilha e do Edge.
+
+## Tudo em um comando
+
+```powershell
+bun run e2e:integ:full
+```
+
+`run-all.ts` recria a pilha (`reset.sh`), inicia o app sem `.env` em 127.0.0.1:8094, roda as jornadas na ordem `onboarding`, `mo2`, `q1-review`, `invite-revoke`, `ondas-authz`, `respondent` (colaborador responde ao Q2 pelo link anônimo, no navegador) e `browser`, e **sempre** derruba a pilha e remove `.env.integ` ao final, mesmo com falha. Primeira execução completa (01/12/2026): 155 verificações, cerca de 5 minutos, saída 0 (antes do `respondent` e das verificações de SST, Beta e operador no `browser`). A jornada `respondent` abre uma onda própria (rótulo `RESP-…`), pois o plano Piloto limita as ondas por mês; repetida na mesma pilha, reaproveita a onda e revoga o link anterior. Com falha, a saída é 1 e a limpeza continua total.
+
+Opções: `--keep` (mantém pilha e app para depurar; derrube depois) e `--only=mo2,browser` (só algumas jornadas; as que dependem do `mo2` falham sem ele). Exige Docker em execução e `sh` no PATH.

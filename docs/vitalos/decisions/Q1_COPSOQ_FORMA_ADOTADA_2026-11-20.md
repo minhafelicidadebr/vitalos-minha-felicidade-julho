@@ -73,6 +73,7 @@ Casos sintéticos de verificação: `src/domain/survey/copsoq-ii-br-short-2021.c
 **Escopo:** o VitalOS cobra pela prestação de serviços de avaliação, análise, consultoria e treinamento no Q1. O questionário COPSOQ II-Br **não** tem preço próprio, cobrança por resposta nem comercialização avulsa. Preservados: a forma II-Br curta (Gonçalves et al., 2021), a pontuação por dimensão conforme a ficha da fonte e a primeira devolutiva descritiva, sem semáforo.
 
 **Evidência de uso já registrada no repositório — não cobre a aplicação digital:**
+- *(10/12/2026: licença de instrumento deixou de bloquear — `DECISAO_INSTRUMENTOS_USO_LIVRE_2026-12-10.md`; os dois itens abaixo ficam como histórico.)*
 - `docs/DECISAO_T5_TRILHO_LICENCIAMENTO_COPSOQ_2026-07-20.md`: Opção B decidida, requisito 1 = "licença escrita cobrindo uso comercial SaaS"; nenhuma licença anexada.
 - `docs/DILIGENCIA_LICENCIAMENTO_PROTOCOLO_PSICOSSOCIAL_2026-07-22.md`: status ABERTO; itens de titularidade e de uso comercial/SaaS sem marcação.
 - Artigo II-Br: licença CC BY 4.0 do **artigo**; permissão de uso do questionário não declarada.

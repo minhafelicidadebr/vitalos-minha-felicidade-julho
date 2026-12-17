@@ -94,7 +94,7 @@ function IvoQ2Page() {
 
         {outcome?.ok && outcome.state === "ready" ? (
           <>
-            <IvoQ2Detail view={outcome.view} />
+            <IvoQ2Detail view={outcome.view} roleId={session.org?.role} />
             <a
               href="/ivo-integral/acoes"
               className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

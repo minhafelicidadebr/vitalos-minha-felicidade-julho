@@ -271,6 +271,13 @@ const PACOTE_INSTITUCIONAL_Q1_Q2_LOCAL = [
     "20261119120000_q2_ledger_actor_scope_and_title_visibility.sql",
     // B2.1: regra do ator movida para ivo_ledger (M6A: nenhuma função nova em public).
     "20261119130000_q2_ledger_actor_helper_private_schema.sql",
+    // 16/12/2026 · Onda 1B do GRO: as três migrations institucionais posteriores (convite de membro
+    // e registro de perigos, que estavam sem pacote) e a de registros do GRO entram SÓ no replay
+    // clean, como as anteriores. Nenhuma delas está liberada para preprod/upgrade/remoto por isto.
+    "20261121120000_reserve_member_invite_atomic.sql",
+    "20261128120000_member_invite_revoke_reissue.sql",
+    "20261209160000_q1_org_hazard_register.sql",
+    "20261216120000_q1_gro_records.sql",
 ] as const;
 /** Clone do estado produtivo observado ANTES do PI-13 (ensaio de atualização com dados do ledger). */
 const CLONE_PI13_ANTERIOR = "pi13_estado_anterior";

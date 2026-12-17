@@ -264,6 +264,9 @@ function IvoAcoesPage() {
           <a href="/ivo-integral/q2" className="inline-flex min-h-11 items-center text-primary underline-offset-2 hover:underline">
             Leitura Q2 · FIB-T
           </a>
+          <a href="/ivo-integral/sintese" className="inline-flex min-h-11 items-center text-primary underline-offset-2 hover:underline">
+            Síntese do ciclo · Q5
+          </a>
           <a href="/ivo-integral/governanca" className="inline-flex min-h-11 items-center text-primary underline-offset-2 hover:underline">
             Governança metodológica
           </a>

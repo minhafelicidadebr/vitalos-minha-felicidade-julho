@@ -67,7 +67,7 @@ describe("instrument-registry — instrumentos integrais", () => {
     // é ortogonal à validação (isValidatedNCOPSII). 'Integral' ≠ 'validado'.
     const entry = getInstrumentEntry(INSTRUMENT_REGISTRY, "COPSOQ")!;
     expect(entry.isIntegralServed).toBe(true); // cobre todas as dimensões
-    expect(entry.isValidatedNCOPSII).toBe(false); // redação demonstrativa, não licenciada
+    expect(entry.isValidatedNCOPSII).toBe(false); // redação demonstrativa, não validada
     expect(entry.validationStatus).toBe("demonstrativo");
     expect(assertValidatedClaim(entry)).toBe(false); // não pode alegar validação
     const recon = reconcileInstrument(entry, getWaveSurvey("enterprise", "COPSOQ")!.items.length);

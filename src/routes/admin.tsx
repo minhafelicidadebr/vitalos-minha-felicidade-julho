@@ -13,6 +13,7 @@ import { AppShell } from "@/app/shell/AppShell";
 import { isCloudReady } from "@/lib/cloud/supabase-client";
 import { adminCreateWave, adminListWaves, adminCloseWave } from "@/lib/api/wave-admin.functions";
 import { createMemberInviteLink } from "@/lib/api/member-invite.functions";
+import { MemberInvitesAdmin } from "@/components/admin/MemberInvitesAdmin";
 import { adminListOpsEvents } from "@/lib/api/sector-link.functions";
 import { checkAndAggregateCapsule } from "@/lib/api/capsule-aggregator.functions";
 import { SectorOperationsPanel } from "@/components/admin/SectorOperationsPanel";
@@ -363,6 +364,18 @@ function AdminPage() {
               )}
             </div>
           </motion.div>
+        )}
+
+        {/* 0.2 · convites emitidos: cancelar e reenviar (depende da migration 20261128120000).
+            A chave remonta a lista quando um novo link é gerado pelo formulário acima. */}
+        {cloudActive && orgId && (
+          <section className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
+            <MemberInvitesAdmin
+              key={inviteLink ?? "sem-link"}
+              getAccessToken={getAccessToken}
+              roleLabels={Object.fromEntries(orgPack.roles.map((r) => [r.id, r.label]))}
+            />
+          </section>
         )}
 
         {/* Formulário de criação */}

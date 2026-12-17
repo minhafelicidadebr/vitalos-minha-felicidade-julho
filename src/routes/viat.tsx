@@ -11,7 +11,7 @@ import {
   Tooltip as RechartsTooltip,
 } from "recharts";
 import { AppShell } from "@/app/shell/AppShell";
-import { usePersona } from "@/app/identity/persona-store";
+import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
 import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -54,11 +54,13 @@ const LEADER_ROLES = new Set([
 ]);
 
 function ViatPage() {
-  const { roleId } = usePersona();
-  const canSeeTeam = LEADER_ROLES.has(roleId);
+  const { roleId } = useEffectiveRole();
+  const canSeeTeam = roleId !== null && LEADER_ROLES.has(roleId);
   const defaultView: ViatView =
     roleId === "RH_ADMIN" || roleId === "CHRO" ? "equipe" : "devolutiva";
-  const [view, setView] = useState<ViatView>(defaultView);
+  // A vista padrão acompanha o papel quando a sessão responde depois do 1º render.
+  const [chosenView, setView] = useState<ViatView | null>(null);
+  const view = chosenView ?? defaultView;
 
   const result = useMemo(() => MARINA_VIAT_RESULT, []);
 
@@ -160,6 +162,7 @@ function DevolutivaSection({
   result: typeof MARINA_VIAT_RESULT;
   onStartAssessment: () => void;
 }) {
+  const { roleId } = useEffectiveRole();
   const [selectedStrength, setSelectedStrength] = useState<string>(result.top5[0]?.id ?? "");
   const mission = selectedStrength ? VIAT_MISSIONS[selectedStrength] : null;
 
@@ -173,7 +176,7 @@ function DevolutivaSection({
         <div className="mb-4">
           <div className="flex items-center gap-1">
             <h2 className="font-serif text-xl text-foreground">Suas Forças Percebidas no Trabalho</h2>
-            <ContextualHelp entry={HELP_VIAT_RESULTADO} />
+            <ContextualHelp entry={HELP_VIAT_RESULTADO} roleId={roleId} />
           </div>
           <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
             <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
@@ -598,6 +601,7 @@ function AssessmentSection({ onComplete }: { onComplete: () => void }) {
 // ─── Dashboard de equipe ──────────────────────────────────────────────────────
 
 function EquipeSection({ groupResult }: { groupResult: ViatGroupResult }) {
+  const { roleId } = useEffectiveRole();
   const icuftCopy = groupResult.icuftClassification
     ? ICUFT_CLASS_COPY[groupResult.icuftClassification]
     : null;
@@ -617,7 +621,7 @@ function EquipeSection({ groupResult }: { groupResult: ViatGroupResult }) {
         <div className="min-w-0 flex-1">
           <DisclaimerBanner text={VIAT_INTRO.groupDisclaimer} />
         </div>
-        <ContextualHelp entry={HELP_VIAT_RESULTADO} visibleLabel={HELP_VIAT_RESULTADO.question} />
+        <ContextualHelp entry={HELP_VIAT_RESULTADO} roleId={roleId} visibleLabel={HELP_VIAT_RESULTADO.question} />
       </div>
 
       {/* Resumo */}

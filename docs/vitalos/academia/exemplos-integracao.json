@@ -1,0 +1,65 @@
+{
+  "aviso": "Exemplos SINTÉTICOS para compor a Academia com o eixo empresarial. Conferidos por teste (src/lib/ivo/academia-proposal.server.test.ts): se o contrato mudar, o teste falha.",
+  "contextos": [
+    {
+      "caso": "sem leitura utilizável (inclui leitura protegida ou ainda não publicada)",
+      "entrada": { "role": "COLABORADOR", "plans": [] },
+      "saida": {
+        "etapa": null,
+        "origem": "nenhuma",
+        "referenciaDaLeitura": null,
+        "fatorOuDimensaoPublicavel": null,
+        "acaoPermitida": "propor",
+        "escopoDoRegistro": null,
+        "motivo": "Não há leitura publicada utilizável para o seu papel agora: a Academia oferece exploração educativa geral."
+      }
+    },
+    {
+      "caso": "prioridade Q2 em andamento, lida pela liderança",
+      "entrada": {
+        "role": "LIDER_EQUIPE",
+        "plans": [
+          {
+            "status": "active",
+            "actions": [
+              {
+                "id": "acao-exemplo-1",
+                "rank": 1,
+                "status": "em_execucao",
+                "dueOn": "2027-02-15",
+                "source": {
+                  "waveId": "onda-exemplo",
+                  "cohortId": "recorte-exemplo",
+                  "factorId": "satisfacao_empresa",
+                  "factorName": "Satisfação com a empresa"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "saida": {
+        "etapa": "Q2",
+        "origem": "leitura_publicada",
+        "referenciaDaLeitura": "calculada-pelo-servidor",
+        "fatorOuDimensaoPublicavel": "Satisfação com a empresa",
+        "acaoPermitida": "registrar",
+        "escopoDoRegistro": "proprias_acoes",
+        "motivo": "A prioridade em andamento vem de uma leitura publicada: fator Satisfação com a empresa. A Academia usa isso só para explicar a sugestão; não prevê efeito."
+      }
+    }
+  ],
+  "minuta": {
+    "estudoId": "plano-se-entao",
+    "titulo": "Devolutiva das sugestões da equipe",
+    "condicao": "Sugestões da equipe sem retorno sobre quem decide.",
+    "alternativas": "Mural quinzenal; pauta fixa na reunião; formulário com responsável.",
+    "teste": "Por quatro semanas, toda sugestão recebe um destino registrado na reunião semanal.",
+    "responsavel": "Liderança da equipe",
+    "momentoDeRevisao": "Na próxima revisão coletiva de prioridades",
+    "indicadorDeExecucao": "Proporção de encaminhamentos com devolutiva no prazo combinado.",
+    "sinalAObservar": "Se as pessoas identificam quem decide e o destino das sugestões.",
+    "referenciaPublica": "https://doi.org/10.1111/1467-8551.12469",
+    "origemDaPratica": "escolha_livre"
+  }
+}

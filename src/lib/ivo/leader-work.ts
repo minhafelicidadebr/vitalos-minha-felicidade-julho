@@ -1,0 +1,75 @@
+// Visão de trabalho da liderança, calculada só do que o servidor já autorizou (ações atribuídas ao próprio
+// usuário). Pura. Não mede desempenho de pessoas: fala de ações, prazos e registros, nunca de ranking.
+import type { FibtActionPlanView, FibtActionView } from "./ivo-views";
+
+export type AttentionReason = "prazo_vencido" | "interrompida" | "sem_evidencia" | "sem_prazo";
+
+export interface LeaderActionItem {
+  action: FibtActionView;
+  reason: AttentionReason | null;
+  /** Texto curto do que fazer, já no tom do produto. */
+  nextStep: string;
+}
+
+export interface LeaderWork {
+  cycleKey: string | null;
+  attention: LeaderActionItem[];
+  following: LeaderActionItem[];
+  done: LeaderActionItem[];
+  total: number;
+  /** Única frase de próximo passo da página. */
+  headline: string;
+}
+
+const STEP: Record<AttentionReason, string> = {
+  prazo_vencido:
+    "O momento de revisão passou: registre o que aconteceu ou combine um novo prazo com o RH.",
+  interrompida: "Está interrompida: registre o motivo ou combine com o RH se ajusta ou encerra.",
+  sem_evidencia: "Está em andamento sem registro: anote o que já foi feito.",
+  sem_prazo: "Ainda sem prazo de revisão: combine a data com o RH.",
+};
+
+function reasonFor(a: FibtActionView, today: string): AttentionReason | null {
+  if (a.status === "concluida") return null;
+  if (a.status === "interrompida") return "interrompida";
+  if (a.dueOn && a.dueOn.slice(0, 10) < today) return "prazo_vencido";
+  if (a.status === "em_execucao" && a.evidence.execution.length === 0) return "sem_evidencia";
+  if (a.status === "planejada" && !a.dueOn) return "sem_prazo";
+  return null;
+}
+
+const PRIORITY: AttentionReason[] = ["prazo_vencido", "interrompida", "sem_evidencia", "sem_prazo"];
+
+export function buildLeaderWork(plans: readonly FibtActionPlanView[], today: string): LeaderWork {
+  const latest = [...plans].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))[0];
+  const cycleKey = latest ? (latest.cycleKeyCanonical ?? latest.cycleKey) : null;
+  const actions = latest ? latest.actions : [];
+  const items: LeaderActionItem[] = actions.map((action) => {
+    const reason = reasonFor(action, today);
+    return {
+      action,
+      reason,
+      nextStep: reason
+        ? STEP[reason]
+        : action.status === "concluida"
+          ? "Concluída: veja na síntese do ciclo o que ela deixa para o próximo."
+          : "Em dia: continue acompanhando e registrando.",
+    };
+  });
+  const attention = items
+    .filter((i) => i.reason)
+    .sort(
+      (a, b) =>
+        PRIORITY.indexOf(a.reason!) - PRIORITY.indexOf(b.reason!) || a.action.rank - b.action.rank,
+    );
+  const done = items.filter((i) => i.action.status === "concluida");
+  const following = items.filter((i) => !i.reason && i.action.status !== "concluida");
+  const headline = !items.length
+    ? "Ainda não há ações atribuídas a você neste ciclo. Quando o RH atribuir uma, ela aparece aqui."
+    : attention.length
+      ? `${attention.length} ${attention.length === 1 ? "ação pede" : "ações pedem"} sua atenção agora.`
+      : done.length === items.length
+        ? "Todas as suas ações estão concluídas. Veja a síntese do ciclo."
+        : "Suas ações estão em dia. Continue registrando o que for feito.";
+  return { cycleKey, attention, following, done, total: items.length, headline };
+}

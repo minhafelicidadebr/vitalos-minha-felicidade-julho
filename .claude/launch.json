@@ -4,9 +4,16 @@
     {
       "name": "vitalos-julho-dev",
       "runtimeExecutable": "bun",
-      "runtimeArgs": ["run", "dev", "--port", "8081"],
+      "runtimeArgs": ["run", "dev:checked", "--port", "8081"],
       "cwd": "${workspaceFolder}",
       "port": 8081
+    },
+    {
+      "name": "vitalos-integ-local",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["--no-env-file", "scripts/integ-local/app.ts"],
+      "cwd": "${workspaceFolder}",
+      "port": 8094
     }
   ]
 }

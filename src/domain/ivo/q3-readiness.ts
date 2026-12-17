@@ -25,7 +25,7 @@ export interface Q3Precondition {
 
 export const Q3_PRECONDITIONS: readonly Q3Precondition[] = [
   { id: "Q3-01", decision: "Instrumento oficial: nome, autoria, edição/forma, idioma e o significado do “+V” em PERMA+V", owner: "responsável metodológico", status: "decided", decisionRecord: "docs/vitalos/decisions/DECISOES_Q3_FUNDADOR_2026-11-19.md" },
-  { id: "Q3-02", decision: "Fonte e versão da adaptação brasileira (referência, DOI ou arquivo com hash) e permissão de uso", owner: "responsável metodológico", status: "pending", decisionRecord: null },
+  { id: "Q3-02", decision: "Fonte e versão da adaptação brasileira (referência, DOI ou arquivo com hash); permissão de uso não é condição (DECISAO_INSTRUMENTOS_USO_LIVRE_2026-12-10)", owner: "responsável metodológico", status: "pending", decisionRecord: null },
   { id: "Q3-03", decision: "Itens, escala, polaridade, regras de ausência e cálculo por fator, com casos esperados", owner: "responsável metodológico", status: "pending", decisionRecord: null },
   { id: "Q3-04", decision: "Limiar de publicação agregada e proteção de recortes (k mínimo, lote protegido)", owner: "operador e responsável metodológico", status: "decided", decisionRecord: "docs/vitalos/decisions/DECISOES_Q3_FUNDADOR_2026-11-19.md" },
   { id: "Q3-05", decision: "Mapeamento para dimensões IVO (ou decisão de não mapear) — sem índice composto", owner: "responsável metodológico", status: "pending", decisionRecord: null },

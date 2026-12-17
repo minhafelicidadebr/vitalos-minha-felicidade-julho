@@ -119,6 +119,8 @@ export type Database = {
           email: string
           expires_at: string | null
           org_id: string
+          revoked_at: string | null
+          revoked_by: string | null
           role: string
           token: string
           used_at: string | null
@@ -130,6 +132,8 @@ export type Database = {
           email: string
           expires_at?: string | null
           org_id: string
+          revoked_at?: string | null
+          revoked_by?: string | null
           role: string
           token?: string
           used_at?: string | null
@@ -141,6 +145,8 @@ export type Database = {
           email?: string
           expires_at?: string | null
           org_id?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
           role?: string
           token?: string
           used_at?: string | null

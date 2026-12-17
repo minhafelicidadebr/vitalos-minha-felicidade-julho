@@ -27,6 +27,8 @@ const env: Record<string, string> = {
   PLATFORM_ADMIN_EMAILS: "platform@integ.test",
   VITE_FIBT_PILOT_ENABLED: "true",
   VITALOS_LOCAL_FIXTURE_CAPABILITIES: "ACTION_PLAN",
+  // Vínculo fator–estudo SINTÉTICO (fator da massa de `mo2`), aceito só com runtime e banco locais.
+  VITALOS_ACADEMIA_SYNTHETIC_FACTOR: "Bem-Estar",
 };
 const pre = Bun.spawn(["bun", "--no-env-file", "run", "scripts/environment-preflight.ts", "--runtime=local", "--db=local"], {
   cwd: repo,

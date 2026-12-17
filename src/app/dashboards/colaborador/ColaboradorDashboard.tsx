@@ -5,6 +5,8 @@ import { GraduationCap } from "lucide-react";
 import { useLiveEconomy } from "@/app/gamification/use-live-economy";
 import { useRecognition } from "@/app/gamification/use-recognition";
 import { useRealOrgSession, type RealOrgSession } from "@/app/identity/useRealOrgSession";
+import { MeuAprendizadoCard } from "@/app/academia/ciencia/MeuAprendizadoCard";
+import { MeteMapCard } from "@/app/dashboards/MeteMapCard";
 import { useParticipationSync } from "@/app/identity/useParticipationSync";
 import { useParticipationLedger } from "@/engine/gamification/participation-store";
 import {
@@ -86,8 +88,11 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
             <GraduationCap className="h-4 w-4 text-primary" aria-hidden />
             <p className="min-w-0 flex-1 font-medium text-card-foreground">Sua Academia</p>
             <div className="-my-2 -mr-2">
-              <ContextualHelp entry={HELP_COLABORADOR_ACADEMIA} size="sm" />
+              <ContextualHelp entry={HELP_COLABORADOR_ACADEMIA} roleId={org.role} size="sm" />
             </div>
+          </div>
+          <div className="mb-4">
+            <MeuAprendizadoCard />
           </div>
           <div className="flex flex-wrap gap-3">
             <StatChip label="Práticas registradas" value={`${summary.eventCount}`} />
@@ -112,6 +117,8 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
           </p>
         </motion.div>
       )}
+
+      <MeteMapCard role="colaborador" progress="unknown" />
     </div>
   );
 }

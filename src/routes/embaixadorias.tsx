@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
 import { AppShell } from "@/app/shell/AppShell";
 import { FlaskConical } from "lucide-react";
 import { AMBASSADORSHIPS } from "@/mocks/embaixadorias-mock";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/embaixadorias")({
 });
 
 function EmbaixadoriasPage() {
+  const { roleId } = useEffectiveRole();
   const [joinedIds, setJoinedIds] = useState<Set<string>>(
     () => new Set(AMBASSADORSHIPS.filter((a) => a.joined).map((a) => a.id)),
   );
@@ -48,7 +50,7 @@ function EmbaixadoriasPage() {
           </p>
           <div className="mt-1 flex items-start gap-1">
             <h1 className="font-serif text-3xl text-foreground">15 frentes, uma cultura</h1>
-            <ContextualHelp entry={HELP_EMBAIXADORIAS} />
+            <ContextualHelp entry={HELP_EMBAIXADORIAS} roleId={roleId} />
           </div>
           <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Cada embaixadoria cuida de um pilar na prática — com missões reais, não cargos
@@ -94,7 +96,7 @@ function EmbaixadoriasPage() {
                   </div>
                   {help && (
                     <div className="-mr-2 -mt-2">
-                      <ContextualHelp entry={help} size="sm" />
+                      <ContextualHelp entry={help} roleId={roleId} size="sm" />
                     </div>
                   )}
                 </div>

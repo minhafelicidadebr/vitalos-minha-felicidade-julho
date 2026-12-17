@@ -11,6 +11,9 @@
 import { authorizeLedger, buildFibtActionPlanViews, isUndefinedColumnError, ledgerOf, type FibtActionLoopDeps, type FibtLedgerSnapshot } from "./fibt-action-loop.server";
 import type { PlanActionStatus } from "@/engine/action-plan/action-log-engine";
 import type { FibtActionPlanView } from "./ivo-views";
+import { buildQ5EvidenceContract } from "@/engine/q5/q5-evidence-contract";
+import { buildMemberFollowUp, type MemberFollowUp } from "@/engine/q5/member-follow-up";
+import { q5RecordsFromPlans } from "./q5-records";
 
 export interface MemberFeedbackAction {
   /** Null quando o título não foi escrito sob o aviso ao RH (D4). */
@@ -30,7 +33,7 @@ export interface MemberFeedbackPlan {
 }
 
 export type MemberPlanFeedbackOutcome =
-  | { ok: true; plans: MemberFeedbackPlan[] }
+  | { ok: true; plans: MemberFeedbackPlan[]; followUp: MemberFollowUp | null }
   | { ok: false; category: string; error: string };
 
 export interface MemberPlanFeedbackDeps extends FibtActionLoopDeps {
@@ -67,6 +70,25 @@ export function projectMemberFeedback(views: FibtActionPlanView[], titleVisible:
     .filter((p) => p.actions.length > 0);
 }
 
+/**
+ * "O que foi observado" e "o que ainda precisa ser avaliado" para a equipe. Ciclo = o do plano mais recente
+ * (mesma regra da síntese do Q5). Sem plano ativo ou encerrado, nada a dizer (null). Só as duas fases do
+ * contrato saem daqui; a execução (com contagem de evidências) e a decisão nunca chegam ao membro.
+ */
+export function projectMemberFollowUp(views: FibtActionPlanView[], now: Date): MemberFollowUp | null {
+  const visible = views.filter((p) => p.status === "active" || p.status === "closed");
+  const latest = [...visible].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))[0];
+  if (!latest) return null;
+  const cycleKey = latest.cycleKeyCanonical ?? latest.cycleKey;
+  return buildMemberFollowUp(
+    buildQ5EvidenceContract({
+      cycleKey,
+      generatedAt: now.toISOString(),
+      records: q5RecordsFromPlans(visible, cycleKey),
+    }),
+  );
+}
+
 export async function loadMemberPlanFeedback(
   input: { accessToken?: string },
   deps: MemberPlanFeedbackDeps = {},
@@ -77,7 +99,12 @@ export async function loadMemberPlanFeedback(
     const snapshot: FibtLedgerSnapshot = await ledgerOf(deps).loadFibtLedger(auth.orgId);
     const titleVisible = await (deps.titleVisibleItemIds ?? defaultTitleVisibleItemIds)(auth.orgId);
     const views = buildFibtActionPlanViews(snapshot, auth.orgId, "");
-    return { ok: true, plans: projectMemberFeedback(views, titleVisible) };
+    const plans = projectMemberFeedback(views, titleVisible);
+    return {
+      ok: true,
+      plans,
+      followUp: plans.length ? projectMemberFollowUp(views, new Date()) : null,
+    };
   } catch {
     return { ok: false, category: "backend", error: "A devolutiva não pôde ser carregada agora." };
   }

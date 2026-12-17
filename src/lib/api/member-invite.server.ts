@@ -23,6 +23,8 @@ export interface MemberInviteSummary {
   usedAt: string | null;
   expiresAt: string | null;
   createdAt: string;
+  /** Preenchido quando o convite foi revogado (nunca aceita nem reserva assento). */
+  revokedAt: string | null;
   link: string;
 }
 
@@ -38,6 +40,7 @@ interface MemberInviteRow {
   used_at: string | null;
   expires_at: string | null;
   created_at: string;
+  revoked_at?: string | null;
 }
 
 /** Mensagem recuperável quando não há contagem confiável: nada foi criado. */
@@ -57,6 +60,7 @@ function toSummary(row: MemberInviteRow): MemberInviteSummary {
     usedAt: row.used_at,
     expiresAt: row.expires_at,
     createdAt: row.created_at,
+    revokedAt: row.revoked_at ?? null,
     link: inviteLink(row.token),
   };
 }
@@ -118,32 +122,53 @@ export async function listMemberInvites(orgId: string): Promise<MemberInviteSumm
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const admin = supabaseAdmin as any;
 
-  const { data } = await admin
+  // Tolerância à ordem de implantação: se o código subir antes da migration 20261128120000,
+  // a coluna revoked_at ainda não existe e a leitura com ela falha. Sem esta volta, a lista some.
+  let res = await admin
     .from("member_invites")
-    .select("token, email, role, used_at, expires_at, created_at")
+    .select("token, email, role, used_at, expires_at, created_at, revoked_at")
     .eq("org_id", orgId)
     .order("created_at", { ascending: false });
+  if (res.error) {
+    res = await admin
+      .from("member_invites")
+      .select("token, email, role, used_at, expires_at, created_at")
+      .eq("org_id", orgId)
+      .order("created_at", { ascending: false });
+  }
+  const data = res.data;
 
   return ((data ?? []) as MemberInviteRow[]).map(toSummary);
 }
 
 export type MemberInviteResolution =
   | { valid: true; orgName: string; roleLabel: string; email: string }
-  | { valid: false; reason: "invalid_token" | "already_used" | "expired" };
+  | { valid: false; reason: "invalid_token" | "already_used" | "expired" | "revoked" };
 
 /** Resolve um token de convite → dados de exibição, sem autenticar ninguém (tela pública de aceite). */
 export async function resolveMemberInvite(token: string): Promise<MemberInviteResolution> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const admin = supabaseAdmin as any;
 
-  const { data: invite } = await admin
+  // Mesma tolerância à ordem de implantação: sem revoked_at (migration ainda não aplicada) a
+  // leitura falharia e TODO convite apareceria como inválido na tela pública de aceite.
+  let res = await admin
     .from("member_invites")
-    .select("email, role, used_at, expires_at, organizations(name, pack_id)")
+    .select("email, role, used_at, expires_at, revoked_at, organizations(name, pack_id)")
     .eq("token", token)
     .maybeSingle();
+  if (res.error) {
+    res = await admin
+      .from("member_invites")
+      .select("email, role, used_at, expires_at, organizations(name, pack_id)")
+      .eq("token", token)
+      .maybeSingle();
+  }
+  const invite = res.data;
 
   if (!invite) return { valid: false, reason: "invalid_token" };
   if (invite.used_at) return { valid: false, reason: "already_used" };
+  if (invite.revoked_at) return { valid: false, reason: "revoked" };
   if (invite.expires_at && new Date(invite.expires_at as string) < new Date()) {
     return { valid: false, reason: "expired" };
   }
@@ -164,6 +189,7 @@ export async function resolveMemberInvite(token: string): Promise<MemberInviteRe
 const RPC_ERROR_MESSAGES: Record<string, string> = {
   invalid_token: "Link de convite inválido.",
   already_used: "Este convite já foi utilizado.",
+  revoked: "Este convite foi cancelado pelo administrador. Peça um novo link.",
   expired: "Este convite expirou. Peça um novo link ao administrador.",
   email_mismatch: "Este convite foi enviado para outro e-mail. Entre com o e-mail que recebeu o convite.",
   already_has_profile: "Esta conta já está vinculada a uma organização.",
@@ -188,4 +214,63 @@ export async function acceptMemberInvite(
   if (row.error) return { error: RPC_ERROR_MESSAGES[row.error as string] ?? "Convite inválido." };
 
   return { orgId: row.org_id as string, role: row.role as string };
+}
+
+const REVOKE_MESSAGES: Record<string, string> = {
+  not_found: "Convite não encontrado.",
+  already_used: "Este convite já foi aceito e não pode ser cancelado aqui.",
+  org_not_found: "Organização não encontrada.",
+};
+
+/** Revoga um convite pendente da PRÓPRIA organização. Só após requireOrgAdmin (orgId real). */
+export async function revokeMemberInvite(
+  orgId: string,
+  revokedByUserId: string,
+  token: string,
+): Promise<{ ok: true } | { error: string }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const admin = supabaseAdmin as any;
+  const { data, error } = await admin.rpc("revoke_member_invite", {
+    p_org_id: orgId,
+    p_token: token,
+    p_revoked_by: revokedByUserId,
+  });
+  if (error || !data || typeof data !== "object") return { error: "Não foi possível cancelar o convite agora. Tente novamente em instantes." };
+  const out = data as { ok?: unknown; reason?: unknown };
+  if (out.ok === true) return { ok: true };
+  return { error: REVOKE_MESSAGES[String(out.reason)] ?? "Não foi possível cancelar o convite." };
+}
+
+/** Reenvia: revoga o convite anterior e emite um novo, na mesma transação (nunca dois assentos). */
+export async function reissueMemberInvite(
+  orgId: string,
+  createdByUserId: string,
+  token: string,
+): Promise<MemberInviteSummary | { error: string }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const admin = supabaseAdmin as any;
+
+  const { data: org, error: orgError } = await admin
+    .from("organizations")
+    .select("plan")
+    .eq("id", orgId)
+    .single();
+  if (orgError && orgError.code !== "PGRST116") return { error: SEAT_CHECK_UNAVAILABLE };
+  if (!org) return { error: "Organização não encontrada." };
+
+  const limit = getPlanLimits((org.plan as string | undefined) ?? "pilot").maxAdminSeats;
+  const { data, error } = await admin.rpc("reissue_member_invite", {
+    p_org_id: orgId,
+    p_token: token,
+    p_created_by: createdByUserId,
+    p_admin_roles: [...orgAdminRoles()],
+    p_max_admin_seats: Number.isFinite(limit) ? limit : null,
+    p_expected_plan: (org.plan as string | null | undefined) ?? null,
+  });
+  if (error || !data || typeof data !== "object") return { error: SEAT_CHECK_UNAVAILABLE };
+  const out = data as { ok?: unknown; reason?: unknown; invite?: unknown };
+  if (out.ok === false && out.reason === "seat_quota_exceeded") return { error: describeLimitViolation("seat_quota_exceeded")! };
+  if (out.ok === false && typeof out.reason === "string" && REVOKE_MESSAGES[out.reason]) return { error: REVOKE_MESSAGES[out.reason] };
+  if (out.ok !== true || !isInviteRow(out.invite)) return { error: SEAT_CHECK_UNAVAILABLE };
+  return toSummary(out.invite);
 }
