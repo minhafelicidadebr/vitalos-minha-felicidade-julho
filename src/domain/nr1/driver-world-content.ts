@@ -133,6 +133,11 @@ export const DRIVER_WORLD_COPY = {
     fonte: (f: string) => `Referência indicada: ${f}`,
     aplicar: "Aplicar no plano",
     aplicarNota: "Abre as frentes de risco do painel, onde o rascunho de ação é criado a partir do inventário assinado pelo RT.",
+    aplicarGravar: "Grava no plano as medidas da hierarquia de controle para a frente mais prioritária deste driver, ligadas ao inventário assinado pelo RT. A reavaliação do ciclo seguinte marca o resultado: eficaz, sem efeito ou inconclusiva.",
+    aplicando: "Gravando no plano…",
+    aplicado: (criadas: number, total: number) => (criadas > 0 ? `${criadas} ${criadas === 1 ? "medida gravada" : "medidas gravadas"} no plano (${total} no total para esta frente).` : `Essas medidas já estavam no plano (${total} para esta frente).`),
+    verFrentes: "Ver nas frentes de risco",
+    semSessao: "Entre com a sua conta para gravar no plano.",
     vazio: "Nenhuma medida de catálogo para este driver; descreva a medida com a equipe.",
   },
   assistente: {

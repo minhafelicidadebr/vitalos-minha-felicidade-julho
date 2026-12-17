@@ -6,6 +6,7 @@
 // Regras: só dimensões visíveis (n ≥ 5) carregam valor; a protegida não leva valor nem nome para o
 // cliente, só entra na contagem de protegidas. Desfechos (burnout, comportamentos ofensivos) nunca
 // entram: são efeito, não exposição. A versão da matriz acompanha toda leitura (I9).
+import type { CicloPublicado } from "@/engine/nr1/reavaliacao-engine";
 import type { DimensionExposure } from "@/engine/nr1/crosswalk-engine";
 import type { LoadScoreDimension } from "@/engine/nr1/crosswalk-engine";
 import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
@@ -51,6 +52,11 @@ export function exposicoesPublicaveis(dims: readonly LoadScoreDimension[]): { ex
 }
 
 /** Exposição REAL: a coorte publicada mais recente. Puro (o servidor injeta o histórico). */
+/** Série de ciclos publicados para a marca de eficácia (W6): mesmas regras de `exposicoesPublicaveis`. */
+export function ciclosPublicados(history: readonly CapsulaPublicada[]): CicloPublicado[] {
+  return history.map((c) => ({ cycleId: c.cohortId, closedOn: c.closedOn.slice(0, 10), exposures: exposicoesPublicaveis(c.dimensions).exposures }));
+}
+
 export function exposicaoDeCapsulas(history: readonly CapsulaPublicada[]): ExposicaoQ1 {
   const matrixVersion = NR1_CROSSWALK.version;
   const latest = history[history.length - 1];

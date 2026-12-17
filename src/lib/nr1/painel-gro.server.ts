@@ -12,6 +12,8 @@ import { driverPrioritario, frentesPrioritarias, inventarioComRt, maturidadeDoMa
 // Matriz canônica versionada de drivers (registro, não dado de pessoas).
 import { NR1_CROSSWALK } from "@/mocks/nr1-crosswalk-mock";
 import type { ControlTier } from "@/engine/nr1/pgr-engine";
+import { marcarEficaciaDeAcoes, type CicloPublicado } from "@/engine/nr1/reavaliacao-engine";
+import { ciclosPublicados, type CapsulaPublicada } from "./exposicao-q1";
 import { levelByCriteria, Q1_CRITERIA_V1 } from "@/engine/nr1/q1-criteria";
 import { K_EXPOSTOS } from "@/engine/nr1/inventory-fig39-engine";
 import { ARVORE_GRO_Q1_V1 } from "@/domain/nr1/gro-tree/arvore-gro";
@@ -24,6 +26,13 @@ import { PainelGroViewSchema, type PainelGroOutcome, type PainelGroView } from "
 export interface PainelGroDeps extends Q1AccessDeps {
   client?: GroRpcClient;
   now?: () => Date;
+  /** Ciclos COPSOQ publicados da organização (Cofre de Ciclos) — para a marca de eficácia (W6). */
+  loadHistory?: (orgId: string) => Promise<readonly CapsulaPublicada[]>;
+}
+
+async function historicoPublicado(orgId: string): Promise<readonly CapsulaPublicada[]> {
+  const { loadOrgCycleHistory } = await import("@/lib/evolucao/cycle-history.server");
+  return loadOrgCycleHistory(orgId, "COPSOQ", { failClosed: true });
 }
 
 /** Nível pelo contrato de critérios da PRÓPRIA versão; critério desconhecido = null. */
@@ -74,6 +83,7 @@ export function recordsFromRpc(raw: Record<string, unknown>) {
         ...(typeof r.driverId === "string" ? { driverId: r.driverId } : {}),
         ...(tier ? { tier } : {}),
         count: Math.max(0, Number(r.count) || 0),
+        ...(typeof r.since === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.since) ? { since: r.since } : {}),
       },
     ];
   });
@@ -87,17 +97,40 @@ export function sealPainelView(view: PainelGroView): PainelGroOutcome {
   return { ok: true, view: parsed.data };
 }
 
-/** Blocos 6, 7, 9 e 11 — mesma montagem no caminho real e na demonstração. */
-export function blocosP3(records: PainelRecords) {
+/**
+ * Blocos 6, 7, 9 e 11 — mesma montagem no caminho real e na demonstração. Com `ciclos` (W6), cada
+ * frente e o driver prioritário levam a marca de eficácia das medidas gravadas sobre o inventário
+ * assinado pelo RT: eficaz / sem efeito / inconclusiva — associação no tempo, nunca causa.
+ */
+export function blocosP3(records: PainelRecords, ciclos: readonly CicloPublicado[] | null = null) {
   const frentes = frentesPrioritarias(records.versions, levelForCriteria, NR1_CROSSWALK);
   const inv = inventarioComRt(records.versions);
-  const acoesDe = (dimensionId: string) =>
-    inv?.id ? (records.actions ?? []).filter((a) => a.versionId === inv.id && a.dimensionId === dimensionId).reduce((n, a) => n + a.count, 0) : 0;
+  const doInventario = inv?.id ? (records.actions ?? []).filter((a) => a.versionId === inv.id) : [];
+  const acoesDe = (dimensionId: string) => doInventario.filter((a) => a.dimensionId === dimensionId).reduce((n, a) => n + a.count, 0);
+  const marcas = ciclos
+    ? marcarEficaciaDeAcoes(
+        NR1_CROSSWALK,
+        doInventario.flatMap((a) => (a.driverId && a.since ? [{ driverId: a.driverId, dimensionId: a.dimensionId, since: a.since }] : [])),
+        ciclos,
+      )
+    : [];
+  const marcaDe = (driverId: string, dimensionId: string) => {
+    const m = marcas.find((x) => x.driverId === driverId && x.dimensionId === dimensionId);
+    return m ? { eficacia: { marca: m.marca, delta: m.delta, motivo: m.motivo } } : {};
+  };
+  const driver = driverPrioritario(records.versions, levelForCriteria, NR1_CROSSWALK);
+  const marcasDoDriver = driver.estado === "ok" ? marcas.filter((m) => m.driverId === driver.driverId) : [];
   return {
     maturidade: maturidadeDoMapa(ARVORE_GRO_Q1_V1.folhas, ARVORE_GRO_Q1_V1.ramos.map((r) => r.id)),
     auditoria: trilhaDeAuditoria(records.versions),
-    frentes: frentes.estado === "ok" ? { ...frentes, itens: frentes.itens.map((f) => ({ ...f, acoes: acoesDe(f.dimensionId) })) } : frentes,
-    driver: driverPrioritario(records.versions, levelForCriteria, NR1_CROSSWALK),
+    frentes:
+      frentes.estado === "ok"
+        ? { ...frentes, itens: frentes.itens.map((f) => ({ ...f, acoes: acoesDe(f.dimensionId), ...marcaDe(f.driverId, f.dimensionId) })) }
+        : frentes,
+    driver:
+      driver.estado === "ok" && marcasDoDriver.length > 0
+        ? { ...driver, eficacia: marcasDoDriver.map((m) => ({ dimensionId: m.dimensionId, marca: m.marca, delta: m.delta, motivo: m.motivo })) }
+        : driver,
   };
 }
 
@@ -113,6 +146,14 @@ export async function loadPainelGro(input: { accessToken?: string; cycle?: strin
   const r = await readGroPanel({ orgId: a.orgId, userId: a.userId, audience: a.audience }, deps.client);
   if (!r.ok) return { ok: false, category: "backend", error: "Os registros do GRO não puderam ser lidos agora. Nada foi mostrado." };
   const records = recordsFromRpc(r.records);
+  // A marca de eficácia depende da série publicada; se ela falhar, o painel sai sem a marca
+  // (nunca com uma marca inventada).
+  let ciclos: CicloPublicado[] | null = null;
+  try {
+    ciclos = ciclosPublicados(await (deps.loadHistory ?? historicoPublicado)(a.orgId));
+  } catch {
+    ciclos = null;
+  }
 
   const overview = buildPainelOverview({
     cycleKey,
@@ -135,7 +176,7 @@ export async function loadPainelGro(input: { accessToken?: string; cycle?: strin
     // Os documentos desta fase são montados da base sintética da Onda 1: o aviso acompanha.
     notice: records.versions.length > 0 ? PAINEL_COPY.exampleDocsNotice : null,
     ...overview,
-    ...blocosP3(records),
+    ...blocosP3(records, ciclos),
     safeguards: { kMin: PAINEL_SAFEGUARDS.kMin, ids: [...PAINEL_SAFEGUARDS.ids] },
   });
 }

@@ -39,13 +39,29 @@ export const AuditEntrySchema = z
   })
   .strict();
 
+// W6 · marca de eficácia: só o rótulo, o delta agregado em pontos e o motivo — nada por pessoa.
+const Eficacia = z
+  .object({
+    marca: z.enum(["eficaz", "sem_efeito", "inconclusiva"]),
+    delta: z.number().int().min(-100).max(100).nullable(),
+    motivo: z.enum(["sem_ciclo_posterior", "sem_linha_de_base", "dimensao_protegida"]).nullable(),
+  })
+  .strict();
+
 export const FrentesSchema = z.union([
-  z.object({ estado: z.literal("ok"), itens: z.array(z.object({ dimensionId: z.string(), driverId: z.string(), riskLevel, grupo: z.string().max(120), acoes: int.min(0) }).strict()).max(3) }).strict(),
+  z.object({ estado: z.literal("ok"), itens: z.array(z.object({ dimensionId: z.string(), driverId: z.string(), riskLevel, grupo: z.string().max(120), acoes: int.min(0), eficacia: Eficacia.optional() }).strict()).max(3) }).strict(),
   z.object({ estado: semLastro }).strict(),
 ]);
 
 export const DriverSchema = z.union([
-  z.object({ estado: z.literal("ok"), driverId: z.string(), topDimensionId: z.string().nullable(), prioritario: z.boolean(), matrixVersion: z.string() }).strict(),
+  z.object({
+    estado: z.literal("ok"),
+    driverId: z.string(),
+    topDimensionId: z.string().nullable(),
+    prioritario: z.boolean(),
+    matrixVersion: z.string(),
+    eficacia: z.array(Eficacia.extend({ dimensionId: z.string() }).strict()).max(12).optional(),
+  }).strict(),
   z.object({ estado: z.union([semLastro, z.literal("sem_exposicao")]) }).strict(),
 ]);
 

@@ -47,9 +47,10 @@ BEGIN
                                         ORDER BY l.created_at DESC), '[]'::jsonb)
               FROM institutional.gro_read_links l WHERE l.org_id = p_org),
     'actions', (SELECT coalesce(jsonb_agg(jsonb_build_object('versionId', a.inventory_version_id, 'dimensionId', a.dimension_id,
-                                                             'driverId', a.driver_id, 'tier', a.control_tier, 'count', a.n)
+                                                             'driverId', a.driver_id, 'tier', a.control_tier, 'count', a.n,
+                                                             'since', to_char(a.desde AT TIME ZONE 'UTC', 'YYYY-MM-DD'))
                                           ORDER BY a.dimension_id, a.driver_id, a.control_tier), '[]'::jsonb)
-                FROM (SELECT inventory_version_id, dimension_id, driver_id, control_tier, count(*) AS n FROM institutional.gro_risk_actions
+                FROM (SELECT inventory_version_id, dimension_id, driver_id, control_tier, count(*) AS n, min(created_at) AS desde FROM institutional.gro_risk_actions
                       WHERE org_id = p_org GROUP BY 1, 2, 3, 4) a));
 END $$;
 

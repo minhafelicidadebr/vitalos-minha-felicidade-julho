@@ -1,7 +1,7 @@
 {
   "generatedFor": "supabase/migrations",
   "migrationCount": 79,
-  "rollupSha256": "beef216de377893afc3a1cb905a6c581c75436b669763fd40ae97cde2354561a",
+  "rollupSha256": "33556d9ffad1c07ac801098a6563e012bc72dd7e5fb04c70671924c5a29f8bf6",
   "migrations": [
     {
       "order": 1,
@@ -474,8 +474,8 @@
     {
       "order": 79,
       "name": "20261217130000_q1_gro_panel_read.sql",
-      "sha256": "4af874833a08203be22b58ad3832a4fe2de8eb577cdfa09c218f248aa3c5a5d0",
-      "bytes": 5518
+      "sha256": "5ddb94473feaf5a4e680e12b9f2c9b27d837d666b2301a878250f00513205cd0",
+      "bytes": 5665
     }
   ]
 }

@@ -18,15 +18,27 @@ export const loadPainelGroFn = createServerFn({ method: "POST" })
     return (await import("@/lib/nr1/painel-gro.server")).loadPainelGro({ accessToken: data.accessToken, cycle: data.cycle });
   });
 
-/** "Salvar no plano" (P4): o cliente manda só a dimensão da frente; o resto é refeito no servidor. */
+/**
+ * "Salvar no plano" (P4) e "Aplicar no plano" do Mundo do Driver (W6): o cliente manda só a
+ * dimensão da frente OU o driver; frente, medidas, prazo e driver são refeitos no servidor.
+ */
+const SLUG = /^[a-z][a-z0-9_]{0,63}$/;
 export const saveGroRiskActionFn = createServerFn({ method: "POST" })
   .inputValidator(
     z
       .object({
         accessToken: z.string().min(10),
         cycle: z.string().regex(/^(20[0-9]{2}|2100)-T[1-4]$/).optional(),
-        dimensionId: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/),
+        dimensionId: z.string().regex(SLUG).optional(),
+        driverId: z.string().regex(SLUG).optional(),
       })
-      .strict(),
+      .strict()
+      .refine((d) => (d.dimensionId === undefined) !== (d.driverId === undefined), { message: "Informe a dimensão ou o driver." }),
   )
-  .handler(async ({ data }) => (await import("@/lib/nr1/painel-gro-acao.server")).saveGroRiskAction(data));
+  .handler(async ({ data }) => {
+    const { saveGroRiskAction } = await import("@/lib/nr1/painel-gro-acao.server");
+    const { accessToken, cycle } = data;
+    return data.dimensionId !== undefined
+      ? saveGroRiskAction({ accessToken, cycle, dimensionId: data.dimensionId })
+      : saveGroRiskAction({ accessToken, cycle, driverId: data.driverId! });
+  });

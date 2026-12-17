@@ -24,13 +24,14 @@ export type SaveGroActionOutcome =
 export const SAVE_GRO_ACTION_MESSAGES = {
   leitura: "Seu papel lê o painel, mas não grava ações. Quem grava é o RH ou o SST designado no ciclo.",
   semFrente: "Esta frente não está mais no inventário assinado pelo responsável técnico. Atualize o painel.",
+  semFrenteDriver: "Este driver não está entre as frentes do inventário assinado pelo responsável técnico. A prática vale como estudo; a ação no plano parte de uma frente.",
   semMedida: "Não há medida de catálogo para este driver; registre a medida com a equipe no plano.",
   recusado: "O registro foi recusado pela verificação do banco. Nada foi gravado.",
   backend: "Não foi possível gravar agora. Nada foi gravado.",
 } as const;
 
 export async function saveGroRiskAction(
-  input: { accessToken?: string; cycle?: string; dimensionId: string },
+  input: { accessToken?: string; cycle?: string } & ({ dimensionId: string; driverId?: undefined } | { driverId: string; dimensionId?: undefined }),
   deps: PainelGroDeps = {},
 ): Promise<SaveGroActionOutcome> {
   const now = (deps.now ?? (() => new Date()))();
@@ -46,9 +47,15 @@ export async function saveGroRiskAction(
   const records = recordsFromRpc(r.records);
 
   const frentes = frentesPrioritarias(records.versions, levelForCriteria, NR1_CROSSWALK);
-  const frente = frentes.estado === "ok" ? frentes.itens.find((f) => f.dimensionId === input.dimensionId) : undefined;
+  // Pelo driver (Mundo do Driver), vale a frente MAIS prioritária dele no inventário assinado.
+  const frente =
+    frentes.estado !== "ok"
+      ? undefined
+      : input.dimensionId !== undefined
+        ? frentes.itens.find((f) => f.dimensionId === input.dimensionId)
+        : frentes.itens.find((f) => f.driverId === input.driverId);
   const inv = inventarioComRt(records.versions);
-  if (!frente || !inv?.id) return { ok: false, category: "invalid", error: SAVE_GRO_ACTION_MESSAGES.semFrente };
+  if (!frente || !inv?.id) return { ok: false, category: "invalid", error: input.driverId !== undefined ? SAVE_GRO_ACTION_MESSAGES.semFrenteDriver : SAVE_GRO_ACTION_MESSAGES.semFrente };
 
   const draft = buildGroActionDraft(frente, PGR_MEASURES, Q1_CRITERIA_V1.deadlineByLevel);
   if (draft.measures.length === 0) return { ok: false, category: "invalid", error: SAVE_GRO_ACTION_MESSAGES.semMedida };

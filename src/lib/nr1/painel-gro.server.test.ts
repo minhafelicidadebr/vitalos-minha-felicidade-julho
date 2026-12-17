@@ -315,3 +315,73 @@ describe("jornada, prioridade e modo demonstração", () => {
     expect((inv.content as { inventario: { formato: string } }).inventario.formato).toBe("guia-mte-fig39");
   });
 });
+
+describe("W6 · ciclo fechado: Aplicar no plano pelo driver e marca de eficácia", () => {
+  const cap = (cohortId: string, closedOn: string, loads: Record<string, number>) => ({
+    cohortId,
+    closedOn,
+    dimensions: Object.entries(loads).map(([dimensionId, loadScore]) => ({ dimensionId, loadScore, visible: true })),
+  });
+
+  test("Aplicar pelo driver grava as medidas da frente dele, com o driver; driver fora das frentes é recusado sem gravar", async () => {
+    const t = world();
+    await cicloComInventarioAssinado(t);
+    const v = await t.painel();
+    if (v.frentes.estado !== "ok") throw new Error("sem frentes");
+    const f = v.frentes.itens[0]!;
+    const fora = await saveGroRiskAction({ ...t.base, driverId: "driver_que_nao_existe" }, t.deps("rh"));
+    expect(fora.ok === false && fora.category).toBe("invalid");
+    expect(t.db.actions).toHaveLength(0);
+    const r = await saveGroRiskAction({ ...t.base, driverId: f.driverId }, t.deps("rh"));
+    expect(r.ok).toBe(true);
+    expect(t.db.actions.length).toBeGreaterThan(0);
+    expect(t.db.actions.every((a) => a.driverId === f.driverId && a.dimensionId === f.dimensionId)).toBe(true);
+    // Executivo e CIPA continuam sem gravar pelo driver.
+    for (const who of ["chro", "cipa"]) expect((await saveGroRiskAction({ ...t.base, driverId: f.driverId }, t.deps(who))).ok).toBe(false);
+  });
+
+  test("a reavaliação do ciclo seguinte marca a frente e o driver prioritário; sem ciclo posterior, inconclusiva", async () => {
+    const t = world();
+    await cicloComInventarioAssinado(t);
+    const v0 = await t.painel();
+    if (v0.frentes.estado !== "ok") throw new Error("sem frentes");
+    const f = v0.frentes.itens[0]!;
+    await saveGroRiskAction({ ...t.base, dimensionId: f.dimensionId }, t.deps("rh"));
+    const hoje = NOW.toISOString().slice(0, 10);
+    const ler = async (history: ReturnType<typeof cap>[]) => {
+      const r = await loadPainelGro(t.base, { ...t.deps("rh"), loadHistory: async () => history });
+      if (!r.ok) throw new Error(r.error);
+      return r.view;
+    };
+    const marcaDa = (v: Awaited<ReturnType<typeof ler>>) => (v.frentes.estado === "ok" ? v.frentes.itens.find((x) => x.dimensionId === f.dimensionId)?.eficacia : undefined);
+
+    const antes = cap("c1", "2026-09-30", { [f.dimensionId]: 74 });
+    expect(marcaDa(await ler([antes]))).toEqual({ marca: "inconclusiva", delta: null, motivo: "sem_ciclo_posterior" });
+
+    const eficaz = await ler([antes, cap("c2", "2027-03-31", { [f.dimensionId]: 61 })]);
+    expect(marcaDa(eficaz)).toEqual({ marca: "eficaz", delta: -13, motivo: null });
+    if (eficaz.driver.estado === "ok" && eficaz.driver.driverId === f.driverId) {
+      expect(eficaz.driver.eficacia).toEqual([{ dimensionId: f.dimensionId, marca: "eficaz", delta: -13, motivo: null }]);
+    }
+    expect(marcaDa(await ler([antes, cap("c2", "2027-03-31", { [f.dimensionId]: 73 })]))?.marca).toBe("sem_efeito");
+    expect(hoje > "2026-09-30" && hoje < "2027-03-31").toBe(true);
+  });
+
+  test("falha ao ler a série publicada: o painel sai sem marca, nunca com marca inventada", async () => {
+    const t = world();
+    await cicloComInventarioAssinado(t);
+    const v0 = await t.painel();
+    if (v0.frentes.estado !== "ok") throw new Error("sem frentes");
+    await saveGroRiskAction({ ...t.base, dimensionId: v0.frentes.itens[0]!.dimensionId }, t.deps("rh"));
+    const r = await loadPainelGro(t.base, { ...t.deps("rh"), loadHistory: async () => { throw new Error("db"); } });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.view.frentes.estado === "ok" && r.view.frentes.itens.every((x) => x.eficacia === undefined)).toBe(true);
+  });
+
+  test("demonstração mostra as três marcas, sempre em modo demonstração", () => {
+    const d = loadPainelGroDemo();
+    if (!d.ok || d.view.frentes.estado !== "ok") throw new Error("demo sem frentes");
+    expect(d.view.modo).toBe("demonstracao");
+    expect(d.view.frentes.itens.map((x) => x.eficacia?.marca)).toEqual(["eficaz", "sem_efeito", "inconclusiva"]);
+  });
+});

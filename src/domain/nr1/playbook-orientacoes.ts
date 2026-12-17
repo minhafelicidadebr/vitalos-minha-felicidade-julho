@@ -84,6 +84,19 @@ export const PAINEL_P3_COPY = {
     acoesRegistradas: (n: number) => `${n} ${n === 1 ? "medida registrada" : "medidas registradas"} para este risco`,
     vazio: "O inventário assinado não tem risco classificado em recorte visível.",
   },
+  // W6 · ciclo fechado. Associação no tempo entre a medida registrada e a exposição publicada no
+  // ciclo seguinte — nunca causa, e nunca sobre recorte com menos de 5 pessoas.
+  eficacia: {
+    titulo: "Reavaliação do ciclo seguinte",
+    marca: { eficaz: "Eficaz", sem_efeito: "Sem efeito", inconclusiva: "Inconclusiva" },
+    delta: (d: number) => (d < 0 ? `a exposição caiu ${-d} pontos` : d > 0 ? `a exposição subiu ${d} pontos` : "a exposição ficou igual"),
+    motivo: {
+      sem_ciclo_posterior: "ainda não há ciclo publicado depois da medida",
+      sem_linha_de_base: "não há ciclo publicado antes da medida para comparar",
+      dimensao_protegida: "a dimensão ficou protegida (menos de 5 pessoas) em um dos ciclos",
+    },
+    nota: "Associação no tempo, não prova de causa: outras mudanças da organização também contam. A leitura técnica é do responsável técnico.",
+  },
   driver: {
     title: "Driver prioritário",
     porque: "Por que agora",

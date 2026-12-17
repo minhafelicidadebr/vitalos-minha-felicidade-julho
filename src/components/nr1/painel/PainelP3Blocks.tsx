@@ -11,10 +11,11 @@ import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, Responsi
 import { cn } from "@/lib/utils";
 import { ARVORE_GRO_Q1_V1 } from "@/domain/nr1/gro-tree/arvore-gro";
 import { GRO_KIND_LABEL, GRO_SIGN_ROLE_LABEL } from "@/domain/nr1/gro-copy";
-import { FRENTES_ANCHOR } from "@/domain/nr1/drivers-catalogo-copy";
+import { DRIVER_WORLD_ROUTE, FRENTES_ANCHOR } from "@/domain/nr1/drivers-catalogo-copy";
 import { DRIVER_JOURNEY, PAINEL_P3_COPY, PLAYBOOK_ORIENTACOES } from "@/domain/nr1/playbook-orientacoes";
 import type { PainelGroView } from "@/lib/nr1/painel-gro.contract";
 import { GuideButton, PainelCard } from "./PainelBits";
+import { keepPainelSearch } from "./PainelShell";
 
 const C = PAINEL_P3_COPY;
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -221,7 +222,7 @@ export function FrontsBlock({ view, labels, onSave }: { view: PainelGroView; lab
                   </p>
                 </div>
                 <div className="flex flex-col gap-1.5 border-t border-border pt-2.5">
-                  <Link to="/driver/$driverId" params={{ driverId: it.driverId }} className={cn("inline-flex min-h-9 items-center justify-between text-xs font-bold text-primary hover:underline", focusRing)}>
+                  <Link to={DRIVER_WORLD_ROUTE} params={{ driverId: it.driverId }} search={keepPainelSearch as never} className={cn("inline-flex min-h-9 items-center justify-between text-xs font-bold text-primary hover:underline", focusRing)}>
                     <span className="inline-flex items-center gap-1.5">
                       <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                       {C.frentes.driver}: {labels.driver[it.driverId] ?? it.driverId}
@@ -234,6 +235,7 @@ export function FrontsBlock({ view, labels, onSave }: { view: PainelGroView; lab
                       {C.frentes.acoesRegistradas(it.acoes)}
                     </p>
                   )}
+                  {it.eficacia && <EficaciaMarca e={it.eficacia} rotulo={C.eficacia.titulo} />}
                   <CreateActionButton frente={it} labels={labels} view={view} onSave={onSave} />
                   <Link to="/plano-nr1" className={cn("inline-flex min-h-9 items-center justify-between text-xs text-muted-foreground hover:text-foreground", focusRing)}>
                     <span className="inline-flex items-center gap-1.5">
@@ -249,6 +251,26 @@ export function FrontsBlock({ view, labels, onSave }: { view: PainelGroView; lab
         </ul>
       )}
     </PainelCard>
+  );
+}
+
+// ─── W6 · marca de eficácia ───────────────────────────────────────────────────
+type Eficacia = { marca: "eficaz" | "sem_efeito" | "inconclusiva"; delta: number | null; motivo: keyof typeof C.eficacia.motivo | null };
+const MARCA_TOM: Record<Eficacia["marca"], string> = {
+  eficaz: "border-phase-3 bg-phase-3/10 text-foreground",
+  sem_efeito: "border-border bg-muted text-foreground",
+  inconclusiva: "border-dashed border-border text-muted-foreground",
+};
+function EficaciaMarca({ e, rotulo }: { e: Eficacia; rotulo?: string }) {
+  const detalhe = e.delta !== null ? C.eficacia.delta(e.delta) : e.motivo ? C.eficacia.motivo[e.motivo] : null;
+  return (
+    <p data-eficacia={e.marca} className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+      <span className={cn("rounded-md border px-1.5 py-0.5 text-[10px] font-bold", MARCA_TOM[e.marca])}>{C.eficacia.marca[e.marca]}</span>
+      <span>
+        {rotulo ? `${rotulo} · ` : ""}
+        {detalhe}
+      </span>
+    </p>
   );
 }
 
@@ -372,7 +394,7 @@ export function DriverBlock({ view, labels }: { view: PainelGroView; labels: Dri
         <div className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="font-serif text-2xl font-semibold">{labels.driver[d.driverId] ?? d.driverId}</p>
-            <Link to="/driver/$driverId" params={{ driverId: d.driverId }} className="text-xs font-bold text-primary hover:underline">
+            <Link to={DRIVER_WORLD_ROUTE} params={{ driverId: d.driverId }} search={keepPainelSearch as never} className="text-xs font-bold text-primary hover:underline">
               Abrir a trilha do driver
             </Link>
           </div>
@@ -398,6 +420,15 @@ export function DriverBlock({ view, labels }: { view: PainelGroView; labels: Dri
               </li>
             ))}
           </ol>
+          {d.eficacia && d.eficacia.length > 0 && (
+            <div data-driver-eficacia className="space-y-1.5 rounded-xl border border-border bg-background p-3 text-xs">
+              <p className="font-bold">{C.eficacia.titulo}</p>
+              {d.eficacia.map((e) => (
+                <EficaciaMarca key={e.dimensionId} e={e} rotulo={labels.dimension[e.dimensionId] ?? e.dimensionId} />
+              ))}
+              <p className="text-[11px] text-muted-foreground">{C.eficacia.nota}</p>
+            </div>
+          )}
           <p data-matrix-version={d.matrixVersion} className="flex items-start gap-2 rounded-lg bg-muted/60 p-2.5 text-[11px] text-muted-foreground">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {C.driver.aviso(d.matrixVersion)}

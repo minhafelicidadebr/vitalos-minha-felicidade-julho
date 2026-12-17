@@ -14,6 +14,10 @@ import { buildEmissionContent } from "./gro-records.server";
 import { exampleFig39Input } from "./gro-workspace.server";
 import { blocosP3, levelForCriteria, PAINEL_SAFEGUARDS, sealPainelView } from "./painel-gro.server";
 import type { PainelGroOutcome } from "./painel-gro.contract";
+import type { CicloPublicado } from "@/engine/nr1/reavaliacao-engine";
+
+/** Id fictício só para ligar as medidas de demonstração ao inventário; nunca sai na visão. */
+const DEMO_INVENTARIO_ID = "demo-inventario";
 
 export const DEMO_ORG = { organizacao: "Organização Exemplo (fictícia)", estabelecimento: "Unidade Centro" };
 
@@ -27,7 +31,7 @@ export function demoRecords(referenceDate: string): PainelRecords {
     forms: [{ organizacao: DEMO_ORG.organizacao }],
     versions: [
       // Sem hash: a demo não grava versão, então a trilha mostra "sem hash gravado" (nada inventado).
-      { kind: "inventario", version: 1, status: "assinado", signatures: [{ role: "organizacao", signedAt: `${referenceDate}T14:10:00Z` }, { role: "rt", signedAt: `${referenceDate}T16:40:00Z` }], content: inventario, emittedAt: `${referenceDate}T13:00:00Z` },
+      { id: DEMO_INVENTARIO_ID, kind: "inventario", version: 1, status: "assinado", signatures: [{ role: "organizacao", signedAt: `${referenceDate}T14:10:00Z` }, { role: "rt", signedAt: `${referenceDate}T16:40:00Z` }], content: inventario, emittedAt: `${referenceDate}T13:00:00Z` },
       { kind: "plano", version: 1, status: "assinado", signatures: [{ role: "organizacao", signedAt: `${referenceDate}T17:05:00Z` }], content: plano, emittedAt: `${referenceDate}T16:55:00Z` },
       { kind: "criterios", version: 1, status: "rascunho", signatures: [], emittedAt: `${referenceDate}T12:30:00Z` },
     ],
@@ -40,9 +44,29 @@ export function demoAdesaoTotal(): PublishedTotal {
   return total.state === "visible" ? { state: "visible", ratePct: total.ratePct } : { state: total.state };
 }
 
+const diasAntes = (referenceDate: string, dias: number) => new Date(Date.parse(`${referenceDate}T12:00:00Z`) - dias * 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * W6 · ciclo fechado na demonstração: medidas gravadas nas 3 frentes e dois ciclos publicados
+ * fictícios, montados para mostrar as três marcas — eficaz (a exposição caiu 9 pontos), sem efeito
+ * (oscilou 2) e inconclusiva (a medida é posterior ao último ciclo). Valores sintéticos, com selo.
+ */
+export function demoCicloFechado(records: PainelRecords, referenceDate: string): { records: PainelRecords; ciclos: CicloPublicado[] } {
+  const frentes = blocosP3(records).frentes;
+  const itens = frentes.estado === "ok" ? frentes.itens : [];
+  const desde = [diasAntes(referenceDate, 150), diasAntes(referenceDate, 150), diasAntes(referenceDate, 5)];
+  const queda = [-9, -2, 0];
+  const actions = itens.map((f, i) => ({ versionId: DEMO_INVENTARIO_ID, dimensionId: f.dimensionId, driverId: f.driverId, tier: "organizacao" as const, count: 1, since: desde[i]! }));
+  const ciclos: CicloPublicado[] = [
+    { cycleId: "demo-antes", closedOn: diasAntes(referenceDate, 180), exposures: itens.map((f) => ({ dimensionId: f.dimensionId, load: 72, visible: true })) },
+    { cycleId: "demo-depois", closedOn: diasAntes(referenceDate, 10), exposures: itens.map((f, i) => ({ dimensionId: f.dimensionId, load: 72 + queda[i]!, visible: true })) },
+  ];
+  return { records: { ...records, actions }, ciclos };
+}
+
 export function loadPainelGroDemo(): PainelGroOutcome {
   const referenceDate = ONDA2_REFERENCE_DATE;
-  const records = demoRecords(referenceDate);
+  const { records, ciclos } = demoCicloFechado(demoRecords(referenceDate), referenceDate);
   const overview = buildPainelOverview({
     cycleKey: ONDA2_CYCLE_KEY,
     referenceDate,
@@ -63,7 +87,7 @@ export function loadPainelGroDemo(): PainelGroOutcome {
     orgName: DEMO_ORG.organizacao,
     notice: PAINEL_COPY.demoNotice,
     ...overview,
-    ...blocosP3(records),
+    ...blocosP3(records, ciclos),
     safeguards: { kMin: PAINEL_SAFEGUARDS.kMin, ids: [...PAINEL_SAFEGUARDS.ids] },
   });
 }

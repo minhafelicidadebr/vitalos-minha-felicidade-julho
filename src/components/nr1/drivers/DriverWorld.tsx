@@ -4,7 +4,7 @@
 // vídeos) → matriz de práticas e estudos → drivers sinérgicos. Conteúdo em src/domain; motores de
 // aprendizagem reaproveitados de src/engine/learning; exposição do ponto único do Q1 (W3).
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useSearch } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
@@ -26,6 +26,9 @@ import { ExposicaoSelo } from "@/components/nr1/exposicao/ExposicaoSelo";
 import { useExposicaoQ1 } from "@/components/nr1/exposicao/use-exposicao-q1";
 import { DriverFatores } from "@/components/nr1/exposicao/ImportanciaPainel";
 import { usePainelModules } from "@/components/nr1/painel/use-painel-modules";
+import { usePainelView } from "@/components/nr1/painel/use-painel-view";
+import { currentIvoAccessToken } from "@/components/ivo/ivo-session";
+import { saveGroRiskActionFn } from "@/lib/api/painel-gro.functions";
 import { temasDoDriver } from "./DriversCatalog";
 import { DRIVER_WORLD_ROUTE, DRIVERS_CATALOGO_ROUTE, FRENTES_ANCHOR } from "@/domain/nr1/drivers-catalogo-copy";
 import {
@@ -449,6 +452,28 @@ function RoleLens({ driverId }: { driverId: string }) {
 function Practices({ driverId, onApply }: { driverId: string; onApply: () => void }) {
   // Só quem abre o painel inteiro leva a prática ao plano; a leitura agregada (CIPA) só lê.
   const podeAplicar = usePainelModules().some((m) => m.id === "visao");
+  const search = useSearch({ strict: false }) as { demo?: unknown; ciclo?: string };
+  const { view } = usePainelView(search.demo !== undefined, search.ciclo);
+  // W6 · na sessão real de quem grava (RH, SST designado), "Aplicar" grava pelo driver no servidor.
+  const podeGravar = podeAplicar && view?.modo === "real" && view.podeGravar;
+  const [gravando, setGravando] = useState(false);
+  const [resultado, setResultado] = useState<{ ok: boolean; text: string } | null>(null);
+  const gravar = async () => {
+    if (gravando) return;
+    setGravando(true);
+    setResultado(null);
+    try {
+      const accessToken = await currentIvoAccessToken();
+      if (!accessToken) return setResultado({ ok: false, text: C.praticas.semSessao });
+      const out = await saveGroRiskActionFn({ data: { accessToken, cycle: search.ciclo, driverId } });
+      setResultado(out.ok ? { ok: true, text: C.praticas.aplicado(out.created, out.total) } : { ok: false, text: out.error });
+      if (out.ok) onApply();
+    } catch {
+      setResultado({ ok: false, text: C.praticas.semSessao });
+    } finally {
+      setGravando(false);
+    }
+  };
   const measures = sortByTier(PGR_MEASURES.filter((m) => m.driverId === driverId));
   const temas = temasDoDriver(driverId);
   return (
@@ -482,7 +507,34 @@ function Practices({ driverId, onApply }: { driverId: string; onApply: () => voi
           ))}
         </ol>
       )}
-      {podeAplicar && (
+      {podeGravar && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void gravar()}
+              disabled={gravando}
+              aria-busy={gravando}
+              data-aplicar-driver={driverId}
+              data-aplicar-grava
+              className={cn("inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground hover:opacity-90 disabled:opacity-60", focusRing)}
+            >
+              {gravando ? C.praticas.aplicando : C.praticas.aplicar}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <p className="max-w-md text-[11px] text-muted-foreground">{C.praticas.aplicarGravar}</p>
+          </div>
+          {resultado && (
+            <p role={resultado.ok ? "status" : "alert"} className="flex flex-wrap items-center gap-2 text-xs">
+              <span className={resultado.ok ? "font-semibold" : "text-muted-foreground"}>{resultado.text}</span>
+              <Link to={PAINEL_ROUTE as never} hash={FRENTES_ANCHOR} search={keepPainelSearch as never} className="font-bold text-primary hover:underline">
+                {C.praticas.verFrentes}
+              </Link>
+            </p>
+          )}
+        </div>
+      )}
+      {podeAplicar && !podeGravar && (
       <div className="flex flex-wrap items-center gap-3">
         <Link
           to={PAINEL_ROUTE as never}

@@ -97,10 +97,13 @@ export function memoryGroDb(roles: Record<string, { orgId: string; role: string 
       if (!r || !["RH_ADMIN", "SST_PROFISSIONAL", "CHRO", "C_LEVEL"].includes(r)) return { status: "forbidden" };
       const ultima = forms.filter((f) => f.org === a.p_org).at(-1);
       const counts = new Map<string, Row>();
+      // Mesmo agrupamento da migration 20261217130000 (W5/W6): versão, dimensão, driver e nível,
+      // com a data (UTC) da primeira medida.
       for (const x of actions.filter((y) => y.org === a.p_org)) {
-        const k = `${x.versionId}|${x.dimensionId}`;
-        const c = counts.get(k) ?? { versionId: x.versionId, dimensionId: x.dimensionId, count: 0 };
+        const k = `${x.versionId}|${x.dimensionId}|${x.driverId}|${x.tier}`;
+        const c = counts.get(k) ?? { versionId: x.versionId, dimensionId: x.dimensionId, driverId: x.driverId, tier: x.tier, count: 0, since: x.since };
         c.count = Number(c.count) + 1;
+        if (String(x.since) < String(c.since)) c.since = x.since;
         counts.set(k, c);
       }
       return {
@@ -133,7 +136,7 @@ export function memoryGroDb(roles: Record<string, { orgId: string; role: string 
       let created = 0;
       for (const m of ms) {
         if (actions.some((x) => x.versionId === v.id && x.dimensionId === a.p_dimension && x.tier === m.tier && x.action === m.action)) continue;
-        actions.push({ id: uuid(), org: a.p_org, versionId: v.id, dimensionId: a.p_dimension, driverId: a.p_driver, tier: m.tier, action: m.action, riskLevel: a.p_risk_level });
+        actions.push({ id: uuid(), org: a.p_org, versionId: v.id, dimensionId: a.p_dimension, driverId: a.p_driver, tier: m.tier, action: m.action, riskLevel: a.p_risk_level, since: clock().toISOString().slice(0, 10) });
         created++;
       }
       return { status: "ready", created, total: actions.filter((x) => x.versionId === v.id && x.dimensionId === a.p_dimension).length };

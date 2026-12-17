@@ -33,8 +33,8 @@ export interface PainelRecords {
   forms: ReadonlyArray<{ organizacao: string }>;
   versions: ReadonlyArray<PainelRecordVersion>;
   links: ReadonlyArray<{ audience: string; expiresAt: string; revokedAt: string | null }>;
-  /** Medidas gravadas por versão do inventário e dimensão (só contagem). */
-  actions?: ReadonlyArray<{ versionId: string; dimensionId: string; driverId?: string; tier?: ControlTier; count: number }>;
+  /** Medidas gravadas por versão do inventário e dimensão (só contagem e a data da primeira, AAAA-MM-DD). */
+  actions?: ReadonlyArray<{ versionId: string; dimensionId: string; driverId?: string; tier?: ControlTier; count: number; since?: string }>;
 }
 
 /** Total de adesão JÁ publicado (sem motivo de supressão). */

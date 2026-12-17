@@ -143,10 +143,12 @@ BEGIN
   INSERT INTO proof VALUES ('colaborador não grava ação',
     public.gro_create_risk_actions(o_a, colab, v_inv, 'demands_quant', 'carga', 'alto', '2026.1', 'teto_meses', 3, 'q1-criteria.v1', medidas)->>'status' = 'forbidden');
   r := public.gro_read_panel(o_a, clevel);
-  INSERT INTO proof VALUES ('painel mostra a contagem de medidas por versão, dimensão, driver e nível de controle, sem texto',
+  INSERT INTO proof VALUES ('painel mostra a contagem de medidas por versão, dimensão, driver e nível de controle, com a data da primeira, sem texto',
     r->'actions' = jsonb_build_array(
-      jsonb_build_object('versionId', v_inv, 'dimensionId', 'demands_quant', 'driverId', 'carga', 'tier', 'eliminacao', 'count', 1),
-      jsonb_build_object('versionId', v_inv, 'dimensionId', 'demands_quant', 'driverId', 'carga', 'tier', 'organizacao', 'count', 1))
+      jsonb_build_object('versionId', v_inv, 'dimensionId', 'demands_quant', 'driverId', 'carga', 'tier', 'eliminacao', 'count', 1,
+                         'since', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD')),
+      jsonb_build_object('versionId', v_inv, 'dimensionId', 'demands_quant', 'driverId', 'carga', 'tier', 'organizacao', 'count', 1,
+                         'since', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD')))
     AND r::text !~ 'Redimensionar');
 
   -- 4 · somente-acréscimo
