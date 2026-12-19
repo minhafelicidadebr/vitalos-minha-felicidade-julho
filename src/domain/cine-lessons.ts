@@ -279,5 +279,32 @@ export const showcase = {
 export const readingMode = {
   start: "Praticar sem vídeo",
   resume: "Carregar vídeo",
-  guidance: "Pense em uma situação do trabalho em que essa pergunta faria diferença. Explore os cartões e teste uma resposta no desafio.",
+  guidance:
+    "Pense em uma situação do trabalho em que essa pergunta faria diferença. Explore os cartões e teste uma resposta no desafio.",
+};
+
+export const passportText = {
+  kicker: "Academia · VitalOS",
+  title: "Passaporte de Aprendizagem",
+  notice:
+    "Demonstração · Só conta o que você marcar em “Fiz o exercício”. As marcas somem ao sair desta tela e não certificam aprendizagem.",
+  empty: "Escolha uma prática para começar sua coleção.",
+  complete: "Você marcou todas as práticas. Escolha uma para experimentar em outra situação.",
+  earned: "Práticas marcadas",
+  spin: "Girar roleta",
+  offer: "A roleta sugere uma prática ainda sem marca.",
+  open: "Explorar",
+};
+
+export const recognition = {
+  rule: "Cada trilha ganha um selo quando você marca suas três práticas.",
+  badge: "Selo de participação",
+  statement: "Declaração demonstrativa de participação",
+  scope:
+    "Esta lista reúne as práticas que você marcou nesta visita. Sem validade institucional, carga horária ou comprovação de domínio.",
+  guide: "FlorêncIA · Sugestão editorial",
+  modes: ["Experimente hoje", "Converse com alguém", "Teste em outro contexto"],
+  invite:
+    "Se alguém topar, conversem sobre esta pergunta sem citar pessoas ou situações confidenciais.",
+  transfer: "Imagine outra equipe ou rotina. Que parte deste exercício você adaptaria?",
 };

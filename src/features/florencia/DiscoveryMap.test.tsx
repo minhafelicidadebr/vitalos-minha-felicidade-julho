@@ -205,6 +205,7 @@ test("vitrine da demo percorre nove capas e abre a aula escolhida sem iniciar o 
 test("a vitrine não aparece na conta da organização", () => {
   const ui = render(<DiscoveryMap featured account={{ orgId: "org", userId: "pessoa" }} />);
   expect(ui.queryByText(/Seleção demonstrativa/)).toBeNull();
+  expect(ui.queryByText("Passaporte de Aprendizagem")).toBeNull();
 });
 
 test("prática sem vídeo chega ao desafio sem solicitar o player", () => {
@@ -218,4 +219,18 @@ test("prática sem vídeo chega ao desafio sem solicitar o player", () => {
   }
   expect(ui.getByText(lessons[0]!.scenario)).toBeTruthy();
   expect(document.querySelector("iframe")).toBeNull();
+});
+
+test("passaporte demonstrativo só reconhece marca explícita, permite desfazer e sugere outro tema", () => {
+  const ui = render(<DiscoveryMap featured />);
+  const click = (name: RegExp) => fireEvent.click(ui.getByRole("button", { name }));
+  const passport = ui.getByRole("region", { name: "Passaporte de Aprendizagem" });
+  click(/Girar roleta/);
+  expect(passport.textContent).toContain("0 / 9");
+  click(/Abrir aula/);
+  click(/3. Depois/);
+  fireEvent.click(ui.getByRole("dialog").querySelector('button[aria-pressed="false"]')!);
+  expect(passport.textContent).toContain("1 / 9");
+  fireEvent.click(ui.getByRole("dialog").querySelector('button[aria-pressed="true"]')!);
+  expect(passport.textContent).toContain("0 / 9");
 });

@@ -1,3 +1,4 @@
+import { LearningPassport } from "./LearningPassport";
 import { discoveryKey, readMarks, writeMarks, type DiscoveryAccount } from "./discovery-progress";
 import { readingMode, showcase } from "@/domain/cine-lessons";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -293,6 +294,15 @@ function MapSession({ storageKey, featured }: { storageKey: string | null; featu
           onToggle={() => toggle(item.id)}
         />
       </section>
+      <LearningPassport
+        done={done}
+        onChoose={(i, j) => {
+          pickTheme(i);
+          pick(j);
+          opener.current?.focus();
+          opener.current?.scrollIntoView({ block: "center" });
+        }}
+      />
       {map}
     </div>
   );
