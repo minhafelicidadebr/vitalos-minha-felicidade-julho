@@ -1,8 +1,22 @@
 /** @jsxImportSource react */
-import { afterEach, test, expect } from "bun:test";
+import { CineLab } from "./CineLab";
+import { lessons, controls } from "@/domain/cine-lessons";
+import { beforeAll, afterAll, afterEach, test, expect } from "bun:test";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { DiscoveryMap } from "./DiscoveryMap";
 import { themes, invitation, coverUrl, embedUrl } from "./discoveries";
+// Verificamos o contrato do player sem navegar para o TED durante os testes.
+const settings = (
+  window as unknown as { happyDOM: { settings: { disableIframePageLoading: boolean } } }
+).happyDOM.settings;
+let previous: boolean;
+beforeAll(() => {
+  previous = settings.disableIframePageLoading;
+  settings.disableIframePageLoading = true;
+});
+afterAll(() => {
+  settings.disableIframePageLoading = previous;
+});
 afterEach(cleanup);
 test("nove referências públicas distintas sem rastreamento, respostas ou dados de sessão", () => {
   const items = themes.flatMap((t) => [...t.items]);
@@ -117,4 +131,91 @@ test("Cine TED de protótipo: capa e player oficiais do TED, com crédito e avis
   // O restante da página fica oculto para leitores de tela enquanto a janela está aberta.
   expect(document.querySelector('[role="status"]')?.textContent).toContain("1 de 9");
   expect(dialog.textContent).not.toMatch(/acertou|pontua|ranking/i);
+});
+test("escuta permite tentar novamente sem remontar o player ou concluir a prática", () => {
+  const ui = render(<DiscoveryMap />);
+  const click = (name: RegExp) => fireEvent.click(ui.getByRole("button", { name }));
+  fireEvent.click(ui.getByText("Mapa de Descobertas"));
+  click(/5 ways to listen better/);
+  click(/Assistir aqui/);
+  const frame = ui.getByTitle(/player oficial/);
+  for (let i = 1; i <= 3; i++) {
+    expect(ui.getByText("Cartão " + i + " de 3")).toBeTruthy();
+    click(/Revelar resposta/);
+    click(i === 3 ? /Experimentar o desafio/ : /Próximo cartão/);
+  }
+  click(/Foi porque/);
+  expect(ui.getByText(/já sugere uma causa/)).toBeTruthy();
+  click(/Você refez/);
+  expect(ui.getByText(/Você reconheceu/)).toBeTruthy();
+  expect(ui.getByTitle(/player oficial/)).toBe(frame);
+  click(/Rever cartões/);
+  expect(ui.queryByText(/Você reconheceu/)).toBeNull();
+  click(/Ir para a prática/);
+  expect(ui.getByRole("dialog").querySelector('button[aria-pressed="false"]')).toBeTruthy();
+});
+
+test("cada palestra tem laboratório próprio e trocar de tema descarta a tentativa", () => {
+  const slugs = themes.flatMap((theme) => theme.items.map((item) => item.slug));
+  expect(lessons.map((l) => l.slug).sort()).toEqual([...slugs].sort());
+  expect(new Set(lessons.map((l) => l.scenario)).size).toBe(9);
+  const ui = render(<CineLab slug="desconhecida" />);
+  expect(ui.container.textContent).toBe("");
+  for (const slug of slugs) {
+    const lesson = lessons.find((l) => l.slug === slug)!;
+    ui.rerender(<CineLab slug={slug} />);
+    expect(ui.getByText(lesson.title)).toBeTruthy();
+    expect(ui.queryByRole("status")).toBeNull();
+    for (const [i, [question, answer]] of lesson.cards.entries()) {
+      expect(ui.getByText(question)).toBeTruthy();
+      expect(ui.queryByText(answer)).toBeNull();
+      fireEvent.click(ui.getByText(controls.reveal));
+      expect(ui.getByText(answer)).toBeTruthy();
+      fireEvent.click(ui.getByText(i === 2 ? controls.challenge : controls.next));
+    }
+    expect(ui.getByText(lesson.scenario)).toBeTruthy();
+    expect(new Set(lesson.choices.map((c) => c[1])).size).toBe(3);
+    for (const [label, feedback] of lesson.choices) {
+      fireEvent.click(ui.getByText(label));
+      expect(ui.getByRole("status").textContent).toBe(feedback);
+    }
+  }
+});
+
+test("vitrine da demo percorre nove capas e abre a aula escolhida sem iniciar o player", () => {
+  const ui = render(<DiscoveryMap featured />);
+  const items = themes.flatMap((t) => [...t.items]);
+  const section = ui.getByRole("region", { name: /Seleção demonstrativa/ });
+  const step = (name: string) => fireEvent.click(ui.getByRole("button", { name }));
+  for (const item of items) {
+    expect(section.querySelector("img")?.getAttribute("src")).toBe(coverUrl(item));
+    expect(section.textContent).toContain(item.watchFor);
+    step("Próxima palestra");
+  }
+  expect(section.textContent).toContain(items[0]!.title);
+  fireEvent.error(section.querySelector("img")!);
+  expect(section.querySelector("img")).toBeNull();
+  step("Palestra anterior");
+  const last = items[8]!;
+  expect(section.querySelector("img")?.getAttribute("src")).toBe(coverUrl(last));
+  fireEvent.click(ui.getByRole("button", { name: /Abrir aula/ }));
+  expect(ui.getByRole("dialog").textContent).toContain(last.title);
+  expect(document.querySelector("iframe")).toBeNull();
+});
+test("a vitrine não aparece na conta da organização", () => {
+  const ui = render(<DiscoveryMap featured account={{ orgId: "org", userId: "pessoa" }} />);
+  expect(ui.queryByText(/Seleção demonstrativa/)).toBeNull();
+});
+
+test("prática sem vídeo chega ao desafio sem solicitar o player", () => {
+  const ui = render(<DiscoveryMap featured />);
+  const click = (name: RegExp) => fireEvent.click(ui.getByRole("button", { name }));
+  click(/Abrir aula/);
+  click(/Praticar sem vídeo/);
+  for (let i = 0; i < 3; i++) {
+    click(/Revelar resposta/);
+    click(i === 2 ? /Experimentar o desafio/ : /Próximo cartão/);
+  }
+  expect(ui.getByText(lessons[0]!.scenario)).toBeTruthy();
+  expect(document.querySelector("iframe")).toBeNull();
 });

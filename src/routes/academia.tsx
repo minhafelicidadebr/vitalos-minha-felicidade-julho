@@ -131,7 +131,7 @@ function AcademiaPage() {
       }
       map.open = true;
       section.scrollIntoView({ block: "start" });
-      map.querySelector("summary")?.focus({ preventScroll: true });
+      (section.querySelector<HTMLButtonElement>("[data-cine-start]") ?? map.querySelector("summary"))?.focus({ preventScroll: true });
     };
     timer = setTimeout(open, 0);
     return () => clearTimeout(timer);
@@ -212,6 +212,12 @@ function AcademiaPage() {
         </motion.header>
         )}
 
+        {packId === "enterprise" && roleContext.source === "demo" && (
+          <div id={CINE_TED_ANCHOR} className="scroll-mt-24">
+            <DiscoveryMap featured />
+          </div>
+        )}
+
         <section aria-label="Origem e limites da curadoria demonstrativa" className="min-w-0 space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-4 sm:p-5">
           <h2 className="flex items-center gap-2 text-base font-semibold"><HelpCircle aria-hidden="true" className="size-5 shrink-0 text-primary" />Como interpretar esta curadoria</h2>
           <dl className="grid gap-3 text-sm leading-relaxed sm:grid-cols-2 [&>div]:min-w-0 [&>div]:rounded-lg [&>div]:border [&>div]:border-border [&>div]:bg-background/60 [&>div]:p-3">
@@ -222,7 +228,7 @@ function AcademiaPage() {
 
         {packId === "enterprise" && <CienciaEntry />}
         {packId === "enterprise" && <PracticeLibrary key={sessionKey} />}
-        {packId === "enterprise" && (
+        {packId === "enterprise" && institutional && (
           <div id={CINE_TED_ANCHOR} className="scroll-mt-24">
           <DiscoveryMap
             account={
