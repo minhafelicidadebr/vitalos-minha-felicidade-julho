@@ -1,4 +1,8 @@
 import { discoveryKey, readMarks, writeMarks, type DiscoveryAccount } from "./discovery-progress";
+import { readingMode, showcase } from "@/domain/cine-lessons";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CineLab } from "./CineLab";
+
 import { useRef, useState } from "react";
 import {
   Check,
@@ -21,11 +25,23 @@ import { themes, talkUrl, invitation, coverUrl, embedUrl, type Discovery } from 
 
 const icons = [HeartHandshake, Focus, Sprout] as const;
 const total = themes.reduce((sum, t) => sum + t.items.length, 0);
-export function DiscoveryMap({ account }: { account?: DiscoveryAccount }) {
+export function DiscoveryMap({
+  account,
+  featured = false,
+}: {
+  account?: DiscoveryAccount;
+  featured?: boolean;
+}) {
   const storageKey = discoveryKey(account);
-  return <MapSession key={storageKey ?? "temporary"} storageKey={storageKey} />;
+  return (
+    <MapSession
+      featured={featured && !account}
+      key={storageKey ?? "temporary"}
+      storageKey={storageKey}
+    />
+  );
 }
-function MapSession({ storageKey }: { storageKey: string | null }) {
+function MapSession({ storageKey, featured }: { storageKey: string | null; featured: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [saved, setSaved] = useState(() => readMarks(storageKey));
   const [done, setDone] = useState<string[]>(saved.ids);
@@ -61,7 +77,14 @@ function MapSession({ storageKey }: { storageKey: string | null }) {
   const next = [...remaining.slice(current + 1), ...remaining.slice(0, current)].find(
     (x) => !done.includes(x.id),
   );
-  return (
+  const opener = useRef<HTMLButtonElement>(null);
+  const [playing, setPlaying] = useState(false);
+  function browse(offset: number) {
+    const target = remaining[(current + offset + total) % total]!;
+    pickTheme(target.i);
+    pick(target.j);
+  }
+  const map = (
     <details className="group/map min-w-0 rounded-2xl border border-primary/25 bg-card text-sm text-card-foreground shadow-sm [overflow-wrap:anywhere]">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-2xl p-4 focus-visible:ring-2 focus-visible:ring-ring">
         <span className="rounded-full bg-primary/10 p-2 text-primary">
@@ -192,6 +215,87 @@ function MapSession({ storageKey }: { storageKey: string | null }) {
       </div>
     </details>
   );
+  if (!featured) return map;
+  return (
+    <div className="space-y-3">
+      <section
+        aria-label={showcase.label}
+        className="overflow-hidden rounded-3xl border border-primary/25 bg-card text-card-foreground shadow-sm"
+      >
+        <button
+          type="button"
+          data-cine-start=""
+          aria-haspopup="dialog"
+          ref={opener}
+          onClick={() => setPlaying(true)}
+          className="group grid w-full text-left focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:grid-cols-2"
+        >
+          <span className="relative block aspect-video overflow-hidden bg-gradient-to-br from-primary to-accent md:aspect-auto md:min-h-72">
+            <Cover key={item.slug} item={item} />
+            <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+            <span className="absolute inset-x-5 bottom-5 text-white">
+              <span className="block text-xs font-semibold uppercase tracking-widest">
+                {item.author}
+              </span>
+              <span className="mt-1 block font-serif text-xl leading-tight">{item.title}</span>
+            </span>
+          </span>
+          <span className="flex flex-col items-start justify-center gap-3 bg-gradient-to-br from-primary/10 to-card p-5 sm:p-7">
+            <span className="text-xs font-semibold uppercase tracking-widest">
+              {showcase.label}
+            </span>
+            <span aria-live="polite" className="font-serif text-2xl leading-tight">
+              {item.question}
+            </span>
+            <span className="text-sm leading-relaxed">
+              <strong>{showcase.guide}</strong>
+              <br />
+              {item.watchFor}
+            </span>
+            <span className="text-xs text-muted-foreground">{showcase.format}</span>
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground motion-safe:transition-transform motion-safe:group-hover:scale-105">
+              <Play aria-hidden className="size-4" />
+              {showcase.start}
+            </span>
+          </span>
+        </button>
+        <div className="flex items-center justify-between border-t px-3 py-1 text-sm">
+          <button
+            type="button"
+            aria-label={showcase.previous}
+            onClick={() => browse(-1)}
+            className="grid size-11 place-items-center rounded-full hover:bg-muted focus-visible:ring-2"
+          >
+            <ChevronLeft aria-hidden />
+          </button>
+          <span aria-live="polite">
+            {current + 1} / {total} · {item.topic}
+          </span>
+          <button
+            type="button"
+            aria-label={showcase.next}
+            onClick={() => browse(1)}
+            className="grid size-11 place-items-center rounded-full hover:bg-muted focus-visible:ring-2"
+          >
+            <ChevronRight aria-hidden />
+          </button>
+        </div>
+        <p className="px-5 pb-4 text-xs text-muted-foreground">
+          <TedCredit item={item} />
+        </p>
+        <CineDialog
+          key={item.slug}
+          item={item}
+          open={playing}
+          opener={opener}
+          onOpenChange={setPlaying}
+          complete={complete}
+          onToggle={() => toggle(item.id)}
+        />
+      </section>
+      {map}
+    </div>
+  );
 }
 function Talk({
   item,
@@ -203,6 +307,7 @@ function Talk({
   onToggle: () => void;
 }) {
   const [result, setResult] = useState("");
+  const opener = useRef<HTMLButtonElement>(null);
   const [cine, setCine] = useState(false);
   return (
     <div className="border-t pt-3">
@@ -211,6 +316,7 @@ function Talk({
       </p>
       <button
         type="button"
+        ref={opener}
         onClick={() => setCine(true)}
         className="group/cover mt-2 block w-full max-w-md overflow-hidden rounded-xl border border-border text-left focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -232,6 +338,7 @@ function Talk({
       <CineDialog
         item={item}
         open={cine}
+        opener={opener}
         onOpenChange={setCine}
         complete={complete}
         onToggle={onToggle}
@@ -282,9 +389,27 @@ function Cover({ item }: { item: Discovery }) {
   const [failed, setFailed] = useState(false);
   if (failed)
     return (
-      <span className="absolute inset-0 flex items-end p-3 font-serif text-lg text-primary-foreground">
-        {item.topic}
-      </span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 400 220"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 size-full bg-primary text-primary-foreground"
+      >
+        {Array.from({ length: 20 }, (_, i) => (
+          <ellipse
+            key={i}
+            cx={260 + i * 4}
+            cy={95 - i * 2}
+            rx={60 + i * 6}
+            ry={30 + i * 3}
+            transform={`rotate(${i * 4 - 65} 280 95)`}
+            fill="none"
+            stroke="currentColor"
+            opacity=".38"
+          />
+        ))}
+        <circle cx="280" cy="75" r="18" className="fill-accent" />
+      </svg>
     );
   return (
     <img
@@ -312,6 +437,7 @@ const STEPS = ["Antes", "Assistir", "Depois"] as const;
 
 /** Cine TED: janela própria com o player oficial e um percurso curto, sem nota e sem registro. */
 function CineDialog({
+  opener,
   item,
   open,
   onOpenChange,
@@ -319,11 +445,13 @@ function CineDialog({
   onToggle,
 }: {
   item: Discovery;
+  opener: { current: HTMLButtonElement | null };
   open: boolean;
   onOpenChange: (open: boolean) => void;
   complete: boolean;
   onToggle: () => void;
 }) {
+  const [reading, setReading] = useState(false);
   const [step, setStep] = useState(0);
   const [note, setNote] = useState("");
   return (
@@ -331,10 +459,20 @@ function CineDialog({
       open={open}
       onOpenChange={(o) => {
         onOpenChange(o);
-        if (!o) setStep(0);
+        if (!o) {
+          setStep(0);
+          setReading(false);
+          setNote("");
+        }
       }}
     >
-      <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-3xl overflow-y-auto">
+      <DialogContent
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          opener.current?.focus({ preventScroll: true });
+        }}
+        className={`max-h-[92vh] w-[calc(100vw-1.5rem)] overflow-y-auto ${step === 1 ? "max-w-6xl" : "max-w-3xl"}`}
+      >
         <DialogHeader>
           <DialogTitle className="font-serif text-2xl">{item.title}</DialogTitle>
           <DialogDescription>
@@ -366,48 +504,86 @@ function CineDialog({
             <p className="font-serif text-xl leading-snug">{item.question}</p>
             <button
               type="button"
-              onClick={() => setStep(1)}
+              onClick={() => {
+                setReading(false);
+                setStep(1);
+              }}
               className="min-h-11 rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               Assistir aqui
             </button>
+            <button
+              type="button"
+              className="min-h-11 px-3 font-semibold underline"
+              onClick={() => {
+                setReading(true);
+                setStep(1);
+              }}
+            >
+              {readingMode.start}
+            </button>
           </div>
         )}
         {step === 1 && (
-          <div className="space-y-3">
-            <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
-              <iframe
-                src={embedUrl(item)}
-                title={`${item.title} · ${item.author} · player oficial do TED`}
-                className="absolute inset-0 size-full"
-                allow="fullscreen; encrypted-media; picture-in-picture"
-                allowFullScreen
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            </div>
-            <p className="rounded-lg bg-primary/5 p-3">
-              <span className="font-semibold">O que observar: </span>
-              {item.watchFor}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Ative as legendas no player, se precisar. Se o vídeo não carregar,{" "}
-              <a
-                href={talkUrl(item)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-primary underline"
+          <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
+            <div className="min-w-0 space-y-3 lg:sticky lg:top-0">
+              {reading ? (
+                <>
+                  <div className="relative aspect-video overflow-hidden rounded-xl">
+                    <Cover item={item} />
+                  </div>
+                  <h3 className="font-serif text-xl">{item.question}</h3>
+                  <p>{readingMode.guidance}</p>
+                </>
+              ) : (
+                <>
+                  {" "}
+                  <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
+                    <iframe
+                      src={embedUrl(item)}
+                      title={`${item.title} · ${item.author} · player oficial do TED`}
+                      className="absolute inset-0 size-full"
+                      allow="fullscreen; encrypted-media; picture-in-picture"
+                      allowFullScreen
+                      referrerPolicy="strict-origin-when-cross-origin"
+                    />
+                  </div>
+                  <p className="rounded-lg bg-primary/5 p-3">
+                    <span className="font-semibold">O que observar: </span>
+                    {item.watchFor}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Ative as legendas no player, se precisar. Se o vídeo não carregar,{" "}
+                    <a
+                      href={talkUrl(item)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-primary underline"
+                    >
+                      abra no site do TED
+                    </a>
+                    .
+                  </p>
+                </>
+              )}
+              <button
+                type="button"
+                className="min-h-11 font-semibold underline"
+                onClick={() => setReading(!reading)}
               >
-                abra no site do TED
-              </a>
-              .
-            </p>
-            <button
-              type="button"
-              onClick={() => setStep(2)}
-              className="min-h-11 rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Ir para a prática
-            </button>
+                {reading ? readingMode.resume : readingMode.start}
+              </button>
+            </div>
+            <div className="min-w-0 space-y-3">
+              <CineLab slug={item.slug} />
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="min-h-11 rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Ir para a prática
+              </button>
+            </div>
           </div>
         )}
         {step === 2 && (
