@@ -646,7 +646,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       className="flex h-10 items-center gap-2 rounded-md border border-border/60 bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />
-                      <span className="hidden max-w-[8rem] truncate xl:inline">{roleLabel}</span>
+                      <span className="hidden max-w-[8rem] truncate xl:inline">{effectiveRoleId === "CHRO" ? "CHRO" : roleLabel}</span>
                       <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden />
                     </button>
 
