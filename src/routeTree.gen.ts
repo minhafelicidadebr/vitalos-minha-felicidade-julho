@@ -14,6 +14,7 @@ import { Route as AcademiaRouteImport } from './routes/academia'
 import { Route as AcessoRouteImport } from './routes/acesso'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AtlasRouteImport } from './routes/atlas'
+import { Route as BemEstarTvRouteImport } from './routes/bem-estar-tv'
 import { Route as BenchmarkRouteImport } from './routes/benchmark'
 import { Route as CentralRouteImport } from './routes/central'
 import { Route as ClevelRouteImport } from './routes/clevel'
@@ -136,6 +137,11 @@ const AdminRoute = AdminRouteImport.update({
 const AtlasRoute = AtlasRouteImport.update({
   id: '/atlas',
   path: '/atlas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BemEstarTvRoute = BemEstarTvRouteImport.update({
+  id: '/bem-estar-tv',
+  path: '/bem-estar-tv',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BenchmarkRoute = BenchmarkRouteImport.update({
@@ -635,6 +641,7 @@ export interface FileRoutesByFullPath {
   '/acesso': typeof AcessoRoute
   '/admin': typeof AdminRoute
   '/atlas': typeof AtlasRoute
+  '/bem-estar-tv': typeof BemEstarTvRoute
   '/benchmark': typeof BenchmarkRoute
   '/central': typeof CentralRoute
   '/clevel': typeof ClevelRoute
@@ -740,6 +747,7 @@ export interface FileRoutesByTo {
   '/acesso': typeof AcessoRoute
   '/admin': typeof AdminRoute
   '/atlas': typeof AtlasRoute
+  '/bem-estar-tv': typeof BemEstarTvRoute
   '/benchmark': typeof BenchmarkRoute
   '/central': typeof CentralRoute
   '/clevel': typeof ClevelRoute
@@ -846,6 +854,7 @@ export interface FileRoutesById {
   '/acesso': typeof AcessoRoute
   '/admin': typeof AdminRoute
   '/atlas': typeof AtlasRoute
+  '/bem-estar-tv': typeof BemEstarTvRoute
   '/benchmark': typeof BenchmarkRoute
   '/central': typeof CentralRoute
   '/clevel': typeof ClevelRoute
@@ -953,6 +962,7 @@ export interface FileRouteTypes {
     | '/acesso'
     | '/admin'
     | '/atlas'
+    | '/bem-estar-tv'
     | '/benchmark'
     | '/central'
     | '/clevel'
@@ -1058,6 +1068,7 @@ export interface FileRouteTypes {
     | '/acesso'
     | '/admin'
     | '/atlas'
+    | '/bem-estar-tv'
     | '/benchmark'
     | '/central'
     | '/clevel'
@@ -1163,6 +1174,7 @@ export interface FileRouteTypes {
     | '/acesso'
     | '/admin'
     | '/atlas'
+    | '/bem-estar-tv'
     | '/benchmark'
     | '/central'
     | '/clevel'
@@ -1269,6 +1281,7 @@ export interface RootRouteChildren {
   AcessoRoute: typeof AcessoRoute
   AdminRoute: typeof AdminRoute
   AtlasRoute: typeof AtlasRoute
+  BemEstarTvRoute: typeof BemEstarTvRoute
   BenchmarkRoute: typeof BenchmarkRoute
   CentralRoute: typeof CentralRoute
   ClevelRoute: typeof ClevelRoute
@@ -1404,6 +1417,13 @@ declare module '@tanstack/react-router' {
       path: '/atlas'
       fullPath: '/atlas'
       preLoaderRoute: typeof AtlasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bem-estar-tv': {
+      id: '/bem-estar-tv'
+      path: '/bem-estar-tv'
+      fullPath: '/bem-estar-tv'
+      preLoaderRoute: typeof BemEstarTvRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/benchmark': {
@@ -2101,6 +2121,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcessoRoute: AcessoRoute,
   AdminRoute: AdminRoute,
   AtlasRoute: AtlasRoute,
+  BemEstarTvRoute: BemEstarTvRoute,
   BenchmarkRoute: BenchmarkRoute,
   CentralRoute: CentralRoute,
   ClevelRoute: ClevelRoute,

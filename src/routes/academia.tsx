@@ -1,3 +1,4 @@
+import { tv } from "@/domain/wellbeing-tv";
 import { DiscoveryMap } from "@/features/florencia/DiscoveryMap";
 import { PracticeLibrary } from "@/features/florencia/PracticeLibrary";
 import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
@@ -220,6 +221,13 @@ function AcademiaPage() {
 
         {packId === "enterprise" && roleContext.source === "demo" && (
           <div id={CINE_TED_ANCHOR} className="scroll-mt-24">
+            <Link
+              className="mb-4 inline-flex min-h-11 items-center rounded-xl bg-primary px-5 font-semibold text-primary-foreground"
+              to="/bem-estar-tv"
+              search={{ episodio: undefined }}
+            >
+              {tv.title} →
+            </Link>
             <DiscoveryMap featured />
           </div>
         )}

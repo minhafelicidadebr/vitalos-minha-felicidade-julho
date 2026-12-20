@@ -119,6 +119,7 @@ const NAV_SHORTCUT_ROUTES: Record<string, string> = {
 // Subrotas que seguem a permissão de uma rota do menu.
 const GUARD_ALIASES: Record<string, string> = {
   "/academia/ciencia": "/academia",
+  "/bem-estar-tv": "/academia",
 };
 
 // Exportado: usado por rotas fora do shell que precisam saber onde uma
@@ -378,6 +379,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             routes: [
               academyShortcut.to!,
               "/academia/ciencia",
+              "/bem-estar-tv",
               ...(groupsRendered.find((g) => g.id === "comunidade")?.items ?? []).map((i) => i.to!),
             ],
           },
