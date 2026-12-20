@@ -1,3 +1,4 @@
+import { MobileSection } from "./MobileSection";
 import { DemoDiscoveryShelf, revealShelf } from "@/features/florencia/DiscoveryShelf";
 import { Flourish } from "@/features/florencia/Flourish";
 import { CineVisit } from "@/features/florencia/CineVisit";
@@ -194,9 +195,9 @@ function DemoColaboradorDashboard() {
 
   return (
     <CineVisit>
-      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-4 px-4 py-4 lg:space-y-6 lg:py-8 sm:px-6">
         {/* Hero com a narrativa da FlorêncIA: largura total */}
-        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid min-w-0 gap-4 lg:gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <HeroCard
             greeting={greeting}
             ivoScore={ivoResult?.ivoScore}
@@ -212,13 +213,15 @@ function DemoColaboradorDashboard() {
         </div>
 
         {/* Matriz IFT: onde a pessoa está no ciclo */}
-        <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
-          <MeteMapCard role="colaborador" operation={null} />
-        </div>
+        <MobileSection label="Meu ciclo na Matriz IFT">
+          <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
+            <MeteMapCard role="colaborador" operation={null} />
+          </div>
+        </MobileSection>
 
-        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="grid min-w-0 gap-4 lg:gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           {/* Coluna principal: a experiência educacional é a protagonista */}
-          <div className="min-w-0 space-y-6">
+          <div className="min-w-0 space-y-4 lg:space-y-6">
             {packId === "enterprise" && (
               <DemoCampaignFeed>
                 <Link
@@ -234,19 +237,21 @@ function DemoColaboradorDashboard() {
             <div id="aprender" tabIndex={-1} className="scroll-mt-24">
               {packId === "enterprise" ? <Flourish /> : <LearningMoment />}
             </div>
-            <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
-              <div className="mb-4 flex items-center gap-2">
-                <GraduationCap className="h-4 w-4 text-primary" aria-hidden />
-                <p className="min-w-0 flex-1 font-medium text-card-foreground">Sua Academia</p>
+            <MobileSection label="Meu aprendizado e Academia">
+              <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
+                <div className="mb-4 flex items-center gap-2">
+                  <GraduationCap className="h-4 w-4 text-primary" aria-hidden />
+                  <p className="min-w-0 flex-1 font-medium text-card-foreground">Sua Academia</p>
+                </div>
+                <MeuAprendizadoCard />
+                <Link
+                  to="/academia"
+                  className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+                >
+                  Continuar na Academia →
+                </Link>
               </div>
-              <MeuAprendizadoCard />
-              <Link
-                to="/academia"
-                className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
-              >
-                Continuar na Academia →
-              </Link>
-            </div>
+            </MobileSection>
             {packId === "enterprise" ? (
               <DemoDiscoveryShelf />
             ) : (
@@ -258,7 +263,7 @@ function DemoColaboradorDashboard() {
           </div>
 
           {/* Coluna lateral: participação leve e reconhecimento */}
-          <div className="min-w-0 space-y-6">
+          <div className="min-w-0 space-y-4 lg:space-y-6">
             <div id="check-in" tabIndex={-1} className="scroll-mt-24">
               <CheckInCard
                 completed={hasParticipationEvidence(live.events, "check_in", live.today)}
@@ -267,22 +272,28 @@ function DemoColaboradorDashboard() {
             </div>
             <PulseInviteCard completed={(live.summary?.countsByKind.pulse_completed ?? 0) > 0} />
             <div id="reconhecimento" tabIndex={-1} className="scroll-mt-24 space-y-6">
-              <BadgesCard badges={live.summary?.badges ?? []} />
               <KudosCard
                 kudosReceived={MOCK_KUDOS_RECEIVED}
                 remaining={kudoRemaining}
                 budget={kudoBudget}
                 sentCount={recognition.events.length}
               />
+              <MobileSection label="Minhas conquistas">
+                <BadgesCard badges={live.summary?.badges ?? []} />
+              </MobileSection>
             </div>
-            <NudgesCard
-              hasActed={(id) =>
-                hasParticipationEvidence(live.events, "nudge_action", `${live.today}:${id}`)
-              }
-              onAct={(id) => recordEvent("nudge_action", `${live.today}:${id}`)}
-            />
-            <SeasonCard />
-            <QuickLinksCard />
+            <MobileSection label="Sugestões e temporada">
+              <NudgesCard
+                hasActed={(id) =>
+                  hasParticipationEvidence(live.events, "nudge_action", `${live.today}:${id}`)
+                }
+                onAct={(id) => recordEvent("nudge_action", `${live.today}:${id}`)}
+              />
+              <SeasonCard />
+            </MobileSection>
+            <MobileSection label="Mais atalhos">
+              <QuickLinksCard />
+            </MobileSection>
           </div>
         </div>
       </div>
@@ -341,7 +352,7 @@ function HeroCard({
         {/* Avatar + greeting */}
         <div className="flex items-center gap-3">
           <div
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+            className="hidden min-[350px]:grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
             aria-hidden
           >
             {MOCK_USER.avatarInitials}
@@ -372,7 +383,7 @@ function HeroCard({
       </div>
 
       {/* XP + Kudos stats */}
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
         <StatChip label="XP hoje" value={`${xpToday}/${dailyCap} XP`} />
         <StatChip label="XP verificado" value={`${totalXp.toLocaleString("pt-BR")} XP`} />
         <StatChip label="Evidências registradas" value={`${evidenceCount}`} />
@@ -947,7 +958,7 @@ function FlorenciaGuide({ cinema }: { cinema: boolean }) {
       >
         {[
           ["#missoes", "Missões"],
-          ["#reconhecimento", "Conquistas e Kudos"],
+          ["#reconhecimento", "Kudos e conquistas"],
           ...(cinema ? [["#descobertas", "CineTED"]] : []),
         ].map(([href, label]) => (
           <a
