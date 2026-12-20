@@ -1,3 +1,5 @@
+import { DemoStudio } from "@/features/florencia/DemoStudio";
+import { DemoCampaignEditor } from "@/features/florencia/DemoCampaign";
 import { DashboardSession } from "../DashboardSession";
 import { useMemo } from "react";
 import { HomeBoundaryNotice } from "@/app/identity/HomeBoundaryNotice";
@@ -110,7 +112,7 @@ function RealRHDashboard({ org }: { org: { orgId: string; orgName: string; role:
 // ─── Visão de demonstração (dados-exemplo) ────────────────────────────────────
 
 function DemoRHDashboard() {
-  const { index } = usePack();
+  const { index, packId } = usePack();
   const current = useMemo(() => (index ? calculateIVO(ivoCurrentCycle, index) : null), [index]);
   const previous = useMemo(() => (index ? calculateIVO(ivoPreviousCycle, index) : null), [index]);
 
@@ -136,8 +138,10 @@ function DemoRHDashboard() {
         maturityName={current.maturityLevel.name}
         delta={delta}
       />
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      {packId === "enterprise" && <DemoStudio />}
+      {packId === "enterprise" && <DemoCampaignEditor />}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <HeatmapCard lensMeta={lensMeta} />
           <SignalsCard />
           <KanbanCard columns={GRO_KANBAN} />
@@ -194,7 +198,7 @@ function ExecHeader({
         </div>
       </div>
 
-      <div className="flex items-end gap-6">
+      <div className="flex flex-wrap items-end gap-3 sm:gap-6">
         <div className="text-right">
           <p className="font-serif text-4xl font-semibold leading-none text-foreground">
             {ivoScore}
@@ -246,7 +250,7 @@ function HeatmapCard({
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" role="region" aria-label="Indicadores por unidade" tabIndex={0}>
         <table className="w-full min-w-[480px] border-separate border-spacing-1">
           <thead>
             <tr>

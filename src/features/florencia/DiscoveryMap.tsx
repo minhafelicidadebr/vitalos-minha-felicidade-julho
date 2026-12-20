@@ -1,9 +1,13 @@
+import { CineLibrary } from "./CineLibrary";
+import { stills } from "./cine-stills";
+import { celebration } from "@/domain/cine-lessons";
+import { LearningPassport } from "./LearningPassport";
 import { discoveryKey, readMarks, writeMarks, type DiscoveryAccount } from "./discovery-progress";
 import { readingMode, showcase } from "@/domain/cine-lessons";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CineLab } from "./CineLab";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   Compass,
@@ -64,6 +68,9 @@ function MapSession({ storageKey, featured }: { storageKey: string | null; featu
     const ids = done.includes(id) ? done.filter((x) => x !== id) : [...done, id];
     setDone(ids);
     if (saved.stored && !saved.error) save(ids);
+    if (!featured || done.includes(id) || !active.items.every((x) => ids.includes(x.id)))
+      return null;
+    return { theme, final: ids.length === total };
   }
 
   const [theme, pickTheme] = useState(0);
@@ -189,14 +196,11 @@ function MapSession({ storageKey, featured }: { storageKey: string | null; featu
             </h3>
             <p className="leading-relaxed">{item.exercise}</p>
           </div>
-          <button
-            type="button"
-            aria-pressed={complete}
-            onClick={() => toggle(item.id)}
-            className="min-h-11 rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {complete ? "Praticado · desfazer" : "Fiz o exercício"}
-          </button>
+          <PracticeMark
+            key={`practice-${item.id}`}
+            complete={complete}
+            onToggle={() => toggle(item.id)}
+          />
           {complete && next && (
             <button
               type="button"
@@ -228,7 +232,7 @@ function MapSession({ storageKey, featured }: { storageKey: string | null; featu
           aria-haspopup="dialog"
           ref={opener}
           onClick={() => setPlaying(true)}
-          className="group grid w-full text-left focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:grid-cols-2"
+          className="aft-poster group grid w-full text-left focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:grid-cols-2"
         >
           <span className="relative block aspect-video overflow-hidden bg-gradient-to-br from-primary to-accent md:aspect-auto md:min-h-72">
             <Cover key={item.slug} item={item} />
@@ -283,6 +287,46 @@ function MapSession({ storageKey, featured }: { storageKey: string | null; featu
         <p className="px-5 pb-4 text-xs text-muted-foreground">
           <TedCredit item={item} />
         </p>
+        <details className="border-t p-4">
+          <summary className="min-h-11 cursor-pointer py-2 font-serif text-lg focus-visible:ring-2">
+            Atalhos para os nove laboratórios
+          </summary>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Selecione um tema para ver a palestra em destaque. Fotografias ilustrativas da Academia.
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {remaining.map(({ id, i, j }, n) => {
+              const film = themes[i]!.items[j]!;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-label={`Destacar ${film.topic}, ${film.author}`}
+                  aria-pressed={current === n}
+                  className="group relative isolate flex min-h-28 items-end overflow-hidden rounded-xl bg-[#07352e] p-3 text-left text-white focus-visible:ring-2 focus-visible:ring-offset-2 aria-pressed:outline-2 aria-pressed:outline-amber-500 sm:aspect-video"
+                  onClick={() => {
+                    browse(n - current);
+                    opener.current?.focus({ preventScroll: true });
+                    opener.current?.scrollIntoView?.({ block: "center" });
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 bg-cover bg-center motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+                    style={{
+                      backgroundImage: `linear-gradient(0deg, #021510 0%, #021510bb 34%, transparent 85%), url("${stills[id]}")`,
+                    }}
+                  />
+                  <span className="absolute left-2 top-2 rounded-full bg-black/75 px-2 py-1 text-xs text-[#ffda86]">
+                    0{n + 1}
+                    {current === n ? " · Em foco" : ""}
+                  </span>
+                  <span className="font-serif text-base sm:text-xl">{film.topic}</span>
+                </button>
+              );
+            })}
+          </div>
+        </details>
         <CineDialog
           key={item.slug}
           item={item}
@@ -293,6 +337,24 @@ function MapSession({ storageKey, featured }: { storageKey: string | null; featu
           onToggle={() => toggle(item.id)}
         />
       </section>
+      <CineLibrary
+        openLab={(id) => {
+          const pos = remaining.findIndex((x) => x.id === id);
+          if (pos >= 0) {
+            browse(pos - current);
+            setPlaying(true);
+          }
+        }}
+      />
+      <LearningPassport
+        done={done}
+        onChoose={(i, j) => {
+          pickTheme(i);
+          pick(j);
+          opener.current?.focus();
+          opener.current?.scrollIntoView({ block: "center" });
+        }}
+      />
       {map}
     </div>
   );
@@ -304,7 +366,7 @@ function Talk({
 }: {
   item: Discovery;
   complete: boolean;
-  onToggle: () => void;
+  onToggle: MarkPractice;
 }) {
   const [result, setResult] = useState("");
   const opener = useRef<HTMLButtonElement>(null);
@@ -318,7 +380,7 @@ function Talk({
         type="button"
         ref={opener}
         onClick={() => setCine(true)}
-        className="group/cover mt-2 block w-full max-w-md overflow-hidden rounded-xl border border-border text-left focus-visible:ring-2 focus-visible:ring-ring"
+        className="aft-poster group/cover mt-2 block w-full max-w-md overflow-hidden rounded-xl border border-border text-left focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="relative block aspect-video bg-gradient-to-br from-primary/40 to-accent/30">
           <Cover item={item} />
@@ -384,32 +446,21 @@ function Talk({
   );
 }
 
-/** Capa oficial do TED (thumbnail do oEmbed). Sem internet, fica o fundo da marca com o tema. */
+/** Capa oficial do TED (thumbnail do oEmbed). Na falha, exibe a fotografia editorial do tema. */
 function Cover({ item }: { item: Discovery }) {
   const [failed, setFailed] = useState(false);
   if (failed)
     return (
-      <svg
+      <span
         aria-hidden="true"
-        viewBox="0 0 400 220"
-        preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 size-full bg-primary text-primary-foreground"
+        data-editorial={item.id}
+        className="absolute inset-0 bg-[#07352e] bg-cover bg-center"
+        style={{ backgroundImage: `url("${stills[item.id]}")` }}
       >
-        {Array.from({ length: 20 }, (_, i) => (
-          <ellipse
-            key={i}
-            cx={260 + i * 4}
-            cy={95 - i * 2}
-            rx={60 + i * 6}
-            ry={30 + i * 3}
-            transform={`rotate(${i * 4 - 65} 280 95)`}
-            fill="none"
-            stroke="currentColor"
-            opacity=".38"
-          />
-        ))}
-        <circle cx="280" cy="75" r="18" className="fill-accent" />
-      </svg>
+        <span className="absolute top-2 left-2 rounded-full bg-black/80 px-2 py-1 text-[10px] font-medium text-white">
+          Arte da Academia
+        </span>
+      </span>
     );
   return (
     <img
@@ -449,7 +500,7 @@ function CineDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   complete: boolean;
-  onToggle: () => void;
+  onToggle: MarkPractice;
 }) {
   const [reading, setReading] = useState(false);
   const [step, setStep] = useState(0);
@@ -607,14 +658,7 @@ function CineDialog({
               A frase fica só nesta janela: não é salva, enviada nem lida por ninguém. Não há nota
               nem pontos por acerto.
             </p>
-            <button
-              type="button"
-              aria-pressed={complete}
-              onClick={onToggle}
-              className="min-h-11 rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {complete ? "Praticado · desfazer" : "Fiz o exercício"}
-            </button>
+            <PracticeMark key={`practice-${item.id}`} complete={complete} onToggle={onToggle} />
           </div>
         )}
         <p className="border-t pt-3 text-xs text-muted-foreground">
@@ -622,5 +666,58 @@ function CineDialog({
         </p>
       </DialogContent>
     </Dialog>
+  );
+}
+
+type MarkPractice = () => { theme: number; final: boolean } | null;
+function PracticeMark({ complete, onToggle }: { complete: boolean; onToggle: MarkPractice }) {
+  const [earned, setEarned] = useState<ReturnType<MarkPractice>>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!complete) setEarned(null);
+    else if (earned) panel.current?.scrollIntoView?.({ block: "nearest" });
+  }, [complete, earned]);
+  const Icon = earned ? icons[earned.theme] : null;
+  const name = earned ? themes[earned.theme].name : "";
+  return (
+    <>
+      <button
+        type="button"
+        aria-pressed={complete}
+        onClick={() => setEarned(onToggle())}
+        className="min-h-11 rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {complete ? celebration.undo : celebration.mark}
+      </button>
+      <div aria-live="polite" aria-atomic="true" className="empty:hidden">
+        {earned && complete && Icon && (
+          <div
+            ref={panel}
+            className="aft-celebration mt-3 flex flex-col items-center gap-4 rounded-2xl p-5 text-center sm:flex-row sm:text-left"
+          >
+            <div aria-hidden className="aft-seal">
+              <Icon size={36} />
+              {Array.from({ length: 10 }, (_, i) => (
+                <i key={i} style={{ transform: `rotate(${36 * i}deg) translateY(-49px)` }} />
+              ))}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
+                {celebration.label}
+              </p>
+              <h4 className="my-1 font-serif text-2xl">{celebration.title(name)}</h4>
+              {earned.final && (
+                <p className="mb-2 font-semibold text-amber-200">{celebration.final}</p>
+              )}
+              <p className="text-sm leading-relaxed">
+                {earned.final
+                  ? celebration.next
+                  : celebration.prompts[name as keyof typeof celebration.prompts]}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   );
 }

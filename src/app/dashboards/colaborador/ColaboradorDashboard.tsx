@@ -1,3 +1,9 @@
+import { MobileSection } from "./MobileSection";
+import { DemoDiscoveryShelf, revealShelf } from "@/features/florencia/DiscoveryShelf";
+import { Flourish } from "@/features/florencia/Flourish";
+import { CineVisit } from "@/features/florencia/CineVisit";
+import { StudioFeed } from "@/features/florencia/DemoStudio";
+import { DemoCampaignFeed } from "@/features/florencia/DemoCampaign";
 import { DiscoveryMap } from "@/features/florencia/DiscoveryMap";
 import { DashboardSession } from "../DashboardSession";
 import { LearningMoment } from "./LearningMoment";
@@ -175,7 +181,7 @@ function RealColaboradorDashboard({ org }: { org: RealOrgSession }) {
 }
 
 function DemoColaboradorDashboard() {
-  const { index } = usePack();
+  const { index, packId } = usePack();
   const live = useLiveEconomy();
   const recognition = useRecognition();
   const ivoResult = useMemo(() => (index ? calculateIVO(ivoCurrentCycle, index) : null), [index]);
@@ -188,78 +194,110 @@ function DemoColaboradorDashboard() {
   const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-      {/* Hero com a narrativa da FlorêncIA: largura total */}
-      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <HeroCard
-          greeting={greeting}
-          ivoScore={ivoResult?.ivoScore}
-          maturityName={ivoResult?.maturityLevel.name}
-          xpToday={live.summary?.xpToday ?? 0}
-          totalXp={live.summary?.totalXp ?? 0}
-          dailyCap={live.rules?.xpDailyCap ?? 0}
-          evidenceCount={live.summary?.eventCount ?? 0}
-          kudoRemaining={kudoRemaining}
-          kudoBudget={kudoBudget}
-        />
-        <FlorenciaGuide />
-      </div>
+    <CineVisit>
+      <div className="mx-auto max-w-7xl space-y-4 px-4 py-4 lg:space-y-6 lg:py-8 sm:px-6">
+        {/* Hero com a narrativa da FlorêncIA: largura total */}
+        <div className="grid min-w-0 gap-4 lg:gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <HeroCard
+            greeting={greeting}
+            ivoScore={ivoResult?.ivoScore}
+            maturityName={ivoResult?.maturityLevel.name}
+            xpToday={live.summary?.xpToday ?? 0}
+            totalXp={live.summary?.totalXp ?? 0}
+            dailyCap={live.rules?.xpDailyCap ?? 0}
+            evidenceCount={live.summary?.eventCount ?? 0}
+            kudoRemaining={kudoRemaining}
+            kudoBudget={kudoBudget}
+          />
+          <FlorenciaGuide cinema={packId === "enterprise"} />
+        </div>
 
-      {/* Matriz IFT: onde a pessoa está no ciclo */}
-      <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
-        <MeteMapCard role="colaborador" operation={null} />
-      </div>
-
-      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        {/* Coluna principal: a experiência educacional é a protagonista */}
-        <div className="min-w-0 space-y-6">
-          <div id="aprender" className="scroll-mt-24">
-            <LearningMoment />
-          </div>
+        {/* Matriz IFT: onde a pessoa está no ciclo */}
+        <MobileSection label="Meu ciclo na Matriz IFT">
           <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
-            <div className="mb-4 flex items-center gap-2">
-              <GraduationCap className="h-4 w-4 text-primary" aria-hidden />
-              <p className="min-w-0 flex-1 font-medium text-card-foreground">Sua Academia</p>
-            </div>
-            <MeuAprendizadoCard />
-            <Link
-              to="/academia"
-              className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
-            >
-              Continuar na Academia →
-            </Link>
+            <MeteMapCard role="colaborador" operation={null} />
           </div>
-          <DiscoveryMap account={DEMO_DISCOVERY_ACCOUNT} />
-          <MissionsCard missions={live.missions} />
-        </div>
+        </MobileSection>
 
-        {/* Coluna lateral: participação leve e reconhecimento */}
-        <div className="min-w-0 space-y-6">
-          <div id="check-in" className="scroll-mt-24">
-            <CheckInCard
-              completed={hasParticipationEvidence(live.events, "check_in", live.today)}
-              onComplete={() => recordEvent("check_in", live.today)}
-            />
+        <div className="grid min-w-0 gap-4 lg:gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          {/* Coluna principal: a experiência educacional é a protagonista */}
+          <div className="min-w-0 space-y-4 lg:space-y-6">
+            {packId === "enterprise" && (
+              <DemoCampaignFeed>
+                <Link
+                  to="/academia"
+                  hash="cine-campanha"
+                  className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm text-primary-foreground"
+                >
+                  Abrir seleção do RH →
+                </Link>
+              </DemoCampaignFeed>
+            )}
+            {packId === "enterprise" && <StudioFeed />}
+            <div id="aprender" tabIndex={-1} className="scroll-mt-24">
+              {packId === "enterprise" ? <Flourish /> : <LearningMoment />}
+            </div>
+            <MobileSection label="Meu aprendizado e Academia">
+              <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
+                <div className="mb-4 flex items-center gap-2">
+                  <GraduationCap className="h-4 w-4 text-primary" aria-hidden />
+                  <p className="min-w-0 flex-1 font-medium text-card-foreground">Sua Academia</p>
+                </div>
+                <MeuAprendizadoCard />
+                <Link
+                  to="/academia"
+                  className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+                >
+                  Continuar na Academia →
+                </Link>
+              </div>
+            </MobileSection>
+            {packId === "enterprise" ? (
+              <DemoDiscoveryShelf />
+            ) : (
+              <DiscoveryMap account={DEMO_DISCOVERY_ACCOUNT} />
+            )}
+            <div id="missoes" tabIndex={-1} className="scroll-mt-24">
+              <MissionsCard missions={live.missions} />
+            </div>
           </div>
-          <PulseInviteCard completed={(live.summary?.countsByKind.pulse_completed ?? 0) > 0} />
-          <BadgesCard badges={live.summary?.badges ?? []} />
-          <KudosCard
-            kudosReceived={MOCK_KUDOS_RECEIVED}
-            remaining={kudoRemaining}
-            budget={kudoBudget}
-            sentCount={recognition.events.length}
-          />
-          <NudgesCard
-            hasActed={(id) =>
-              hasParticipationEvidence(live.events, "nudge_action", `${live.today}:${id}`)
-            }
-            onAct={(id) => recordEvent("nudge_action", `${live.today}:${id}`)}
-          />
-          <SeasonCard />
-          <QuickLinksCard />
+
+          {/* Coluna lateral: participação leve e reconhecimento */}
+          <div className="min-w-0 space-y-4 lg:space-y-6">
+            <div id="check-in" tabIndex={-1} className="scroll-mt-24">
+              <CheckInCard
+                completed={hasParticipationEvidence(live.events, "check_in", live.today)}
+                onComplete={() => recordEvent("check_in", live.today)}
+              />
+            </div>
+            <PulseInviteCard completed={(live.summary?.countsByKind.pulse_completed ?? 0) > 0} />
+            <div id="reconhecimento" tabIndex={-1} className="scroll-mt-24 space-y-6">
+              <KudosCard
+                kudosReceived={MOCK_KUDOS_RECEIVED}
+                remaining={kudoRemaining}
+                budget={kudoBudget}
+                sentCount={recognition.events.length}
+              />
+              <MobileSection label="Minhas conquistas">
+                <BadgesCard badges={live.summary?.badges ?? []} />
+              </MobileSection>
+            </div>
+            <MobileSection label="Sugestões e temporada">
+              <NudgesCard
+                hasActed={(id) =>
+                  hasParticipationEvidence(live.events, "nudge_action", `${live.today}:${id}`)
+                }
+                onAct={(id) => recordEvent("nudge_action", `${live.today}:${id}`)}
+              />
+              <SeasonCard />
+            </MobileSection>
+            <MobileSection label="Mais atalhos">
+              <QuickLinksCard />
+            </MobileSection>
+          </div>
         </div>
       </div>
-    </div>
+    </CineVisit>
   );
 
   function recordEvent(
@@ -314,7 +352,7 @@ function HeroCard({
         {/* Avatar + greeting */}
         <div className="flex items-center gap-3">
           <div
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+            className="hidden min-[350px]:grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
             aria-hidden
           >
             {MOCK_USER.avatarInitials}
@@ -345,7 +383,7 @@ function HeroCard({
       </div>
 
       {/* XP + Kudos stats */}
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
         <StatChip label="XP hoje" value={`${xpToday}/${dailyCap} XP`} />
         <StatChip label="XP verificado" value={`${totalXp.toLocaleString("pt-BR")} XP`} />
         <StatChip label="Evidências registradas" value={`${evidenceCount}`} />
@@ -881,7 +919,7 @@ const FLORENCIA_STEPS = [
   { label: "Abrir o próximo estudo de Ciência em prática", href: "/academia/ciencia" },
 ] as const;
 
-function FlorenciaGuide() {
+function FlorenciaGuide({ cinema }: { cinema: boolean }) {
   return (
     <motion.section
       aria-labelledby="florencia-guia"
@@ -898,7 +936,7 @@ function FlorenciaGuide() {
       </h2>
       <ol className="mt-3 space-y-2 text-sm">
         {FLORENCIA_STEPS.map((step, i) => (
-          <li key={step.label} className="flex items-start gap-3">
+          <li key={step.label} className="flex items-center gap-3">
             <span
               aria-hidden
               className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
@@ -907,16 +945,34 @@ function FlorenciaGuide() {
             </span>
             <a
               href={step.href}
-              className="min-h-6 text-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              className="inline-flex min-h-11 items-center text-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
             >
               {step.label}
             </a>
           </li>
         ))}
       </ol>
-      <p className="mt-auto pt-4 text-xs text-muted-foreground">
-        Sugestões editoriais da demonstração, sem modelo externo. Nada é gravado e nada mede
-        desempenho.
+      <nav
+        aria-label="Atalhos do colaborador"
+        className="mt-auto flex flex-wrap gap-2 border-t pt-3"
+      >
+        {[
+          ["#missoes", "Missões"],
+          ["#reconhecimento", "Kudos e conquistas"],
+          ...(cinema ? [["#descobertas", "CineTED"]] : []),
+        ].map(([href, label]) => (
+          <a
+            key={href}
+            href={href}
+            onClick={href === "#descobertas" ? revealShelf : undefined}
+            className="inline-flex min-h-11 items-center rounded-full bg-primary/10 px-3 text-sm font-medium text-primary focus-visible:ring-2"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+      <p className="pt-2 text-xs text-muted-foreground">
+        Sugestões opcionais da demonstração. Sem avaliação de desempenho.
       </p>
     </motion.section>
   );

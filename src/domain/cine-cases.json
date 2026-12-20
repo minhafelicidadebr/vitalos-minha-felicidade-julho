@@ -1,0 +1,797 @@
+{
+  "TED-001": {
+    "title": "Forças em ação",
+    "cards": [
+      [
+        "Como reconhecer uma força?",
+        "Procure uma habilidade usada numa ação concreta, como organizar informações confusas."
+      ],
+      ["Que armadilha evitar?", "Transformar um elogio em obrigação permanente."],
+      ["Como verificar na prática?", "Observe se a habilidade ajuda em uma tarefa diferente."]
+    ],
+    "scenario": "Lia explicou um processo difícil. Como aproveitar essa contribuição?",
+    "choices": [
+      [
+        "Pedir que assuma todos os treinamentos",
+        "A facilidade de explicar não indica disponibilidade."
+      ],
+      [
+        "Convidá-la a testar um guia com um colega",
+        "Um teste voluntário mostra se a clareza se transfere para o texto."
+      ],
+      ["Premiar a pessoa mais comunicativa", "Um concurso pode ocultar outras contribuições."]
+    ],
+    "example": "Se ontem organizei pedidos dispersos, hoje posso agrupar dúvidas por assunto."
+  },
+  "TED-003": {
+    "title": "Qualidade dos vínculos",
+    "cards": [
+      ["O que torna uma relação confiável?", "Poder pedir ajuda e discordar com respeito."],
+      ["Que armadilha evitar?", "Contar contatos como medida de proximidade."],
+      ["Como verificar na prática?", "Veja se ambas as partes conseguem propor limites."]
+    ],
+    "scenario": "Uma pessoa nova trabalha remotamente. Como facilitar a aproximação?",
+    "choices": [
+      ["Marcar encontros sociais obrigatórios", "A presença forçada diz pouco sobre confiança."],
+      ["Adicionar a pessoa a todos os canais", "Mais mensagens podem aumentar a sobrecarga."],
+      [
+        "Oferecer uma conversa com horário negociado",
+        "O convite abre espaço e respeita a autonomia."
+      ]
+    ],
+    "example": "Posso perguntar a uma colega se deseja tomar um café na próxima pausa."
+  },
+  "TED-004": {
+    "title": "Adaptação",
+    "cards": [
+      [
+        "Por que uma previsão emocional pode falhar?",
+        "Ao imaginar uma mudança, podemos esquecer o restante da rotina."
+      ],
+      ["Que armadilha evitar?", "Prometer que todos se adaptarão igualmente."],
+      ["Como verificar na prática?", "Compare a expectativa com o que mudou de fato."]
+    ],
+    "scenario": "Um projeto foi cancelado e a equipe se frustrou. Como replanejar?",
+    "choices": [
+      [
+        "Reconhecer a perda e mapear partes reutilizáveis",
+        "A equipe pode explorar alternativas sem apagar o custo da mudança."
+      ],
+      ["Garantir que tudo ficará melhor", "Uma previsão otimista não resolve a incerteza."],
+      ["Abandonar todos os materiais", "O cancelamento do projeto não invalida cada descoberta."]
+    ],
+    "example": "Com o evento adiado, posso testar a oficina com um grupo pequeno."
+  },
+  "TED-005": {
+    "title": "Vulnerabilidade",
+    "cards": [
+      [
+        "Que risco existe em admitir uma dúvida?",
+        "A pessoa pode temer perder credibilidade diante do grupo."
+      ],
+      ["Que armadilha evitar?", "Exigir relatos pessoais para construir confiança."],
+      ["Como verificar na prática?", "Confira se perguntas recebem respostas respeitosas."]
+    ],
+    "scenario": "Um roteiro de segurança tem um passo ambíguo. Como agir?",
+    "choices": [
+      [
+        "Seguir a interpretação mais popular",
+        "Consenso informal não esclarece um requisito de segurança."
+      ],
+      [
+        "Pedir ao responsável uma demonstração antes de seguir",
+        "Explicitar a dúvida protege também quem ainda não perguntou."
+      ],
+      ["Perguntar quem mais não entendeu", "Isso pode expor colegas sem resolver a ambiguidade."]
+    ],
+    "example": "Eu diria “Preciso de um exemplo do segundo passo. Podemos revisá-lo?”"
+  },
+  "TED-006": {
+    "title": "Comunicação acessível",
+    "cards": [
+      [
+        "O que muda quando há muita informação de uma vez?",
+        "Pode ficar difícil distinguir o passo imediato dos detalhes posteriores."
+      ],
+      ["Que armadilha evitar?", "Inferir uma condição clínica a partir de uma dificuldade."],
+      ["Como verificar na prática?", "Peça um retorno sobre a clareza da instrução."]
+    ],
+    "scenario": "Uma colega se perde numa lista de doze etapas. O que testar?",
+    "choices": [
+      ["Ler a lista toda mais alto", "Volume não resolve a sequência extensa."],
+      [
+        "Assumir que a tarefa é complexa demais para ela",
+        "Essa conclusão ignora o formato da orientação."
+      ],
+      [
+        "Mostrar uma etapa e combinar como continuar",
+        "Dividir o percurso permite ajustar a ajuda com a colega."
+      ]
+    ],
+    "example": "Primeiro localize o pedido. Depois confira o código com a etiqueta."
+  },
+  "TED-007": {
+    "title": "Atenção",
+    "cards": [
+      [
+        "O que significa treinar a atenção?",
+        "Perceber a distração e escolher voltar ao que importa."
+      ],
+      ["Que armadilha evitar?", "Cobrar concentração ininterrupta."],
+      ["Como verificar na prática?", "Note se ficou mais fácil retomar o próximo passo."]
+    ],
+    "scenario": "Durante a revisão, você percebe que abriu outra conversa. Como retomar?",
+    "choices": [
+      [
+        "Voltar ao último item conferido",
+        "Um ponto de referência reduz a necessidade de recomeçar."
+      ],
+      ["Reiniciar toda a revisão", "Pode ser trabalho extra se o ponto de parada está claro."],
+      [
+        "Tentar acompanhar as duas tarefas juntas",
+        "Alternar demandas tende a fragmentar a leitura."
+      ]
+    ],
+    "example": "Ao ler a pauta, marco a última linha antes de atender uma interrupção."
+  },
+  "TED-008": {
+    "title": "Emoção e contexto",
+    "cards": [
+      [
+        "O que uma expressão facial permite concluir?",
+        "Ela oferece uma pista que depende da situação."
+      ],
+      ["Que armadilha evitar?", "Tratar uma interpretação como certeza sobre outra pessoa."],
+      ["Como verificar na prática?", "Separe o comportamento observado da explicação proposta."]
+    ],
+    "scenario": "Um cliente responde apenas “ok”. Como confirmar o acordo?",
+    "choices": [
+      ["Registrar que ficou irritado", "O texto curto permite várias leituras."],
+      ["Confirmar se o prazo está adequado", "A pergunta esclarece a decisão relevante."],
+      [
+        "Enviar desculpas por uma ofensa presumida",
+        "Pedir desculpas sem contexto pode introduzir um mal-entendido."
+      ]
+    ],
+    "example": "O cliente repetiu a pergunta. Posso perguntar qual detalhe precisa de esclarecimento."
+  },
+  "TED-009": {
+    "title": "Movimento possível",
+    "cards": [
+      ["Como tornar uma pausa inclusiva?", "Ofereça alternativas de movimento e de descanso."],
+      ["Que armadilha evitar?", "Associar desempenho físico a comprometimento."],
+      ["Como verificar na prática?", "Confira se cada pessoa consegue escolher sem se justificar."]
+    ],
+    "scenario": "Uma oficina longa fará um intervalo. O que propor?",
+    "choices": [
+      ["Competição por passos", "A meta pode excluir pessoas com restrições de mobilidade."],
+      ["Alongamento obrigatório", "A mesma atividade não é confortável para todos."],
+      [
+        "Tempo livre com opções sentadas ou em pé",
+        "O grupo pode adaptar a pausa às próprias necessidades."
+      ]
+    ],
+    "example": "Entre blocos, posso oferecer alguns minutos livres com espaço para descanso."
+  },
+  "TED-012": {
+    "title": "Experiência e memória",
+    "cards": [
+      [
+        "Uma lembrança resume toda a experiência?",
+        "Momentos intensos e o final podem ganhar peso na lembrança."
+      ],
+      ["Que armadilha evitar?", "Avaliar todo o percurso só pelo desfecho."],
+      ["Como verificar na prática?", "Compare registros de etapas distintas."]
+    ],
+    "scenario": "Uma oficina terminou com aplausos e teve uma longa fila na entrada. Como avaliá-la?",
+    "choices": [
+      [
+        "Ouvir participantes sobre chegada, atividades e saída",
+        "Isso permite localizar o atrito sem perder o que funcionou."
+      ],
+      ["Usar apenas os aplausos", "A reação final não descreve a fila."],
+      ["Medir só a espera", "O tempo de entrada não informa a qualidade da oficina."]
+    ],
+    "example": "O acordo final foi bom, mas a primeira metade da reunião ficou sem pauta."
+  },
+  "TED-013": {
+    "title": "Decisões automáticas",
+    "cards": [
+      [
+        "Como uma opção padrão influencia uma decisão?",
+        "Ela pode ser aceita sem uma comparação explícita."
+      ],
+      ["Que armadilha evitar?", "Confundir conveniência com preferência informada."],
+      [
+        "Como verificar na prática?",
+        "Verifique se a escolha permanece ao mudar a ordem das alternativas."
+      ]
+    ],
+    "scenario": "Um formulário já seleciona o plano mais caro. Como favorecer uma escolha consciente?",
+    "choices": [
+      ["Manter a seleção e esconder as alternativas", "Isso aumenta o esforço para comparar."],
+      [
+        "Mostrar custos e pedir uma escolha explícita",
+        "A decisão passa a considerar consequências visíveis."
+      ],
+      [
+        "Selecionar automaticamente o mais barato",
+        "Trocar o padrão ainda dispensa a avaliação das necessidades."
+      ]
+    ],
+    "example": "Antes de renovar uma assinatura, comparo o uso real com o plano alternativo."
+  },
+  "TED-014": {
+    "title": "Bem-estar sustentável",
+    "cards": [
+      [
+        "Que custo pode ficar fora de uma métrica de produção?",
+        "O uso de recursos e o esforço de quem executa a tarefa."
+      ],
+      ["Que armadilha evitar?", "Somar indicadores diferentes sem explicar seus pesos."],
+      ["Como verificar na prática?", "Acompanhe produção e efeitos colaterais separadamente."]
+    ],
+    "scenario": "Uma unidade aumentou entregas e viagens. O que analisar?",
+    "choices": [
+      ["Só o total entregue", "Faltam os custos da nova rotina."],
+      ["Apenas o consumo de combustível", "A perspectiva ambiental é importante, mas parcial."],
+      [
+        "Entregas, deslocamentos e condições de trabalho",
+        "O conjunto revela trocas que uma única média esconderia."
+      ]
+    ],
+    "example": "Ao mudar uma rota, observaria o tempo de descanso e o consumo por entrega."
+  },
+  "TED-015": {
+    "title": "Simplicidade",
+    "cards": [
+      [
+        "Qual é o primeiro passo para reduzir excessos?",
+        "Definir o que a atividade precisa entregar."
+      ],
+      ["Que armadilha evitar?", "Eliminar salvaguardas porque parecem repetitivas."],
+      [
+        "Como verificar na prática?",
+        "Confira se a tarefa ficou mais clara sem perder informação essencial."
+      ]
+    ],
+    "scenario": "Um relatório cresceu para vinte páginas. Por onde começar?",
+    "choices": [
+      [
+        "Identificar decisões e mover detalhes de apoio para um anexo",
+        "Preserva a referência e facilita encontrar o essencial."
+      ],
+      ["Reduzir o tamanho da letra", "O volume de leitura permanece e a acessibilidade piora."],
+      ["Excluir todas as notas técnicas", "Decisões podem perder sua fundamentação."]
+    ],
+    "example": "Posso enviar os informes por escrito e reservar a reunião para duas decisões."
+  },
+  "TED-016": {
+    "title": "Coragem emocional",
+    "cards": [
+      ["Como distinguir emoção de ação?", "Sentir frustração não determina como responder."],
+      ["Que armadilha evitar?", "Obrigar alguém a parecer alegre."],
+      ["Como verificar na prática?", "Procure uma atitude coerente com o valor escolhido."]
+    ],
+    "scenario": "Uma proposta sua recebeu críticas duras. Qual resposta preserva o diálogo?",
+    "choices": [
+      [
+        "Responder imediatamente a cada comentário",
+        "O impulso pode dificultar identificar a crítica útil."
+      ],
+      [
+        "Pedir um exemplo específico e combinar um retorno",
+        "Ganha-se clareza e tempo para uma resposta cuidadosa."
+      ],
+      ["Fingir concordância para encerrar", "A divergência pode reaparecer sem ter sido examinada."]
+    ],
+    "example": "Se valorizo respeito, começo com “Quero entender o ponto que mais preocupa você”."
+  },
+  "TED-017": {
+    "title": "Pressão e apoio",
+    "cards": [
+      [
+        "O que torna um pedido de apoio acionável?",
+        "Indicar a demanda, o limite e a decisão necessária."
+      ],
+      ["Que armadilha evitar?", "Tratar sobrecarga contínua como falha individual."],
+      ["Como verificar na prática?", "Confira se houve ajuste real nas condições de trabalho."]
+    ],
+    "scenario": "A equipe faz horas extras há semanas. O que priorizar?",
+    "choices": [
+      ["Oferecer apenas frases motivacionais", "A mensagem deixa a carga intacta."],
+      ["Sugerir trabalhar ainda mais rápido", "A pressa pode agravar o desgaste."],
+      [
+        "Rever prazos e capacidade com a liderança",
+        "Atua sobre as condições que sustentam a pressão."
+      ]
+    ],
+    "example": "Consigo entregar A hoje. Podemos passar B para amanhã ou redistribuir a revisão?"
+  },
+  "TED-018": {
+    "title": "Acolhimento",
+    "cards": [
+      [
+        "Como oferecer ajuda sem invadir?",
+        "Pergunte se a pessoa deseja conversar e respeite a resposta."
+      ],
+      ["Que armadilha evitar?", "Assumir o papel de profissional de saúde."],
+      [
+        "Como verificar na prática?",
+        "Observe se a pessoa manteve o controle sobre o que compartilhar."
+      ]
+    ],
+    "scenario": "Após um erro, um colega pede privacidade. Como responder?",
+    "choices": [
+      [
+        "Respeitar o pedido e deixar um canal de apoio disponível",
+        "Preserva a escolha e oferece uma possibilidade de retorno."
+      ],
+      ["Contar a história ao grupo para mobilizar ajuda", "A exposição não foi autorizada."],
+      [
+        "Insistir para descobrir a causa emocional",
+        "Pressionar pode dificultar a procura de apoio."
+      ]
+    ],
+    "example": "Posso dizer “Se quiser, posso ouvir ou ajudar a encontrar o canal de apoio”."
+  },
+  "TED-019": {
+    "title": "Adversidade e apoio",
+    "cards": [
+      ["Quem define o significado de uma experiência difícil?", "A própria pessoa, no tempo dela."],
+      ["Que armadilha evitar?", "Transformar sofrimento em exigência de crescimento."],
+      ["Como verificar na prática?", "Veja se a ajuda reduz uma dificuldade concreta."]
+    ],
+    "scenario": "Uma colega retorna após uma perda. Como recebê-la?",
+    "choices": [
+      ["Pedir que relate sua superação", "Isso impõe uma narrativa pessoal."],
+      [
+        "Oferecer ajuda com a retomada e aguardar sua escolha",
+        "Ela decide qual apoio serve neste momento."
+      ],
+      [
+        "Retirar todas as tarefas sem perguntar",
+        "Uma decisão unilateral pode reduzir sua autonomia."
+      ]
+    ],
+    "example": "Posso oferecer um resumo das mudanças da semana e perguntar se seria útil."
+  },
+  "TED-020": {
+    "title": "Risco reversível",
+    "cards": [
+      ["Como tornar um receio mais específico?", "Descreva um evento possível e sua consequência."],
+      ["Que armadilha evitar?", "Tratar todo risco como aceitável."],
+      ["Como verificar na prática?", "Identifique um limite para interromper o teste."]
+    ],
+    "scenario": "A equipe quer mudar a agenda de atendimento. Como experimentar?",
+    "choices": [
+      [
+        "Alterar todas as escalas sem revisão",
+        "Isso amplia o impacto antes de entender os efeitos."
+      ],
+      ["Adiar até eliminar toda incerteza", "Algumas dúvidas só se resolvem em um teste limitado."],
+      [
+        "Testar um turno autorizado com plano de retorno",
+        "A exposição fica limitada e existe uma saída definida."
+      ]
+    ],
+    "example": "Para testar outro formato de reunião, guardo a pauta anterior e combino quando voltar a ela."
+  },
+  "TED-021": {
+    "title": "Generosidade",
+    "cards": [
+      [
+        "O que ajuda a decidir como oferecer um recurso?",
+        "Descobrir o que seria útil para quem recebe."
+      ],
+      ["Que armadilha evitar?", "Presumir que um presente resolve qualquer dificuldade."],
+      ["Como verificar na prática?", "Pergunte se a oferta atende à necessidade."]
+    ],
+    "scenario": "Um colega prepara sua primeira apresentação. Como usar meia hora para ajudar?",
+    "choices": [
+      ["Reescrever tudo por ele", "A entrega pode ficar pronta sem que o colega pratique."],
+      [
+        "Perguntar se prefere ensaiar ou revisar os slides",
+        "As opções deixam a prioridade com quem apresenta."
+      ],
+      [
+        "Comprar um modelo de slides sem consultar",
+        "O obstáculo pode estar na fala e não no visual."
+      ]
+    ],
+    "example": "Perguntaria “Qual parte está travando e que tipo de ajuda você prefere?”"
+  },
+  "TED-022": {
+    "title": "Impacto percebido",
+    "cards": [
+      [
+        "Por que acompanhar uma ação solidária?",
+        "Para entender se a contribuição chegou a quem precisava."
+      ],
+      ["Que armadilha evitar?", "Exigir exposição de beneficiários como prova de resultado."],
+      ["Como verificar na prática?", "Combine uma forma de retorno que respeite a privacidade."]
+    ],
+    "scenario": "Uma escola solicita apoio para leitura. O que fazer antes da campanha?",
+    "choices": [
+      ["Enviar os livros que sobraram", "O acervo pode não corresponder às idades atendidas."],
+      ["Pedir depoimentos públicos dos alunos", "Isso expõe crianças sem necessidade."],
+      [
+        "Consultar a escola sobre prioridades e formatos acessíveis",
+        "A instituição pode indicar necessidades sem compartilhar dados individuais."
+      ]
+    ],
+    "example": "Quais materiais a comunidade considera prioritários neste semestre?"
+  },
+  "TED-024": {
+    "title": "Empatia",
+    "cards": [
+      [
+        "Qual a diferença entre compreender e concordar?",
+        "É possível reconhecer uma perspectiva e ainda discordar da proposta."
+      ],
+      ["Que armadilha evitar?", "Imaginar o ponto de vista alheio sem conferir."],
+      ["Como verificar na prática?", "Convide a outra parte a corrigir seu resumo."]
+    ],
+    "scenario": "Vendas pede urgência e a operação pede prazo. Como iniciar?",
+    "choices": [
+      [
+        "Resumir as duas restrições e verificar se entendeu",
+        "Isso explicita interesses antes de negociar a solução."
+      ],
+      ["Escolher o lado de quem falou primeiro", "A ordem da fala não estabelece prioridade."],
+      ["Propor imediatamente metade do prazo", "Uma média pode ser inviável para as duas partes."]
+    ],
+    "example": "Entendi que a mudança compromete a escala. O que estou deixando de considerar?"
+  },
+  "TED-025": {
+    "title": "Compaixão",
+    "cards": [
+      [
+        "Como respeitar alguém ao comunicar um limite?",
+        "Descreva o fato, o impacto e uma próxima ação possível."
+      ],
+      ["Que armadilha evitar?", "Usar constrangimento para conseguir adesão."],
+      ["Como verificar na prática?", "Confira se a pessoa sabe como resolver a pendência."]
+    ],
+    "scenario": "Um pagamento está atrasado. Como escrever o lembrete?",
+    "choices": [
+      ["Divulgar a lista de devedores", "A exposição é desnecessária para regularizar a situação."],
+      [
+        "Enviar aviso individual com prazo e canal de ajuda",
+        "O aviso combina clareza com respeito."
+      ],
+      ["Omitir o vencimento por delicadeza", "Sem prazo fica difícil organizar a resposta."]
+    ],
+    "example": "O documento vence sexta. Se houver dificuldade de acesso, avise pelo canal de suporte."
+  },
+  "TED-026": {
+    "title": "Persistência",
+    "cards": [
+      [
+        "Quando vale mudar de estratégia?",
+        "Quando a prática repetida não produz o avanço esperado."
+      ],
+      ["Que armadilha evitar?", "Confundir persistência com insistência em um método ineficaz."],
+      ["Como verificar na prática?", "Acompanhe um sinal específico de aprendizagem."]
+    ],
+    "scenario": "Após três ensaios, o público ainda não entende o gráfico. O que mudar?",
+    "choices": [
+      ["Repetir o mesmo roteiro mais vezes", "A repetição não esclarece a origem da dúvida."],
+      ["Acrescentar todas as tabelas disponíveis", "Mais dados podem ampliar a confusão."],
+      [
+        "Testar outra representação e pedir que expliquem a conclusão",
+        "A resposta do público indica se a mudança ajudou."
+      ]
+    ],
+    "example": "Por uma semana vou praticar resumos e verificar se o leitor identifica a decisão."
+  },
+  "TED-027": {
+    "title": "Início de tarefa",
+    "cards": [
+      [
+        "Por que uma tarefa vaga é difícil de iniciar?",
+        "Falta uma ação concreta que indique por onde começar."
+      ],
+      ["Que armadilha evitar?", "Usar culpa como plano de execução."],
+      ["Como verificar na prática?", "Veja se surgiu um primeiro resultado visível."]
+    ],
+    "scenario": "Um relatório sem prazo está parado. Como destravar?",
+    "choices": [
+      [
+        "Abrir o arquivo e escrever três perguntas que precisa responder",
+        "Gera um ponto de partida que pode ser revisado."
+      ],
+      ["Esperar a pressão aumentar", "Adia o começo e reduz espaço para revisão."],
+      [
+        "Organizar todas as pastas antes de escrever",
+        "A preparação pode virar outra forma de adiar."
+      ]
+    ],
+    "example": "Às nove, vou abrir o documento e registrar o objetivo em uma frase."
+  },
+  "TED-029": {
+    "title": "Hábitos mínimos",
+    "cards": [
+      ["O que é uma âncora de rotina?", "Um evento recorrente que pode lembrar a próxima ação."],
+      ["Que armadilha evitar?", "Começar com uma mudança grande demais para dias difíceis."],
+      ["Como verificar na prática?", "Confira se o sinal ocorre quando há condições de agir."]
+    ],
+    "scenario": "Você esquece de salvar decisões de reuniões. Que ajuste testar?",
+    "choices": [
+      ["Criar um relatório longo no fim do mês", "O intervalo aumenta a dependência da memória."],
+      [
+        "Anotar uma decisão antes de fechar cada pauta",
+        "O sinal está próximo da informação necessária."
+      ],
+      [
+        "Programar dez alarmes genéricos",
+        "Sem referência à reunião os avisos podem perder utilidade."
+      ]
+    ],
+    "example": "Depois de abrir a agenda, vou destacar a primeira prioridade."
+  },
+  "TED-030": {
+    "title": "Metas em etapas",
+    "cards": [
+      [
+        "Como distinguir uma etapa de uma intenção?",
+        "A etapa tem um resultado que outra pessoa consegue observar."
+      ],
+      ["Que armadilha evitar?", "Planejar cada detalhe antes de obter retorno."],
+      ["Como verificar na prática?", "Revise o plano após a menor entrega útil."]
+    ],
+    "scenario": "Uma equipe vai lançar um curso. Qual primeiro marco permite aprender?",
+    "choices": [
+      ["Escolher a cor de todos os materiais", "A identidade visual não testa a compreensão."],
+      ["Produzir os vinte módulos antes de ouvir alunos", "A revisão tardia aumenta o retrabalho."],
+      ["Testar uma aula curta com um pequeno grupo", "O retorno orienta as próximas aulas."]
+    ],
+    "example": "Entrego uma página do guia e verifico se alguém consegue executar o primeiro passo."
+  },
+  "TED-031": {
+    "title": "Aprendizagem criativa",
+    "cards": [
+      [
+        "Como separar uma habilidade do formato de apresentação?",
+        "Defina o que deve ser demonstrado antes de escolher a mídia."
+      ],
+      ["Que armadilha evitar?", "Confundir fluência em público com conhecimento técnico."],
+      ["Como verificar na prática?", "Use o mesmo critério de qualidade em formatos diferentes."]
+    ],
+    "scenario": "O objetivo é ensinar uma sequência de montagem. Como avaliar?",
+    "choices": [
+      [
+        "Aceitar demonstração prática ou vídeo com os mesmos critérios",
+        "Ambos permitem observar a sequência."
+      ],
+      ["Avaliar somente a eloquência", "A fala não garante que a montagem esteja correta."],
+      ["Premiar a edição mais elaborada", "O acabamento pode esconder um passo ausente."]
+    ],
+    "example": "Uma pessoa pode demonstrar o processo ao vivo ou narrar um exemplo gravado."
+  },
+  "TED-032": {
+    "title": "Criação e revisão",
+    "cards": [
+      [
+        "Por que separar rascunho e avaliação?",
+        "Isso dá espaço a ideias que seriam descartadas cedo."
+      ],
+      ["Que armadilha evitar?", "Esperar inspiração como única condição para começar."],
+      ["Como verificar na prática?", "Escolha um critério para a próxima revisão."]
+    ],
+    "scenario": "Uma redatora apaga toda abertura antes de terminar o texto. O que testar?",
+    "choices": [
+      ["Pesquisar referências até achar a frase perfeita", "A busca pode adiar a escrita."],
+      [
+        "Escrever duas versões breves e depois comparar clareza",
+        "A comparação passa a ter material concreto."
+      ],
+      ["Publicar o primeiro rascunho sem revisar", "Criar com liberdade não elimina a revisão."]
+    ],
+    "example": "Escrevo uma versão em cinco minutos e depois verifico se o pedido está claro."
+  },
+  "TED-033": {
+    "title": "Brincadeira e vínculo",
+    "cards": [
+      [
+        "O que mantém uma atividade lúdica voluntária?",
+        "Poder observar ou recusar sem perder oportunidades."
+      ],
+      ["Que armadilha evitar?", "Fazer da diversão uma obrigação social."],
+      ["Como verificar na prática?", "Verifique se há diferentes formas de participar."]
+    ],
+    "scenario": "Uma reunião começa com improviso. Uma pessoa prefere não atuar. Como incluí-la?",
+    "choices": [
+      ["Insistir para que vença a timidez", "Isso atribui uma causa sem perguntar."],
+      [
+        "Excluir a pessoa do restante da reunião",
+        "Participar do trabalho não deve depender da dinâmica."
+      ],
+      [
+        "Oferecer a opção de observar ou escrever uma ideia",
+        "A pessoa escolhe o nível de exposição."
+      ]
+    ],
+    "example": "Cada participante pode desenhar uma solução, descrevê-la ou apenas acompanhar."
+  },
+  "TED-034": {
+    "title": "Tempo e limites",
+    "cards": [
+      [
+        "Qual é o custo de aceitar um compromisso?",
+        "Parte do tempo e da energia deixa de estar disponível para outra atividade."
+      ],
+      ["Que armadilha evitar?", "Tratar disponibilidade constante como dedicação."],
+      ["Como verificar na prática?", "Faça explícito o que será adiado ou redistribuído."]
+    ],
+    "scenario": "Uma oficina extra coincide com uma pausa já combinada. Como responder?",
+    "choices": [
+      [
+        "Negociar outro horário ou outra pessoa facilitadora",
+        "Preserva a atividade e considera os limites da agenda."
+      ],
+      ["Cancelar sempre o descanso", "A exceção pode virar uma rotina insustentável."],
+      ["Aceitar os dois compromissos simultaneamente", "A agenda continua incompatível."]
+    ],
+    "example": "Posso deslocar uma atualização de rotina para preservar o intervalo combinado."
+  },
+  "TED-035": {
+    "title": "Protótipos",
+    "cards": [
+      [
+        "Para que serve um protótipo inicial?",
+        "Responder a uma dúvida específica com pouco investimento."
+      ],
+      ["Que armadilha evitar?", "Avaliar uma ideia apenas pelo acabamento."],
+      ["Como verificar na prática?", "Observe como alguém usa o modelo sem instruções extras."]
+    ],
+    "scenario": "Uma recepção vai mudar a sinalização. Como testar a proposta?",
+    "choices": [
+      ["Produzir placas definitivas imediatamente", "Corrigir depois pode sair caro."],
+      [
+        "Simular a rota com um mapa de papel e pedir que alguém a percorra",
+        "A escolha do caminho revela pontos de dúvida."
+      ],
+      ["Pedir apenas uma votação sobre as cores", "Preferência visual não testa orientação."]
+    ],
+    "example": "Desenho a sequência de telas e verifico se alguém encontra o botão de confirmação."
+  },
+  "TED-037": {
+    "title": "Curiosidade",
+    "cards": [
+      [
+        "O que diferencia observar de interpretar?",
+        "Observar descreve detalhes antes de explicar o que significam."
+      ],
+      ["Que armadilha evitar?", "Procurar somente o que confirma a primeira impressão."],
+      ["Como verificar na prática?", "Registre algo que você ainda não havia percebido."]
+    ],
+    "scenario": "Um espaço compartilhado parece pouco usado. Como investigar?",
+    "choices": [
+      ["Concluir que ninguém gosta do ambiente", "A impressão não identifica o motivo."],
+      ["Trocar os móveis imediatamente", "A mudança começa antes da observação."],
+      [
+        "Observar o uso em horários diferentes sem identificar pessoas",
+        "Uma comparação simples pode revelar outro padrão."
+      ]
+    ],
+    "example": "A luz muda de direção à tarde e cria reflexo sobre a mesa."
+  },
+  "TED-038": {
+    "title": "Apreciação",
+    "cards": [
+      [
+        "Como tornar um agradecimento mais específico?",
+        "Nomear um detalhe e por que ele importou."
+      ],
+      ["Que armadilha evitar?", "Pressionar alguém a sentir gratidão em uma situação difícil."],
+      ["Como verificar na prática?", "Veja se o relato descreve algo observável."]
+    ],
+    "scenario": "A equipe cuidou de um jardim comum. Como reconhecer o trabalho?",
+    "choices": [
+      [
+        "Citar a sombra criada para o intervalo e agradecer a manutenção",
+        "A mensagem liga cuidado e efeito concreto."
+      ],
+      ["Exigir uma frase positiva de cada colega", "A obrigação pode tornar o gesto artificial."],
+      [
+        "Usar a melhoria para encerrar reclamações de segurança",
+        "Uma melhoria não resolve pendências independentes."
+      ]
+    ],
+    "example": "A árvore junto à janela filtra a luz e deixa a leitura mais confortável."
+  },
+  "TED-040": {
+    "title": "Interdependência",
+    "cards": [
+      [
+        "Como mapear uma dependência de trabalho?",
+        "Identifique quem fornece o insumo que permite iniciar a próxima etapa."
+      ],
+      ["Que armadilha evitar?", "Usar uma analogia com a natureza como prova sobre equipes."],
+      ["Como verificar na prática?", "Verifique o mapa com quem executa cada tarefa."]
+    ],
+    "scenario": "Uma entrega trava antes do envio. O que investigar?",
+    "choices": [
+      ["Cobrar apenas a última pessoa da fila", "O bloqueio pode vir de uma etapa anterior."],
+      [
+        "Rastrear insumos e confirmações entre as áreas",
+        "O percurso mostra onde falta informação."
+      ],
+      ["Adicionar outra aprovação sem verificar o fluxo", "Uma etapa extra pode ampliar a espera."]
+    ],
+    "example": "O fechamento depende do cadastro que a recepção confere antes do atendimento."
+  },
+  "TED-041": {
+    "title": "Propósito e liderança",
+    "cards": [
+      [
+        "Como explicar o propósito de uma mudança?",
+        "Identifique quem se beneficia e qual problema precisa ser resolvido."
+      ],
+      ["Que armadilha evitar?", "Substituir evidências por uma frase inspiradora."],
+      [
+        "Como verificar na prática?",
+        "Verifique se o grupo consegue ligar a ação ao benefício esperado."
+      ]
+    ],
+    "scenario": "Uma equipe vai mudar o cadastro. Como apresentar a decisão?",
+    "choices": [
+      ["Começar pela lista completa de campos", "Falta explicar por que o trabalho importa."],
+      ["Dizer que toda mudança é positiva", "A afirmação não identifica o efeito esperado."],
+      [
+        "Mostrar a duplicidade que afeta clientes e propor um teste",
+        "O problema concreto orienta a avaliação da mudança."
+      ]
+    ],
+    "example": "Queremos evitar que o cliente repita dados. Hoje vamos escolher quais campos integrar."
+  },
+  "TED-044": {
+    "title": "Progresso e otimismo",
+    "cards": [
+      [
+        "Como reconhecer avanços sem ocultar obstáculos?",
+        "Registre um ganho e uma condição que ainda precisa mudar."
+      ],
+      ["Que armadilha evitar?", "Atribuir problemas estruturais à atitude individual."],
+      ["Como verificar na prática?", "Confira se a conversa gera uma ação com responsável."]
+    ],
+    "scenario": "O atendimento melhorou, mas a fila segue longa. Como conduzir a revisão?",
+    "choices": [
+      [
+        "Reconhecer o ganho e investigar a capacidade nos horários de pico",
+        "Preserva o aprendizado e enfrenta o limite operacional."
+      ],
+      ["Mostrar só os elogios", "O recorte esconde a espera restante."],
+      [
+        "Pedir mais entusiasmo durante os picos",
+        "A atitude sozinha não resolve falta de capacidade."
+      ]
+    ],
+    "example": "O roteiro reduziu dúvidas. Ainda precisamos de cobertura no horário de almoço."
+  },
+  "TED-045": {
+    "title": "Sentido do trabalho",
+    "cards": [
+      [
+        "Por que devolver o resultado a quem executou uma tarefa?",
+        "A pessoa consegue perceber como sua contribuição foi utilizada."
+      ],
+      ["Que armadilha evitar?", "Confundir reconhecimento com substituição de condições justas."],
+      ["Como verificar na prática?", "Verifique se o retorno mostra uma consequência concreta."]
+    ],
+    "scenario": "Um levantamento foi usado numa decisão. Como fechar o ciclo?",
+    "choices": [
+      ["Arquivar a análise sem comunicar a decisão", "A equipe fica sem saber o que aconteceu."],
+      [
+        "Compartilhar a decisão e indicar qual dado a orientou",
+        "O retorno conecta o esforço ao uso real."
+      ],
+      [
+        "Agradecer genericamente sem explicar o resultado",
+        "O gesto reconhece o esforço, mas deixa o impacto desconhecido."
+      ]
+    ],
+    "example": "A revisão dos horários mostrou o pico de demanda e ajudou a reorganizar a escala."
+  }
+}

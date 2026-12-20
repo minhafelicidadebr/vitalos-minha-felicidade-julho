@@ -3,11 +3,15 @@ type Lesson = {
   slug: string;
   title: string;
   cards: readonly [Pair, Pair, Pair];
+  transfer: Pair;
   scenario: string;
   choices: readonly [Pair, Pair, Pair];
 };
 export const controls = {
   intro: "Tente responder antes de revelar cada cartão. Suas escolhas ficam só nesta atividade.",
+  guide: "FlorêncIA · Orientação guiada",
+  transfer: "E em outra situação?",
+  example: "Comparar com um exemplo",
   reveal: "Revelar resposta",
   next: "Próximo cartão",
   challenge: "Experimentar o desafio",
@@ -31,6 +35,10 @@ export const lessons: readonly Lesson[] = [
         "Como conferir se você entendeu?",
         "Resuma com suas palavras e peça uma correção. “Entendi que o prazo mudou. Foi isso ou faltou algo?”",
       ],
+    ],
+    transfer: [
+      "Um colega diz que o cliente está impaciente. Como distinguir o que ouviu do que ele supõe?",
+      "Pergunte “O que o cliente disse exatamente?” e resuma o que ouviu antes de decidir como responder.",
     ],
     scenario:
       "Na troca de turno, Ana diz que refez o relatório duas vezes e teme atrasar a entrega. Como verificar o que aconteceu antes de propor uma solução?",
@@ -60,6 +68,10 @@ export const lessons: readonly Lesson[] = [
         "Reconheça o gesto e mantenha espaço para discutir o problema.",
       ],
     ],
+    transfer: [
+      "Alguém revisou uma planilha sem receber crédito. Como agradecer sem expor a pessoa?",
+      "Em particular, diga “Você percebeu a duplicação antes do envio. Isso evitou uma cobrança indevida. Obrigada pela revisão.”",
+    ],
     scenario:
       "Uma falha atrasou o turno. Rui encontrou o erro. Como reconhecer a contribuição e preservar a revisão do incidente?",
     choices: [
@@ -84,6 +96,10 @@ export const lessons: readonly Lesson[] = [
         "Quando pedir apoio?",
         "Se a demanda exceder sua capacidade, negocie prioridades com a equipe.",
       ],
+    ],
+    transfer: [
+      "Duas áreas precisam da mesma sala no mesmo horário. Que pergunta abre espaço para um acordo?",
+      "Pergunte o que cada grupo precisa da sala. Talvez só um precise do equipamento de vídeo. Confirme a alternativa com ambos.",
     ],
     scenario:
       "Lia pede que você refaça uma planilha. Você tem dez minutos. Como ajudá-la a ganhar autonomia?",
@@ -110,6 +126,10 @@ export const lessons: readonly Lesson[] = [
       ],
       ["Como obter retorno rápido?", "Compare uma pequena amostra com um critério claro."],
     ],
+    transfer: [
+      "Você tem 15 minutos antes da próxima reunião. Como tornar uma tarefa extensa mais manejável?",
+      "Escolha uma parte com resultado visível, como revisar o primeiro gráfico e conferir se os totais fecham.",
+    ],
     scenario: "Você está aprendendo a criar gráficos e precisa preparar vinte. Como começar?",
     choices: [
       ["Produzir todos antes de revisar.", "O retorno tardio pode multiplicar o retrabalho."],
@@ -133,6 +153,10 @@ export const lessons: readonly Lesson[] = [
       ],
       ["Como lidar com uma ideia insistente?", "Anote uma palavra para retomar depois."],
       ["Como voltar?", "Escolha a primeira ação ao retomar a tarefa."],
+    ],
+    transfer: [
+      "Depois de uma ligação difícil, outra chamada entra na fila. Como criar uma pausa sem deixar a fila descoberta?",
+      "Combine a cobertura com a equipe antes de se afastar. Se pausas forem inviáveis com frequência, leve a questão à liderança.",
     ],
     scenario:
       "Há dois minutos livres entre reuniões. Você quer reduzir a troca de estímulos. O que experimentar?",
@@ -162,6 +186,10 @@ export const lessons: readonly Lesson[] = [
       ],
       ["Quando encerrar a busca?", "Combine um prazo e uma condição suficiente para decidir."],
     ],
+    transfer: [
+      "Há seis ferramentas disponíveis para registrar pedidos. Como ajudar quem acabou de chegar?",
+      "Use o critério que importa para esta tarefa, como rastreabilidade. Mostre uma opção aprovada e quando vale usar outra.",
+    ],
     scenario:
       "Há doze horários para uma oficina. Todos os turnos precisam participar. Como facilitar a escolha?",
     choices: [
@@ -186,6 +214,10 @@ export const lessons: readonly Lesson[] = [
         "Escolha uma habilidade e peça retorno específico sobre uma tentativa.",
       ],
       ["Como dar sentido à tarefa?", "Mostre quem usa a entrega e qual problema ela resolve."],
+    ],
+    transfer: [
+      "Você precisa atualizar um manual repetitivo. Como encontrar sentido na tarefa?",
+      "Pergunte a alguém recém-chegado onde teve dificuldade. Reescreva esse trecho e convide a pessoa a testar.",
     ],
     scenario:
       "A equipe precisa melhorar instruções de atendimento. Como combinar propósito e autonomia?",
@@ -214,6 +246,10 @@ export const lessons: readonly Lesson[] = [
         "O que observar ao final?",
         "Compare a intenção inicial com o que foi viável e ajuste o próximo ciclo.",
       ],
+    ],
+    transfer: [
+      "Você costuma esquecer de anotar decisões. Que sinal simples poderia ajudar?",
+      "Ao encerrar cada reunião, antes de fechar a pauta, anote uma decisão e quem a acompanha.",
     ],
     scenario:
       "Você quer experimentar escrever por 30 dias e perdeu dois dias. Como continuar aprendendo?",
@@ -249,6 +285,10 @@ export const lessons: readonly Lesson[] = [
         "Registre a solução em linguagem que outra pessoa possa testar.",
       ],
     ],
+    transfer: [
+      "Um colega remoto ficou em silêncio durante uma decisão. Como reabrir a conversa sem pressionar?",
+      "Compartilhe a proposta por escrito e convide toda a equipe a indicar riscos até um horário combinado antes da decisão final.",
+    ],
     scenario:
       "Só uma pessoa sabe fechar o caixa e estará de férias. Como reduzir essa dependência?",
     choices: [
@@ -279,5 +319,64 @@ export const showcase = {
 export const readingMode = {
   start: "Praticar sem vídeo",
   resume: "Carregar vídeo",
-  guidance: "Pense em uma situação do trabalho em que essa pergunta faria diferença. Explore os cartões e teste uma resposta no desafio.",
+  guidance:
+    "Pense em uma situação do trabalho em que essa pergunta faria diferença. Explore os cartões e teste uma resposta no desafio.",
+};
+
+export const passportText = {
+  kicker: "Academia · VitalOS",
+  title: "Passaporte de Aprendizagem",
+  notice:
+    "Demonstração · Só conta o que você marcar em “Fiz o exercício”. As marcas somem ao sair desta tela e não certificam aprendizagem.",
+  empty: "Escolha uma prática para começar sua coleção.",
+  complete: "Você marcou todas as práticas. Escolha uma para experimentar em outra situação.",
+  earned: "Práticas marcadas",
+  spin: "Girar roleta",
+  sound: "Som da roleta e das conquistas",
+  soundOn: "Som ligado",
+  soundOff: "Som desligado",
+  offer: "A roleta sugere uma prática ainda sem marca.",
+  open: "Explorar",
+};
+
+export const recognition = {
+  rule: "Cada trilha ganha um selo quando você marca suas três práticas.",
+  badge: "Selo de participação",
+  statement: "Declaração demonstrativa de participação",
+  scope:
+    "Esta lista reúne as práticas que você marcou nesta visita. Sem validade institucional, carga horária ou comprovação de domínio.",
+  guide: "FlorêncIA · Sugestão editorial",
+  modes: ["Experimente hoje", "Converse com alguém", "Teste em outro contexto"],
+  invite:
+    "Se alguém topar, conversem sobre esta pergunta sem citar pessoas ou situações confidenciais.",
+  transfer: "Imagine outra equipe ou rotina. Que parte deste exercício você adaptaria?",
+};
+
+export const celebration = {
+  label: "FlorêncIA · Participação demonstrativa",
+  mark: "Fiz o exercício",
+  undo: "Praticado · desfazer",
+  title: (name: string) => "Selo de " + name,
+  final: "Três trilhas, nove práticas marcadas",
+  prompts: {
+    Conexão:
+      "Na próxima conversa, experimente ouvir até o fim. Que pergunta ajudaria você a entender melhor a outra pessoa?",
+    Foco: "Na próxima tarefa, escolha uma distração para deixar de lado. O que muda quando você volta sua atenção para uma coisa de cada vez?",
+    Propósito:
+      "Pense em quem se beneficia do seu trabalho. Que pequeno hábito pode aproximar você dessa pessoa?",
+  },
+  next: "Escolha uma prática para repetir amanhã. Em que momento do dia ela caberia?",
+};
+
+export const recordText = {
+  name: "Nome no PDF (opcional)",
+  hint: "Use um nome fictício ou deixe em branco. O arquivo é criado neste dispositivo.",
+  invalid: "Use até 48 caracteres com letras latinas, espaços, pontos, apóstrofos ou hífens.",
+  fallback: "Participante da Academia",
+  download: "Baixar declaração em PDF",
+  busy: "Preparando PDF…",
+  failed: "Não foi possível gerar o PDF. Tente novamente.",
+  title: "Declaração de participação",
+  academy: "Academia Felicidade para Todos",
+  demo: "IFT · VitalOS · Demonstração",
 };
