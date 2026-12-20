@@ -1,4 +1,4 @@
-import { DiscoveryShelf, revealShelf } from "@/features/florencia/DiscoveryShelf";
+import { DemoDiscoveryShelf, revealShelf } from "@/features/florencia/DiscoveryShelf";
 import { Flourish } from "@/features/florencia/Flourish";
 import { CineVisit } from "@/features/florencia/CineVisit";
 import { StudioFeed } from "@/features/florencia/DemoStudio";
@@ -208,7 +208,7 @@ function DemoColaboradorDashboard() {
             kudoRemaining={kudoRemaining}
             kudoBudget={kudoBudget}
           />
-          <FlorenciaGuide />
+          <FlorenciaGuide cinema={packId === "enterprise"} />
         </div>
 
         {/* Matriz IFT: onde a pessoa está no ciclo */}
@@ -247,9 +247,11 @@ function DemoColaboradorDashboard() {
                 Continuar na Academia →
               </Link>
             </div>
-            <DiscoveryShelf>
+            {packId === "enterprise" ? (
+              <DemoDiscoveryShelf />
+            ) : (
               <DiscoveryMap account={DEMO_DISCOVERY_ACCOUNT} />
-            </DiscoveryShelf>
+            )}
             <div id="missoes" tabIndex={-1} className="scroll-mt-24">
               <MissionsCard missions={live.missions} />
             </div>
@@ -906,7 +908,7 @@ const FLORENCIA_STEPS = [
   { label: "Abrir o próximo estudo de Ciência em prática", href: "/academia/ciencia" },
 ] as const;
 
-function FlorenciaGuide() {
+function FlorenciaGuide({ cinema }: { cinema: boolean }) {
   return (
     <motion.section
       aria-labelledby="florencia-guia"
@@ -946,7 +948,7 @@ function FlorenciaGuide() {
         {[
           ["#missoes", "Missões"],
           ["#reconhecimento", "Conquistas e Kudos"],
-          ["#descobertas", "CineTED"],
+          ...(cinema ? [["#descobertas", "CineTED"]] : []),
         ].map(([href, label]) => (
           <a
             key={href}

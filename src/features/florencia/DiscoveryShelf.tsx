@@ -33,3 +33,13 @@ export function revealShelf() {
   const shelf = document.getElementById("descobertas");
   if (shelf instanceof HTMLDetailsElement) shelf.open = true;
 }
+
+import { DiscoveryMap } from "./DiscoveryMap";
+// Apenas a demonstração empresarial monta o catálogo com player, sem conta ou persistência.
+export function DemoDiscoveryShelf() {
+  return (
+    <DiscoveryShelf>
+      <DiscoveryMap featured />
+    </DiscoveryShelf>
+  );
+}

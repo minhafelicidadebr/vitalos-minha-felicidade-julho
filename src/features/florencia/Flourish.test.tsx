@@ -69,3 +69,18 @@ test("o atalho abre o acervo sem remontar a preferência", () => {
   expect(shelf.open).toBe(true);
   expect(choice.value).toBe("Recuperar foco e energia");
 });
+
+import { DemoDiscoveryShelf } from "./DiscoveryShelf";
+test("a capa da visão geral abre a aula mesmo com o acervo recolhido", async () => {
+  const ui = render(
+    <CineVisit>
+      <Flourish />
+      <DemoDiscoveryShelf />
+    </CineVisit>,
+  );
+  expect(ui.container.querySelector("details#descobertas")?.hasAttribute("open")).toBe(false);
+  fireEvent.click(ui.getByText("Abrir aula TED-001"));
+  const dialog = await ui.findByRole("dialog");
+  expect(dialog.textContent).toContain(catalogue[0]!.title);
+  expect(dialog.querySelector("iframe")).toBeNull();
+});
