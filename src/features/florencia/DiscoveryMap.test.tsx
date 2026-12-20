@@ -121,6 +121,9 @@ test("Cine TED de protótipo: capa e player oficiais do TED, com crédito e avis
     "https://embed.ted.com/talks/julian_treasure_5_ways_to_listen_better?language=pt-br",
   );
   expect(frame?.getAttribute("title")).toContain("player oficial do TED");
+  fireEvent.click(ui.getByRole("button", { name: "Recarregar vídeo" }));
+  expect(document.querySelector("iframe")).not.toBe(frame);
+  expect(document.querySelector("iframe")?.src).toBe(frame?.src);
   fireEvent.click(ui.getByRole("button", { name: "Ir para a prática" }));
   expect(document.querySelector("iframe")).toBeNull();
   const before = JSON.stringify({ ...localStorage });

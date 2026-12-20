@@ -148,6 +148,10 @@ test("CineTED requer revisão por palestra, só carrega por escolha e sai com a 
   expect(ui.container.querySelector("iframe")).toBeNull();
   fireEvent.click(ui.getByText("Assistir aqui com o player do TED"));
   expect(ui.container.querySelector("iframe")?.src).toContain(catalogue[44]!.slug);
+  const original = ui.container.querySelector("iframe");
+  fireEvent.click(ui.getByText("Recarregar vídeo"));
+  expect(ui.container.querySelector("iframe")).not.toBe(original);
+  expect(ui.container.querySelector("iframe")?.src).toBe(original?.src);
   fireEvent.click(ui.getByText("Retirar atividade"));
   expect(ui.container.querySelector("iframe")).toBeNull();
   expect(ui.queryByRole("region", { name: "Atividade interna do RH" })).toBeNull();

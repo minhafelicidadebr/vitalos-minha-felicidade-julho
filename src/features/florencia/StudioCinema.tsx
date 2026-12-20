@@ -1,3 +1,4 @@
+import { TedPlayer } from "./TedPlayer";
 import { FeedReflection } from "./CineVisit";
 import { useState } from "react";
 import { catalogue, dimensions, findFilms, type Film } from "./cine-search";
@@ -159,15 +160,7 @@ export function CinemaFeed({ slug, lesson }: { slug: string; lesson: Activity })
           Por que esta prática? O RH escolheu trabalhar {film.labels.join(" e ").toLowerCase()}.{" "}
           {film.practice}
         </p>
-        {play && (
-          <iframe
-            title={film.title + " · TED"}
-            className="aspect-video w-full rounded-xl bg-black"
-            src={embedUrl(film)}
-            allowFullScreen
-            referrerPolicy="no-referrer"
-          />
-        )}
+        {play && <TedPlayer src={embedUrl(film)} title={film.title + " · TED"} />}
         <button
           type="button"
           className="min-h-11 rounded-full bg-amber-200 px-4 text-[#082f29]"

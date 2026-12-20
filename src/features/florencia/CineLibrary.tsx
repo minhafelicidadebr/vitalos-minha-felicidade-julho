@@ -1,3 +1,5 @@
+import { cinePlayer } from "@/domain/cine-player";
+import { TedPlayer } from "./TedPlayer";
 import { useImperativeHandle } from "react";
 import { useCinemaVisit } from "./CineVisit";
 import { CampaignShelf } from "./DemoCampaign";
@@ -38,6 +40,7 @@ export function CineLibrary({ openLab }: { openLab: (id: string) => void }) {
   const [limit, show] = useState(9);
   const [film, select] = useState<Film | null>(null);
   const [playing, play] = useState(false);
+  const practice = useRef<HTMLHeadingElement>(null);
   const origin = useRef<HTMLButtonElement | null>(null);
 
   const [message, status] = useState("");
@@ -334,14 +337,15 @@ export function CineLibrary({ openLab }: { openLab: (id: string) => void }) {
                 {film.author} · {film.id} · {film.labels.join(" · ")}
               </DialogDescription>
             </DialogHeader>
+            {playing && <p className="text-sm">{cinePlayer.hint}</p>}
             {playing ? (
-              <iframe
-                className="aspect-video w-full rounded-xl bg-black"
+              <TedPlayer
                 src={embedUrl(film)}
                 title={film.title + " · TED"}
-                allow="fullscreen; encrypted-media; picture-in-picture"
-                allowFullScreen
-                referrerPolicy="no-referrer"
+                onSkip={() => {
+                  play(false);
+                  practice.current?.focus();
+                }}
               />
             ) : (
               <button
@@ -363,7 +367,9 @@ export function CineLibrary({ openLab }: { openLab: (id: string) => void }) {
               Som das coleções · {sound.enabled ? "ligado" : "desligado"}
             </button>
             <div className="space-y-2 rounded-xl border-l-4 border-amber-500 bg-muted p-4">
-              <h3 className="font-semibold">FlorêncIA · Da ideia à prática</h3>
+              <h3 ref={practice} tabIndex={-1} className="font-semibold">
+                FlorêncIA · Da ideia à prática
+              </h3>
               <p>{film.practice}</p>
               <p className="text-xs">Marcação voluntária nesta visita, sem nota ou certificado.</p>
               <button

@@ -1,3 +1,4 @@
+import { TedPlayer } from "./TedPlayer";
 import { CineLibrary } from "./CineLibrary";
 import { stills } from "./cine-stills";
 import { celebration } from "@/domain/cine-lessons";
@@ -588,17 +589,11 @@ function CineDialog({
                 </>
               ) : (
                 <>
-                  {" "}
-                  <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
-                    <iframe
-                      src={embedUrl(item)}
-                      title={`${item.title} · ${item.author} · player oficial do TED`}
-                      className="absolute inset-0 size-full"
-                      allow="fullscreen; encrypted-media; picture-in-picture"
-                      allowFullScreen
-                      referrerPolicy="strict-origin-when-cross-origin"
-                    />
-                  </div>
+                  <TedPlayer
+                    embeddedMap
+                    src={embedUrl(item)}
+                    title={`${item.title} · ${item.author} · player oficial do TED`}
+                  />
                   <p className="rounded-lg bg-primary/5 p-3">
                     <span className="font-semibold">O que observar: </span>
                     {item.watchFor}
