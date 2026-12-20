@@ -1,8 +1,10 @@
 /** @jsxImportSource react */
+import { catalogue } from "./cine-search";
+import { lessonBySlug } from "./cine-activities";
 import { CineLab } from "./CineLab";
 import { lessons, controls } from "@/domain/cine-lessons";
 import { beforeAll, afterAll, afterEach, test, expect } from "bun:test";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { DiscoveryMap } from "./DiscoveryMap";
 import { themes, invitation, coverUrl, embedUrl } from "./discoveries";
 // Verificamos o contrato do player sem navegar para o TED durante os testes.
@@ -178,6 +180,11 @@ test("cada palestra tem laboratório próprio e trocar de tema descarta a tentat
     for (const [label, feedback] of lesson.choices) {
       fireEvent.click(ui.getByText(label));
       expect(ui.getByRole("status").textContent).toBe(feedback);
+      expect(ui.getByText(lesson.transfer[0])).toBeTruthy();
+      const example = ui.getByText(controls.example).closest("details")!;
+      expect(example.open).toBe(false);
+      fireEvent.click(ui.getByText(controls.example));
+      expect(example.textContent).toContain(lesson.transfer[1]);
     }
   }
 });
@@ -233,4 +240,82 @@ test("passaporte demonstrativo só reconhece marca explícita, permite desfazer 
   expect(passport.textContent).toContain("1 / 9");
   fireEvent.click(ui.getByRole("dialog").querySelector('button[aria-pressed="true"]')!);
   expect(passport.textContent).toContain("0 / 9");
+});
+
+test("a terceira prática celebra no mapa da demo e desfazer remove a mensagem", () => {
+  const ui = render(<DiscoveryMap featured />);
+  fireEvent.click(ui.getByText("Mapa de Descobertas"));
+  const map = ui.getByText("Mapa de Descobertas").closest("details")!;
+  for (const item of themes[0].items) {
+    fireEvent.click(within(map).getByText(item.topic));
+    expect(ui.queryByText("Selo de Conexão")).toBeNull();
+    fireEvent.click(within(map).getByText("Fiz o exercício"));
+  }
+  expect(ui.getByText("Selo de Conexão")).toBeTruthy();
+  fireEvent.click(within(map).getByText("Praticado · desfazer"));
+  expect(ui.queryByText("Selo de Conexão")).toBeNull();
+});
+
+test("galeria seleciona as nove aulas e mantém fotografia própria quando o TED falha", () => {
+  const ui = render(<DiscoveryMap featured />);
+  const section = ui.getByRole("region", { name: /Seleção demonstrativa/ });
+  const photos = new Set<string>();
+  for (const film of themes.flatMap((t) => [...t.items])) {
+    fireEvent.click(ui.getByLabelText(`Destacar ${film.topic}, ${film.author}`));
+    const cover = section.querySelector("img")!;
+    expect(cover.getAttribute("src")).toBe(coverUrl(film));
+    fireEvent.error(cover);
+    const fallback = section.querySelector<HTMLElement>(`[data-editorial="${film.id}"]`)!;
+    photos.add(fallback.style.backgroundImage);
+    expect(section.querySelector("iframe")).toBeNull();
+  }
+  expect(photos.size).toBe(9);
+});
+
+test("45 laboratórios apresentam cartões, três devolutivas e aplicação sem registrar progresso", () => {
+  const ui = render(<CineLab slug="" />);
+  expect(lessonBySlug.size).toBe(45);
+  const scenarios = new Set<string>();
+  const answers = new Set<string>();
+  for (const film of catalogue) {
+    const lesson = lessonBySlug.get(film.slug)!;
+    ui.rerender(<CineLab slug={film.slug} />);
+    expect(ui.queryByRole("status")).toBeNull();
+    scenarios.add(lesson.scenario);
+    expect(lesson.cards.length).toBe(3);
+    for (const [i, [question, answer]] of lesson.cards.entries()) {
+      expect(ui.getByText(question)).toBeTruthy();
+      fireEvent.click(ui.getByText(controls.reveal));
+      expect(ui.getByText(answer)).toBeTruthy();
+      answers.add(answer);
+      fireEvent.click(ui.getByText(i === 2 ? controls.challenge : controls.next));
+    }
+    expect(ui.getByText(lesson.scenario)).toBeTruthy();
+    for (const [label, feedback] of lesson.choices) {
+      fireEvent.click(ui.getByText(label));
+      expect(ui.getByRole("status").textContent).toBe(feedback);
+    }
+    expect(ui.getByText(lesson.transfer[0])).toBeTruthy();
+    expect(ui.getByText(lesson.transfer[1])).toBeTruthy();
+    fireEvent.click(ui.getByText(controls.restart));
+    expect(ui.queryByRole("status")).toBeNull();
+  }
+  expect(scenarios.size).toBe(45);
+  expect(answers.size).toBe(135);
+}, 20000);
+
+test("reflexão Cine TED é explícita, reversível e independente da declaração", () => {
+  const ui = render(<DiscoveryMap featured />);
+  const passport = ui.getByRole("region", { name: "Passaporte de Aprendizagem" });
+  const initial = passport.textContent;
+  const summary = ui.container.querySelector("[data-cine-passport]")!;
+  fireEvent.click(ui.container.querySelector('[data-film="TED-002"]')!);
+  expect(summary.textContent).toContain("0 de 45 reflexões");
+  expect(document.querySelector("iframe")).toBeNull();
+  fireEvent.click(ui.getByText("Fiz a reflexão"));
+  expect(summary.textContent).toContain("1 de 45 reflexões");
+  expect(passport.textContent).toBe(initial);
+  fireEvent.click(ui.getByText("Desfazer marcação"));
+  expect(summary.textContent).toContain("0 de 45 reflexões");
+  expect(passport.textContent).toBe(initial);
 });

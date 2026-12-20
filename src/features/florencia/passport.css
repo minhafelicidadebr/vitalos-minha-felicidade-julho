@@ -44,7 +44,7 @@
   inset: 0;
   border-radius: 50%;
   background:
-    repeating-conic-gradient(#fff7ce91 0deg 1deg, transparent 1deg 40deg),
+    repeating-conic-gradient(#fff7ce91 0deg 1deg, transparent 1deg var(--sector, 40deg)),
     linear-gradient(145deg, #fff3, transparent 45%, #0002);
 }
 .aft-orbit {
@@ -88,6 +88,196 @@
 @media (prefers-reduced-motion: no-preference) {
   .aft-face,
   .aft-orbit span {
-    transition: transform 1.35s cubic-bezier(0.19, 0.76, 0.2, 1);
+    transition: transform var(--spin-time) cubic-bezier(0.333333, 0.666667, 0.666667, 1);
   }
+}
+.aft-medal {
+  width: 3rem;
+  height: 3rem;
+  padding: 0.55rem;
+  border-radius: 50%;
+  color: #123d32;
+  background: linear-gradient(125deg, #b47824, #fff2b1 36%, #d3a340 70%, #ffefb8);
+  box-shadow:
+    inset 0 0 0 2px #a47229,
+    inset 0 0 0 4px #ffe8a6,
+    0 3px 0 #905f1c,
+    0 6px 10px #082d2426;
+  margin-bottom: 0.4rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aft-poster img {
+    transition: transform 0.55s ease;
+  }
+  .aft-poster:is(:focus-visible, :hover) img {
+    transform: scale(1.045);
+  }
+}
+.aft-celebration {
+  color: white;
+  background:
+    radial-gradient(ellipse at 10% 30%, #30644d, transparent 65%),
+    linear-gradient(120deg, #113d33, #082720);
+  border: 1px solid #dabc73;
+  overflow: hidden;
+}
+.aft-seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin: 12px;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  color: #123d32;
+  background: linear-gradient(130deg, #ad7220, #ffedaf 32%, #fdf7d0 42%, #dca949 68%, #fff2ae);
+  box-shadow:
+    inset 0 0 0 2px #ecca79,
+    inset 0 0 0 5px #92651f,
+    inset 0 0 0 7px #fff3ac,
+    0 4px #966728,
+    0 0 32px #ffd77b66;
+}
+.aft-seal i {
+  position: absolute;
+  top: calc(50% - 2px);
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffecaa;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aft-seal {
+    animation: aft-arrive 0.65s ease-out both;
+  }
+  .aft-seal i {
+    animation: aft-glow 0.8s 0.3s ease-out both;
+  }
+}
+@keyframes aft-arrive {
+  from {
+    transform: perspective(400px) rotateY(-70deg) scale(0.8);
+  }
+}
+@keyframes aft-glow {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  55% {
+    opacity: 1;
+    scale: 1.16;
+  }
+  to {
+    opacity: 0.7;
+    scale: 1;
+  }
+}
+
+.cine-study {
+  perspective: 900px;
+}
+.cine-face {
+  display: grid;
+  align-content: space-between;
+  gap: 1rem;
+  min-height: 13rem;
+  padding: 1.25rem;
+  color: #fffdf4;
+  border: 1px solid #ba984e;
+  border-radius: 1rem;
+  background:
+    repeating-radial-gradient(
+      circle at 110% -15%,
+      transparent 0 11px,
+      #ffdf9012 12px,
+      transparent 13px
+    ),
+    linear-gradient(135deg, #07342d 35%, #125047);
+  box-shadow:
+    inset 0 0 0 5px #072f28,
+    inset 0 0 0 6px #dfc17855,
+    0 8px 16px #042b211a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cine-face {
+    animation: cine-turn 320ms ease-out;
+  }
+  @keyframes cine-turn {
+    from {
+      transform: rotateY(-65deg);
+      opacity: 0.35;
+    }
+    to {
+      transform: rotateY(0);
+      opacity: 1;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .cine-face {
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+.cine-award {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  color: #fff9ec;
+  background: radial-gradient(ellipse at 50% 25%, #37715c, #072f29 70%);
+  border: 1px solid #c09441;
+  box-shadow:
+    inset 0 0 0 5px #09372e,
+    inset 0 0 0 6px #d7b86966;
+  perspective: 650px;
+}
+.cine-medal {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  aspect-ratio: 1;
+  margin: 0.25rem auto 1rem;
+  border-radius: 50%;
+  background: conic-gradient(#fada83, #fff6c5, #986018, #ffe49e, #c78a34, #fff4ba, #fada83);
+  color: #754309;
+  border: 2px solid #fff1b2;
+  box-shadow:
+    0 5px #905e21,
+    0 8px #5b3710,
+    0 16px 20px #041b18aa,
+    inset 0 0 0 5px #bd812f,
+    inset 0 0 0 7px #ffefad;
+}
+.cine-medal svg {
+  filter: drop-shadow(0 1px 0 #fff4c4);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cine-award[data-new="true"] .cine-medal {
+    animation: cine-award-turn 950ms ease-out both;
+  }
+  @keyframes cine-award-turn {
+    from {
+      transform: translateY(10px) rotateY(-150deg) scale(0.65);
+      opacity: 0.2;
+    }
+    70% {
+      transform: rotateY(18deg) scale(1.08);
+    }
+    to {
+      transform: rotateY(0);
+    }
+  }
+}
+
+/* A escolha manual posiciona o ponteiro imediatamente. */
+[data-impact-spinning="false"] .aft-face,
+[data-impact-spinning="false"] .aft-orbit span {
+  transition: none;
 }

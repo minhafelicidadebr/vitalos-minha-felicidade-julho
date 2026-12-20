@@ -1,3 +1,4 @@
+import landscape from "@/assets/academia/academia-viva-hero.webp";
 import { useState } from "react";
 import { HeartHandshake, Lightbulb, Shuffle, Waypoints } from "lucide-react";
 import { practices as ideas } from "@/app/academia/quick-practices";
@@ -14,7 +15,7 @@ const modes = [
   { minutes: 5, label: "Gratidão", icon: HeartHandshake },
 ] as const;
 
-export function LearningMoment() {
+export function LearningMoment({ continuation }: { continuation?: import("react").ReactNode }) {
   const [mode, setMode] = useState<1 | 2 | 5>(1);
   return (
     <section
@@ -22,29 +23,43 @@ export function LearningMoment() {
       className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card text-sm text-card-foreground shadow-sm [overflow-wrap:anywhere]"
     >
       <div className="relative isolate overflow-hidden bg-[#103e3e] p-5 text-white sm:p-6">
-        <svg
-          aria-hidden="true"
-          className="absolute bottom-0 right-0 -z-10 h-full w-2/5"
-          viewBox="0 0 240 140"
-          preserveAspectRatio="xMaxYMax meet"
-        >
-          <circle cx="158" cy="77" r="69" fill="none" stroke="#8bcdc0" strokeDasharray="2 7" />
-          <circle cx="158" cy="77" r="52" fill="#ffdd88" opacity=".12" />
-          <circle
-            cx="158"
-            cy="77"
-            r="37"
-            fill="#ffda83"
-            className="motion-safe:transition-transform motion-safe:duration-500"
-            style={{ transform: "translateY(" + (5 - mode) * 4 + "px)" }}
-          />
-          <path d="M0 140Q65 72 146 101T260 66V140H0" fill="#419889" />
-          <path d="M20 140Q146 139 191 91T260 79V140" fill="#23695f" />
-          <path d="M66 140Q118 112 160 119T250 91" fill="none" stroke="#92d6bb" strokeWidth="2" />
-        </svg>
+        {continuation ? (
+          <>
+            <img
+              src={landscape}
+              alt=""
+              className="absolute inset-0 -z-20 size-full object-cover object-center"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 bg-gradient-to-r from-[#042b25] via-[#042b25]/85 to-[#042b25]/20"
+            />
+          </>
+        ) : (
+          <svg
+            aria-hidden="true"
+            className="absolute bottom-0 right-0 -z-10 h-full w-2/5"
+            viewBox="0 0 240 140"
+            preserveAspectRatio="xMaxYMax meet"
+          >
+            <circle cx="158" cy="77" r="69" fill="none" stroke="#8bcdc0" strokeDasharray="2 7" />
+            <circle cx="158" cy="77" r="52" fill="#ffdd88" opacity=".12" />
+            <circle
+              cx="158"
+              cy="77"
+              r="37"
+              fill="#ffda83"
+              className="motion-safe:transition-transform motion-safe:duration-500"
+              style={{ transform: "translateY(" + (5 - mode) * 4 + "px)" }}
+            />
+            <path d="M0 140Q65 72 146 101T260 66V140H0" fill="#419889" />
+            <path d="M20 140Q146 139 191 91T260 79V140" fill="#23695f" />
+            <path d="M66 140Q118 112 160 119T250 91" fill="none" stroke="#92d6bb" strokeWidth="2" />
+          </svg>
+        )}
         <p className="text-xs font-semibold tracking-wide text-[#a5e4d0]">Academia · FlorêncIA</p>
         <h2 className="mt-2 max-w-[80%] font-serif text-2xl leading-tight sm:text-3xl">
-          Quanto tempo você tem?
+          {continuation ? "Seu momento de florescer" : "Quanto tempo você tem?"}
         </h2>
         <p className="mt-2 max-w-[65%] text-sm text-white/90">
           Ciência da felicidade no trabalho · tempos estimados
@@ -75,6 +90,7 @@ export function LearningMoment() {
         <div hidden={mode !== 5}>
           <Gratitude />
         </div>
+        {continuation}
       </div>
     </section>
   );

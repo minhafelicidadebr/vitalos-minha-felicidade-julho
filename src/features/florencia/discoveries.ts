@@ -151,8 +151,8 @@ export const themes: readonly [Theme, Theme, Theme] = [
 const COVER_QUERY =
   "?op=%5E&c=560%2C315&gravity=t&u%5Br%5D=2&u%5Bs%5D=0.5&u%5Ba%5D=0.8&u%5Bt%5D=0.03&quality=80&w=560&h=315";
 export const coverUrl = (item: Discovery) => "https://pi.tedcdn.com/r/" + item.cover + COVER_QUERY;
-export const embedUrl = (item: Discovery) =>
+export const embedUrl = (item: Pick<Discovery, "slug">) =>
   "https://embed.ted.com/talks/" + item.slug + "?language=pt-br";
-export const talkUrl = (item: Discovery) => "https://www.ted.com/talks/" + item.slug;
+export const talkUrl = (item: Pick<Discovery, "slug">) => "https://www.ted.com/talks/" + item.slug;
 export const invitation = (item: Discovery) =>
   item.title + " · " + item.author + "\n" + talkUrl(item);

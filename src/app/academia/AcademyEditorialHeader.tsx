@@ -39,9 +39,9 @@ const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:o
 // sem animação; se não carregar, o fundo verde da marca segura a leitura. O dourado é fixo (não o
 // token accent) porque a faixa é escura nos dois temas.
 export function AcademyMasthead({ children }: { children?: ReactNode }) {
-  return <header className="relative mb-4 isolate overflow-hidden rounded-3xl border border-accent/30 bg-[oklch(0.22_0.04_160)] text-white shadow-lg">
+  return <header className="relative mb-4 isolate overflow-hidden rounded-3xl border border-accent/50 bg-[oklch(0.22_0.04_160)] text-white shadow-lg">
     <img src={heroImage} alt="" width={1600} height={640} decoding="async" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-[68%_45%]" />
-    <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/60 sm:bg-linear-to-r sm:from-black/85 sm:via-black/40 sm:to-transparent" />
+    <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/60 sm:bg-linear-to-r sm:from-emerald-950/95 sm:via-emerald-950/60 sm:to-transparent" />
     <div aria-hidden="true" className="absolute -left-16 -top-24 -z-10 size-80 rounded-full bg-accent/20 blur-3xl" />
     <div className="flex min-h-56 flex-wrap items-end justify-between gap-x-5 gap-y-3 p-5 sm:min-h-64 sm:p-8">
       <div className="flex min-w-0 max-w-xl items-center gap-3 sm:gap-4">
@@ -54,6 +54,7 @@ export function AcademyMasthead({ children }: { children?: ReactNode }) {
           <p className="mt-2 max-w-prose text-sm leading-snug text-white/90 [text-shadow:0_1px_8px_rgb(0_0_0/0.7)] sm:text-base">Pratique decisões, consulte evidências e leve o aprendizado ao trabalho.</p>
         </div>
       </div>
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-linear-to-r from-transparent via-amber-300 to-transparent" />
       {children}
     </div>
   </header>;

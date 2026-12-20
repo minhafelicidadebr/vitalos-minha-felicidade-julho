@@ -118,6 +118,12 @@ function AcademiaPage() {
     status.state !== "idle" && status.state !== "loading" && roleContext.source !== "pending";
   const hash = useRouterState({ select: (state) => state.location.hash });
   useEffect(() => {
+    if (ready && hash === "cine-campanha" && packId === "enterprise" && roleContext.source === "demo") {
+      const shelf = document.getElementById("cine-campanha") ?? document.getElementById(CINE_TED_ANCHOR);
+      shelf?.scrollIntoView({ block: "start" });
+      shelf?.focus({ preventScroll: true });
+      return;
+    }
     if (!ready || hash !== CINE_TED_ANCHOR) return;
     // A seção pode montar um pouco depois (dados da conta); tenta por até ~3 s.
     let tries = 0;
@@ -135,7 +141,7 @@ function AcademiaPage() {
     };
     timer = setTimeout(open, 0);
     return () => clearTimeout(timer);
-  }, [hash, ready, packId]);
+  }, [hash, ready, packId, roleContext.source]);
 
   if (status.state === "idle" || status.state === "loading" || roleContext.source === "pending") {
     return (

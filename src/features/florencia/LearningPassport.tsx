@@ -1,6 +1,9 @@
+import { Statement } from "./Statement";
+import { useWheelSound } from "./useWheelSound";
+import { WheelFace } from "./WheelFace";
 import "./passport.css";
-import { useState } from "react";
-import { Check, Compass, Award } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Award, Volume2, VolumeX } from "lucide-react";
 import { passportText as copy, recognition as labels } from "@/domain/cine-lessons";
 import { themes } from "./discoveries";
 
@@ -17,8 +20,15 @@ export function LearningPassport({
   done: readonly string[];
   onChoose: (theme: number, index: number) => void;
 }) {
+  const sound = useWheelSound();
   const pending = slots.filter((s) => !done.includes(s.item.id));
   const count = slots.length - pending.length;
+  const badges = themes.filter((theme) => theme.items.every(({ id }) => done.includes(id))).length;
+  const previous = useRef(badges);
+  useEffect(() => {
+    if (badges > previous.current) sound.play(badges === themes.length ? "complete" : "badge");
+    previous.current = badges;
+  }, [badges, sound]);
   const [spin, setSpin] = useState({ turn: 0, index: -1 });
   const selected = slots[spin.index];
   const suggestion = selected && pending.includes(selected) ? selected : null;
@@ -27,7 +37,11 @@ export function LearningPassport({
   function draw() {
     const pool = pending.length > 1 ? pending.filter((s) => s !== selected) : pending;
     const result = pool[Math.floor(Math.random() * pool.length)];
-    if (result) setSpin({ turn: spin.turn + 1, index: slots.indexOf(result) });
+    if (result) {
+      const index = slots.indexOf(result);
+      sound.play(2 * slots.length + Math.max(0, spin.index) - index);
+      setSpin({ turn: spin.turn + 1, index });
+    }
   }
   return (
     <section
@@ -49,6 +63,19 @@ export function LearningPassport({
           {count} / {slots.length}
         </span>
       </header>
+      <div className="flex justify-end">
+        {" "}
+        <button
+          type="button"
+          aria-pressed={sound.enabled}
+          aria-label={copy.sound}
+          onClick={sound.toggle}
+          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {sound.enabled ? <Volume2 size={17} aria-hidden /> : <VolumeX size={17} aria-hidden />}
+          {sound.enabled ? copy.soundOn : copy.soundOff}
+        </button>
+      </div>
       <p className="mt-2 text-xs text-muted-foreground">{copy.notice}</p>
       <div className="mt-5 grid items-center gap-5 sm:grid-cols-[1fr_auto]">
         <div className="space-y-3">
@@ -82,34 +109,7 @@ export function LearningPassport({
         </div>
         {pending.length > 0 && (
           <div className="flex flex-col items-center gap-2 sm:w-56">
-            <div aria-hidden="true" className="aft-rim">
-              <div
-                className="aft-face"
-                style={{
-                  background: "conic-gradient(" + wheel + ")",
-                  transform: `rotate(${angle}deg)`,
-                }}
-              >
-                {slots.map((s, n) => {
-                  const offset = (n + 0.5) * arc;
-                  return (
-                    <span
-                      className="aft-orbit"
-                      key={s.item.id}
-                      style={{ transform: `rotate(${offset}deg) translateY(-66px)` }}
-                    >
-                      <span style={{ transform: `rotate(${-angle - offset}deg)` }}>{n + 1}</span>
-                    </span>
-                  );
-                })}
-              </div>
-              <span className="aft-hub">
-                <Compass size={32} />
-              </span>
-              <svg className="aft-pin" width="26" height="32" viewBox="0 0 26 32">
-                <path d="M2 2H24L13 29Z" fill="#123d32" stroke="#ffe4a0" strokeWidth="2" />
-              </svg>
-            </div>
+            <WheelFace wheel={wheel} labels={slots.map((_, i) => i + 1)} angle={angle} />
             <button
               type="button"
               onClick={draw}
@@ -161,7 +161,7 @@ export function LearningPassport({
               >
                 <Award
                   aria-hidden
-                  className={earned ? "size-8 text-primary" : "size-8 text-muted-foreground"}
+                  className={earned ? "aft-medal" : "size-8 text-muted-foreground"}
                 />
                 <strong>{t.name}</strong>
                 <span>{earned ? labels.badge : n + " / " + t.items.length}</span>
@@ -169,23 +169,7 @@ export function LearningPassport({
             );
           })}
         </div>
-        {count > 0 && (
-          <details className="mt-3 rounded-xl border bg-card p-3">
-            <summary className="cursor-pointer py-3 font-serif text-lg focus-visible:ring-2">
-              {labels.statement}
-            </summary>
-            <p className="text-sm">{labels.scope}</p>
-            <ul className="mt-3 list-inside list-disc text-sm">
-              {slots
-                .filter((s) => done.includes(s.item.id))
-                .map(({ item }) => (
-                  <li key={item.id}>
-                    {item.topic} · {item.title}
-                  </li>
-                ))}
-            </ul>
-          </details>
-        )}
+        {count > 0 && <Statement key={done.join(",")} done={done} />}
       </div>
     </section>
   );
