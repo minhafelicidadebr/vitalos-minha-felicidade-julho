@@ -1,5 +1,12 @@
 export const tv = {
   title: "Bem-Estar TV",
+  passport: "Passaporte Cine TED",
+  marked: "Reflexão marcada",
+  mark: "Pensei em como aplicar esta ideia no trabalho",
+  done: "reflexões",
+  badges: "selos",
+  sound: "Som da roleta",
+  note: "Marcação voluntária nesta visita. Cinco reflexões na temporada liberam a roleta e a declaração de participação. Trocar de perfil, sair deste percurso ou recarregar a página limpa as marcas.",
   seasons: "Temporadas CineTED",
   season: "Temporada",
   interest: "O que você quer desenvolver?",

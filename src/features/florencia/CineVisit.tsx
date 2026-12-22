@@ -1,3 +1,4 @@
+import { useVisitProgress } from "./VisitProgress";
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { collections, earnedCollection, type interests } from "./cine-progress";
 import type { Film } from "./cine-search";
@@ -9,8 +10,7 @@ function useVisit() {
     [batch, setBatch] = useState(""),
     [labs, setLabs] = useState(false);
   const [interest, setInterest] = useState<(typeof interests)[number]>();
-  const [marks, setMarks] = useState<Set<string>>(() => new Set());
-  const [cards, setCards] = useState<Set<string>>(() => new Set());
+  const { marks, setMarks, cards, setCards } = useVisitProgress();
   const open = useRef<((film: Film, button: HTMLButtonElement) => void) | null>(null);
   function toggleMark(film: Film) {
     const updated = new Set(marks);

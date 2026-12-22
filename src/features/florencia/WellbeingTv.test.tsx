@@ -62,3 +62,38 @@ test("temporadas, interesse, busca vazia e recuperação", () => {
   fireEvent.click(ui.getByText(tv.clear));
   expect(ui.container.querySelectorAll("[aria-pressed]")).toHaveLength(5);
 });
+
+import { VisitProgress } from "./VisitProgress";
+import { TvReflection } from "./TvReflection";
+import { CineVisit, FeedReflection } from "./CineVisit";
+test("TV e feed compartilham reflexão na visita, desfazer revoga o selo e trocar perfil limpa", () => {
+  function view(index: number, role = "COLABORADOR") {
+    const film = catalogue[index]!;
+    return (
+      <VisitProgress key={role}>
+        {index < 0 ? (
+          <CineVisit>
+            <FeedReflection film={catalogue[0]!} />
+          </CineVisit>
+        ) : (
+          <TvReflection key={film.id} film={film} open={() => {}} />
+        )}
+      </VisitProgress>
+    );
+  }
+  const ui = render(view(0));
+  expect(ui.getByRole("status").textContent).toContain("0/45");
+  for (let i = 0; i < 5; i++) {
+    ui.rerender(view(i));
+    fireEvent.click(ui.getByRole("checkbox"));
+  }
+  expect(ui.getByText(tv.sound)).toBeTruthy();
+  ui.rerender(view(-1));
+  expect((ui.getByRole("checkbox") as HTMLInputElement).checked).toBe(true);
+  fireEvent.click(ui.getByRole("checkbox"));
+  ui.rerender(view(1));
+  expect(ui.queryByText(tv.sound)).toBeNull();
+  expect(ui.getByRole("status").textContent).toContain("4/45");
+  ui.rerender(view(1, "LIDER_EQUIPE"));
+  expect(ui.getByRole("status").textContent).toContain("0/45");
+});

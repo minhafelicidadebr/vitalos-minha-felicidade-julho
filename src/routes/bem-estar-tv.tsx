@@ -1,3 +1,4 @@
+import { TvReflection } from "@/features/florencia/TvReflection";
 import { stills } from "@/features/florencia/cine-stills";
 import { TvSeasons, tvFilm } from "@/features/florencia/TvSeasons";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -18,6 +19,12 @@ function Page() {
   const role = useEffectiveRole();
   const { status, index, packId, reload } = usePack();
   const id = Route.useSearch().episodio ?? (role.roleId === "LIDER_EQUIPE" ? "retorno" : "flow");
+  const film = tvFilm(id);
+  const openEpisode = (episodio: string) => {
+    void navigate({ search: { episodio }, hash: "tv-episode" }).then(() =>
+      document.getElementById("tv-episode")?.focus(),
+    );
+  };
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-5 px-4 py-6">
@@ -61,17 +68,10 @@ function Page() {
                 </Link>
               ))}
             </nav>
-            <TvSeasons
-              key={role.roleId}
-              id={id}
-              open={(episodio) => {
-                void navigate({ search: { episodio }, hash: "tv-episode" }).then(() =>
-                  document.getElementById("tv-episode")?.focus(),
-                );
-              }}
-            />
-            <div id="tv-episode" tabIndex={-1} className="scroll-mt-24">
+            <TvSeasons key={role.roleId} id={id} open={openEpisode} />
+            <div id="tv-episode" tabIndex={-1} className="scroll-mt-24 space-y-4">
               <WellbeingTv key={role.roleId} id={id} />
+              {film && <TvReflection key={film.id} film={film} open={openEpisode} />}
             </div>
           </>
         ) : (

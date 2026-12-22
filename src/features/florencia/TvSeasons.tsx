@@ -1,3 +1,4 @@
+import { useVisitProgress } from "./VisitProgress";
 import { useState } from "react";
 import { tv, episodes } from "@/domain/wellbeing-tv";
 import { catalogue, dimensions, findFilms, type Film } from "./cine-search";
@@ -17,7 +18,8 @@ export function TvSeasons({ id, open }: { id: string; open: (id: string) => void
   const [interest, setInterest] = useState("");
   const activeSeason = season ?? (query.trim() || interest ? "" : String(current?.batch ?? 1));
   const films = findFilms(query, interest, activeSeason);
-  const candidates = films.filter((f) => f !== current);
+  const { marks } = useVisitProgress();
+  const candidates = films.filter((f) => f !== current && !marks.has(f.id));
   const next = candidates.find((f) => !current || f.id > current.id) ?? candidates[0];
   const field = "block w-full min-w-0 rounded-xl border bg-background px-3 min-h-11";
   function card(f: Film) {
@@ -35,6 +37,9 @@ export function TvSeasons({ id, open }: { id: string; open: (id: string) => void
         <span className="p-3 font-serif text-lg leading-tight">{f.title}</span>
         <span className="mt-auto px-3 pb-3 text-sm text-muted-foreground">
           {f.author}
+          {marks.has(f.id) && (
+            <span className="block font-semibold text-primary">✓ {tv.marked}</span>
+          )}
           {f === current && " · " + tv.active}
         </span>
       </button>

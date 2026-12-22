@@ -1,3 +1,4 @@
+import { VisitScope } from "@/features/florencia/VisitScope";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -165,7 +166,9 @@ function RootComponent() {
         <PackProvider packId="enterprise">
           <MockDataProvider>
             <AuthGate>
-              <Outlet />
+              {["/academia", "/bem-estar-tv", "/colaborador"].includes(pathname) ? (
+                <VisitScope><Outlet /></VisitScope>
+              ) : <Outlet />}
               <ConciergeWidget />
               <SplashScreen />
             </AuthGate>
