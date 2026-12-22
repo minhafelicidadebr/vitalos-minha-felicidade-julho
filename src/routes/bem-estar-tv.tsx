@@ -1,3 +1,5 @@
+import { stills } from "@/features/florencia/cine-stills";
+import { TvSeasons, tvFilm } from "@/features/florencia/TvSeasons";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/app/shell/AppShell";
 import { useEffectiveRole } from "@/app/identity/useEffectiveRole";
@@ -12,6 +14,7 @@ export const Route = createFileRoute("/bem-estar-tv")({
   component: Page,
 });
 function Page() {
+  const navigate = Route.useNavigate();
   const role = useEffectiveRole();
   const { status, index, packId, reload } = usePack();
   const id = Route.useSearch().episodio ?? (role.roleId === "LIDER_EQUIPE" ? "retorno" : "flow");
@@ -21,12 +24,13 @@ function Page() {
         <Link className="inline-flex min-h-11 items-center underline" to="/academia">
           ← {tv.back}
         </Link>
-        <h1 className="relative isolate overflow-hidden rounded-2xl bg-black px-6 py-12 font-serif text-4xl text-white">
+        <h1 className="relative isolate overflow-hidden rounded-2xl bg-black px-6 py-12 sm:py-16 font-serif text-4xl sm:text-5xl text-white">
           <img
             alt=""
-            className="absolute inset-0 -z-10 size-full object-cover opacity-35"
-            src={hero}
+            className="absolute inset-0 -z-10 size-full object-cover opacity-50"
+            src={stills[tvFilm(id)?.id ?? ""] ?? hero}
           />
+          <span className="absolute inset-0 -z-10 bg-gradient-to-r from-black/90 to-transparent" />
           {tv.title}
         </h1>
         {role.source === "pending" || status.state === "loading" || status.state === "idle" ? (
@@ -44,17 +48,31 @@ function Page() {
                   key={e.id}
                   to="/bem-estar-tv"
                   search={{ episodio: e.id }}
+                  hash="tv-episode"
                   activeOptions={{ exact: true }}
                   className={
                     "flex min-h-11 items-center rounded-xl border p-3 font-semibold " +
-                    (id === e.id ? "bg-primary text-primary-foreground" : "hover:bg-accent")
+                    (id === e.id || (tvFilm(id) && tvFilm(id) === tvFilm(e.id))
+                      ? "bg-primary text-primary-foreground"
+                      : "hover:bg-accent")
                   }
                 >
                   {e.title}
                 </Link>
               ))}
             </nav>
-            <WellbeingTv key={role.roleId} id={id} />
+            <TvSeasons
+              key={role.roleId}
+              id={id}
+              open={(episodio) => {
+                void navigate({ search: { episodio }, hash: "tv-episode" }).then(() =>
+                  document.getElementById("tv-episode")?.focus(),
+                );
+              }}
+            />
+            <div id="tv-episode" tabIndex={-1} className="scroll-mt-24">
+              <WellbeingTv key={role.roleId} id={id} />
+            </div>
           </>
         ) : (
           <p>{tv.unavailable}</p>
